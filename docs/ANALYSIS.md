@@ -141,7 +141,32 @@ What GLITCHMAP does **not** claim yet: that any of G1–G10 improves an optimize
 machinery runs end to end on GLM within budget. The experiments that would support a claim are in
 `docs/RIDER-INTEGRATION.md`.
 
-## 4. Known limitations of GLITCHMAP
+## 4. Measured head to head (2026-11-30)
+
+GEPA vs GEPA + AdaMAST (the GEPA team's hook, judge and enricher, stock AdaMAST taxonomy) vs GEPA + GLITCHMAP on
+HotpotQA / IFBench / HoVer, GLM 5.3 Flash for every role, RIDER-4D's anchor conditions (budgets 6871 / 7051 / 3593
+metric calls, valset 300, seed 0), DEV300. Full numbers and caveats: README, `results/xm-20261130/`.
+
+| | AdaMAST − GEPA | GLITCHMAP − GEPA | GLITCHMAP − AdaMAST |
+|---|---|---|---|
+| pooled over 900 items, pp [95 % CI] | −0.1 [−2.1, +1.9] | +0.6 [−1.5, +2.8] | +0.7 [−1.3, +2.8] |
+
+What this says about the points above:
+
+- **No arm improves GEPA measurably on GLM at one seed.** This matches RIDER-4D's own earlier result (a simplified
+  AdaMAST-style judge: −0.030 / −0.063 vs GEPA) and does not reproduce the post's +2.3 / +8.6 / +9.7 pp, which were
+  obtained with Claude Haiku 4.5 (task) and Sonnet 4.6 (reflection, judge) and three seeds.
+- **W1–W3 (agreement ≠ validity, inflated κ, tiny samples)**: AdaMAST accepted all three taxonomies (κ 1.00 / 0.91 /
+  0.89 on 22 / 15 / 20 errors, single model). GLITCHMAP's per-mode certification on 120 held-out runs kept 3 of 20
+  induced modes (+1 signal); on HoVer none, where the per-mode κ lower bounds were 0.07–0.31.
+- **W4 (no discrimination check)**: the "truncated output" signal fired on 86–94 % of HotpotQA/HoVer runs, failed or
+  not (the outputs are long document lists); the lift test removed it.
+- **W8 / G6 (everything vs targeted)**: AdaMAST's enricher attached findings to 181 reflective examples; GLITCHMAP's
+  planner injected a targeted plan in 7 of 129 mutations. Both ended within noise of GEPA, i.e. on GLM the extra
+  diagnostic text neither helped nor hurt measurably; GLITCHMAP got there for 7× less judge spend.
+- **W11 (cost)**: judge $0.22 (AdaMAST) vs $0.03 (GLITCHMAP) over the three optimizations.
+
+## 5. Known limitations of GLITCHMAP
 
 - Certification needs passing *and* failing runs; on tasks where nearly everything fails, lift is undefined and
   modes stay provisional.

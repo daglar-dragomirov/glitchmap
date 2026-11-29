@@ -6,94 +6,154 @@
 </p>
 
 <p align="center">
-Certified, contrastive, online failure taxonomies for optimizing LLM programs
+Certified, contrastive failure taxonomies for optimizing LLM programs — and a Claude Code plugin that learns your
+agent's failure modes from its own sessions
 </p>
 
 <p align="center">
+  <a href="#results"><b>Results</b></a> &nbsp;|&nbsp;
   <a href="docs/ANALYSIS.md"><b>Analysis vs AdaMAST</b></a> &nbsp;|&nbsp;
+  <a href="#claude-code-plugin"><b>Plugin</b></a> &nbsp;|&nbsp;
   <a href="docs/RIDER-INTEGRATION.md"><b>RIDER-4D integration</b></a> &nbsp;|&nbsp;
-  <a href="docs/PLUGIN-DESIGN.md"><b>Plugin design</b></a> &nbsp;|&nbsp;
-  <a href="#results"><b>Results</b></a>
+  <a href="CHANGELOG.md"><b>Changelog</b></a>
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/version-1.0.0-A0000C?labelColor=0A0A0B" alt="version 1.0.0">
   <img src="https://img.shields.io/badge/python-3.13-A0000C?labelColor=0A0A0B&logo=python&logoColor=white" alt="Python 3.13">
-  <img src="https://img.shields.io/badge/status-research%20preview-A0000C?labelColor=0A0A0B" alt="status">
-  <img src="https://img.shields.io/badge/tests-21%20passed-A0000C?labelColor=0A0A0B" alt="tests">
+  <img src="https://img.shields.io/badge/tests-43%20passed%20%C2%B7%2091%25-A0000C?labelColor=0A0A0B" alt="tests">
+  <img src="https://img.shields.io/badge/license-MIT-A0000C?labelColor=0A0A0B" alt="License MIT">
 </p>
 
 ---
 
 ## Results
 
-Smoke test only (2026-11-29): does the whole loop run on an open model, within budget? A tiny constrained-writing
-task with a deterministic checker (exact word count, required / forbidden words, case, punctuation), two program
-forms (one-call `pipeline`, `assembled` draft + repair), every role on GLM 5.3 Flash (OpenRouter, open-inference).
-90 items split 30 / 30 / 30: induce, certify, DEV. One mutation of the pipeline instruction.
+**GEPA vs GEPA + AdaMAST vs GEPA + GLITCHMAP** on the three benchmarks of the GEPA team's AdaMAST post (HotpotQA,
+IFBench, HoVer), every role on GLM 5.3 Flash (OpenRouter, open-inference), one seed, equal metric-call budgets,
+300 DEV items per benchmark (2026-11-30).
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/chart-smoke-dark.png">
-    <img src="assets/chart-smoke-light.png" alt="Smoke test: parent, plain reflection, reflection + GLITCHMAP plan" width="820">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/chart-xm-dark.png">
+    <img src="assets/chart-xm-light.png" alt="GEPA, + AdaMAST, + GLITCHMAP on HotpotQA, IFBench, HoVer" width="820">
   </picture>
 </p>
 
-| | parent | plain reflection | **+ GLITCHMAP plan** |
+| DEV300 accuracy, % | unoptimized | GEPA | **+ AdaMAST** | **+ GLITCHMAP** |
+|---|---|---|---|---|
+| HotpotQA (exact match) | 57.7 | 77.0 | 77.7 | 77.3 |
+| IFBench (constraint score) | 84.9 | 89.3 | 88.7 | 90.2 |
+| HoVer (all supporting docs) | 54.0 | 69.0 | 68.7 | 69.7 |
+
+| paired difference, pp [95 % CI] | + AdaMAST − GEPA | + GLITCHMAP − GEPA | GLITCHMAP − AdaMAST |
 |---|---|---|---|
-| DEV pass rate, % (30 items × 2 samples) | 68.3 | 86.7 | **90.0** |
-| vs parent, pp [95 % CI] | | +18.3 [+1.7, +35.0] | **+21.7 [+6.7, +38.3]** |
-| vs plain reflection, pp [95 % CI] | | | +3.3 [−6.7, +13.3] — not significant |
+| HotpotQA | +0.7 [−2.7, +3.7] | +0.3 [−3.0, +3.7] | −0.3 [−3.3, +2.7] |
+| IFBench | −0.6 [−3.4, +2.3] | +0.9 [−1.9, +3.7] | +1.5 [−1.2, +4.2] |
+| HoVer | −0.3 [−4.3, +3.7] | +0.7 [−4.0, +5.3] | +1.0 [−3.7, +5.3] |
+| **all 900 items** | **−0.1 [−2.1, +1.9]** | **+0.6 [−1.5, +2.8]** | **+0.7 [−1.3, +2.8]** |
 
-| Taxonomy (certified blind on 30 held-out items, 3 annotators) | |
-|---|---|
-| modes induced from contrast pairs | 8 (+5 deterministic signals) |
-| certified | 1 — *word count does not match the required count*: κ 0.91 [0.75, 1.00], lift +0.75 [+0.46, +0.91] |
-| provisional | 7 (κ lower bound < 0.40 or too little support); e.g. *no verification step*: lift +0.48 but κ 0.48 [0.26, 0.69] |
-| coverage of failed runs by certified modes | 0.75 [0.47, 0.91] (12 failed / 48 passed runs) |
-| AdaMAST-style macro κ over used codes, same data | 0.57 |
-| judge calls saved by triage when diagnosing | 48 of 60 runs skipped (80 %) |
-| causal check of the targeted mutation | targeted items +0.19 [+0.15, +0.23], other −0.01 [−0.04, +0.01] → *fixed* |
-| total cost, every call | **$0.090**, 758 calls, 236 s |
+| cost and behaviour (billed, GLM via open-inference) | + AdaMAST | + GLITCHMAP |
+|---|---|---|
+| total for the three optimizations + DEV | $8.45 | $7.28 |
+| of which the failure judge | $0.22 | **$0.03** (7× less) |
+| one-time taxonomy (3 benchmarks) | $0.38 | $0.62 |
+| reflective mutations that received diagnosis | HotpotQA 26, IFBench 21, HoVer 134 examples | 5 / 47, 2 / 35, 0 / 47 (HoVer: nothing certified) |
+| taxonomy as accepted | 24 / 30 / 24 codes, "accepted", macro κ 1.00 / 0.91 / 0.89 on 15–22 errors | certified: 2 of 9 / 1 of 6 (+ the refusal signal) / 0 of 5 induced modes (per-mode κ and lift lower bounds) |
 
-Read it as: the pipeline works and is cheap. The targeted child beat its parent with a CI above zero, and the causal
-check attributes the gain to the targeted items; against plain reflection the difference is +3.3 pp with a CI that
-includes zero, so there is no claim yet. Evidence: [`results/smoke-20261129/`](results/smoke-20261129/)
-(`summary.json`, `taxonomy.json`, all traces, the run log). Script: `experiments/smoke_constraints.py`.
+**Read it as: no measurable effect, either way.** At this budget on GLM, neither the GEPA team's AdaMAST enricher nor
+GLITCHMAP moves GEPA's DEV accuracy beyond what one seed can resolve: every interval contains zero, the pooled
+intervals are about ±2 pp wide. The HoVer GLITCHMAP arm is, by construction, plain GEPA re-run on another
+provider (nothing passed certification, so nothing was injected) and lands +0.7 pp from the anchor — that is the noise
+level of a single run. What GLITCHMAP does measurably: it declines to act when its modes are not reliable
+(AdaMAST accepted every taxonomy with κ ≥ 0.89 on ≤ 22 errors; GLITCHMAP certified 3 of its 20 induced modes, plus one deterministic signal, on 120 held-out runs per benchmark), and
+its judge costs 7× less because it only reads failures and only when something certified can fire.
+
+Conditions, kept identical to RIDER-4D's official GEPA anchors (R162 HotpotQA, R168 HoVer, R166 IFBench): train = FIT,
+GEPA valset = PARETO (300), budgets 6871 / 7051 / 3593 metric calls, reflection minibatch 3, Pareto selection, no
+merge, seed 0. Caveats:
+
+- **GEPA is not re-optimized.** Its column is the anchors' saved best programs, re-evaluated on the same DEV300
+  through open-inference ($0.52). The anchors were optimized on GMICloud; re-evaluation moved them by −1.0, +0.3,
+  −0.6 pp (HotpotQA, HoVer, IFBench), so provider drift is within the noise, but the two new arms were optimized on
+  open-inference and the anchors were not.
+- **One seed**, by decision; the GEPA team's post used three. Differences under ~3 pp per benchmark cannot be resolved.
+- **The AdaMAST arm is the official pieces with minimal glue**: gepa main's `reflective_dataset_enricher` hook
+  (commit 3d081d54, not in a gepa release), the GEPA team's judge and enricher (`failure_taxonomy`, companion repo
+  @cece368), stock `adamast` 0.2.2.2 taxonomies. Ours: turning DSPy trajectories into per-component calls (the same
+  for both arms), and handing their judge the reply text (dspy returns `{text, reasoning}` for reasoning models; the
+  first attempt passed the dict and was restarted). Every role, including AdaMAST's internal calls, ran on GLM 5.3
+  Flash: every client was configured with it explicitly, and all 172 k calls went through a budget proxy that pinned
+  the provider (open-inference) and, from the start of the two compared arms, also forced the model (0 other-model
+  requests logged). The post's
+  gains (+2.3 / +8.6 / +9.7 pp) were with Claude Haiku 4.5 as task model and Sonnet 4.6 as reflection and judge.
+- Both taxonomies were built from the same 200 base-program traces (PARETO[100:300], inside the valset, as in the
+  post). TEST was never opened.
+
+Evidence: [`results/xm-20261130/`](results/xm-20261130/) (`report.json`, every run's per-item DEV results,
+instructions and code version, both arms' taxonomies, the traces they were built from, per-tag cost summary).
+Stand: [`experiments/xm/`](experiments/xm/); each arm ran from its own branch (`exp/gepa-reeval`,
+`exp/gepa-adamast`, `exp/gepa-glitchmap`; the branch heads are the commits recorded in each result, whose `dirty`
+flag only reflects the untracked dependency overlay built next to the checkout). Total spend including pilots and the restarted arm: $19.24.
+
+<details>
+<summary><b>Earlier: smoke test on a constrained-writing task</b></summary>
+
+90 items (induce / certify / DEV), one targeted mutation, GLM 5.3 Flash, $0.09 in total. The targeted child beat its
+parent (+21.7 pp [+6.7, +38.3] pass rate) and the causal check attributed the gain to the targeted items, but against
+plain reflection the difference was +3.3 pp [−6.7, +13.3]: no claim. Details and evidence:
+[`results/smoke-20261129/`](results/smoke-20261129/), chart `assets/chart-smoke-*.png`.
+
+</details>
 
 ## What is GLITCHMAP?
 
 A prompt optimizer (GEPA, MIPROv2, RIDER-4D) learns from *what went wrong* in its program's runs. AdaMAST showed
-that naming recurring failures — a learned failure taxonomy — makes that signal better than raw scores or
-free-text critiques. GLITCHMAP is a re-design of that idea for optimizer loops, built around five rules:
+that naming recurring failures — a learned failure taxonomy — can make that signal better than raw scores or
+free-text critiques. GLITCHMAP re-designs the idea for optimizer loops and for live agents, around five rules:
 
 1. **Learn from contrast.** A failure is localized by the nearest correct output on the same input (another
-   candidate, another program form, or the gold answer) and the first step where the two runs diverge.
-2. **Certify each mode, out of sample.** A mode drives mutations only if independent annotators agree on it
-   (per-mode κ, lower CI bound) *and* it fires more on failed than on correct runs (lift, lower CI bound).
-3. **Keep learning.** Failures no mode covers become candidate modes; silent modes retire; every change is
-   versioned with a lineage.
-4. **Fix what pays.** One mode per mutation, chosen by expected gain (prevalence × score lost × learned fix
-   probability) — and plain reflection competes as an arm, so useless diagnosis switches itself off.
-5. **Check that the fix was a fix.** After each mutation, a difference-in-differences test compares the items
-   where the mode fired with the rest.
+   candidate, another program form, the gold answer, or the evaluator's feedback) and the first step where they diverge.
+2. **Certify each mode, out of sample.** A mode is used only if independent annotators agree on it (per-mode κ, lower
+   CI bound) *and* it fires more on failed than on correct runs (lift, lower CI bound) — deterministic signals too.
+3. **Keep learning.** Failures no mode covers become candidate modes; silent modes retire; every change is versioned.
+4. **Fix what pays, or stay out.** One mode per mutation, chosen by expected gain; it is injected only if its learned
+   fix probability beats plain reflection's, so diagnosis that does not help switches itself off.
+5. **Check that the fix was a fix.** A difference-in-differences test per mutation (items where the mode fired vs the
+   rest) feeds that fix probability.
 
-Plus: evidence quotes are verified against the run (hallucinated findings are dropped), deterministic signals
-(empty, truncated, error, refusal, loop) cost no model call, and passing runs are not judged (cheap mode).
+Evidence quotes are verified against the run, deterministic signals cost no model call, passing runs are not judged.
 
 ## Install
 
+Not on PyPI. From the repository:
+
 ```bash
-uv add glitchmap                  # local: uv pip install -e C:/projects/glitchmap
-uv add "glitchmap[dspy]"          # with the DSPy adapter
+uv pip install -e /path/to/glitchmap           # or: uv add --editable /path/to/glitchmap
+uv pip install -e "/path/to/glitchmap[dspy]"   # with the DSPy adapter
 ```
+
+## Models
+
+Every model call goes through one `LLM` protocol; the default is the configuration all experiments here used.
+
+```python
+from glitchmap import GLM_OPEN_INFERENCE, ModelConfig, default_llm
+
+llm = default_llm()                                     # GLM 5.3 Flash, OpenRouter, provider open-inference, effort low
+llm = ModelConfig(model="deepseek/deepseek-v4-flash", provider=None).make()
+```
+
+Environment: `OPENROUTER_API_KEY` (never logged), `GLITCHMAP_MODEL`, `GLITCHMAP_PROVIDER` (`""` = any),
+`GLITCHMAP_BASE_URL`, `GLITCHMAP_REASONING`. Any object with a `json(system, user, schema)` method works as an `LLM`.
+Errors: `ConfigError`, `LLMError`, `BudgetExceeded` (HTTP 402), `TaxonomyError`, all `GlitchmapError`.
 
 ## Quickstart
 
 ```python
-from glitchmap import Glitchmap, OpenRouterLLM, Trace, Step
+from glitchmap import Glitchmap, Trace, Step
 
-llm = OpenRouterLLM("z-ai/glm-5.3-flash", provider="open-inference")   # reads OPENROUTER_API_KEY
-gm = Glitchmap(llm, task="hotpotqa", task_description="multi-hop QA over Wikipedia")
+gm = Glitchmap(task="hotpotqa", task_description="multi-hop QA over Wikipedia")   # default_llm()
 
 gm.fit(seed_traces, cert_traces=heldout_traces)   # induce from contrast pairs, certify blind on held-out runs
 diags = gm.diagnose(batch)                        # triage + contrast-aware judge, verified evidence
@@ -106,24 +166,26 @@ gm.observe(batch, diags)                          # online taxonomy update
 gm.taxonomy.save("taxonomy.json")                 # versioned, with lineage and certification numbers
 ```
 
-A `Trace` is one run of one program form on one input: `inputs`, `output`, `score`, `gold`, and `steps`
+A `Trace` is one run of one program form on one input: `inputs`, `output`, `score`, `gold`, `meta`, and `steps`
 (`Step(component, inputs, output, error)`). Runs that share an `input_key` are contrasted.
 
 ### With GEPA / DSPy
 
 ```python
-from glitchmap.integrations.gepa import GlitchmapEnricher       # reflective_dataset_enricher protocol
-from glitchmap.integrations.dspy import DiagnosticFeedback, trace_from_dspy
+from glitchmap.integrations.gepa import GlitchmapEnricher, segment_dspy_batch
+from glitchmap.integrations.dspy import DiagnosticFeedback
 
-# patched gepa (hook from the GEPA team's companion repo):
-gepa.optimize(..., reflective_dataset_enricher=GlitchmapEnricher(gm))
+# gepa main (reflective_dataset_enricher hook, commit 3d081d54+), e.g. through dspy.GEPA(gepa_kwargs=...)
+enricher = GlitchmapEnricher(gm, preprocess=lambda b: segment_dspy_batch(b, names))
+dspy.GEPA(..., gepa_kwargs={"reflective_dataset_enricher": enricher, "callbacks": [enricher.callback()]})
 
-# stock dspy.GEPA: a feedback metric that carries the current plan
-fb = DiagnosticFeedback(metric, gm)
-dspy.GEPA(metric=fb, ...)
+# any gepa: a feedback metric that carries the current plan
+dspy.GEPA(metric=DiagnosticFeedback(metric, gm), ...)
 ```
 
-### Offline CLI (trace files, JSONL in the `Trace` format)
+Full template: [`examples/gepa_dspy.py`](examples/gepa_dspy.py).
+
+### Offline CLI
 
 ```bash
 glitchmap fit --traces seed.jsonl --cert heldout.jsonl --out taxonomy.json --task hotpotqa
@@ -131,35 +193,66 @@ glitchmap diagnose --taxonomy taxonomy.json --traces batch.jsonl --out diagnoses
 glitchmap show taxonomy.json      # modes, status, prevalence, lift and kappa with intervals
 ```
 
-A live plugin form for Claude Code / Codex (episodes from the agent's own session, certified the same way, with
-randomized reminders for a causal check) is designed but not built: [docs/PLUGIN-DESIGN.md](docs/PLUGIN-DESIGN.md).
+Trace format and a walk-through: [`examples/offline_cli.md`](examples/offline_cli.md).
+
+## Claude Code plugin
+
+`plugins/glitchmap` learns this project's recurring agent failure modes from its own Claude Code sessions.
+
+```text
+/plugin marketplace add daglar-dragomirov/glitchmap
+/plugin install glitchmap@glitchmap
+```
+
+The hooks call a locally installed `glitchmap` (`uv tool install /path/to/glitchmap`, or set `GLITCHMAP_PYTHON`);
+without it they do nothing. The plugin never installs anything or touches the network.
+
+| | |
+|---|---|
+| Episodes | one per user turn: prompt, tool calls, final message; secrets redacted; stored in `.glitchmap/` (git-ignored) |
+| Outcome labels | tests/builds/linters failing → passing; the user correcting or acknowledging the result; otherwise unlabeled |
+| Who diagnoses | never the agent that failed: a background `glitchmap-diagnoser` subagent answers frozen job files — no API key, the session's own model — or an OpenRouter model (`backend: "provider"`) |
+| Trust | every receipt validated against its schema, every quote checked against the episode |
+| Certification | the offline test: two blind reading styles, per-mode κ and lift lower bounds |
+| Reminders | at most one per turn, certified modes only; 20 % of sessions are a randomized holdout; `glitchmap live report` compares failure rates and switches off reminders that do not help |
+| Blocking | none by default; `gate: "strict"` blocks a Stop once when the turn's last test run failed |
+
+`glitchmap live status`, `glitchmap live report`, `.glitchmap/config.json` (`backend`, `reminders`, `holdout`, `gate`).
+Design and rationale: [docs/PLUGIN-DESIGN.md](docs/PLUGIN-DESIGN.md). Status: unit-tested and tested through its own
+shell launcher; under Claude Code in an isolated config directory the plugin loads and its hooks record episodes. A
+Codex variant is not built.
 
 ## How it works
 
 | Stage | What | Module |
 |---|---|---|
-| Contrast | pair each failed run with a correct output on the same input; word-level diff; first divergent step aligned by canonical role | `contrast.py`, `roles.py` |
+| Contrast | pair each failed run with a correct output on the same input (or gold, or the evaluator's feedback); word-level diff; first divergent step aligned by canonical role | `contrast.py`, `roles.py` |
 | Induce | several independent proposers on stratified subsets of contrast pairs → one consolidation | `induce.py` |
-| Certify | ≥ 2 annotators (models and/or reading styles), blind; per-mode κ + bootstrap CI, lift + Newcombe CI, prevalence + Wilson CI; refine the modes annotators split on; repeat | `certify.py`, `stats.py` |
-| Diagnose | signals in code; triage (`failures`, `all`, label-free `disagreement`); judge with optional contrast; quotes verified | `signals.py`, `judge.py` |
-| Plan | Thompson sampling over expected gain, plain-reflection arm included | `planner.py`, `feedback.py` |
+| Certify | ≥ 2 annotators (models and/or reading styles), blind; per-mode κ + bootstrap CI, lift + Newcombe CI, prevalence + Wilson CI; signals by lift; refine the modes annotators split on | `certify.py`, `stats.py` |
+| Diagnose | certified signals in code; triage (`failures`, `all`, label-free `disagreement`); judge with optional contrast; quotes verified | `signals.py`, `judge.py` |
+| Plan | target by expected gain; inject only if its fix posterior beats plain reflection (Thompson sampling) | `planner.py`, `feedback.py` |
 | Verify | paired difference in differences, bootstrap CI, verdict fixed / harm / no effect / inconclusive | `causal.py` |
 | Evolve | uncovered → candidate modes; silent → retired; `transfer(task)` carries role and system modes as provisional | `engine.py`, `taxonomy.py` |
+| Live | episodes, labels, jobs, live certification, reminders with holdout | `live/`, `hosts/claude_code.py` |
 
-The point-by-point comparison with AdaMAST, the weak spots it addresses and how each change is to be measured:
-[docs/ANALYSIS.md](docs/ANALYSIS.md).
+The point-by-point comparison with AdaMAST (both its pip and plugin forms): [docs/ANALYSIS.md](docs/ANALYSIS.md).
 
-## Status
+## Development
 
-Research code. The smoke test shows the machinery works end to end on an open model within cents; it is **not**
-evidence that GLITCHMAP improves an optimizer. The experiments that would are planned in
-[docs/RIDER-INTEGRATION.md](docs/RIDER-INTEGRATION.md) (DEV split only; TEST once, at the end).
+```bash
+uv sync --extra dspy
+uv run ruff check src tests && uv run ruff format --check src tests
+uv run pyright
+uv run pytest --cov            # 43 tests, 91 % line coverage
+```
+
+CI runs the same on Linux and Windows (`.github/workflows/ci.yml`).
 
 ## Credits
 
 GLITCHMAP re-designs ideas from AdaMAST (Cemri, Cojocaru et al., 2026, <https://www.alphaxiv.org/abs/2607.16387>)
 and MAST (Cemri et al., 2025, <https://www.alphaxiv.org/abs/2503.13657>), and plugs into GEPA (Agrawal et al., 2025,
 <https://www.alphaxiv.org/abs/2507.19457>) and [DSPy](https://github.com/stanfordnlp/dspy). No code from these
-projects is included.
+projects is included; the comparison stand installs AdaMAST, gepa and the GEPA team's `failure_taxonomy` separately.
 
-License: MIT (to be confirmed by the author).
+License: MIT.

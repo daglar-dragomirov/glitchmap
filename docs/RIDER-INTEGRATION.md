@@ -64,6 +64,15 @@ and `gm.cost()` into `summary.json`, so the RIDER result block can print GLITCHM
 Models: GLM 5.3 Flash on open-inference for every GLITCHMAP role (rule of 2026-10-29). Annotator diversity is by
 reading style; a second model for annotators only with the user's explicit OK.
 
+## 2a. What the GEPA-level comparison already says (2026-11-30)
+
+Run on RIDER's anchor conditions (README, `results/xm-20261130/`): on GLM 5.3 Flash, neither GEPA + AdaMAST nor
+GEPA + GLITCHMAP differs measurably from GEPA (pooled over 900 DEV items: −0.1 [−2.1, +1.9] and +0.6 [−1.5, +2.8] pp).
+For row 3 of the RIDER design this means: diagnostic mutations are not a source of gain by themselves on GLM; their
+value in RIDER would have to come from the multi-form setting (contrast across forms, form-specific modes feeding the
+form bandit), which this comparison did not exercise. E1 below is therefore the deciding experiment; if it is null,
+row 3 stays an analysis tool (cheap: it abstains when nothing certifies) and is not claimed as a gain.
+
 ## 3. Experiments (DEV only; TEST opened once for the finished method)
 
 Splits follow RIDER's protocol: induction on FIT, certification on a held-out part of FIT, search on FIT/PARETO as
