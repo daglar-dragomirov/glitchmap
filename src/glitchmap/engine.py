@@ -36,6 +36,7 @@ class Config:
     online_min_uncovered: int = 5  # uncovered findings needed before proposing new modes
     online_window: int = 60  # a mode silent on this many consecutive failed runs is retired
     triage: str = "failures"
+    judge_only_certified: bool = False  # in an optimizer loop: no judge calls when no judged mode is certified
     contrast: bool = True
     max_workers: int = 8
     role_overrides: dict[str, str] = field(default_factory=dict)
@@ -123,6 +124,9 @@ class Glitchmap:
         tri = triage or Triage(policy=self.cfg.triage, pass_threshold=self.cfg.pass_threshold)
         if tri.signal_ids is None:
             tri.signal_ids = {m.id for m in self.taxonomy.active() if m.origin == "signal" and m.status == "certified"}
+        if self.cfg.judge_only_certified and not any(m.status == "certified" for m in self.taxonomy.judged()):
+            tri.policy, tri.audit_passed = "failures", 0.0
+            tri.max_judged = 0  # nothing certified to look for: signals only, no judge calls
         judge = Judge(self.llm, self.taxonomy, max_workers=self.cfg.max_workers)
         return judge.judge_many(traces, pairs, tri)
 

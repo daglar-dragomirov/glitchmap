@@ -272,7 +272,7 @@ def cmd_run(a):
         llm = OpenRouterLLM(MODEL, provider=None, base_url=f"{PROXY}/t/{tag}-judge/v1", temperature=0.0,
                             max_tokens=16384)
         gm = Glitchmap(llm, task=a.ds, taxonomy=Taxonomy.load(XM / "tax" / a.ds / "glitchmap-taxonomy.json"),
-                       config=Config(max_workers=3))
+                       config=Config(max_workers=3, judge_only_certified=True))
         enr = GlitchmapEnricher(gm, observe=False, log=lambda m: log(m),
                                 preprocess=lambda b: segment_dspy_batch(b, names, feedback=fb))
         gepa_kwargs["reflective_dataset_enricher"] = enr
