@@ -51,7 +51,8 @@ N_VAL, N_TAX = 100, 200
 ANCHORS = {  # RIDER-4D official dspy.GEPA runs (GMICloud fp8), seed 0, DEV300
     "hotpot": "c7c453ef-976b-49e0-bfd1-4c8d351a613f/repo/runs/fieldsuite-glm-hotpotqa-gepa-s0-r162",
     "hover": "f88c5ec1-3156-43c1-9ea8-ff218dacacda/repo/runs/fieldsuite-glm-hover-gepa-s0-r168",
-    "ifbench": "76eff36b-98ea-472f-b5fd-32c425cffc15/repo/runs/fieldsuite-glm-ifbench-gepa-s0-r166",
+    # R166's program (best_idx 6); its DEV evaluation lives in the repair run, which re-read the same program
+    "ifbench": "5f61030c-6e29-4550-b76d-86c236ec4da5/repo/runs/fieldsuite-glm-ifbench-gepa-s0-r166-repair",
 }
 LOCAL_RUNS = Path("/root/.local/share/openresearch/local-runs")
 
@@ -265,7 +266,7 @@ def cmd_reeval(a):
     out = XM / "runs" / a.ds / "gepa-s0"
     out.mkdir(parents=True, exist_ok=False)
     matched = [k for k in dev if k in orig]
-    res = {"ds": a.ds, "arm": "gepa", "seed": 0, "source": str(anchor), "metric_calls": best.get("total_metric_calls"),
+    res = {"ds": a.ds, "arm": "gepa", "seed": 0, "source": str(anchor), "metric_calls": best.get("total_metric_calls") or best.get("total_num_evals"),
            "candidates": best.get("num_candidates"), "instructions": best["instructions"], "dev": dev,
            "dev_mean": sum(dev.values()) / len(dev),
            "dev_original_gmicloud": {k: orig[k] for k in matched},
