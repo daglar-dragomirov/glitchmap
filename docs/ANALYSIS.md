@@ -1,0 +1,119 @@
+# AdaMAST vs GLITCHMAP — analysis
+
+Sources read for this document (2026-11-29):
+
+- **AdaMAST paper** — M. Cemri, A. Cojocaru, M. Pan, S. Liu, S. Agarwal, A. Krentsel, J. Tang, K. Ramchandran,
+  J. E. Gonzalez, M. Zaharia, A. Dimakis, I. Stoica. *Fantastic Adaptive Taxonomies and How to Use Them.*
+  arXiv preprint, 2026. <https://www.alphaxiv.org/abs/2607.16387> (v2; no venue stated).
+- **MAST** — M. Cemri, M. Z. Pan, S. Yang, L. A. Agrawal, B. Chopra, R. Tiwari, K. Keutzer, A. Parameswaran,
+  D. Klein, K. Ramchandran, M. Zaharia, J. E. Gonzalez, I. Stoica. *Why Do Multi-Agent LLM Systems Fail?*
+  arXiv preprint, 2025 (v3). <https://www.alphaxiv.org/abs/2503.13657>
+- **GEPA** — L. A. Agrawal et al. *GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning.*
+  arXiv preprint, 2025. <https://www.alphaxiv.org/abs/2507.19457>
+- **GEPA blog post** "Learned Error Diagnosis Improves GEPA's Reflection" (A. Cojocaru, L. A. Agrawal, M. Cemri,
+  J. E. Gonzalez, A. G. Dimakis, I. Stoica, M. Zaharia), gepa.dev, dated **2026-10-06**
+  (<http://gepa.dev/blog/2026/10/06/named-failure-modes/>). The brief said 2026-08-18; the blog index has no
+  August post, the numbers (+2.3 / +8.6 / +9.7 pp) match this one.
+- **AdaMAST code** — github.com/multi-agent-systems-failure-taxonomy/AdaMAST (cloned read-only, ~42k lines).
+- **Companion code of the blog** — github.com/AndreiBerkeley/gepa-named-failure-modes (cloned read-only; a patch to
+  gepa adding a `reflective_dataset_enricher` hook, not in released gepa 0.1.4).
+- **RIDER-4D's own evidence** — `PROGRESS.md` on the server, 2026-10-23..30 (S5/S5b, S8).
+
+Citations were opened with `orx paper` (AdaMAST, MAST, GEPA) before entering this list.
+
+## 1. How AdaMAST works
+
+### 1.1 Building the taxonomy (`adamast generate`)
+
+| Stage | What happens | Where in the code |
+|---|---|---|
+| Normalize | 7 trace formats → canonical JSONL | `core/trace_formats.py` |
+| Signals | regex detectors (truncation, errors, refusal, repetition, abrupt end), no LLM | `learning/pipeline/draft.py: TraceSignalExtractor` |
+| Domain analysis | LLM describes domain, roles, topology | `SystemDomainAnalyzer`, `TraceStructureExtractor` |
+| Draft | three axes: **A** system, **B** role (only when roles differ), **C** domain; two passes per axis; ~17 LLM calls | `CategoryGenerator` |
+| Consolidate | cross-axis dedup, structural validation, coverage/overlap fixes | `CrossCategoryDeduplicator`, `TaxonomyChecker` |
+| Agreement gate | 4 annotators (Alpha..Delta, **same model**, separate memories), 5 phases per trace: discover errors → reconcile (vote, quorum 2 of 4, ≤ 2 deliberation rounds) → type → assign codes → deliberate | `learning/pipeline/agreement.py` |
+| Measure | macro Fleiss κ **over codes that were used**, coverage = share of reconciled errors with any code; bootstrap CI on κ (200 resamples) | `MetricsCalculator`, `CoverageTracker` |
+| Refine | low-κ codes get a rewritten definition; learned rules appended to `when_to_use` | `TaxonomyRefiner` |
+| Stop | ≤ 5 rounds × 5 stratified traces; accept iff κ ≥ 0.75 and coverage ≥ 0.70, else `review_required` | `EarlyStoppingController` |
+
+In the paper, this gate is the main "certification". In the blog post the taxonomy is **built once and frozen**
+(22–28 modes; one-time cost $4–6 per benchmark).
+
+### 1.2 Judging a run
+
+Default "selection" judge: one call per trace, score-blind, every supported code with a quote; trace capped at
+6000 chars (head + tail). A "reflection" judge first finds failure points and a causal graph without the
+taxonomy, then maps them. Unknown codes are dropped. **Quotes are not verified against the trace.**
+
+### 1.3 Into optimization
+
+- Paper: AdaEvolve architecture search guided by code counts (5–7 codes in feedback); runtime checkpoints in Claude
+  Code / SWE-agent; best-of-5 trajectory selection on Terminal-Bench 2.0.
+- GEPA blog: the judge (same model as reflection, Sonnet 4.6) judges every rollout of the minibatch; occurrences
+  for the component under revision are appended to its reflective examples. Candidate selection unchanged.
+  Results on held-out test, 3 seeds, $60/seed: HotpotQA 0.656 → 0.679 (+2.3 pp), IFBench 0.462 → 0.548 (+8.6),
+  HoVer 0.559 → 0.657 (+9.7); seed ranges do not overlap.
+
+### 1.4 Cost
+
+Blog: trace collection $1.1–1.9 + taxonomy $3–4 per benchmark (≈3 % of the $180 three-seed budget); the judge is
+paid inside the $60 budget, so AdaMAST runs propose fewer candidates (e.g. HoVer 41 vs 65). Paper: 150 judge calls
+under $5; generation token cost not reported. On RIDER-4D with GLM 5.3 Flash the official gate took **~1.5 h per
+agreement round** with 40 traces and ended `review_required` (κ = 0.456, coverage 0.765; PROGRESS 2026-10-24).
+
+## 2. Weak spots and what was never tested
+
+| # | Weak spot | Evidence |
+|---|---|---|
+| W1 | **Agreement ≠ validity.** All 4 annotators are one model; κ certifies self-consistency (the manifest says so: `annotator_model_diversity: "single-model"`). | AGREEMENT_GATE.md; paper |
+| W2 | **κ is inflated by construction**: macro over *used* codes only; codes nobody used never lower it; codes rarely used get unstable κ. | `MetricsCalculator.compute_fleiss_kappa` |
+| W3 | **Tiny certification sample**: 5 traces per round; the blog itself says κ = 1.0 on 5 traces "does not establish the judge's reliability on held-out data". | blog caveats |
+| W4 | **No discriminative check.** A code is never tested for firing more on failed than on correct runs; the judge sees only failed traces during the gate. | agreement pipeline |
+| W5 | **Coverage counts any code** for a reconciled error, including a weak catch-all. | `CoverageTracker.record` |
+| W6 | **Frozen** in the optimization setting; online refinement exists only in the IDE runtime and is not ablated. | blog; paper §4 |
+| W7 | **Score-blind, contrast-free judge**: it never sees what a correct run did on the same input, although the optimizer has it. | judge prompts |
+| W8 | **Everything goes to reflection**: all occurrences, no choice of which failure to fix, no memory of which feedback helped. | companion `enricher.py` |
+| W9 | **Correlation, not causation**: codes disappear as scores rise (§5.3, "not a causal ablation"). | paper |
+| W10 | **Unverified evidence quotes** (hallucinated evidence passes). | judge code |
+| W11 | **Cost**: judge every rollout; gate is slow (RIDER: 1.5 h/round on GLM). | blog, PROGRESS |
+| W12 | **Domain-bound prompts**: the agreement prompts hard-code solver/checker/refiner/arbiter roles and math-style failure types. | `ErrorDiscovery._annotator_discover` |
+| W13 | **Not tested**: transfer of a taxonomy across tasks; across program forms; with a weak open model (all results are GPT-5 / Claude); against "frequency vs value" targeting. | paper, blog |
+
+**RIDER-4D's own negative prior.** A simplified re-implementation (one-pass taxonomy from 30 FIT trajectories,
+score-blind judge, findings appended to GEPA feedback; GLM 5.3 Flash) *lost* to plain GEPA on HotpotQA:
+S5 −0.030, S5b −0.063 on DEV (PROGRESS 2026-10-23). Whatever the cause (a weak judge model, unverified modes, noise in
+the reflection prompt), it shows that diagnostic feedback can hurt, and that a method must be able to **switch
+itself off**. That is a design requirement here, not an afterthought.
+
+## 3. GLITCHMAP: what is different, point by point
+
+Each change is a hypothesis with its own measurement; none is assumed to help.
+
+| # | AdaMAST | GLITCHMAP | Hypothesis | How it is measured |
+|---|---|---|---|---|
+| G1 | Draft from traces of failed runs | **Induction from contrast pairs**: each failed run next to a correct output on the same input (another candidate / form / sample, else gold) plus the deterministic diff and the first divergent step (`contrast.py`) | Modes become more specific and more often actionable | Share of modes certified; κ; fix rate (G6) vs induction from failed runs only (ablation flag `contrast=False`) |
+| G2 | Macro κ over used codes, 5 traces/round, one gate | **Per-mode certification** on a held-out set: Fleiss κ with bootstrap CI (decision on the lower bound), **lift** P(fire\|fail) − P(fire\|pass) with Newcombe CI, prevalence with Wilson CI, coverage with Wilson CI (`certify.py`) | Fewer spurious modes; certified modes predict failure on new data | Out-of-sample lift of certified vs non-certified modes; AdaMAST's macro κ reported side by side (`macro_kappa_used`) |
+| G3 | Single model, 4 identical annotators | Annotators differ by **reading style** (same model, as the RIDER model rule requires) and by **model** when allowed | Lower self-consistency bias | κ across models vs within model, on the same traces (needs the user's OK for a second model) |
+| G4 | Coverage = any code | Coverage counts only **certified** modes + deterministic signals | Coverage stops rewarding catch-alls | Reported both ways |
+| G5 | Frozen | **Online**: uncovered findings accumulate and become *candidate* modes; silent modes retire after a window; every change is a lineage event with a version; candidates must pass certification before they drive mutations (`engine.observe`) | Taxonomy keeps up as the program changes (failures shift after each mutation) | Uncovered rate over iterations, frozen vs online |
+| G6 | Every finding into reflection | **Targeted plan**: one mode per mutation, chosen by expected gain = fail rate × prevalence × loss × θ, θ ~ Beta posterior of "a mutation aimed at this mode fixed it"; a **plain-reflection arm** competes on the same footing (`planner.py`) | Fewer, better-aimed mutations; harmful feedback is abandoned automatically | Accepted-candidate rate, DEV score at equal budget; arm usage over time |
+| G7 | Correlational | **Causal check** per mutation: difference in differences of paired per-item score changes, items where the mode fired vs the rest, bootstrap CI; verdict fixed / harm / no effect / inconclusive; feeds θ (`causal.py`) | Separates real fixes from general drift | Share of "fixed" verdicts; agreement of verdicts with later validation |
+| G8 | Quotes trusted | **Evidence verified** by normalized string match against the run; unverifiable findings dropped (`judge.verify_evidence`) | Cuts hallucinated findings, especially with a small judge model | Count of rejected findings; κ with vs without verification |
+| G9 | Judge every rollout | **Triage**: deterministic signals first; passing runs skipped (except an audit sample for lift); a label-free *disagreement* policy for inference time; optional budget cap (`judge.Triage`) | Same feedback quality for a fraction of judge calls | Judge calls and $ per mutation vs "all" |
+| G10 | Roles discovered per system | **Canonical roles** (retrieve, plan, draft, check, repair, tool, answer) so one taxonomy spans pipeline / agent / assembled forms; per-form prevalence; `transfer(task)` carries role and system modes to a new task as *provisional* | One taxonomy serves RIDER's multi-form search; cheaper start on a new task | Re-certification pass rate of transferred modes; per-form prevalence |
+| G11 | General-purpose CLI, IDE hooks | Small library (~2k lines): plain data model, injectable LLM, GEPA enricher (same protocol as the companion patch), DSPy feedback metric for stock `dspy.GEPA`, cost meter on every call | Easy to put inside RIDER's own loop | — |
+
+What GLITCHMAP does **not** claim yet: that any of G1–G10 improves an optimizer. The smoke test only shows the
+machinery runs end to end on GLM within budget. The experiments that would support a claim are in
+`docs/RIDER-INTEGRATION.md`.
+
+## 4. Known limitations of GLITCHMAP
+
+- Certification needs passing *and* failing runs; on tasks where nearly everything fails, lift is undefined and
+  modes stay provisional.
+- With one model, reading-style diversity is weaker than model diversity; κ is still a self-consistency measure.
+- The causal check is per mutation and small-n; θ is updated from point estimates (documented in `causal.success`).
+- Contrast needs either gold labels or a correct run on the same input; label-free use falls back to the
+  disagreement triage without contrast.
+- `rho` (how much plain reflection is worth relative to a targeted fix) is a prior knob; θ_none is learned, rho is not.

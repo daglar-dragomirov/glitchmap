@@ -1,0 +1,327 @@
+{
+  "n_items": {
+    "induce": 30,
+    "cert": 30,
+    "dev": 30
+  },
+  "samples": 2,
+  "form_pass_rate_cert": {
+    "pipeline": 0.7,
+    "assembled": 0.9
+  },
+  "taxonomy_version": 2,
+  "certification": {
+    "version": 2,
+    "n_failed": 12,
+    "n_passed": 48,
+    "coverage": 0.75,
+    "coverage_ci": [
+      0.46769466506643426,
+      0.9110583316059453
+    ],
+    "certified": [
+      "M.1"
+    ],
+    "provisional": [
+      "M.2",
+      "M.3",
+      "M.4",
+      "M.5",
+      "M.6",
+      "M.7",
+      "M.8"
+    ],
+    "retired": [],
+    "macro_kappa_used": 0.5676063014836995
+  },
+  "per_mode": {
+    "M.1": {
+      "name": "word count does not match required exact count",
+      "status": "certified",
+      "kappa": 0.9128540305010893,
+      "kappa_ci": [
+        0.7512666973744826,
+        1.0
+      ],
+      "prevalence": 0.75,
+      "prevalence_ci": [
+        0.46769466506643426,
+        0.9110583316059453
+      ],
+      "lift": 0.75,
+      "lift_ci": [
+        0.4581316540827215,
+        0.9110583316059453
+      ],
+      "fired_failed": 9,
+      "fired_passed": 0,
+      "by_form": {
+        "assembled": 0.6666666666666666,
+        "pipeline": 0.7777777777777778
+      }
+    },
+    "M.2": {
+      "name": "repair makes cosmetic edits instead of fixing constraints",
+      "status": "provisional",
+      "kappa": null,
+      "kappa_ci": null,
+      "prevalence": 0.0,
+      "prevalence_ci": [
+        2.7755575615628914e-17,
+        0.24249400665524085
+      ],
+      "lift": 0.0,
+      "lift_ci": [
+        -0.07410012966611748,
+        0.24249400665524085
+      ],
+      "fired_failed": 0,
+      "fired_passed": 0,
+      "by_form": {
+        "assembled": 0.0,
+        "pipeline": 0.0
+      }
+    },
+    "M.3": {
+      "name": "long-word constraint ignored",
+      "status": "provisional",
+      "kappa": 0.38285714285714445,
+      "kappa_ci": [
+        -0.011235955056187779,
+        1.0
+      ],
+      "prevalence": 0.16666666666666666,
+      "prevalence_ci": [
+        0.04696514218385378,
+        0.4480308622529734
+      ],
+      "lift": 0.16666666666666666,
+      "lift_ci": [
+        0.025885687198398732,
+        0.4480308622529734
+      ],
+      "fired_failed": 2,
+      "fired_passed": 0,
+      "by_form": {
+        "assembled": 0.3333333333333333,
+        "pipeline": 0.1111111111111111
+      }
+    },
+    "M.4": {
+      "name": "capital letter used despite lowercase-only constraint",
+      "status": "provisional",
+      "kappa": null,
+      "kappa_ci": null,
+      "prevalence": 0.0,
+      "prevalence_ci": [
+        2.7755575615628914e-17,
+        0.24249400665524085
+      ],
+      "lift": 0.0,
+      "lift_ci": [
+        -0.07410012966611748,
+        0.24249400665524085
+      ],
+      "fired_failed": 0,
+      "fired_passed": 0,
+      "by_form": {
+        "assembled": 0.0,
+        "pipeline": 0.0
+      }
+    },
+    "M.5": {
+      "name": "repair adjusts word count in wrong direction or insufficiently",
+      "status": "provisional",
+      "kappa": 0.49438202247190866,
+      "kappa_ci": [
+        0.48275862068965597,
+        1.0
+      ],
+      "prevalence": 0.0,
+      "prevalence_ci": [
+        2.7755575615628914e-17,
+        0.24249400665524085
+      ],
+      "lift": -0.020833333333333332,
+      "lift_ci": [
+        -0.10899217995251861,
+        0.22226610353312118
+      ],
+      "fired_failed": 0,
+      "fired_passed": 1,
+      "by_form": {
+        "assembled": 0.0,
+        "pipeline": 0.0
+      }
+    },
+    "M.6": {
+      "name": "forbidden word 'the' used",
+      "status": "provisional",
+      "kappa": null,
+      "kappa_ci": null,
+      "prevalence": 0.0,
+      "prevalence_ci": [
+        2.7755575615628914e-17,
+        0.24249400665524085
+      ],
+      "lift": 0.0,
+      "lift_ci": [
+        -0.07410012966611748,
+        0.24249400665524085
+      ],
+      "fired_failed": 0,
+      "fired_passed": 0,
+      "by_form": {
+        "assembled": 0.0,
+        "pipeline": 0.0
+      }
+    },
+    "M.7": {
+      "name": "commas used despite no-comma constraint",
+      "status": "provisional",
+      "kappa": null,
+      "kappa_ci": null,
+      "prevalence": 0.0,
+      "prevalence_ci": [
+        2.7755575615628914e-17,
+        0.24249400665524085
+      ],
+      "lift": 0.0,
+      "lift_ci": [
+        -0.07410012966611748,
+        0.24249400665524085
+      ],
+      "fired_failed": 0,
+      "fired_passed": 0,
+      "by_form": {
+        "assembled": 0.0,
+        "pipeline": 0.0
+      }
+    },
+    "M.8": {
+      "name": "no verification step in pipeline",
+      "status": "provisional",
+      "kappa": 0.48033201010465565,
+      "kappa_ci": [
+        0.25882352941176645,
+        0.6913580246913578
+      ],
+      "prevalence": 0.5,
+      "prevalence_ci": [
+        0.2537815976337061,
+        0.7462184023662939
+      ],
+      "lift": 0.4791666666666667,
+      "lift_ci": [
+        0.21764136406472867,
+        0.7259813635647354
+      ],
+      "fired_failed": 6,
+      "fired_passed": 1,
+      "by_form": {
+        "assembled": 0.0,
+        "pipeline": 0.6666666666666666
+      }
+    }
+  },
+  "diagnose_cert": {
+    "runs": 60,
+    "skipped_by_triage": 48,
+    "judged": 12
+  },
+  "plan": {
+    "mode_id": "M.1",
+    "component": "write",
+    "expected_gain": 0.018750000000000003,
+    "rationale": "word count does not match required exact count: fired in 9/12 failed runs; fix posterior 0 fixed / 0 not",
+    "feedback": "PRIORITY FAILURE MODE M.1: word count does not match required exact count (certified, kappa=0.91; seen in 9 of 12 failed runs in this batch).\nDefinition: The final output's word count differs from the exact word count stated in the constraints (typically off by 1-3 words), and no step counts or corrects the total.\nHow to recognise it: Does the final output's word count differ from the exact word count required by the constraints?\nSuggested direction: After drafting, explicitly count the words and insert or delete words until the count exactly matches the target.\n- input i032: the run said \"under the vast desert sky countless stars shimmer brightly above silent dunes on calm nights!\"; a correct output has \"the silent rolling dunes at night!\"\n- input i034: the run said \"Rain fell over city streets tonight as neon lights shimmered on wet pavement while umbrellas bobbed past hurried crowds seeking shelter from cold silver downpours!\"; a correct output has \"hurried home beneath umbrellas through cold evening air!\"\n- input i035: the run said \"waves crash against rocky shores while distant thunder rolls across dark water, and thunder echoes again as salty wind whispers secrets over endless blue depths below soft pale morning skies\"; a correct output has \"silently above deep blue water stretching endlessly toward far, misty horizons\"\nChange the instruction so this mode stops occurring, without breaking the runs that already pass.",
+    "target_items": [
+      "i032",
+      "i034",
+      "i035",
+      "i039",
+      "i041",
+      "i046",
+      "i047",
+      "i050",
+      "i053"
+    ]
+  },
+  "children": {
+    "plain": "Write one sentence about the topic that satisfies every constraint exactly. Before writing, list each constraint and plan how to meet it. Count words carefully to hit the exact required word count (count every word, including small ones like 'a' and 'the'). If a word must appear an exact number of times, count its occurrences. If the sentence must start or end with a specific word or punctuation, place it precisely. If only lowercase letters are allowed, use no capital letters anywhere, including the first word. If commas are forbidden, use none. After drafting, verify every constraint one by one and fix any violations before finalizing.",
+    "glitchmap": "Write one sentence about the topic that satisfies every constraint. First, list every constraint from the task (exact word count, required words, forbidden words, capitalization, punctuation, start/end words). Draft a sentence meeting the content constraints. Then count the words one by one, marking each word as you count. If the count does not exactly match the required number, add or remove filler words (adjectives, adverbs, short phrases) and recount until the count is exact. Finally, verify each remaining constraint (no commas, no forbidden words, correct capitalization, correct start/end word, required word frequencies) and fix any violations before producing the final sentence."
+  },
+  "dev_mean_score": {
+    "parent": 0.9208333333333333,
+    "plain": 0.9666666666666667,
+    "glitchmap": 0.975
+  },
+  "dev_pass_rate": {
+    "parent": 0.6833333333333333,
+    "plain": 0.8666666666666667,
+    "glitchmap": 0.9
+  },
+  "causal_glitchmap_vs_parent": {
+    "mode_id": "M.1",
+    "n_targeted": 10,
+    "n_other": 20,
+    "targeted_delta": 0.1875,
+    "targeted_ci": [
+      0.15,
+      0.225
+    ],
+    "other_delta": -0.0125,
+    "other_ci": [
+      -0.0375,
+      0.0125
+    ],
+    "did": 0.2,
+    "did_ci": [
+      0.15625,
+      0.25
+    ],
+    "mode_rate_before": 0.3333333333333333,
+    "mode_rate_after": null,
+    "verdict": "fixed"
+  },
+  "causal_plain_vs_parent": {
+    "mode_id": "M.1",
+    "n_targeted": 10,
+    "n_other": 20,
+    "targeted_delta": 0.1875,
+    "targeted_ci": [
+      0.1375,
+      0.2375
+    ],
+    "other_delta": -0.025,
+    "other_ci": [
+      -0.05625,
+      0.0
+    ],
+    "did": 0.2125,
+    "did_ci": [
+      0.15,
+      0.26875
+    ],
+    "mode_rate_before": 0.3333333333333333,
+    "mode_rate_after": null,
+    "verdict": "fixed"
+  },
+  "cost": {
+    "calls": 758,
+    "prompt_tokens": 769996,
+    "completion_tokens": 156248,
+    "usd": 0.089742,
+    "failures": 0,
+    "usd_by_stage": {
+      "consolidate": 0.00087,
+      "induce": 0.003248,
+      "judge": 0.052613,
+      "program:assembled": 0.009573,
+      "program:pipeline": 0.023104,
+      "refine": 0.000136,
+      "reflect": 0.000197
+    }
+  },
+  "wall_s": 235.9
+}

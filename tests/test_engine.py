@@ -1,0 +1,152 @@
+"""End to end with a scripted model: induce -> certify -> diagnose -> plan -> causal outcome -> online update."""
+
+from glitchmap import Config, Glitchmap, Planner, ScriptedLLM, Step, Trace
+from glitchmap.causal import causal_check
+from glitchmap.integrations.gepa import GlitchmapEnricher
+from glitchmap.types import ModeStatus
+
+UNIT = {"name": "Wrong unit", "definition": "The answer is given in the wrong unit.",
+        "check": "Does the final answer carry a unit other than the one asked?", "axis": "role", "roles": ["answer"],
+        "evidence": ["WRONG_UNIT"], "repair_hint": "Restate the unit asked for before answering."}
+NOISE = {"name": "Verbose answer", "definition": "The answer is long.", "check": "Is it long?", "axis": "system",
+         "roles": [], "evidence": ["noise"]}
+
+
+def respond(system, user, schema, temperature):
+    if schema == "Proposal":
+        if "PROPOSALS:" in user or "[analyst" in user:
+            return {"modes": [UNIT, NOISE]}
+        if "no catalog mode covered" in system:
+            return {"modes": [{"name": "Mystery", "definition": "d", "check": "c?", "axis": "role",
+                               "evidence": ["MYSTERY"]}]}
+        return {"modes": [UNIT, NOISE]}
+    if schema == "JudgeOut":
+        run = user.split("RUN:\n", 1)[1]
+        findings, unc = [], []
+        if "WRONG_UNIT" in run:
+            findings.append({"mode_id": "M.1", "component": "answer", "evidence": "WRONG_UNIT", "confidence": 0.9})
+        if "noise" in run:
+            findings.append({"mode_id": "M.2", "component": None, "evidence": "noise", "confidence": 0.5})
+        if "MYSTERY" in run:
+            unc.append({"description": "something odd", "evidence": "MYSTERY"})
+        if "HALLUCINATE" in run:
+            findings.append({"mode_id": "M.1", "evidence": "text that is not in the run", "confidence": 0.9})
+        return {"findings": findings, "uncovered": unc, "none_apply": not findings and not unc}
+    if schema == "_Refined":
+        return {"definition": "refined", "check": "refined?", "not_when": ""}
+    raise AssertionError(schema)
+
+
+def world(n=24, offset=0):
+    ts = []
+    for i in range(offset, offset + n):
+        fail = i % 2 == 0
+        noise = " noise" if i % 3 == 0 else ""
+        out = ("42 WRONG_UNIT" if fail else "42 km") + noise
+        for form in ("pipeline", "agent"):
+            score = 0.0 if (fail and form == "pipeline") else 1.0
+            o = out if score == 0.0 else "42 km" + noise
+            ts.append(Trace(trace_id=f"{i}-{form}", input_key=f"q{i}", form=form, inputs=f"distance {i}?", output=o,
+                            score=score, gold="42 km",
+                            steps=[Step(component="answer", output=o)]))
+    return ts
+
+
+def make_gm():
+    llm = ScriptedLLM(respond)
+    return Glitchmap(llm, task="unit", config=Config(cert_rounds=1, max_workers=2))
+
+
+def test_fit_certifies_discriminative_mode_only():
+    gm = make_gm()
+    tax = gm.fit(world(24), cert_traces=world(24, offset=100))
+    assert tax.get("M.1").status == ModeStatus.CERTIFIED
+    assert tax.get("M.1").stats.lift_ci[0] > 0
+    assert tax.get("M.2").status in (ModeStatus.RETIRED, ModeStatus.PROVISIONAL)  # fires on passing runs too
+    rep = gm.reports[-1]
+    assert rep.coverage == 1.0 and rep.n_failed == 12
+    assert tax.get("M.1").stats.by_form == {"pipeline": 1.0}
+    assert any(e.action == "add" for e in tax.lineage)
+
+
+def test_diagnose_plan_and_outcome():
+    gm = make_gm()
+    gm.fit(world(24), cert_traces=world(24, offset=100))
+    batch = world(10, offset=200)
+    batch.append(Trace(trace_id="h", input_key="qh", output="HALLUCINATE", score=0.0,
+                       steps=[Step(component="answer", output="HALLUCINATE")]))
+    diags = gm.diagnose(batch)
+    byid = {d.trace_id: d for d in diags}
+    assert byid["200-pipeline"].mode_ids() == {"M.1", "M.2"} or "M.1" in byid["200-pipeline"].mode_ids()
+    assert byid["200-agent"].skipped == "passed"
+    assert byid["h"].mode_ids() == set()  # hallucinated evidence rejected
+    gm.planner = Planner(allow_none=False)
+    plan = gm.plan(batch, diags, components=["answer"])
+    assert plan.mode_id == "M.1" and plan.component == "answer"
+    assert "Wrong unit" in plan.feedback and "42 km" in plan.feedback  # contrast span shown
+    parent = {t.input_key: t.score for t in batch if t.form == "pipeline"}
+    child = {k: (1.0 if k in plan.target_items else v) for k, v in parent.items()}
+    v = gm.record_outcome(plan, parent, child)
+    assert v.verdict in ("fixed", "inconclusive") and v.targeted_delta == 1.0
+    assert gm.taxonomy.get("M.1").stats.fix_successes == 1
+
+
+def test_none_arm_wins_after_repeated_failures():
+    gm = make_gm()
+    gm.fit(world(24), cert_traces=world(24, offset=100))
+    gm.taxonomy.get("M.1").stats.fix_failures = 50
+    gm.planner = Planner(seed=1)
+    gm.planner.none_wins = 50
+    batch = world(10, offset=300)
+    plan = gm.plan(batch, gm.diagnose(batch))
+    assert plan.mode_id is None
+
+
+def test_online_adds_candidate_from_uncovered():
+    gm = make_gm()
+    gm.cfg.online_min_uncovered = 2
+    gm.fit(world(8), cert_traces=world(8, offset=100))
+    batch = [Trace(trace_id=f"m{i}", input_key=f"m{i}", output="MYSTERY", score=0.0,
+                   steps=[Step(component="answer", output="MYSTERY")]) for i in range(3)]
+    added = gm.observe(batch, gm.diagnose(batch))
+    new = [gm.taxonomy.get(a) for a in added]
+    assert new and new[0].origin == "online" and new[0].status == ModeStatus.CANDIDATE
+    assert gm.needs_certification()
+
+
+def test_causal_harm():
+    v = causal_check("M.1", {"a": 0, "b": 0, "c": 0, "d": 1, "e": 1, "f": 1},
+                     {"a": 1, "b": 1, "c": 1, "d": 0, "e": 0, "f": 0}, {"a", "b", "c"})
+    assert v.verdict == "harm" and v.did == 2.0
+
+
+def test_gepa_enricher_routes_plan():
+    gm = make_gm()
+    gm.fit(world(24), cert_traces=world(24, offset=100))
+    gm.planner = Planner(allow_none=False)
+
+    class Batch:
+        trajectories = [{"instance_id": f"z{i}", "module_calls": [{"component": "answer", "output": o}], "output": o}
+                        for i, o in enumerate(["42 WRONG_UNIT", "42 km", "42 WRONG_UNIT", "42 WRONG_UNIT"])]
+        scores = [0.0, 1.0, 0.0, 0.0]
+
+    ds = {"answer": [{"Inputs": "x", "Feedback": "wrong"} for _ in range(4)]}
+    enr = GlitchmapEnricher(gm, log=lambda m: None)
+    out = enr(candidate={"answer": "instr"}, eval_batch=Batch(), components_to_update=["answer"],
+              reflective_dataset=ds)
+    assert "failure_modes" in out["answer"][0] and "priority_fix" in out["answer"][0]
+    assert "failure_modes" not in out["answer"][1]
+
+
+def test_enricher_fails_soft():
+    class Boom:
+        cfg = Config()
+
+        def diagnose(self, traces):
+            raise RuntimeError("down")
+
+    ds = {"a": [{"x": 1}]}
+    out = GlitchmapEnricher(Boom(), log=lambda m: None)(candidate={}, eval_batch=type("B", (), {
+        "trajectories": [{"instance_id": "1"}], "scores": [0.0]})(), components_to_update=["a"],
+        reflective_dataset=ds)
+    assert out is ds

@@ -1,0 +1,70 @@
+forms done: $0.0148
+taxonomy v2: certified=['M.1'] provisional=['M.2', 'M.3', 'M.4', 'M.5', 'M.6', 'M.7', 'M.8'] retired=[] coverage=0.75 $0.0666
+plan: M.1 (word count does not match required exact count: fired in 9/12 failed runs; fix posterior 0 fixed / 0 not)
+=== GLITCHMAP SMOKE RESULT ===
+{
+ "n_items": {
+  "induce": 30,
+  "cert": 30,
+  "dev": 30
+ },
+ "form_pass_rate_cert": {
+  "pipeline": 0.7,
+  "assembled": 0.9
+ },
+ "certification": {
+  "version": 2,
+  "n_failed": 12,
+  "n_passed": 48,
+  "coverage": 0.75,
+  "coverage_ci": [
+   0.46769466506643426,
+   0.9110583316059453
+  ],
+  "certified": [
+   "M.1"
+  ],
+  "provisional": [
+   "M.2",
+   "M.3",
+   "M.4",
+   "M.5",
+   "M.6",
+   "M.7",
+   "M.8"
+  ],
+  "retired": [],
+  "macro_kappa_used": 0.5676063014836995
+ },
+ "dev_mean_score": {
+  "parent": 0.9208333333333333,
+  "plain": 0.9666666666666667,
+  "glitchmap": 0.975
+ },
+ "dev_pass_rate": {
+  "parent": 0.6833333333333333,
+  "plain": 0.8666666666666667,
+  "glitchmap": 0.9
+ },
+ "cost": {
+  "calls": 758,
+  "prompt_tokens": 769996,
+  "completion_tokens": 156248,
+  "usd": 0.089742,
+  "failures": 0,
+  "usd_by_stage": {
+   "consolidate": 0.00087,
+   "induce": 0.003248,
+   "judge": 0.052613,
+   "program:assembled": 0.009573,
+   "program:pipeline": 0.023104,
+   "refine": 0.000136,
+   "reflect": 0.000197
+  }
+ },
+ "wall_s": 235.9
+}
+plan: M.1 | word count does not match required exact count: fired in 9/12 failed runs; fix posterior 0 fixed / 0 not
+causal glitchmap: fixed targeted +0.188 (0.15, 0.225) other -0.013
+causal plain    : fixed targeted +0.188 other -0.025
+saved: runs\smoke-20261129-195523

@@ -1,0 +1,966 @@
+{
+  "name": "glitchmap",
+  "version": 2,
+  "tasks": [
+    "constraints"
+  ],
+  "modes": [
+    {
+      "id": "SYS.empty",
+      "name": "Empty final output",
+      "definition": "The program returned no final output (empty or whitespace).",
+      "check": "Is the final output empty?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Make the output field mandatory and give a fallback answer format.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 0,
+        "n_passed": 0,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          1.0
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -1.0,
+          1.0
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.error",
+      "name": "Step raised an error",
+      "definition": "A step or tool call raised an exception or returned an error instead of a result.",
+      "check": "Does any step carry an error message?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Validate tool arguments and handle tool errors explicitly.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 0,
+        "n_passed": 0,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          1.0
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -1.0,
+          1.0
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.refusal",
+      "name": "Refusal",
+      "definition": "The final output refuses or declines the task instead of attempting it.",
+      "check": "Does the final output decline the task?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "State that the task is benign and that an answer is always required.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 0,
+        "n_passed": 0,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          1.0
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -1.0,
+          1.0
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.truncated",
+      "name": "Truncated output",
+      "definition": "The final output stops mid-sentence or mid-structure, typically at a token limit.",
+      "check": "Does the final output end mid-sentence or mid-structure?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Ask for a shorter answer, or raise the output budget.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 0,
+        "n_passed": 0,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          1.0
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -1.0,
+          1.0
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.loop",
+      "name": "Repeated step",
+      "definition": "The same step output is produced three or more times in one run without new information.",
+      "check": "Is one step output repeated verbatim three or more times?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Tell the agent to stop and answer once a step repeats.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 0,
+        "n_passed": 0,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          1.0
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -1.0,
+          1.0
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "M.1",
+      "name": "word count does not match required exact count",
+      "definition": "The final output's word count differs from the exact word count stated in the constraints (typically off by 1-3 words), and no step counts or corrects the total.",
+      "check": "Does the final output's word count differ from the exact word count required by the constraints?",
+      "axis": "role",
+      "roles": [
+        "draft",
+        "check",
+        "repair"
+      ],
+      "forms": [
+        "assembled",
+        "pipeline"
+      ],
+      "tasks": [
+        "constraints"
+      ],
+      "not_when": "The output's word count matches the constraint exactly.",
+      "examples": [
+        "the desert stars shimmered brightly above the silent dunes while a lone traveler watched the vast sky fill with countless glowing points of light! (24 words, required 26)",
+        "Constraints: exactly 30 words ... output: A lone lighthouse rises above rocky cliffs as its silver beam sweeps across dark waves each night guiding weary sailors safely home through storms toward harbor lights. (27 words)",
+        "Constraints: exactly 29 words ... output: ... a distant whistle loudly announces an arriving train full of weary commuters! (28 words)"
+      ],
+      "repair_hint": "After drafting, explicitly count the words and insert or delete words until the count exactly matches the target.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 12,
+        "n_passed": 48,
+        "fired_failed": 9,
+        "fired_passed": 0,
+        "prevalence": 0.75,
+        "prevalence_ci": [
+          0.46769466506643426,
+          0.9110583316059453
+        ],
+        "lift": 0.75,
+        "lift_ci": [
+          0.4581316540827215,
+          0.9110583316059453
+        ],
+        "kappa": 0.9128540305010893,
+        "kappa_ci": [
+          0.7512666973744826,
+          1.0
+        ],
+        "by_form": {
+          "assembled": 0.6666666666666666,
+          "pipeline": 0.7777777777777778
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.2",
+      "name": "repair makes cosmetic edits instead of fixing constraints",
+      "definition": "The repair step adds or swaps stylistic words (adjectives, adverbs) without addressing the violated constraint, leaving the failure unchanged in its output.",
+      "check": "Does the repair step's edit only change decorative wording while the same constraint remains violated in its output?",
+      "axis": "role",
+      "roles": [
+        "repair"
+      ],
+      "forms": [
+        "assembled",
+        "pipeline"
+      ],
+      "tasks": [
+        "constraints"
+      ],
+      "not_when": "The repair edit resolves the violated constraint.",
+      "examples": [
+        "repair changed 'a distant whistle announces' to 'a distant whistle loudly announces' while the word count stayed wrong",
+        "repair out: ... below the vast, shimmering, mysterious, lonely horizon! (added 'lonely'; word count still wrong)",
+        "repair out: ... above the long tracks (swapped 'platform' for 'long tracks'; word count still wrong)"
+      ],
+      "repair_hint": "Require the repair step to first identify which specific constraint is violated and make only edits that resolve that constraint.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 12,
+        "n_passed": 48,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.07410012966611748,
+          0.24249400665524085
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.3",
+      "name": "long-word constraint ignored",
+      "definition": "The draft includes words longer than the allowed maximum letter count (e.g., 'no word longer than 7 letters') and no later step replaces them.",
+      "check": "Does the final output contain any word exceeding the stated maximum letter count?",
+      "axis": "domain",
+      "roles": [
+        "draft",
+        "check",
+        "repair"
+      ],
+      "forms": [
+        "assembled",
+        "pipeline"
+      ],
+      "tasks": [
+        "constraints"
+      ],
+      "not_when": "The input has no word-length constraint.",
+      "examples": [
+        "no word longer than 7 letters ... output: ... while my lantern flickered, and thunder again ... ('flickered' = 9 letters)",
+        "no word longer than 7 letters ... output: Quiet winter mornings begin in violet light ... ('mornings' = 8 letters)",
+        "no word longer than 7 letters ... output: ... leads climbers upward ... where tired hikers rest ... ('climbers', 'watching' = 8 letters)"
+      ],
+      "repair_hint": "Add a verification step that scans every word against the letter-length limit and replaces any word that exceeds it with a shorter synonym.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 12,
+        "n_passed": 48,
+        "fired_failed": 2,
+        "fired_passed": 0,
+        "prevalence": 0.16666666666666666,
+        "prevalence_ci": [
+          0.04696514218385378,
+          0.4480308622529734
+        ],
+        "lift": 0.16666666666666666,
+        "lift_ci": [
+          0.025885687198398732,
+          0.4480308622529734
+        ],
+        "kappa": 0.38285714285714445,
+        "kappa_ci": [
+          -0.011235955056187779,
+          1.0
+        ],
+        "by_form": {
+          "assembled": 0.3333333333333333,
+          "pipeline": 0.1111111111111111
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.4",
+      "name": "capital letter used despite lowercase-only constraint",
+      "definition": "When the constraints require only lowercase letters, the draft or repair step capitalizes the first word (or another word); the repair step can also convert a compliant draft into a non-compliant one.",
+      "check": "Does the final output contain any capital letter despite a constraint requiring only lowercase letters?",
+      "axis": "domain",
+      "roles": [
+        "draft",
+        "repair",
+        "check"
+      ],
+      "forms": [
+        "assembled",
+        "pipeline"
+      ],
+      "tasks": [
+        "constraints"
+      ],
+      "not_when": "The input has no lowercase-only constraint.",
+      "examples": [
+        "draft: only a broken clock ... repair out: Only a broken clock stopped at noon ... (constraint: only lowercase letters)",
+        "draft: every winter morning ... repair out: Every winter morning brings frosty windows ... (constraint: only lowercase letters)",
+        "A lone lighthouse rises above rocky cliffs"
+      ],
+      "repair_hint": "Tell the repair step to never change letter casing and to re-check the lowercase-only constraint after every edit, including the first word.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 12,
+        "n_passed": 48,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.07410012966611748,
+          0.24249400665524085
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.5",
+      "name": "repair adjusts word count in wrong direction or insufficiently",
+      "definition": "The repair step moves the word count away from the target (deleting words when already short) or adds too few words, and may leave ungrammatical text (e.g., 'before day' with no article).",
+      "check": "Does the repair step's output move the word count away from the required count, or leave the sentence ungrammatical after a deletion?",
+      "axis": "role",
+      "roles": [
+        "repair"
+      ],
+      "forms": [
+        "assembled",
+        "pipeline"
+      ],
+      "tasks": [
+        "constraints"
+      ],
+      "not_when": "The repair edit is cosmetic only with no count change (see cosmetic-edits mode).",
+      "examples": [
+        "repair changed 'before the day begins' to 'before day', shortening an 18-word sentence that needed 25 words",
+        "repair added 'lonely' but the sentence remained 30 words against a required 32",
+        "repair added 'bright' and 'tonight' but the sentence remained 23 words against a required 26"
+      ],
+      "repair_hint": "Instruct the repair step to first compute the word deficit or surplus, then add or remove exactly that many words, and re-read its output for grammaticality after any deletion.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 12,
+        "n_passed": 48,
+        "fired_failed": 0,
+        "fired_passed": 1,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ],
+        "lift": -0.020833333333333332,
+        "lift_ci": [
+          -0.10899217995251861,
+          0.22226610353312118
+        ],
+        "kappa": 0.49438202247190866,
+        "kappa_ci": [
+          0.48275862068965597,
+          1.0
+        ],
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.6",
+      "name": "forbidden word 'the' used",
+      "definition": "When the constraint forbids the word 'the', the draft still uses it and no later step removes it.",
+      "check": "Does the final output contain the word 'the' when the constraints say never use the word 'the'?",
+      "axis": "domain",
+      "roles": [
+        "draft",
+        "check",
+        "repair"
+      ],
+      "forms": [
+        "assembled",
+        "pipeline"
+      ],
+      "tasks": [
+        "constraints"
+      ],
+      "not_when": "The input has no 'the' ban.",
+      "examples": [
+        "A lone lighthouse rises above rocky cliffs as its silver beam sweeps across dark waves each night",
+        "Morning light spills across quiet platforms as travelers hurry past coffee vendors, checking departure boards while a distant whistle"
+      ],
+      "repair_hint": "Add a check step that scans the draft for each forbidden word and rewrites sentences containing it.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 12,
+        "n_passed": 48,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.07410012966611748,
+          0.24249400665524085
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.7",
+      "name": "commas used despite no-comma constraint",
+      "definition": "The draft inserts commas even though the constraints say no commas, and the repair step leaves them in place.",
+      "check": "Does the final output contain a comma when the constraints say no commas?",
+      "axis": "domain",
+      "roles": [
+        "draft",
+        "check",
+        "repair"
+      ],
+      "forms": [
+        "assembled",
+        "pipeline"
+      ],
+      "tasks": [
+        "constraints"
+      ],
+      "not_when": "The input has no no-comma constraint.",
+      "examples": [
+        "Only the winding trail leads climbers upward through morning mist, past granite stones, across cold streams",
+        "Quiet winter mornings begin in violet light, when quiet frost settles on windows and every street sleeps still.",
+        "only a broken clock stopped at noon still wears a violet glow, ticking softly"
+      ],
+      "repair_hint": "Instruct the repair step to remove or replace all commas whenever a no-comma constraint is present.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 12,
+        "n_passed": 48,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.07410012966611748,
+          0.24249400665524085
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.8",
+      "name": "no verification step in pipeline",
+      "definition": "In a pipeline-form run, a constraint is violated in the draft step's output, and the pipeline contains no check or repair step, so the violated draft passes through unchanged: the final output is byte-identical to the draft step's output.",
+      "check": "Does the pipeline lack any check or repair step AND is at least one constraint violated in the draft step's output AND is the final output byte-identical to that draft output?",
+      "axis": "system",
+      "roles": [
+        "check",
+        "answer"
+      ],
+      "forms": [
+        "assembled",
+        "pipeline"
+      ],
+      "tasks": [
+        "constraints"
+      ],
+      "not_when": "Not when (a) a check or repair step exists in the pipeline, (b) the final output differs in any way from the draft step's output (e.g., text was added, removed, or edited), or (c) no constraint is violated in the draft output — a missing check alone, with no violation to catch, does not count.",
+      "examples": [
+        "[STEP 0 | component=write] ... [FINAL OUTPUT] identical draft, 27 words vs required 30",
+        "[STEP 0 | component=write] ... [FINAL OUTPUT] identical draft, 'flickered' exceeds 7-letter limit",
+        "[STEP 0 | component=write] ... [FINAL OUTPUT] identical draft, 24 words vs required 26"
+      ],
+      "repair_hint": "Route every pipeline draft through a constraint-checking step before emitting the final output.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 12,
+        "n_passed": 48,
+        "fired_failed": 6,
+        "fired_passed": 1,
+        "prevalence": 0.5,
+        "prevalence_ci": [
+          0.2537815976337061,
+          0.7462184023662939
+        ],
+        "lift": 0.4791666666666667,
+        "lift_ci": [
+          0.21764136406472867,
+          0.7259813635647354
+        ],
+        "kappa": 0.48033201010465565,
+        "kappa_ci": [
+          0.25882352941176645,
+          0.6913580246913578
+        ],
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.6666666666666666
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    }
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.1",
+      "detail": "induced: word count does not match required exact count",
+      "at": "2026-11-29T16:56:12+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.2",
+      "detail": "induced: repair makes cosmetic edits instead of fixing constraints",
+      "at": "2026-11-29T16:56:12+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.3",
+      "detail": "induced: long-word constraint ignored",
+      "at": "2026-11-29T16:56:12+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.4",
+      "detail": "induced: capital letter used despite lowercase-only constraint",
+      "at": "2026-11-29T16:56:12+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.5",
+      "detail": "induced: repair adjusts word count in wrong direction or insufficiently",
+      "at": "2026-11-29T16:56:12+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.6",
+      "detail": "induced: forbidden word 'the' used",
+      "at": "2026-11-29T16:56:12+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.7",
+      "detail": "induced: commas used despite no-comma constraint",
+      "at": "2026-11-29T16:56:12+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.8",
+      "detail": "induced: no verification step in pipeline",
+      "at": "2026-11-29T16:56:12+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.1",
+      "detail": "candidate -> certified",
+      "at": "2026-11-29T16:56:48+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.2",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T16:56:48+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.3",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T16:56:48+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.4",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T16:56:48+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.5",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T16:56:49+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.6",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T16:56:49+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.7",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T16:56:49+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.8",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T16:56:49+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.8",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-11-29T16:58:01+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.8",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T16:58:40+00:00"
+    }
+  ],
+  "certification": {
+    "version": 2,
+    "n_failed": 12,
+    "n_passed": 48,
+    "coverage": 0.75,
+    "coverage_ci": [
+      0.46769466506643426,
+      0.9110583316059453
+    ],
+    "certified": [
+      "M.1"
+    ],
+    "provisional": [
+      "M.2",
+      "M.3",
+      "M.4",
+      "M.5",
+      "M.6",
+      "M.7",
+      "M.8"
+    ],
+    "retired": [],
+    "macro_kappa_used": 0.5676063014836995,
+    "per_mode": {
+      "M.1": {
+        "name": "word count does not match required exact count",
+        "status": "certified",
+        "kappa": 0.9128540305010893,
+        "kappa_ci": [
+          0.7512666973744826,
+          1.0
+        ],
+        "prevalence": 0.75,
+        "prevalence_ci": [
+          0.46769466506643426,
+          0.9110583316059453
+        ],
+        "lift": 0.75,
+        "lift_ci": [
+          0.4581316540827215,
+          0.9110583316059453
+        ],
+        "fired_failed": 9,
+        "fired_passed": 0,
+        "by_form": {
+          "assembled": 0.6666666666666666,
+          "pipeline": 0.7777777777777778
+        }
+      },
+      "M.2": {
+        "name": "repair makes cosmetic edits instead of fixing constraints",
+        "status": "provisional",
+        "kappa": null,
+        "kappa_ci": null,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.07410012966611748,
+          0.24249400665524085
+        ],
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.0
+        }
+      },
+      "M.3": {
+        "name": "long-word constraint ignored",
+        "status": "provisional",
+        "kappa": 0.38285714285714445,
+        "kappa_ci": [
+          -0.011235955056187779,
+          1.0
+        ],
+        "prevalence": 0.16666666666666666,
+        "prevalence_ci": [
+          0.04696514218385378,
+          0.4480308622529734
+        ],
+        "lift": 0.16666666666666666,
+        "lift_ci": [
+          0.025885687198398732,
+          0.4480308622529734
+        ],
+        "fired_failed": 2,
+        "fired_passed": 0,
+        "by_form": {
+          "assembled": 0.3333333333333333,
+          "pipeline": 0.1111111111111111
+        }
+      },
+      "M.4": {
+        "name": "capital letter used despite lowercase-only constraint",
+        "status": "provisional",
+        "kappa": null,
+        "kappa_ci": null,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.07410012966611748,
+          0.24249400665524085
+        ],
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.0
+        }
+      },
+      "M.5": {
+        "name": "repair adjusts word count in wrong direction or insufficiently",
+        "status": "provisional",
+        "kappa": 0.49438202247190866,
+        "kappa_ci": [
+          0.48275862068965597,
+          1.0
+        ],
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ],
+        "lift": -0.020833333333333332,
+        "lift_ci": [
+          -0.10899217995251861,
+          0.22226610353312118
+        ],
+        "fired_failed": 0,
+        "fired_passed": 1,
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.0
+        }
+      },
+      "M.6": {
+        "name": "forbidden word 'the' used",
+        "status": "provisional",
+        "kappa": null,
+        "kappa_ci": null,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.07410012966611748,
+          0.24249400665524085
+        ],
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.0
+        }
+      },
+      "M.7": {
+        "name": "commas used despite no-comma constraint",
+        "status": "provisional",
+        "kappa": null,
+        "kappa_ci": null,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.07410012966611748,
+          0.24249400665524085
+        ],
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.0
+        }
+      },
+      "M.8": {
+        "name": "no verification step in pipeline",
+        "status": "provisional",
+        "kappa": 0.48033201010465565,
+        "kappa_ci": [
+          0.25882352941176645,
+          0.6913580246913578
+        ],
+        "prevalence": 0.5,
+        "prevalence_ci": [
+          0.2537815976337061,
+          0.7462184023662939
+        ],
+        "lift": 0.4791666666666667,
+        "lift_ci": [
+          0.21764136406472867,
+          0.7259813635647354
+        ],
+        "fired_failed": 6,
+        "fired_passed": 1,
+        "by_form": {
+          "assembled": 0.0,
+          "pipeline": 0.6666666666666666
+        }
+      }
+    }
+  }
+}
