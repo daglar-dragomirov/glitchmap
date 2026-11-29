@@ -326,7 +326,12 @@ def cmd_run(a):
         from failure_taxonomy import LLMFailureJudge, TaxonomyFeedbackEnricher, load_taxonomy
         judge_lm = make_lm(dspy, tag + "-judge")
         tax = load_taxonomy(XM / "tax" / a.ds / "adamast" / "taxonomy.json")
-        judge = LLMFailureJudge(taxonomy=tax, lm=lambda p: judge_lm(p)[0], max_workers=3)
+        def judge_text(prompt: str) -> str:
+            # dspy returns {"text", "reasoning_content"} instead of a str when the model reasons
+            out = judge_lm(prompt)[0]
+            return out["text"] if isinstance(out, dict) else out
+
+        judge = LLMFailureJudge(taxonomy=tax, lm=judge_text, max_workers=3)
         inner = TaxonomyFeedbackEnricher(judge=judge, log=lambda m: log(m))
 
         def enricher(**kw):
