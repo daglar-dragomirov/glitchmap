@@ -1,7 +1,14 @@
-# GLITCHMAP as a Claude Code / Codex plugin — design (not implemented)
+# GLITCHMAP as a Claude Code plugin — design and implementation
 
-Status: design only. The library (`glitchmap`) and its offline CLI are the product today; RIDER-4D integration comes
-first. Nothing is published (no PyPI, no marketplace) without the author's decision.
+Status (1.0.0): the Claude Code plugin is implemented in `plugins/glitchmap/` (marketplace file in
+`.claude-plugin/marketplace.json`); the live logic is `glitchmap.live` and the hook entry point
+`glitchmap.hosts.claude_code` (`glitchmap hook <Event>`). Tested by unit tests and through its own shell launcher; under
+a real Claude Code in an isolated config directory the plugin loads and its hooks record episodes (a full session with
+model answers needs a logged-in isolated config). A Codex variant is not built. Nothing is published.
+
+Differences from the design below: `PostToolUse` is registered for Bash/Edit/Write/MultiEdit/NotebookEdit (not for
+read-only tools); the first induction waits for 6 labeled failed episodes (configurable); a test failure at the end of
+a turn uses the failing output as the contrast reference until a later turn passes the same command.
 
 AdaMAST's plugin is reviewed in [ANALYSIS.md §1.5](ANALYSIS.md) (points P1–P6). This design keeps what works there
 (zero-config start, per-conversation lineage, exact-quote verification, background learning) and changes what makes
