@@ -83,7 +83,8 @@ def live(a, llm_factory=None) -> int:
         tax = store.taxonomy()
         labeled = [e for e in eps if e.score is not None]
         print(f"store {store.root}  backend={store.config.backend}")
-        print(f"episodes {len(eps)}  labeled {len(labeled)}  failed {sum(1 for e in labeled if (e.score or 0.0) < 1.0)}")
+        n_failed = sum(1 for e in labeled if (e.score or 0.0) < 1.0)
+        print(f"episodes {len(eps)}  labeled {len(labeled)}  failed {n_failed}")
         print(
             f"jobs pending {len(J.jobs(store, 'pending'))}  applied {len(J.jobs(store, 'applied'))}  "
             f"rejected {len(J.jobs(store, 'rejected'))}"
