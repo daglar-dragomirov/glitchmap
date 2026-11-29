@@ -62,6 +62,38 @@ paid inside the $60 budget, so AdaMAST runs propose fewer candidates (e.g. HoVer
 under $5; generation token cost not reported. On RIDER-4D with GLM 5.3 Flash the official gate took **~1.5 h per
 agreement round** with 40 traces and ended `review_required` (κ = 0.456, coverage 0.765; PROGRESS 2026-10-24).
 
+### 1.5 Two delivery modes
+
+AdaMAST ships the same Python runtime in two forms, and they do **not** run the same method.
+
+| | `pip install adamast` (offline) | Plugin for Claude Code / Codex (live) |
+|---|---|---|
+| Install | `pip install adamast`; CLI `generate`, `judge`, `validate`, `normalize`, `view` | `/plugin marketplace add multi-agent-systems-failure-taxonomy/AdaMAST`, `/plugin install adamast@adamast` (Codex: `codex plugin add`); or the package CLI `adamast claude install` — never both, every event would fire twice |
+| What ships | the package | `plugin.json`, a guidance **skill**, **8 lifecycle hooks** (SessionStart, UserPromptSubmit, PostToolUse on every tool, PostToolUseFailure, TaskCompleted, SubagentStop, Stop, SessionEnd), a read-only **taxonomy-worker subagent**, shell/PowerShell launchers |
+| Runtime | your Python | on first SessionStart the launcher installs a private `uv` + a version-pinned AdaMAST runtime from the network into the plugin data dir |
+| Input | trace files (7 formats) | the agent's own conversation, cut at checkpoints |
+| Start taxonomy | learned from traces | a picker per conversation: built-in 14-mode MAST adaptation, a stored taxonomy, or none |
+| Who diagnoses | a separate judge call per trace | **the working agent itself**, privately, at checkpoints (end of sub-task, failed tool, subagent return, before the final answer): observe → correlate → map to codes → repair or continue; ≤ 3 repair attempts |
+| Gate on the work | none | the Stop hook is a **blocking** final gate: `READY_TO_SUBMIT` / `REPAIR_REQUIRED` must be recorded before the agent may stop |
+| Learning | the 4-annotator agreement gate (κ ≥ 0.75, coverage ≥ 0.70) | a background subagent in the host session (no API key; uses the user's host quota) after **5** traces, refinement after 10, then every 20; acceptance = exact-quote verification + **one** support-review subagent — **no κ gate** |
+| Lineage | output directory | per-conversation branch; each accepted replacement gets a new immutable id; claims, snapshots and atomic activation make it race-free |
+| Monitor | `adamast view` | local dashboard of checkpoints and fired codes |
+
+Observations on the live mode:
+
+- **P1. The live quality gate is weaker than the paper's.** The agreement protocol exists only in the offline path; the plugin
+  accepts a taxonomy on quote verification plus a single reviewer from the same host model.
+- **P2. Self-diagnosis.** The agent that made the mistake classifies it, in the same context, with no extra call; this is cheap but
+  is the most biased reader available.
+- **P3. Cost moves, it does not vanish.** No API key, but checkpoints add tokens to the main conversation, learning runs on the
+  user's host quota, and a hook fires on every tool call (60 s timeout each).
+- **P4. Network bootstrap at session start** installs code into the user's environment on first use — convenient, but a
+  supply-chain surface that a research setting (and this project's own rules) would rather avoid.
+- **P5. No outcome signal.** In a conversation there is no score; codes are never checked against whether the session actually
+  went wrong, so "fires more on failures than on successes" (W4) cannot even be asked.
+- **P6. No causal check of reminders.** Whether reminding the agent of a code changes its behaviour is not measured per code;
+  the reported runtime gains (Table 3 of the paper) are arm-level.
+
 ## 2. Weak spots and what was never tested
 
 | # | Weak spot | Evidence |
@@ -102,6 +134,7 @@ Each change is a hypothesis with its own measurement; none is assumed to help.
 | G8 | Quotes trusted | **Evidence verified** by normalized string match against the run; unverifiable findings dropped (`judge.verify_evidence`) | Cuts hallucinated findings, especially with a small judge model | Count of rejected findings; κ with vs without verification |
 | G9 | Judge every rollout | **Triage**: deterministic signals first; passing runs skipped (except an audit sample for lift); a label-free *disagreement* policy for inference time; optional budget cap (`judge.Triage`) | Same feedback quality for a fraction of judge calls | Judge calls and $ per mutation vs "all" |
 | G10 | Roles discovered per system | **Canonical roles** (retrieve, plan, draft, check, repair, tool, answer) so one taxonomy spans pipeline / agent / assembled forms; per-form prevalence; `transfer(task)` carries role and system modes to a new task as *provisional* | One taxonomy serves RIDER's multi-form search; cheaper start on a new task | Re-certification pass rate of transferred modes; per-form prevalence |
+| G12 | Plugin: self-diagnosis, blocking gate, single-reviewer learning, network bootstrap (P1–P6) | Planned plugin form: separate background diagnoser, non-blocking by default, same certification as offline, outcome labels from the session itself, randomized reminders for a causal check, no network install — [docs/PLUGIN-DESIGN.md](PLUGIN-DESIGN.md) | Live mode can be certified and causally checked like the offline one | Per-mode lift on session outcomes; reminder-on vs reminder-off sessions |
 | G11 | General-purpose CLI, IDE hooks | Small library (~2k lines): plain data model, injectable LLM, GEPA enricher (same protocol as the companion patch), DSPy feedback metric for stock `dspy.GEPA`, cost meter on every call | Easy to put inside RIDER's own loop | — |
 
 What GLITCHMAP does **not** claim yet: that any of G1–G10 improves an optimizer. The smoke test only shows the

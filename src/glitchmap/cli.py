@@ -1,11 +1,21 @@
-"""`glitchmap show taxonomy.json` — print a taxonomy with its certification numbers."""
+"""Offline CLI.
+
+  glitchmap show TAXONOMY.json
+  glitchmap fit --traces T.jsonl [--cert C.jsonl] --out TAXONOMY.json [--task NAME] [--describe TEXT]
+  glitchmap diagnose --taxonomy TAXONOMY.json --traces T.jsonl --out DIAG.jsonl [--triage failures|all|disagreement]
+
+Traces are JSONL in glitchmap's Trace format. Model calls go to OpenRouter (OPENROUTER_API_KEY, or --env FILE).
+"""
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from pathlib import Path
 
 from .taxonomy import Taxonomy
+from .types import Trace
 
 
 def _fmt_ci(ci) -> str:
@@ -26,14 +36,66 @@ def show(path: str) -> None:
               f"failed={c.get('n_failed')} passed={c.get('n_passed')}")
 
 
-def main(argv: list[str] | None = None) -> int:
+def read_traces(path: str) -> list[Trace]:
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    return [Trace.model_validate_json(x) for x in lines if x.strip()]
+
+
+def _llm(a):
+    from .llm import OpenRouterLLM, load_env_file
+
+    if a.env:
+        load_env_file(a.env)
+    return OpenRouterLLM(a.model, provider=a.provider or None, max_tokens=a.max_tokens)
+
+
+def main(argv: list[str] | None = None, llm_factory=None) -> int:
     ap = argparse.ArgumentParser(prog="glitchmap")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("show", help="print a taxonomy")
     s.add_argument("path")
+    for name in ("fit", "diagnose"):
+        p = sub.add_parser(name)
+        p.add_argument("--traces", required=True)
+        p.add_argument("--out", required=True)
+        p.add_argument("--model", default="z-ai/glm-5.3-flash")
+        p.add_argument("--provider", default="open-inference")
+        p.add_argument("--max-tokens", type=int, default=8192)
+        p.add_argument("--env", default=None)
+        p.add_argument("--workers", type=int, default=8)
+        if name == "fit":
+            p.add_argument("--cert", default=None, help="held-out traces for certification")
+            p.add_argument("--task", default="default")
+            p.add_argument("--describe", default="")
+            p.add_argument("--pass-threshold", type=float, default=1.0)
+        else:
+            p.add_argument("--taxonomy", required=True)
+            p.add_argument("--triage", default="failures", choices=["failures", "all", "disagreement"])
+            p.add_argument("--no-contrast", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "show":
         show(a.path)
+        return 0
+    from .engine import Config, Glitchmap
+    from .judge import Triage
+
+    llm = llm_factory() if llm_factory else _llm(a)
+    if a.workers > 48:
+        ap.error("--workers is capped at 48")
+    if a.cmd == "fit":
+        cfg = Config(max_workers=a.workers, pass_threshold=a.pass_threshold)
+        gm = Glitchmap(llm, task=a.task, task_description=a.describe, config=cfg)
+        gm.fit(read_traces(a.traces), cert_traces=read_traces(a.cert) if a.cert else None)
+        gm.taxonomy.save(a.out)
+        show(a.out)
+    else:
+        gm = Glitchmap(llm, taxonomy=Taxonomy.load(a.taxonomy), config=Config(max_workers=a.workers))
+        traces = read_traces(a.traces)
+        diags = gm.diagnose(traces, triage=Triage(policy=a.triage), contrast=not a.no_contrast)
+        Path(a.out).write_text("\n".join(d.model_dump_json() for d in diags), encoding="utf-8")
+        judged = sum(1 for d in diags if not d.skipped)
+        print(f"{len(diags)} runs, {judged} judged, {sum(len(d.findings) for d in diags)} findings -> {a.out}")
+    print(json.dumps(gm.cost(), default=str), file=sys.stderr)
     return 0
 
 

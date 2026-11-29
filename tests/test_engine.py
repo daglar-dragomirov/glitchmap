@@ -150,3 +150,17 @@ def test_enricher_fails_soft():
         "trajectories": [{"instance_id": "1"}], "scores": [0.0]})(), components_to_update=["a"],
         reflective_dataset=ds)
     assert out is ds
+
+
+def test_cli_fit_and_diagnose(tmp_path):
+    from glitchmap.cli import main
+
+    t, c = tmp_path / "t.jsonl", tmp_path / "c.jsonl"
+    t.write_text("\n".join(x.model_dump_json() for x in world(12)), encoding="utf-8")
+    c.write_text("\n".join(x.model_dump_json() for x in world(12, offset=100)), encoding="utf-8")
+    tax, out = tmp_path / "tax.json", tmp_path / "d.jsonl"
+    fac = lambda: ScriptedLLM(respond)  # noqa: E731
+    assert main(["fit", "--traces", str(t), "--cert", str(c), "--out", str(tax)], llm_factory=fac) == 0
+    assert main(["diagnose", "--taxonomy", str(tax), "--traces", str(c), "--out", str(out)], llm_factory=fac) == 0
+    lines = out.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 24 and any('"M.1"' in x for x in lines)

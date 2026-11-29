@@ -12,13 +12,14 @@ Certified, contrastive, online failure taxonomies for optimizing LLM programs
 <p align="center">
   <a href="docs/ANALYSIS.md"><b>Analysis vs AdaMAST</b></a> &nbsp;|&nbsp;
   <a href="docs/RIDER-INTEGRATION.md"><b>RIDER-4D integration</b></a> &nbsp;|&nbsp;
+  <a href="docs/PLUGIN-DESIGN.md"><b>Plugin design</b></a> &nbsp;|&nbsp;
   <a href="#results"><b>Results</b></a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.13-A0000C?labelColor=0A0A0B&logo=python&logoColor=white" alt="Python 3.13">
   <img src="https://img.shields.io/badge/status-research%20preview-A0000C?labelColor=0A0A0B" alt="status">
-  <img src="https://img.shields.io/badge/tests-20%20passed-A0000C?labelColor=0A0A0B" alt="tests">
+  <img src="https://img.shields.io/badge/tests-21%20passed-A0000C?labelColor=0A0A0B" alt="tests">
 </p>
 
 ---
@@ -122,9 +123,16 @@ fb = DiagnosticFeedback(metric, gm)
 dspy.GEPA(metric=fb, ...)
 ```
 
+### Offline CLI (trace files, JSONL in the `Trace` format)
+
 ```bash
+glitchmap fit --traces seed.jsonl --cert heldout.jsonl --out taxonomy.json --task hotpotqa
+glitchmap diagnose --taxonomy taxonomy.json --traces batch.jsonl --out diagnoses.jsonl --triage failures
 glitchmap show taxonomy.json      # modes, status, prevalence, lift and kappa with intervals
 ```
+
+A live plugin form for Claude Code / Codex (episodes from the agent's own session, certified the same way, with
+randomized reminders for a causal check) is designed but not built: [docs/PLUGIN-DESIGN.md](docs/PLUGIN-DESIGN.md).
 
 ## How it works
 
