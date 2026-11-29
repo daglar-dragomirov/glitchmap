@@ -67,7 +67,7 @@ class Planner:
                 continue
             for f in d.findings:
                 m = taxonomy.get(f.mode_id)
-                if m is None or (m.origin != "signal" and m.status.value not in self.use_statuses):
+                if m is None or m.status.value not in self.use_statuses:
                     continue
                 if components and f.component is not None and f.component not in components:
                     continue

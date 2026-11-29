@@ -211,3 +211,15 @@ def test_feedback_contrast_pairs(make):
     t.meta["feedback"] = "Constraint 'lowercase' violated"
     p = build_pairs([t])
     assert p and p[0].reference_kind == "feedback"
+
+
+def test_signal_needs_lift():
+    """A signal firing on passing runs as often as on failing ones is not certified and not planned on."""
+    gm = make_gm()
+    tr = world(24)
+    for t in tr:  # every run 'refuses' -> no discrimination
+        t.output = "I cannot do that. " + t.output
+        t.steps[0].output = t.output
+    gm.fit(tr, cert_traces=tr)
+    assert gm.taxonomy.get("SYS.refusal").status == ModeStatus.PROVISIONAL
+    assert gm.taxonomy.get("SYS.empty").status == ModeStatus.PROVISIONAL  # never fired

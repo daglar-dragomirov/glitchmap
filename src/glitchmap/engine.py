@@ -121,6 +121,8 @@ class Glitchmap:
         use_contrast = self.cfg.contrast if contrast is None else contrast
         pairs = self.pairs(traces) if use_contrast else {}
         tri = triage or Triage(policy=self.cfg.triage, pass_threshold=self.cfg.pass_threshold)
+        if tri.signal_ids is None:
+            tri.signal_ids = {m.id for m in self.taxonomy.active() if m.origin == "signal" and m.status == "certified"}
         judge = Judge(self.llm, self.taxonomy, max_workers=self.cfg.max_workers)
         return judge.judge_many(traces, pairs, tri)
 

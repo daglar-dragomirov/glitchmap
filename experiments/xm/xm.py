@@ -42,7 +42,7 @@ CONTRACTS = {
     "hover": "fieldsuite-v2-glm-hover-gepa-s0-r168-v1.json",
     "ifbench": "fieldsuite-v2-glm-ifbench-gepa-s0-r166-v1.json",
 }
-N_VAL, N_TAX = 100, 100
+N_VAL, N_TAX = 100, 200
 
 
 def log(*a):
@@ -187,7 +187,7 @@ def cmd_tax_glitchmap(a):
 
     os.environ["OPENROUTER_API_KEY"] = "proxy"
     tr = [Trace.model_validate_json(x) for x in (XM / "tax" / a.ds / "glitchmap-traces.jsonl").read_text().splitlines()]
-    half = len(tr) // 2
+    half = 80  # induce on 80 traces, certify on the other 120
     llm = OpenRouterLLM(MODEL, provider=None, base_url=f"{PROXY}/t/{a.ds}-gmfit/v1", temperature=0.0, max_tokens=16384)
     desc = {"hotpot": "multi-hop question answering over Wikipedia abstracts (retrieve, summarize, answer)",
             "hover": "multi-hop claim verification: retrieve all supporting Wikipedia documents in three hops",

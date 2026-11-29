@@ -65,6 +65,7 @@ class Triage:
     audit_passed: float = 0.0
     max_judged: int | None = None
     seed: int = 0
+    signal_ids: set[str] | None = None  # signals trusted to explain a failure (certified ones); None = all
 
     def select(self, traces: list[Trace]) -> dict[str, str]:
         """trace_id -> reason it is skipped ('' = judge it)."""
@@ -83,7 +84,7 @@ class Triage:
             else:
                 if t.score is not None and t.score >= self.pass_threshold:
                     reasons[t.trace_id] = "" if rng.random() < self.audit_passed else "passed"
-                elif signals.detect(t):
+                elif any(self.signal_ids is None or f.mode_id in self.signal_ids for f in signals.detect(t)):
                     reasons[t.trace_id] = "signal"
                 else:
                     reasons[t.trace_id] = ""

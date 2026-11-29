@@ -64,7 +64,7 @@ def segment_dspy_batch(eval_batch: Any, names: Mapping[tuple, str], feedback: Ca
                           "output": _text(outputs)})
         rec = {"instance_id": input_id(ex) if ex is not None else f"index-{i}", "module_calls": calls,
                "inputs": _text(ex.inputs()) if ex is not None and hasattr(ex, "inputs") else "",
-               "output": _text(pred)}
+               "output": _text(pred, 20000)}
         if feedback is not None and ex is not None:
             try:
                 rec["feedback"] = feedback(ex, pred)

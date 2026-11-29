@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel
 
+from . import signals
 from .judge import Judge
 from .llm import LLM
 from .prompts import REFINE_SYSTEM
@@ -135,10 +136,35 @@ class Certifier:
                 "prevalence": s.prevalence, "prevalence_ci": s.prevalence_ci, "lift": s.lift, "lift_ci": s.lift_ci,
                 "fired_failed": ff, "fired_passed": fp, "by_form": s.by_form,
             }
-        cert = set(report.certified) | {m.id for m in taxonomy.active() if m.origin == "signal"}
-        # signal findings count for coverage
-        sig_hits = {d.trace_id for ann in annotations for d in ann for f in d.findings if f.source == "signal"}
-        covered = sum(1 for t in failed if (majority[t.trace_id] & cert) or t.trace_id in sig_hits)
+        # Deterministic signals are certified by the same discrimination test (kappa is 1 by construction): a signal
+        # that fires as often on passing runs (e.g. "truncated" on outputs that are long lists) is not a failure mode.
+        sig_fired: dict[str, set[str]] = defaultdict(set)
+        for t in traces:
+            for f in signals.detect(t):
+                sig_fired[f.mode_id].add(t.trace_id)
+        for mode in [m for m in taxonomy.active() if m.origin == "signal"]:
+            hit = sig_fired.get(mode.id, set())
+            ff = sum(1 for t in failed if t.trace_id in hit)
+            fp = sum(1 for t in passed if t.trace_id in hit)
+            s = mode.stats
+            s.n_failed, s.n_passed, s.fired_failed, s.fired_passed = len(failed), len(passed), ff, fp
+            s.prevalence = ff / len(failed) if failed else 0.0
+            s.prevalence_ci = wilson_ci(ff, len(failed))
+            s.lift = s.prevalence - (fp / len(passed) if passed else 0.0)
+            s.lift_ci = newcombe_diff_ci(ff, len(failed), fp, len(passed)) if passed else (-1.0, 1.0)
+            ok = ff >= cfg.min_support and ((not passed) or s.lift_ci[0] > 0)
+            status = ModeStatus.CERTIFIED if ok else ModeStatus.PROVISIONAL
+            if mode.status != status:
+                taxonomy.record("certify", mode.id, f"{mode.status} -> {status} (signal)")
+            mode.status = status
+            if ok:
+                report.certified.append(mode.id)
+            if ff or fp:
+                report.per_mode[mode.id] = {"name": mode.name, "status": str(status), "lift": s.lift,
+                                            "lift_ci": s.lift_ci, "fired_failed": ff, "fired_passed": fp}
+        cert = set(report.certified)
+        covered = sum(1 for t in failed if (majority[t.trace_id] & cert)
+                      or any(t.trace_id in sig_fired.get(m, set()) for m in cert))
         report.coverage = covered / len(failed) if failed else 0.0
         report.coverage_ci = wilson_ci(covered, len(failed))
         report.macro_kappa_used = sum(used_kappas) / len(used_kappas) if used_kappas else None
