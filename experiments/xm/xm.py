@@ -245,7 +245,9 @@ def cmd_run(a):
     sp = splits(roles, a.n_dev)
     tag = f"{a.ds}-{a.arm}-s{a.seed}"
     out = XM / "runs" / a.ds / f"{a.arm}-s{a.seed}"
-    out.mkdir(parents=True, exist_ok=True)
+    if out.exists():  # GEPA would silently resume from a saved state in log_dir: never reuse a run directory
+        raise SystemExit(f"{out} exists; move it away first")
+    out.mkdir(parents=True)
     task_lm, refl_lm = make_lm(dspy, tag + "-task"), make_lm(dspy, tag + "-reflect")
     dspy.configure(lm=task_lm)
     names, fb = names_map(bench), feedback_fn(bench)
