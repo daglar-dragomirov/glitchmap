@@ -64,9 +64,7 @@ def fleiss_kappa_binary(rows: Sequence[Sequence[int]]) -> float | None:
     return (pbar - pe) / (1 - pe)
 
 
-def bootstrap_kappa_ci(
-    rows: Sequence[Sequence[int]], n_boot: int = 1000, seed: int = 0
-) -> tuple[float, float] | None:
+def bootstrap_kappa_ci(rows: Sequence[Sequence[int]], n_boot: int = 1000, seed: int = 0) -> tuple[float, float] | None:
     """Percentile bootstrap over subjects. Resamples where kappa is undefined count as perfect agreement only
     when every resampled rating agrees; otherwise they are skipped."""
     rows = [list(r) for r in rows]
@@ -85,7 +83,7 @@ def bootstrap_kappa_ci(
     if len(vals) < n_boot // 2:
         return None
     vals.sort()
-    return (vals[int(0.025 * (len(vals) - 1))], vals[int(math.ceil(0.975 * (len(vals) - 1)))])
+    return (vals[int(0.025 * (len(vals) - 1))], vals[(math.ceil(0.975 * (len(vals) - 1)))])
 
 
 def mean(xs: Sequence[float]) -> float:
@@ -100,7 +98,7 @@ def bootstrap_mean_ci(xs: Sequence[float], n_boot: int = 2000, seed: int = 0) ->
         return (xs[0], xs[0])
     rng = random.Random(seed)
     vals = sorted(mean([xs[rng.randrange(len(xs))] for _ in xs]) for _ in range(n_boot))
-    return (vals[int(0.025 * (n_boot - 1))], vals[int(math.ceil(0.975 * (n_boot - 1)))])
+    return (vals[int(0.025 * (n_boot - 1))], vals[(math.ceil(0.975 * (n_boot - 1)))])
 
 
 def bootstrap_did_ci(
@@ -117,4 +115,4 @@ def bootstrap_did_ci(
         mc = mean([c[rng.randrange(len(c))] for _ in c])
         vals.append(mt - mc)
     vals.sort()
-    return (vals[int(0.025 * (n_boot - 1))], vals[int(math.ceil(0.975 * (n_boot - 1)))])
+    return (vals[int(0.025 * (n_boot - 1))], vals[(math.ceil(0.975 * (n_boot - 1)))])

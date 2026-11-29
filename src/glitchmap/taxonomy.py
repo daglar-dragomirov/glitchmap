@@ -7,8 +7,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
+from .errors import TaxonomyError
 from .signals import SIGNAL_MODES
 from .types import FailureMode, ModeStatus
 
@@ -44,12 +45,14 @@ class Taxonomy(BaseModel):
     def get(self, mode_id: str) -> FailureMode | None:
         return next((m for m in self.modes if m.id == mode_id), None)
 
+    def require(self, mode_id: str) -> FailureMode:
+        m = self.get(mode_id)
+        if m is None:
+            raise TaxonomyError(f"unknown mode {mode_id!r} in taxonomy v{self.version}")
+        return m
+
     def active(self, include_signals: bool = True) -> list[FailureMode]:
-        return [
-            m
-            for m in self.modes
-            if m.status != ModeStatus.RETIRED and (include_signals or m.origin != "signal")
-        ]
+        return [m for m in self.modes if m.status != ModeStatus.RETIRED and (include_signals or m.origin != "signal")]
 
     def judged(self) -> list[FailureMode]:
         """Modes the LLM judge is asked about (signal modes are detected in code)."""
@@ -59,8 +62,14 @@ class Taxonomy(BaseModel):
         return {m.id for m in self.modes}
 
     def next_id(self, prefix: str = "M") -> str:
-        n = 1 + max((int(m.id.split(".")[-1]) for m in self.modes if m.id.startswith(prefix + ".")
-                     and m.id.split(".")[-1].isdigit()), default=0)
+        n = 1 + max(
+            (
+                int(m.id.split(".")[-1])
+                for m in self.modes
+                if m.id.startswith(prefix + ".") and m.id.split(".")[-1].isdigit()
+            ),
+            default=0,
+        )
         return f"{prefix}.{n}"
 
     def catalog(self, modes: list[FailureMode] | None = None, with_examples: bool = True) -> str:
@@ -75,7 +84,7 @@ class Taxonomy(BaseModel):
             if m.roles:
                 lines.append(f"  roles: {', '.join(m.roles)}")
             if with_examples and m.examples:
-                lines.append(f"  example evidence: \"{m.examples[0][:160]}\"")
+                lines.append(f'  example evidence: "{m.examples[0][:160]}"')
         return "\n".join(lines)
 
     # -- change, always recorded ----------------------------------------------------------------------
@@ -129,4 +138,9 @@ class Taxonomy(BaseModel):
 
     @classmethod
     def load(cls, path: str | Path) -> Taxonomy:
-        return cls.model_validate(json.loads(Path(path).read_text(encoding="utf-8")))
+        try:
+            return cls.model_validate(json.loads(Path(path).read_text(encoding="utf-8")))
+        except FileNotFoundError:
+            raise
+        except (ValueError, ValidationError) as e:
+            raise TaxonomyError(f"{path}: not a glitchmap taxonomy ({str(e)[:200]})") from e

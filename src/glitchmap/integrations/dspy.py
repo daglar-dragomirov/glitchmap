@@ -45,10 +45,7 @@ def trace_from_dspy(
         comp = names.get(id(pred)) or getattr(getattr(pred, "signature", None), "__name__", type(pred).__name__)
         steps.append(Step(component=comp, inputs=_fmt(inputs), output=_fmt(outputs)))
     inputs = _fmt(example.inputs()) if hasattr(example, "inputs") else _fmt(example)
-    if output_field:
-        out = str(getattr(prediction, output_field, ""))
-    else:
-        out = _fmt(prediction)
+    out = str(getattr(prediction, output_field, "")) if output_field else _fmt(prediction)
     key = input_key or str(abs(hash(inputs)))
     gold = None
     if hasattr(example, "labels"):
@@ -56,8 +53,17 @@ def trace_from_dspy(
             gold = _fmt(example.labels())
         except Exception:
             gold = None
-    return Trace(trace_id=f"{key}:{candidate}:{form}", input_key=key, form=form, candidate=candidate,
-                 inputs=inputs, output=out, gold=gold, score=score, steps=steps)
+    return Trace(
+        trace_id=f"{key}:{candidate}:{form}",
+        input_key=key,
+        form=form,
+        candidate=candidate,
+        inputs=inputs,
+        output=out,
+        gold=gold,
+        score=score,
+        steps=steps,
+    )
 
 
 class DiagnosticFeedback:
@@ -71,15 +77,19 @@ class DiagnosticFeedback:
     def set_plan(self, plan: Any) -> None:
         self.plan = plan
 
-    def __call__(self, gold: Any, pred: Any, trace: Any = None, pred_name: str | None = None,
-                 pred_trace: Any = None) -> Any:
+    def __call__(
+        self, gold: Any, pred: Any, trace: Any = None, pred_name: str | None = None, pred_trace: Any = None
+    ) -> Any:
         import dspy  # lazy
 
         score = float(self.metric(gold, pred))
         text = f"score: {score:.3f}"
         p = self.plan
-        if p is not None and p.mode_id is not None and score < self.engine.cfg.pass_threshold and (
-            pred_name is None or p.component in (None, pred_name)
+        if (
+            p is not None
+            and p.mode_id is not None
+            and score < self.engine.cfg.pass_threshold
+            and (pred_name is None or p.component in (None, pred_name))
         ):
             text += "\n" + p.feedback
         return dspy.Prediction(score=score, feedback=text)

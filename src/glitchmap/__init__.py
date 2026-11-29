@@ -4,8 +4,10 @@ from .causal import CausalConfig, causal_check
 from .certify import CertConfig, Certifier, CertReport
 from .contrast import build_pairs
 from .engine import Config, Glitchmap
+from .errors import BudgetExceeded, ConfigError, GlitchmapError, LLMError, TaxonomyError
 from .judge import Judge, Triage
-from .llm import CostMeter, OpenRouterLLM, ScriptedLLM, load_env_file
+from .llm import LLM, CostMeter, OpenRouterLLM, ScriptedLLM, load_env_file
+from .models import GLM_OPEN_INFERENCE, ModelConfig, default_llm
 from .planner import Planner
 from .taxonomy import Taxonomy
 from .types import (
@@ -20,10 +22,41 @@ from .types import (
     Trace,
 )
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 __all__ = [
-    "CausalConfig", "CausalVerdict", "CertConfig", "CertReport", "Certifier", "Config", "ContrastPair", "CostMeter",
-    "Diagnosis", "FailureMode", "Finding", "Glitchmap", "Judge", "ModeStatus", "MutationPlan", "OpenRouterLLM",
-    "Planner", "ScriptedLLM", "Step", "Taxonomy", "Trace", "Triage", "build_pairs", "causal_check", "load_env_file",
+    "GLM_OPEN_INFERENCE",
+    "LLM",
+    "BudgetExceeded",
+    "CausalConfig",
+    "CausalVerdict",
+    "CertConfig",
+    "CertReport",
+    "Certifier",
+    "Config",
+    "ConfigError",
+    "ContrastPair",
+    "CostMeter",
+    "Diagnosis",
+    "FailureMode",
+    "Finding",
+    "Glitchmap",
+    "GlitchmapError",
+    "Judge",
+    "LLMError",
+    "ModeStatus",
+    "ModelConfig",
+    "MutationPlan",
+    "OpenRouterLLM",
+    "Planner",
+    "ScriptedLLM",
+    "Step",
+    "Taxonomy",
+    "TaxonomyError",
+    "Trace",
+    "Triage",
+    "build_pairs",
+    "causal_check",
+    "default_llm",
+    "load_env_file",
 ]

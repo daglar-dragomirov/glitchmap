@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from pydantic import BaseModel
 
 from . import signals
+from .errors import ConfigError
 from .judge import Judge
 from .llm import LLM
 from .prompts import REFINE_SYSTEM
@@ -62,7 +63,7 @@ class CertReport:
 class Certifier:
     def __init__(self, annotators: list[LLM], config: CertConfig | None = None, max_workers: int = 8) -> None:
         if len(annotators) < 2:
-            raise ValueError("certification needs at least two annotators")
+            raise ConfigError("certification needs at least two annotators")
         self.annotators = annotators
         self.cfg = config or CertConfig()
         self.max_workers = max_workers
@@ -81,13 +82,14 @@ class Certifier:
         m = len(by_ann)
         failed = [t for t in traces if t.failed(cfg.pass_threshold)]
         passed = [t for t in traces if t.score is not None and not t.failed(cfg.pass_threshold)]
-        report = CertReport(version=taxonomy.version, n_failed=len(failed), n_passed=len(passed),
-                            coverage=0.0, coverage_ci=(0.0, 1.0))
+        report = CertReport(
+            version=taxonomy.version, n_failed=len(failed), n_passed=len(passed), coverage=0.0, coverage_ci=(0.0, 1.0)
+        )
         majority: dict[str, set[str]] = defaultdict(set)
         used_kappas = []
         for mode in taxonomy.judged():
             rows = [[1 if mode.id in a.get(t.trace_id, set()) else 0 for a in by_ann] for t in traces]
-            maj = {t.trace_id for t, r in zip(traces, rows) if sum(r) * 2 > m}
+            maj = {t.trace_id for t, r in zip(traces, rows, strict=True) if sum(r) * 2 > m}
             for tid in maj:
                 majority[tid].add(mode.id)
             kappa = fleiss_kappa_binary(rows)
@@ -123,8 +125,9 @@ class Certifier:
             else:
                 status = ModeStatus.PROVISIONAL
             if status == ModeStatus.RETIRED:
-                taxonomy.retire(mode.id, f"certification v{taxonomy.version}: lift_ci={s.lift_ci}, "
-                                         f"prev_ci={s.prevalence_ci}")
+                taxonomy.retire(
+                    mode.id, f"certification v{taxonomy.version}: lift_ci={s.lift_ci}, prev_ci={s.prevalence_ci}"
+                )
                 report.retired.append(mode.id)
             else:
                 if mode.status != status:
@@ -132,9 +135,17 @@ class Certifier:
                 mode.status = status
                 (report.certified if status == ModeStatus.CERTIFIED else report.provisional).append(mode.id)
             report.per_mode[mode.id] = {
-                "name": mode.name, "status": str(mode.status), "kappa": kappa, "kappa_ci": kci,
-                "prevalence": s.prevalence, "prevalence_ci": s.prevalence_ci, "lift": s.lift, "lift_ci": s.lift_ci,
-                "fired_failed": ff, "fired_passed": fp, "by_form": s.by_form,
+                "name": mode.name,
+                "status": str(mode.status),
+                "kappa": kappa,
+                "kappa_ci": kci,
+                "prevalence": s.prevalence,
+                "prevalence_ci": s.prevalence_ci,
+                "lift": s.lift,
+                "lift_ci": s.lift_ci,
+                "fired_failed": ff,
+                "fired_passed": fp,
+                "by_form": s.by_form,
             }
         # Deterministic signals are certified by the same discrimination test (kappa is 1 by construction): a signal
         # that fires as often on passing runs (e.g. "truncated" on outputs that are long lists) is not a failure mode.
@@ -160,11 +171,20 @@ class Certifier:
             if ok:
                 report.certified.append(mode.id)
             if ff or fp:
-                report.per_mode[mode.id] = {"name": mode.name, "status": str(status), "lift": s.lift,
-                                            "lift_ci": s.lift_ci, "fired_failed": ff, "fired_passed": fp}
+                report.per_mode[mode.id] = {
+                    "name": mode.name,
+                    "status": str(status),
+                    "lift": s.lift,
+                    "lift_ci": s.lift_ci,
+                    "fired_failed": ff,
+                    "fired_passed": fp,
+                }
         cert = set(report.certified)
-        covered = sum(1 for t in failed if (majority[t.trace_id] & cert)
-                      or any(t.trace_id in sig_fired.get(m, set()) for m in cert))
+        covered = sum(
+            1
+            for t in failed
+            if (majority[t.trace_id] & cert) or any(t.trace_id in sig_fired.get(m, set()) for m in cert)
+        )
         report.coverage = covered / len(failed) if failed else 0.0
         report.coverage_ci = wilson_ci(covered, len(failed))
         report.macro_kappa_used = sum(used_kappas) / len(used_kappas) if used_kappas else None
@@ -172,26 +192,36 @@ class Certifier:
         taxonomy.certification["per_mode"] = report.per_mode
         return report
 
-    def refine(self, taxonomy: Taxonomy, traces: list[Trace], annotations: list[list[Diagnosis]],
-               llm: LLM, max_modes: int = 4) -> list[str]:
+    def refine(
+        self, taxonomy: Taxonomy, traces: list[Trace], annotations: list[list[Diagnosis]], llm: LLM, max_modes: int = 4
+    ) -> list[str]:
         """Rewrite provisional modes that annotators split on. Returns the ids changed (status -> candidate)."""
         by_ann = [{d.trace_id: d for d in ann} for ann in annotations]
         changed = []
         targets = [m for m in taxonomy.judged() if m.status == ModeStatus.PROVISIONAL and m.stats.fired_failed > 0]
-        targets.sort(key=lambda m: (m.stats.kappa if m.stats.kappa is not None else -1))
+        targets.sort(key=lambda m: m.stats.kappa if m.stats.kappa is not None else -1)
         for mode in targets[:max_modes]:
             splits = []
             for t in traces:
                 votes = [mode.id in a[t.trace_id].mode_ids() for a in by_ann if t.trace_id in a]
                 if any(votes) and not all(votes):
-                    ev = [f.evidence for a in by_ann if t.trace_id in a for f in a[t.trace_id].findings
-                          if f.mode_id == mode.id]
-                    splits.append(f"- run {t.trace_id}: {sum(votes)}/{len(votes)} said yes; cited: {ev[:2]}\n"
-                                  f"  output: {t.output[:300]}")
+                    ev = [
+                        f.evidence
+                        for a in by_ann
+                        if t.trace_id in a
+                        for f in a[t.trace_id].findings
+                        if f.mode_id == mode.id
+                    ]
+                    splits.append(
+                        f"- run {t.trace_id}: {sum(votes)}/{len(votes)} said yes; cited: {ev[:2]}\n"
+                        f"  output: {t.output[:300]}"
+                    )
             if not splits:
                 continue
-            user = (f"MODE {mode.id}: {mode.name}\ndefinition: {mode.definition}\ncheck: {mode.check}\n"
-                    f"not_when: {mode.not_when}\n\nDISAGREEMENTS:\n" + "\n".join(splits[:8]))
+            user = (
+                f"MODE {mode.id}: {mode.name}\ndefinition: {mode.definition}\ncheck: {mode.check}\n"
+                f"not_when: {mode.not_when}\n\nDISAGREEMENTS:\n" + "\n".join(splits[:8])
+            )
             try:
                 r = llm.json(REFINE_SYSTEM, user, _Refined, tag="refine")
             except Exception:

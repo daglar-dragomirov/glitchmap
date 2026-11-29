@@ -82,7 +82,7 @@ class Inducer:
         by_form: dict[str, list[ContrastPair]] = {}
         for p in pairs:
             by_form.setdefault(p.failed.form, []).append(p)
-        for i in range(self.n_proposals):
+        for _ in range(self.n_proposals):
             pool: list[ContrastPair] = []
             forms = list(by_form)
             k = 0

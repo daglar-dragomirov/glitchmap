@@ -120,8 +120,14 @@ class Judge:
     def judge_one(self, trace: Trace, pair: ContrastPair | None = None) -> Diagnosis:
         sig = signals.detect(trace)
         if not self.taxonomy.judged():
-            return Diagnosis(trace_id=trace.trace_id, taxonomy_version=self.taxonomy.version, findings=sig,
-                             none_apply=not sig, skipped="empty catalog", annotator=self.llm.name)
+            return Diagnosis(
+                trace_id=trace.trace_id,
+                taxonomy_version=self.taxonomy.version,
+                findings=sig,
+                none_apply=not sig,
+                skipped="empty catalog",
+                annotator=self.llm.name,
+            )
         before = self.llm.meter.usd
         out = self.llm.json(JUDGE_SYSTEM, self._user(trace, pair), JudgeOut, tag="judge", temperature=self.temperature)
         full = trace.render(10**9)
@@ -136,21 +142,39 @@ class Judge:
                 self.stats["rejected_evidence"] += 1
                 continue
             comp = f.component if f.component in components else None
-            findings.append(Finding(mode_id=f.mode_id, component=comp, evidence=f.evidence,
-                                    contrast=pair.reference_span if pair else "",
-                                    confidence=max(0.0, min(1.0, f.confidence))))
-        unc = [Uncovered(description=u.description, evidence=u.evidence,
-                         component=u.component if u.component in components else None)
-               for u in out.uncovered if u.description.strip()]
+            findings.append(
+                Finding(
+                    mode_id=f.mode_id,
+                    component=comp,
+                    evidence=f.evidence,
+                    contrast=pair.reference_span if pair else "",
+                    confidence=max(0.0, min(1.0, f.confidence)),
+                )
+            )
+        unc = [
+            Uncovered(
+                description=u.description,
+                evidence=u.evidence,
+                component=u.component if u.component in components else None,
+            )
+            for u in out.uncovered
+            if u.description.strip()
+        ]
         # one finding per (mode, component)
         seen, dedup = set(), []
         for f in findings:
             if (f.mode_id, f.component) not in seen:
                 seen.add((f.mode_id, f.component))
                 dedup.append(f)
-        return Diagnosis(trace_id=trace.trace_id, taxonomy_version=self.taxonomy.version, findings=dedup,
-                         uncovered=unc, none_apply=not dedup and not unc, annotator=self.llm.name,
-                         cost_usd=self.llm.meter.usd - before)
+        return Diagnosis(
+            trace_id=trace.trace_id,
+            taxonomy_version=self.taxonomy.version,
+            findings=dedup,
+            uncovered=unc,
+            none_apply=not dedup and not unc,
+            annotator=self.llm.name,
+            cost_usd=self.llm.meter.usd - before,
+        )
 
     def judge_many(
         self, traces: list[Trace], pairs: dict[str, ContrastPair] | None = None, triage: Triage | None = None
@@ -162,14 +186,24 @@ class Judge:
         def one(t: Trace) -> Diagnosis:
             if skip.get(t.trace_id):
                 sig = signals.detect(t)
-                return Diagnosis(trace_id=t.trace_id, taxonomy_version=self.taxonomy.version, findings=sig,
-                                 none_apply=not sig, skipped=skip[t.trace_id], annotator="triage")
+                return Diagnosis(
+                    trace_id=t.trace_id,
+                    taxonomy_version=self.taxonomy.version,
+                    findings=sig,
+                    none_apply=not sig,
+                    skipped=skip[t.trace_id],
+                    annotator="triage",
+                )
             try:
                 return self.judge_one(t, pairs.get(t.trace_id))
             except Exception as e:  # fail soft: a lost diagnosis never costs the optimizer run
-                return Diagnosis(trace_id=t.trace_id, taxonomy_version=self.taxonomy.version,
-                                 findings=signals.detect(t), skipped=f"error: {type(e).__name__}",
-                                 annotator=self.llm.name)
+                return Diagnosis(
+                    trace_id=t.trace_id,
+                    taxonomy_version=self.taxonomy.version,
+                    findings=signals.detect(t),
+                    skipped=f"error: {type(e).__name__}",
+                    annotator=self.llm.name,
+                )
 
         with ThreadPoolExecutor(self.max_workers) as ex:
             return list(ex.map(one, traces))
