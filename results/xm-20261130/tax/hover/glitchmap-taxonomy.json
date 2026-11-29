@@ -1,0 +1,781 @@
+{
+  "name": "glitchmap",
+  "version": 2,
+  "tasks": [
+    "hover"
+  ],
+  "modes": [
+    {
+      "id": "SYS.empty",
+      "name": "Empty final output",
+      "definition": "The program returned no final output (empty or whitespace).",
+      "check": "Is the final output empty?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Make the output field mandatory and give a fallback answer format.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.05422613939130178
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.06758198857654187,
+          0.05422613939130178
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.error",
+      "name": "Step raised an error",
+      "definition": "A step or tool call raised an exception or returned an error instead of a result.",
+      "check": "Does any step carry an error message?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Validate tool arguments and handle tool errors explicitly.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.05422613939130178
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.06758198857654187,
+          0.05422613939130178
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.refusal",
+      "name": "Refusal",
+      "definition": "The final output refuses or declines the task instead of attempting it.",
+      "check": "Does the final output decline the task?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "State that the task is benign and that an answer is always required.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.05422613939130178
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.06758198857654187,
+          0.05422613939130178
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.truncated",
+      "name": "Truncated output",
+      "definition": "The final output stops mid-sentence or mid-structure, typically at a token limit.",
+      "check": "Does the final output end mid-sentence or mid-structure?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Ask for a shorter answer, or raise the output budget.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 63,
+        "fired_passed": 49,
+        "prevalence": 0.9402985074626866,
+        "prevalence_ci": [
+          0.8563049895862846,
+          0.9765406488601809
+        ],
+        "lift": 0.015770205575894147,
+        "lift_ci": [
+          -0.07986629347665292,
+          0.12506704635560845
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.loop",
+      "name": "Repeated step",
+      "definition": "The same step output is produced three or more times in one run without new information.",
+      "check": "Is one step output repeated verbatim three or more times?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Tell the agent to stop and answer once a step repeats.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.05422613939130178
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.06758198857654187,
+          0.05422613939130178
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "M.1",
+      "name": "missing intermediate-hop entity retrieval",
+      "definition": "The pipeline retrieves documents for entities explicitly named in the claim but never issues follow-up queries for the intermediate/bridge entities discovered inside those retrieved passages, so later-hop evidence documents are always missing.",
+      "check": "Does the run's retrieved set contain passages naming an entity (e.g., 'John Wesley', 'Ryan Gosling', 'Ageratum', 'Mary Tarrero-Serrano', 'Kalenderhane') that is never itself queried or retrieved as a document?",
+      "axis": "role",
+      "roles": [
+        "retrieve",
+        "plan"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hover"
+      ],
+      "not_when": "",
+      "examples": [
+        "correctly retrieved the following relevant evidence documents: {'lysichiton', 'orontioideae'}, but missed the following relevant evidence documents: {'ageratum'}",
+        "correctly retrieved the following relevant evidence documents: {'sayonara', 'marlon brando'}, but missed the following relevant evidence documents: {'g d spradlin'}",
+        "missed the following relevant evidence documents: {'john wesley'}"
+      ],
+      "repair_hint": "After each retrieval round, extract every new entity mentioned in the retrieved passages and issue follow-up queries for any entity needed to complete the remaining hops of the claim.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 32,
+        "fired_passed": 18,
+        "prevalence": 0.47761194029850745,
+        "prevalence_ci": [
+          0.3625038659495962,
+          0.5951480507395663
+        ],
+        "lift": 0.1379892987890735,
+        "lift_ci": [
+          -0.038988544825977994,
+          0.30086289164429625
+        ],
+        "kappa": 0.40084496223274785,
+        "kappa_ci": [
+          0.26391771740140574,
+          0.5199999999999992
+        ],
+        "by_form": {
+          "pipeline": 0.47761194029850745
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.2",
+      "name": "single_round_retrieval_termination",
+      "definition": "The pipeline performs exactly one retrieval round, using queries derived only from entities/terms appearing on the surface of the original claim, and then terminates without planning or executing any further retrieval. The defining feature is the absence of a second retrieval round (no query generated from round-1 results), not the number of documents returned in that single round; consequently at most two of the three required documents are retrieved, but the document count is a symptom, not the criterion.",
+      "check": "Does the run contain exactly one retrieval round, with every query in that round derived solely from entities/terms stated in the original claim, and no subsequent retrieval round or query generated from round-1 results?",
+      "axis": "role",
+      "roles": [
+        "plan",
+        "retrieve"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hover"
+      ],
+      "not_when": "not_when the run issues any follow-up query derived from round-1 retrieved content (including a query that retrieves the final bridging entity but misses an intermediate hop — see missing intermediate-hop entity retrieval); also not_when the run retrieves three or more distinct documents, since that indicates additional retrieval occurred.",
+      "examples": [
+        "missed the following relevant evidence documents: {'pocahontas 1995 film', 'born in china'}",
+        "missed the following relevant evidence documents: {'goodbye first love', 'mia hansenløve', 'things to come 2016 film'}",
+        "Pocahontas II: Journey to a New World is a 1998 straight-to-video sequel to the 1995 Disney film \"Pocahontas\""
+      ],
+      "repair_hint": "Structure retrieval as an explicit multi-hop loop: after each round, formulate new queries from entities mentioned in the retrieved passages until all claim relations are covered.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 13,
+        "fired_passed": 3,
+        "prevalence": 0.19402985074626866,
+        "prevalence_ci": [
+          0.1170517391641159,
+          0.3041911222544419
+        ],
+        "lift": 0.13742607716136301,
+        "lift_ci": [
+          0.013515983247288768,
+          0.25368828065909993
+        ],
+        "kappa": 0.3464052287581682,
+        "kappa_ci": [
+          0.1873015873015856,
+          0.4965277777777769
+        ],
+        "by_form": {
+          "pipeline": 0.19402985074626866
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.3",
+      "name": "keyword-stuffed queries instead of entity-titled queries",
+      "definition": "The run constructs its retrieval query from generic claim phrases, partial names, role words, or loosely related thematic keywords instead of the full canonical Wikipedia entity title(s) that the claim's evidence depends on. As a result, the retrieval step returns only tangentially related documents (e.g., same-name works, name variants, unrelated films/albums/districts) and fails to retrieve the canonical evidence documents.",
+      "check": "Does the run's retrieval query use generic claim phrases or partial/loose keywords rather than the full canonical entity title(s), such that zero canonical evidence documents are retrieved and all retrieved documents are only tangentially related to the claim's words?",
+      "axis": "role",
+      "roles": [
+        "retrieve",
+        "plan"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hover"
+      ],
+      "not_when": "Not when the canonical evidence document appears among the retrieved documents (even if tangential documents are also retrieved), and not when the retrieval miss is attributable to something other than query construction (e.g., the evidence entity is absent from the corpus or the retriever returned a near-identical title variant of the correct entity).",
+      "examples": [
+        "Hengyang County () is a county and the 5th most populous county-level division in the Province of Hunan",
+        "I Love, You Love (Slovak: Ja milujem, ty miluješ ) is a 1989 Czechoslovak drama film directed by Dušan Hanák.",
+        "45 Years is a 2015 British romantic drama film directed and written by Andrew Haigh"
+      ],
+      "repair_hint": "Formulate each retrieval query as a specific Wikipedia article title for the entity being verified (e.g., 'Ye Sha', 'Goodbye First Love', 'Mia Hansen-Løve') rather than paraphrases of the claim.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 3,
+        "fired_passed": 3,
+        "prevalence": 0.04477611940298507,
+        "prevalence_ci": [
+          0.015343975122038639,
+          0.12357833089093759
+        ],
+        "lift": -0.01182765418192059,
+        "lift_ci": [
+          -0.1132886458388859,
+          0.07529973965746684
+        ],
+        "kappa": 0.33671119299861707,
+        "kappa_ci": [
+          0.07108760159979055,
+          0.5541158536585361
+        ],
+        "by_form": {
+          "pipeline": 0.04477611940298507
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.4",
+      "name": "distractor documents accepted as evidence",
+      "definition": "The pipeline retrieves and treats as evidence a document whose title or text shares surface wording with the claim (a name, phrase, or title) but is about a different entity than the claim's subject — a near-name distractor (e.g., 'The Best Bang!!' vs 'The Best: Make the Music Go Bang!', 'Viy 2: Journey to China' vs 'Born in China', '1 Night in China') — thereby filling the retrieval budget with an irrelevant look-alike and crowding out the document about the actual subject.",
+      "check": "Does the retrieved passage list contain a document that shares surface wording (a name, title, or phrase) with the claim but is about a different entity than the claim's subject, while the document about the claim's actual subject is absent or displaced from the list?",
+      "axis": "role",
+      "roles": [
+        "retrieve",
+        "check"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hover"
+      ],
+      "not_when": "Not when the retrieved document is genuinely about the claim's subject or its actual entity (e.g., a different work by the same artist, a closely related event, or a same-topic document like the Tuskegee vs. Guatemala syphilis experiments), or when the correct evidence document is present in the list — topical or creator overlap alone does not count as a distractor.",
+      "examples": [
+        "The Best Bang!! (stylized as THE BEST BANG!!) is Japanese rock singer-songwriter Masaharu Fukuyama's fourth compilation album",
+        "Viy 2: Journey to China (Russian: Вий 2 alternately known as Journey to China: The Mystery of Iron Mask)",
+        "1 Night in China is a pornographic movie featuring professional wrestling personalities"
+      ],
+      "repair_hint": "Before accepting a retrieved document, verify its title or subject matches the exact entity in the claim, and discard near-name distractors.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 15,
+        "fired_passed": 5,
+        "prevalence": 0.22388059701492538,
+        "prevalence_ci": [
+          0.14063731129193663,
+          0.3370696612077375
+        ],
+        "lift": 0.12954097437341594,
+        "lift_ci": [
+          -0.006973407016087729,
+          0.2546800926749936
+        ],
+        "kappa": 0.46790540540540476,
+        "kappa_ci": [
+          0.30555555555555386,
+          0.5983988450685724
+        ],
+        "by_form": {
+          "pipeline": 0.22388059701492538
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.5",
+      "name": "entity_disambiguation_ignored",
+      "definition": "The claim references an entity only ambiguously — i.e., the claim's surface string (or an unnamed reference like 'the film' or 'the woman') matches multiple possible entities or does not itself name the intended entity, and the correct entity must be resolved using information in the retrieved passages (e.g., a song title that is also a film title, or a person identified only by a role). The failure occurs when the pipeline queries/retrieves using the ambiguous surface string or an unrelated string instead of the resolved canonical entity, so it retrieves documents about the wrong entity or fails to retrieve the correct one.",
+      "check": "Does the claim's entity require disambiguation (the surface string is ambiguous or the entity is unnamed in the claim), AND does the pipeline query or retrieve a document matching the wrong surface string or an unrelated entity rather than the canonical entity indicated by the retrieved passages?",
+      "axis": "domain",
+      "roles": [
+        "retrieve",
+        "plan"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hover"
+      ],
+      "not_when": "Not when the claim's entity is unambiguous (the surface string names exactly one entity, so any wrong retrieval is a general retrieval/distractor error, not disambiguation failure), and not when the retrieved documents are merely topically related distractors accepted as evidence without any ambiguity in the claim's entity reference.",
+      "examples": [
+        "'You Make Me Smile' is a smooth jazz song by American saxophonist Dave Koz",
+        "missed the following relevant evidence documents: {'goodbye first love', 'mia hansenløve', 'things to come 2016 film'}"
+      ],
+      "repair_hint": "Before querying, resolve ambiguous references using already-retrieved passages to the canonical entity name, and query that canonical name.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 14,
+        "fired_passed": 7,
+        "prevalence": 0.208955223880597,
+        "prevalence_ci": [
+          0.12875685189029118,
+          0.3207180650688247
+        ],
+        "lift": 0.0768797521824838,
+        "lift_ci": [
+          -0.06441344912185684,
+          0.20698004017263105
+        ],
+        "kappa": 0.36543110394842715,
+        "kappa_ci": [
+          0.2132867132867124,
+          0.4998105342932917
+        ],
+        "by_form": {
+          "pipeline": 0.208955223880597
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    }
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.1",
+      "detail": "induced: missing intermediate-hop entity retrieval",
+      "at": "2026-11-29T18:43:26+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.2",
+      "detail": "induced: single_round_retrieval_termination",
+      "at": "2026-11-29T18:43:26+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.3",
+      "detail": "induced: keyword-stuffed queries instead of entity-titled queries",
+      "at": "2026-11-29T18:43:26+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.4",
+      "detail": "induced: distractor documents accepted as evidence",
+      "at": "2026-11-29T18:43:26+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.5",
+      "detail": "induced: entity_disambiguation_ignored",
+      "at": "2026-11-29T18:43:26+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.1",
+      "detail": "candidate -> certified",
+      "at": "2026-11-29T18:44:56+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.2",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:56+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.3",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:56+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.4",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:57+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.5",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:57+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.empty",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:57+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.error",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:57+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.refusal",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:57+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.truncated",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:57+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.loop",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:57+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.5",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-11-29T18:45:09+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.4",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-11-29T18:45:09+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.2",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-11-29T18:45:09+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.3",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-11-29T18:45:09+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.1",
+      "detail": "certified -> provisional",
+      "at": "2026-11-29T18:46:53+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.2",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:46:54+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.3",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:46:54+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.4",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:46:54+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.5",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:46:54+00:00"
+    }
+  ],
+  "certification": {
+    "version": 2,
+    "n_failed": 67,
+    "n_passed": 53,
+    "coverage": 0.0,
+    "coverage_ci": [
+      0.0,
+      0.05422613939130178
+    ],
+    "certified": [],
+    "provisional": [
+      "M.1",
+      "M.2",
+      "M.3",
+      "M.4",
+      "M.5"
+    ],
+    "retired": [],
+    "macro_kappa_used": 0.38345957866867303,
+    "per_mode": {
+      "M.1": {
+        "name": "missing intermediate-hop entity retrieval",
+        "status": "provisional",
+        "kappa": 0.40084496223274785,
+        "kappa_ci": [
+          0.26391771740140574,
+          0.5199999999999992
+        ],
+        "prevalence": 0.47761194029850745,
+        "prevalence_ci": [
+          0.3625038659495962,
+          0.5951480507395663
+        ],
+        "lift": 0.1379892987890735,
+        "lift_ci": [
+          -0.038988544825977994,
+          0.30086289164429625
+        ],
+        "fired_failed": 32,
+        "fired_passed": 18,
+        "by_form": {
+          "pipeline": 0.47761194029850745
+        }
+      },
+      "M.2": {
+        "name": "single_round_retrieval_termination",
+        "status": "provisional",
+        "kappa": 0.3464052287581682,
+        "kappa_ci": [
+          0.1873015873015856,
+          0.4965277777777769
+        ],
+        "prevalence": 0.19402985074626866,
+        "prevalence_ci": [
+          0.1170517391641159,
+          0.3041911222544419
+        ],
+        "lift": 0.13742607716136301,
+        "lift_ci": [
+          0.013515983247288768,
+          0.25368828065909993
+        ],
+        "fired_failed": 13,
+        "fired_passed": 3,
+        "by_form": {
+          "pipeline": 0.19402985074626866
+        }
+      },
+      "M.3": {
+        "name": "keyword-stuffed queries instead of entity-titled queries",
+        "status": "provisional",
+        "kappa": 0.33671119299861707,
+        "kappa_ci": [
+          0.07108760159979055,
+          0.5541158536585361
+        ],
+        "prevalence": 0.04477611940298507,
+        "prevalence_ci": [
+          0.015343975122038639,
+          0.12357833089093759
+        ],
+        "lift": -0.01182765418192059,
+        "lift_ci": [
+          -0.1132886458388859,
+          0.07529973965746684
+        ],
+        "fired_failed": 3,
+        "fired_passed": 3,
+        "by_form": {
+          "pipeline": 0.04477611940298507
+        }
+      },
+      "M.4": {
+        "name": "distractor documents accepted as evidence",
+        "status": "provisional",
+        "kappa": 0.46790540540540476,
+        "kappa_ci": [
+          0.30555555555555386,
+          0.5983988450685724
+        ],
+        "prevalence": 0.22388059701492538,
+        "prevalence_ci": [
+          0.14063731129193663,
+          0.3370696612077375
+        ],
+        "lift": 0.12954097437341594,
+        "lift_ci": [
+          -0.006973407016087729,
+          0.2546800926749936
+        ],
+        "fired_failed": 15,
+        "fired_passed": 5,
+        "by_form": {
+          "pipeline": 0.22388059701492538
+        }
+      },
+      "M.5": {
+        "name": "entity_disambiguation_ignored",
+        "status": "provisional",
+        "kappa": 0.36543110394842715,
+        "kappa_ci": [
+          0.2132867132867124,
+          0.4998105342932917
+        ],
+        "prevalence": 0.208955223880597,
+        "prevalence_ci": [
+          0.12875685189029118,
+          0.3207180650688247
+        ],
+        "lift": 0.0768797521824838,
+        "lift_ci": [
+          -0.06441344912185684,
+          0.20698004017263105
+        ],
+        "fired_failed": 14,
+        "fired_passed": 7,
+        "by_form": {
+          "pipeline": 0.208955223880597
+        }
+      },
+      "SYS.truncated": {
+        "name": "Truncated output",
+        "status": "provisional",
+        "lift": 0.015770205575894147,
+        "lift_ci": [
+          -0.07986629347665292,
+          0.12506704635560845
+        ],
+        "fired_failed": 63,
+        "fired_passed": 49
+      }
+    }
+  }
+}

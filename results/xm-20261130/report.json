@@ -1,0 +1,522 @@
+{
+ "datasets": {
+  "hotpot": {
+   "n_dev": 300,
+   "mean": {
+    "gepa": 0.77,
+    "adamast": 0.7766666666666666,
+    "glitchmap": 0.7733333333333333
+   },
+   "paired": {
+    "adamast-gepa": {
+     "diff_pp": 0.67,
+     "ci_pp": [
+      -2.67,
+      3.67
+     ],
+     "items_better": 13,
+     "items_worse": 11,
+     "n": 300
+    },
+    "glitchmap-gepa": {
+     "diff_pp": 0.33,
+     "ci_pp": [
+      -3.0,
+      3.67
+     ],
+     "items_better": 13,
+     "items_worse": 12,
+     "n": 300
+    },
+    "glitchmap-adamast": {
+     "diff_pp": -0.33,
+     "ci_pp": [
+      -3.33,
+      2.67
+     ],
+     "items_better": 10,
+     "items_worse": 11,
+     "n": 300
+    }
+   },
+   "gepa_original_gmicloud": 0.78
+  },
+  "ifbench": {
+   "n_dev": 300,
+   "mean": {
+    "gepa": 0.8929999999999999,
+    "adamast": 0.8870000000000001,
+    "glitchmap": 0.9018888888888889
+   },
+   "paired": {
+    "adamast-gepa": {
+     "diff_pp": -0.6,
+     "ci_pp": [
+      -3.44,
+      2.28
+     ],
+     "items_better": 16,
+     "items_worse": 17,
+     "n": 300
+    },
+    "glitchmap-gepa": {
+     "diff_pp": 0.89,
+     "ci_pp": [
+      -1.92,
+      3.71
+     ],
+     "items_better": 22,
+     "items_worse": 16,
+     "n": 300
+    },
+    "glitchmap-adamast": {
+     "diff_pp": 1.49,
+     "ci_pp": [
+      -1.19,
+      4.16
+     ],
+     "items_better": 20,
+     "items_worse": 15,
+     "n": 300
+    }
+   },
+   "gepa_original_gmicloud": 0.8995000000000001
+  },
+  "hover": {
+   "n_dev": 300,
+   "mean": {
+    "gepa": 0.69,
+    "adamast": 0.6866666666666666,
+    "glitchmap": 0.6966666666666667
+   },
+   "paired": {
+    "adamast-gepa": {
+     "diff_pp": -0.33,
+     "ci_pp": [
+      -4.33,
+      3.67
+     ],
+     "items_better": 18,
+     "items_worse": 19,
+     "n": 300
+    },
+    "glitchmap-gepa": {
+     "diff_pp": 0.67,
+     "ci_pp": [
+      -4.0,
+      5.33
+     ],
+     "items_better": 26,
+     "items_worse": 24,
+     "n": 300
+    },
+    "glitchmap-adamast": {
+     "diff_pp": 1.0,
+     "ci_pp": [
+      -3.67,
+      5.33
+     ],
+     "items_better": 26,
+     "items_worse": 23,
+     "n": 300
+    }
+   },
+   "gepa_original_gmicloud": 0.6866666666666666
+  }
+ },
+ "pooled": {
+  "adamast-gepa": {
+   "diff_pp": -0.09,
+   "ci_pp": [
+    -2.06,
+    1.89
+   ],
+   "n_items": 900
+  },
+  "glitchmap-gepa": {
+   "diff_pp": 0.63,
+   "ci_pp": [
+    -1.45,
+    2.75
+   ],
+   "n_items": 900
+  },
+  "glitchmap-adamast": {
+   "diff_pp": 0.72,
+   "ci_pp": [
+    -1.31,
+    2.75
+   ],
+   "n_items": 900
+  }
+ },
+ "cost": {
+  "gepa": {
+   "usd_total": 0.518,
+   "usd_judge": 0.0
+  },
+  "adamast": {
+   "usd_total": 8.4544,
+   "usd_judge": 0.2191
+  },
+  "glitchmap": {
+   "usd_total": 7.2824,
+   "usd_judge": 0.0304
+  },
+  "taxonomy_preparation": {
+   "hotpot-adamast-gen": 0.1069,
+   "hotpot-gmfit": 0.208,
+   "hotpot-harvest": 0.0708,
+   "hover-adamast-gen": 0.1367,
+   "hover-gmfit": 0.3001,
+   "hover-harvest": 0.1084,
+   "ifbench-adamast-gen": 0.1322,
+   "ifbench-gmfit": 0.1138,
+   "ifbench-harvest": 0.1091
+  },
+  "ledger_total_usd": 19.2355,
+  "non_glm_requests": 0
+ },
+ "runs": [
+  {
+   "ds": "hotpot",
+   "arm": "adamast",
+   "dev_mean": 0.7767,
+   "metric_calls": 7128,
+   "candidates": 22,
+   "val_best": 0.7866666666666666,
+   "usd": {
+    "task": 2.4261,
+    "judge": 0.056,
+    "reflect": 0.0213
+   },
+   "usd_total": 2.5034,
+   "opt_wall_min": 134.0,
+   "code": {
+    "checkout": "/root/glitchmap-xm/br/exp_gepa-adamast",
+    "branch": "exp/gepa-adamast",
+    "commit": "7c6e3df59f317e061278aaaa218c6bfca82b2ad3",
+    "dirty": true
+   },
+   "enricher": {
+    "examples_diagnosed": 26,
+    "occurrences_injected": 29,
+    "unalignable_batches": 0,
+    "judge": {
+     "taxonomy_fingerprint": "b77107fa21ed4353",
+     "taxonomy_codes": 24,
+     "judge_calls": 201,
+     "traces_judged": 201,
+     "judge_failures": 0,
+     "unknown_codes_dropped": 0,
+     "unknown_components_generalised": 0
+    }
+   }
+  },
+  {
+   "ds": "hotpot",
+   "arm": "gepa",
+   "dev_mean": 0.77,
+   "metric_calls": 7086,
+   "candidates": 22,
+   "val_best": null,
+   "usd": {
+    "task": 0.1135
+   },
+   "usd_total": 0.1135,
+   "opt_wall_min": 0.0,
+   "code": {
+    "checkout": "/root/glitchmap-xm/br/exp_gepa-reeval",
+    "branch": "exp/gepa-reeval",
+    "commit": "3964cf921a9efe36573ac2614b1708e78c98c9ee",
+    "dirty": true
+   }
+  },
+  {
+   "ds": "hotpot",
+   "arm": "glitchmap",
+   "dev_mean": 0.7733,
+   "metric_calls": 6996,
+   "candidates": 22,
+   "val_best": 0.7733333333333333,
+   "usd": {
+    "task": 2.2732,
+    "judge": 0.0174,
+    "reflect": 0.0134
+   },
+   "usd_total": 2.304,
+   "opt_wall_min": 131.6,
+   "code": {
+    "checkout": "/root/glitchmap-xm/br/exp_gepa-glitchmap",
+    "branch": "exp/gepa-glitchmap",
+    "commit": "bf33b0005967031a77b82aa1ee5ea32a8045a0ca",
+    "dirty": true
+   },
+   "plans": {
+    "mutations": 47,
+    "targeted": 5,
+    "judged_runs": 64,
+    "verdicts": {
+     "fixed": 1,
+     "harm": 0,
+     "no_effect": 41,
+     "inconclusive": 5
+    }
+   }
+  },
+  {
+   "ds": "hover",
+   "arm": "adamast",
+   "dev_mean": 0.6867,
+   "metric_calls": 7257,
+   "candidates": 22,
+   "val_best": 0.7233333333333334,
+   "usd": {
+    "task": 3.7743,
+    "judge": 0.1281,
+    "reflect": 0.0267
+   },
+   "usd_total": 3.9291,
+   "opt_wall_min": 203.4,
+   "code": {
+    "checkout": "/root/glitchmap-xm/br/exp_gepa-adamast",
+    "branch": "exp/gepa-adamast",
+    "commit": "7c6e3df59f317e061278aaaa218c6bfca82b2ad3",
+    "dirty": true
+   },
+   "enricher": {
+    "examples_diagnosed": 134,
+    "occurrences_injected": 175,
+    "unalignable_batches": 0,
+    "judge": {
+     "taxonomy_fingerprint": "4bce5cc26f863145",
+     "taxonomy_codes": 24,
+     "judge_calls": 285,
+     "traces_judged": 285,
+     "judge_failures": 0,
+     "unknown_codes_dropped": 0,
+     "unknown_components_generalised": 0
+    }
+   }
+  },
+  {
+   "ds": "hover",
+   "arm": "gepa",
+   "dev_mean": 0.69,
+   "metric_calls": 7131,
+   "candidates": 22,
+   "val_best": null,
+   "usd": {
+    "task": 0.1709
+   },
+   "usd_total": 0.1709,
+   "opt_wall_min": 0.0,
+   "code": {
+    "checkout": "/root/glitchmap-xm/br/exp_gepa-reeval",
+    "branch": "exp/gepa-reeval",
+    "commit": "3964cf921a9efe36573ac2614b1708e78c98c9ee",
+    "dirty": true
+   }
+  },
+  {
+   "ds": "hover",
+   "arm": "glitchmap",
+   "dev_mean": 0.6967,
+   "metric_calls": 7209,
+   "candidates": 23,
+   "val_best": 0.6766666666666666,
+   "usd": {
+    "task": 3.2291,
+    "reflect": 0.0107
+   },
+   "usd_total": 3.2398,
+   "opt_wall_min": 169.4,
+   "code": {
+    "checkout": "/root/glitchmap-xm/br/exp_gepa-glitchmap",
+    "branch": "exp/gepa-glitchmap",
+    "commit": "bf33b0005967031a77b82aa1ee5ea32a8045a0ca",
+    "dirty": true
+   },
+   "plans": {
+    "mutations": 47,
+    "targeted": 0,
+    "judged_runs": 0,
+    "verdicts": {
+     "fixed": 0,
+     "harm": 0,
+     "no_effect": 47,
+     "inconclusive": 0
+    }
+   }
+  },
+  {
+   "ds": "ifbench",
+   "arm": "adamast",
+   "dev_mean": 0.887,
+   "metric_calls": 3861,
+   "candidates": 12,
+   "val_best": 0.9169444444444443,
+   "usd": {
+    "task": 1.9793,
+    "judge": 0.035,
+    "reflect": 0.0076
+   },
+   "usd_total": 2.0219,
+   "opt_wall_min": 77.8,
+   "code": {
+    "checkout": "/root/glitchmap-xm/br/exp_gepa-adamast",
+    "branch": "exp/gepa-adamast",
+    "commit": "7c6e3df59f317e061278aaaa218c6bfca82b2ad3",
+    "dirty": true
+   },
+   "enricher": {
+    "examples_diagnosed": 21,
+    "occurrences_injected": 33,
+    "unalignable_batches": 0,
+    "judge": {
+     "taxonomy_fingerprint": "0bfdbbb01a17f332",
+     "taxonomy_codes": 30,
+     "judge_calls": 78,
+     "traces_judged": 78,
+     "judge_failures": 0,
+     "unknown_codes_dropped": 0,
+     "unknown_components_generalised": 0
+    }
+   }
+  },
+  {
+   "ds": "ifbench",
+   "arm": "gepa",
+   "dev_mean": 0.893,
+   "metric_calls": 3597,
+   "candidates": null,
+   "val_best": null,
+   "usd": {
+    "task": 0.2336
+   },
+   "usd_total": 0.2336,
+   "opt_wall_min": 0.0,
+   "code": {
+    "checkout": "/root/glitchmap-xm/br/exp_gepa-reeval",
+    "branch": "exp/gepa-reeval",
+    "commit": "3964cf921a9efe36573ac2614b1708e78c98c9ee",
+    "dirty": true
+   }
+  },
+  {
+   "ds": "ifbench",
+   "arm": "glitchmap",
+   "dev_mean": 0.9019,
+   "metric_calls": 3684,
+   "candidates": 11,
+   "val_best": 0.923888888888889,
+   "usd": {
+    "task": 1.7162,
+    "judge": 0.013,
+    "reflect": 0.0094
+   },
+   "usd_total": 1.7386,
+   "opt_wall_min": 81.8,
+   "code": {
+    "checkout": "/root/glitchmap-xm/br/exp_gepa-glitchmap",
+    "branch": "exp/gepa-glitchmap",
+    "commit": "bf33b0005967031a77b82aa1ee5ea32a8045a0ca",
+    "dirty": true
+   },
+   "plans": {
+    "mutations": 35,
+    "targeted": 2,
+    "judged_runs": 33,
+    "verdicts": {
+     "fixed": 0,
+     "harm": 0,
+     "no_effect": 33,
+     "inconclusive": 2
+    }
+   }
+  }
+ ],
+ "taxonomies": {
+  "hotpot": {
+   "adamast": {
+    "status": "accepted",
+    "codes": 24,
+    "kappa": 1.0,
+    "kappa_ci": [
+     1.0,
+     1.0
+    ],
+    "coverage": 1.0,
+    "n_subjects": 22
+   },
+   "glitchmap": {
+    "modes": 9,
+    "certified": [
+     "M.1 verbose-answer-not-exact-span",
+     "M.4 unsupported-fact-from-parametric-knowledge"
+    ],
+    "coverage": 0.45614035087719296,
+    "coverage_ci": [
+     0.3337260558309283,
+     0.5840931402088065
+    ],
+    "macro_kappa_used": 0.4463464542381027,
+    "n_failed": 57,
+    "n_passed": 63
+   }
+  },
+  "ifbench": {
+   "adamast": {
+    "status": "accepted",
+    "codes": 30,
+    "kappa": 0.9058568137515506,
+    "kappa_ci": [
+     0.7819464486131152,
+     1.0
+    ],
+    "coverage": 1.0,
+    "n_subjects": 15
+   },
+   "glitchmap": {
+    "modes": 6,
+    "certified": [
+     "SYS.refusal Refusal",
+     "M.1 refusal_skips_verbatim_repetition"
+    ],
+    "coverage": 0.15625,
+    "coverage_ci": [
+     0.0686442028250571,
+     0.3175414959753039
+    ],
+    "macro_kappa_used": 0.7464432676727072,
+    "n_failed": 32,
+    "n_passed": 88
+   }
+  },
+  "hover": {
+   "adamast": {
+    "status": "accepted",
+    "codes": 24,
+    "kappa": 0.8933333333333332,
+    "kappa_ci": [
+     0.7366688610928241,
+     1.0
+    ],
+    "coverage": 1.0,
+    "n_subjects": 20
+   },
+   "glitchmap": {
+    "modes": 5,
+    "certified": [],
+    "coverage": 0.0,
+    "coverage_ci": [
+     0.0,
+     0.05422613939130178
+    ],
+    "macro_kappa_used": 0.38345957866867303,
+    "n_failed": 67,
+    "n_passed": 53
+   }
+  }
+ }
+}

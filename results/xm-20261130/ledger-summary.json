@@ -1,0 +1,290 @@
+{
+ "debug-judge": {
+  "calls": 2,
+  "usd": 0.000227,
+  "in_tokens": 4362,
+  "out_tokens": 132
+ },
+ "hotpot-adamast-gen": {
+  "calls": 541,
+  "usd": 0.10686,
+  "in_tokens": 856141,
+  "out_tokens": 181832
+ },
+ "hotpot-adamast-s0-judge": {
+  "calls": 207,
+  "usd": 0.055996,
+  "in_tokens": 1195434,
+  "out_tokens": 30424
+ },
+ "hotpot-adamast-s0-reflect": {
+  "calls": 69,
+  "usd": 0.021305,
+  "in_tokens": 235147,
+  "out_tokens": 30075
+ },
+ "hotpot-adamast-s0-task": {
+  "calls": 33601,
+  "usd": 2.507478,
+  "in_tokens": 28101384,
+  "out_tokens": 3696670
+ },
+ "hotpot-base-task": {
+  "calls": 1260,
+  "usd": 0.070321,
+  "in_tokens": 778974,
+  "out_tokens": 99234
+ },
+ "hotpot-gepa-reeval-task": {
+  "calls": 1200,
+  "usd": 0.113533,
+  "in_tokens": 1289485,
+  "out_tokens": 161379
+ },
+ "hotpot-gepa-s0-reflect": {
+  "calls": 14,
+  "usd": 0.003317,
+  "in_tokens": 40548,
+  "out_tokens": 4255
+ },
+ "hotpot-gepa-s0-task": {
+  "calls": 3622,
+  "usd": 0.239805,
+  "in_tokens": 2497835,
+  "out_tokens": 363945
+ },
+ "hotpot-gepa-s1-task": {
+  "calls": 206,
+  "usd": 0.010649,
+  "in_tokens": 115253,
+  "out_tokens": 16201
+ },
+ "hotpot-glitchmap-s0-judge": {
+  "calls": 68,
+  "usd": 0.018231,
+  "in_tokens": 272676,
+  "out_tokens": 19676
+ },
+ "hotpot-glitchmap-s0-reflect": {
+  "calls": 50,
+  "usd": 0.013728,
+  "in_tokens": 154209,
+  "out_tokens": 19134
+ },
+ "hotpot-glitchmap-s0-task": {
+  "calls": 31074,
+  "usd": 2.307828,
+  "in_tokens": 25253293,
+  "out_tokens": 3443785
+ },
+ "hotpot-glitchmap-s1-task": {
+  "calls": 172,
+  "usd": 0.008642,
+  "in_tokens": 95825,
+  "out_tokens": 12949
+ },
+ "hotpot-glitchmap-s99-judge": {
+  "calls": 2,
+  "usd": 0.00056,
+  "in_tokens": 8529,
+  "out_tokens": 619
+ },
+ "hotpot-glitchmap-s99-reflect": {
+  "calls": 2,
+  "usd": 0.000306,
+  "in_tokens": 3296,
+  "out_tokens": 446
+ },
+ "hotpot-glitchmap-s99-task": {
+  "calls": 984,
+  "usd": 0.057941,
+  "in_tokens": 632880,
+  "out_tokens": 86878
+ },
+ "hotpot-gmdebug": {
+  "calls": 4,
+  "usd": 0.001026,
+  "in_tokens": 15098,
+  "out_tokens": 1149
+ },
+ "hotpot-gmfit": {
+  "calls": 1036,
+  "usd": 0.207999,
+  "in_tokens": 3516568,
+  "out_tokens": 188679
+ },
+ "hotpot-harvest-task": {
+  "calls": 1261,
+  "usd": 0.070837,
+  "in_tokens": 790067,
+  "out_tokens": 100486
+ },
+ "hover-adamast-gen": {
+  "calls": 581,
+  "usd": 0.136671,
+  "in_tokens": 1055202,
+  "out_tokens": 237300
+ },
+ "hover-adamast-s0-judge": {
+  "calls": 295,
+  "usd": 0.128129,
+  "in_tokens": 1926394,
+  "out_tokens": 142905
+ },
+ "hover-adamast-s0-reflect": {
+  "calls": 98,
+  "usd": 0.026694,
+  "in_tokens": 272498,
+  "out_tokens": 39937
+ },
+ "hover-adamast-s0-task": {
+  "calls": 32629,
+  "usd": 3.842449,
+  "in_tokens": 29661228,
+  "out_tokens": 6823154
+ },
+ "hover-base-task": {
+  "calls": 1241,
+  "usd": 0.108141,
+  "in_tokens": 852881,
+  "out_tokens": 185517
+ },
+ "hover-gepa-reeval-task": {
+  "calls": 1261,
+  "usd": 0.17088,
+  "in_tokens": 1470979,
+  "out_tokens": 287797
+ },
+ "hover-gepa-s0-reflect": {
+  "calls": 19,
+  "usd": 0.004043,
+  "in_tokens": 45996,
+  "out_tokens": 5551
+ },
+ "hover-gepa-s0-task": {
+  "calls": 3138,
+  "usd": 0.285113,
+  "in_tokens": 2345635,
+  "out_tokens": 490178
+ },
+ "hover-glitchmap-s0-reflect": {
+  "calls": 48,
+  "usd": 0.01084,
+  "in_tokens": 119151,
+  "out_tokens": 15416
+ },
+ "hover-glitchmap-s0-task": {
+  "calls": 31505,
+  "usd": 3.270853,
+  "in_tokens": 26411772,
+  "out_tokens": 5701488
+ },
+ "hover-gmfit": {
+  "calls": 1036,
+  "usd": 0.300057,
+  "in_tokens": 3144107,
+  "out_tokens": 451708
+ },
+ "hover-harvest-task": {
+  "calls": 1257,
+  "usd": 0.108416,
+  "in_tokens": 842016,
+  "out_tokens": 188861
+ },
+ "ifbench-adamast-gen": {
+  "calls": 579,
+  "usd": 0.132221,
+  "in_tokens": 1014485,
+  "out_tokens": 229897
+ },
+ "ifbench-adamast-s0-judge": {
+  "calls": 89,
+  "usd": 0.035004,
+  "in_tokens": 574919,
+  "out_tokens": 33288
+ },
+ "ifbench-adamast-s0-reflect": {
+  "calls": 30,
+  "usd": 0.007601,
+  "in_tokens": 87678,
+  "out_tokens": 10370
+ },
+ "ifbench-adamast-s0-task": {
+  "calls": 9799,
+  "usd": 2.048348,
+  "in_tokens": 5966256,
+  "out_tokens": 4564014
+ },
+ "ifbench-base-task": {
+  "calls": 631,
+  "usd": 0.212653,
+  "in_tokens": 384211,
+  "out_tokens": 493417
+ },
+ "ifbench-gepa-reeval-task": {
+  "calls": 631,
+  "usd": 0.23359,
+  "in_tokens": 792273,
+  "out_tokens": 512573
+ },
+ "ifbench-gepa-s0-reflect": {
+  "calls": 14,
+  "usd": 0.002907,
+  "in_tokens": 33017,
+  "out_tokens": 4001
+ },
+ "ifbench-gepa-s0-task": {
+  "calls": 1655,
+  "usd": 0.269505,
+  "in_tokens": 786395,
+  "out_tokens": 598927
+ },
+ "ifbench-glitchmap-s0-judge": {
+  "calls": 36,
+  "usd": 0.013544,
+  "in_tokens": 120214,
+  "out_tokens": 22534
+ },
+ "ifbench-glitchmap-s0-reflect": {
+  "calls": 38,
+  "usd": 0.009926,
+  "in_tokens": 115439,
+  "out_tokens": 13449
+ },
+ "ifbench-glitchmap-s0-task": {
+  "calls": 8670,
+  "usd": 1.765955,
+  "in_tokens": 5027096,
+  "out_tokens": 3940225
+ },
+ "ifbench-glitchmap-s99-judge": {
+  "calls": 1,
+  "usd": 0.000177,
+  "in_tokens": 3378,
+  "out_tokens": 132
+ },
+ "ifbench-glitchmap-s99-reflect": {
+  "calls": 1,
+  "usd": 0.000214,
+  "in_tokens": 3022,
+  "out_tokens": 232
+ },
+ "ifbench-glitchmap-s99-task": {
+  "calls": 469,
+  "usd": 0.072115,
+  "in_tokens": 201625,
+  "out_tokens": 160783
+ },
+ "ifbench-gmfit": {
+  "calls": 726,
+  "usd": 0.113755,
+  "in_tokens": 2010263,
+  "out_tokens": 99580
+ },
+ "ifbench-harvest-task": {
+  "calls": 631,
+  "usd": 0.109113,
+  "in_tokens": 246383,
+  "out_tokens": 248466
+ }
+}

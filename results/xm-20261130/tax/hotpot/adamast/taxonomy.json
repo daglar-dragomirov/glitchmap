@@ -1,0 +1,2588 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "accepted",
+  "display_name": "{'name': 'Open-Domain Question Answering (Knowledge-Based Factoid QA)', 'content_type': 'Short factual answers (entity names, dates, places, quantities) derived from retrieved Wikipedia-style passages', 'task_complexity': \"Tasks are hard because the question is a multi-hop, compositional factoid question: it must be decomposed into chained entity relations (e.g., identify X, then find attribute of X), distractor passages about similarly-named entities must be filtered out, and the answer must be grounded in retrieved evidence rather than guesswork. Ambiguity, paraphrased descriptions, and oblique references (e.g., 'this singer', 'this head coach') add difficulty.\"} failure taxonomy",
+  "domain": "{'name': 'Open-Domain Question Answering (Knowledge-Based Factoid QA)', 'content_type': 'Short factual answers (entity names, dates, places, quantities) derived from retrieved Wikipedia-style passages', 'task_complexity': \"Tasks are hard because the question is a multi-hop, compositional factoid question: it must be decomposed into chained entity relations (e.g., identify X, then find attribute of X), distractor passages about similarly-named entities must be filtered out, and the answer must be grounded in retrieved evidence rather than guesswork. Ambiguity, paraphrased descriptions, and oblique references (e.g., 'this singer', 'this head coach') add difficulty.\"}",
+  "summary": "Failure modes generated and agreement-checked from 200 traces.",
+  "codes": [
+    {
+      "id": "A.1",
+      "name": "Abnormal_Termination_Or_Crash",
+      "description": "The pipeline terminates abnormally before producing a final answer, due to process kill, OOM/resource exhaustion, API errors, or abrupt mid-generation termination (truncation-by-crash). Includes runs that die from resource exhaustion while processing long passages or reasoning context.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "Any run that ends with no final answer due to a hard failure: process kill, OOM, API error, or abrupt termination.",
+      "when_not_to_use": "When generation completed but the output was truncated by token/length limits (use A.5) or was soft-dropped content (use A.4)."
+    },
+    {
+      "id": "A.2",
+      "name": "Empty_Or_Unusable_Output",
+      "description": "An agent produces an empty, garbled, malformed, or truncated output (missing required fields, no answer text, or output cut off mid-generation by token/length limits) that cannot be consumed by the aggregation step.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Generation completed but the produced artifact is empty, malformed, or truncated at a length/token limit and unusable downstream.",
+      "when_not_to_use": "When the run crashed entirely before producing anything (use A.1), or when output is complete but non-compliant with format instructions (use A.7)."
+    },
+    {
+      "id": "A.3",
+      "name": "Repetitive_Loop_Non_Convergence",
+      "description": "An agent produces repetitive or looping reasoning text, cycling through the same statements or paraphrases without progressing toward a conclusion; at the aggregation stage this manifests as the consensus step detecting disagreement but looping on reconciliation without resolving it.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Any stage (agent reasoning or aggregation/consensus) shows repetitive cycling, non-convergence, or looping on reconciliation.",
+      "when_not_to_use": "When output is merely degraded over time but not repetitive (use A.8), or when a single-stage disagreement is resolved without looping."
+    },
+    {
+      "id": "A.4",
+      "name": "Context_Overflow_Information_Loss",
+      "description": "An agent cannot process all input (question + multiple distractor-heavy passages) within its context capacity, leading to dropped passages, forgotten instructions, or silent information loss; severe cases can escalate into hard resource exhaustion (covered by A.1).",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Soft context overload: passages dropped, instructions forgotten, or information silently lost while the run continues.",
+      "when_not_to_use": "When the overload causes a hard crash/OOM (use A.1), or when the passages themselves are noisy/truncated at the source (use A.6)."
+    },
+    {
+      "id": "A.5",
+      "name": "Handoff_Format_Mismatch",
+      "description": "Downstream aggregation receives summaries in incompatible formats (e.g., full sentence vs. bare entity) or with inconsistent granularity, forcing reconciliation or degrading the consensus step.",
+      "category": "A",
+      "severity": "minor",
+      "when_to_use": "When outputs from parallel agents are individually valid but structurally incompatible or inconsistent in granularity at the handoff/aggregation boundary.",
+      "when_not_to_use": "When a single output is malformed or empty (use A.2), or when format violates the agent's stated instructions (use A.7)."
+    },
+    {
+      "id": "A.6",
+      "name": "Input_Noise_Corruption",
+      "description": "The retrieved passages supplied to the summarizers are truncated, noisy, or irrelevant (distractor-heavy), degrading all downstream reasoning regardless of agent capability.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the retrieval/passage supply itself is the root cause: truncated, noisy, or distractor-heavy passages.",
+      "when_not_to_use": "When agents fail to process valid input due to capacity limits (use A.4)."
+    },
+    {
+      "id": "A.7",
+      "name": "Instruction_Non_Compliance",
+      "description": "An agent ignores or violates its system prompt or task instructions: answering the wrong problem, ignoring explicit constraints, or violating required output format/structure while still producing output.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the agent produced output but that output contradicts, ignores, or violates the given instructions (wrong task, ignored constraints, wrong format).",
+      "when_not_to_use": "When the output is structurally incompatible with a sibling agent's output but individually instruction-compliant (use A.5), or when output is truncated/unusable (use A.2)."
+    },
+    {
+      "id": "A.8",
+      "name": "Degraded_Output_Quality_Over_Trace",
+      "description": "Output quality degrades over the course of a trace — later reasoning becomes incoherent, off-task, or laconic compared to earlier reasoning, undermining the final answer.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When a temporal quality gradient is observable within a single trace: early coherent steps, later degenerate steps.",
+      "when_not_to_use": "When the later steps are repetitive/looping (use A.3), or when the whole trace is uniformly bad due to input noise (use A.6)."
+    },
+    {
+      "id": "C.1",
+      "name": "Wrong_Entity_Disambiguation",
+      "description": "The reasoning resolves an ambiguous entity name to the wrong homonymous or similarly-named entity, ignoring disambiguating qualifiers (e.g., profession, era, nationality) given in the question or passage titles.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When the trace shows the answer matching a distractor passage about a different entity with the same/similar name, or when parenthetical qualifiers like '(netballer)' vs '(actress)' are present but ignored in the reasoning.",
+      "when_not_to_use": "When the wrong answer comes from a topically related but differently-named passage (see C.2), or when the entity name is unambiguous and the error is factual invention (see C.3)."
+    },
+    {
+      "id": "C.10",
+      "name": "Sports_Season_Or_Team_Stat_Conflation",
+      "description": "In sports questions, the reasoning pulls statistics, records, or achievements from the wrong season, league, team, or competition (e.g., regular season vs. playoffs, club vs. international career) to answer a question scoped to a specific context.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The question scopes a stat or event to a specific season/team/competition, and the trace cites a stat from a different one that shares the player or competition name.",
+      "when_not_to_use": "The wrong player/team is identified from the start (use C.1); the correct stat is present but misread (use C.5)."
+    },
+    {
+      "id": "C.11",
+      "name": "Political_Role_Or_Term_Conflation",
+      "description": "In politics/government questions, the reasoning conflates offices, terms, or levels of government — e.g., attributing a policy to a president when it was a prime minister, confusing a term's start/end dates, or mixing a role's duties with the officeholder's personal actions.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The trace attributes an action, policy, or appointment to the wrong office, wrong term, or wrong level (federal vs. state, national vs. local), or swaps predecessor/successor.",
+      "when_not_to_use": "The wrong politician is identified (use C.1); a fact in the correct passage is misread (use C.5)."
+    },
+    {
+      "id": "C.12",
+      "name": "Space_Mission_Phase_Or_Program_Conflation",
+      "description": "In space exploration questions, the reasoning conflates missions, mission phases, or programs — e.g., attributing a landing site to the wrong mission in a program, a launch date to a later phase, or one agency's craft to another.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The trace mixes facts across missions in the same program (Apollo 11 vs. Apollo 12), mission phases (launch vs. landing vs. return), or replaces a craft/agency with a related one.",
+      "when_not_to_use": "The wrong program or craft is selected wholesale (use C.1); the correct mission is used but a fact is misread (use C.5)."
+    },
+    {
+      "id": "C.13",
+      "name": "Geographic_Administrative_Level_Conflation",
+      "description": "In geography questions, the reasoning conflates administrative or geographic levels — answering a country question with a region/city, a state with a county, a capital with the largest city, or a river's length with its basin's.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The trace answers with an entity at the wrong administrative level or substitutes a related geographic fact (largest city for capital, metro area for city proper, tributary for main river).",
+      "when_not_to_use": "The wrong country/place entirely is chosen (use C.1); the correct place is used but a fact is misread (use C.5)."
+    },
+    {
+      "id": "C.14",
+      "name": "Literary_Work_Character_Author_Conflation",
+      "description": "In literature questions, the reasoning conflates levels of the literary work — attributing a character's action to the author, a fictional event to real life, a narrative frame to the plot, or a character in one work to a similarly-named character in another by the same author.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The trace mixes the author's biography with the plot, the narrator with the author, or facts across different works/characters of the same author or series.",
+      "when_not_to_use": "The wrong work or author is identified from the start (use C.1); a fact in the correct work's passage is misread (use C.5)."
+    },
+    {
+      "id": "C.15",
+      "name": "Legal_Proceeding_Or_Role_Conflation",
+      "description": "In law/court case questions, the reasoning conflates stages of a case (trial vs. appeal vs. supreme court ruling), holdings with dicta or dissents, or parties' roles (plaintiff vs. defendant, prosecutor vs. judge).",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The trace attributes a ruling, holding, or outcome to the wrong procedural stage, cites a dissent as the holding, or swaps the roles of parties/participants.",
+      "when_not_to_use": "The wrong case entirely is chosen (use C.1); the correct case is used but a fact is misread (use C.5)."
+    },
+    {
+      "id": "C.16",
+      "name": "Biographical_Life_Event_Misattribution",
+      "description": "In biography questions, the reasoning misattributes life events across a person's timeline or across family members/associates — e.g., crediting a spouse's or parent's achievement to the subject, dating an event to the wrong life stage, or mixing the subject's career phases.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The trace attributes an event, award, or occupation to the wrong person in the subject's family/entourage, or dates/sequences the subject's own milestones incorrectly relative to the passages.",
+      "when_not_to_use": "The wrong person entirely is identified (use C.1); a fact about the correct person and event is misread (use C.5)."
+    },
+    {
+      "id": "C.2",
+      "name": "Irrelevant_Passage_Contamination",
+      "description": "The answer is drawn from a topically related but incorrect passage — one that shares keywords or theme (e.g., another pizza chain, another album named 'Playlist') but does not contain the queried entity.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When the reasoning grounds the answer in a passage whose subject is not the queried entity, merely linked by keyword overlap or shared topic (e.g., answering 'Thomas E. Kennedy' because 'Kennedy' appears in it).",
+      "when_not_to_use": "When the wrong passage is about a same-named entity (that is C.1), or when the passage is correct but the extracted fact is misread (that is C.5)."
+    },
+    {
+      "id": "C.3",
+      "name": "Unsupported_Answer_Statement",
+      "description": "The reasoning asserts a fact or detail not present in any retrieved passage — the answer or a key justification is invented or borrowed from background knowledge rather than evidence.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When the trace's reasoning contains a specific claim (a place, date, name, nationality) that cannot be found in any passage, e.g., summary says 'Kinshasa' while passages only mention 'Zaire'.",
+      "when_not_to_use": "When the answer is unsupported only because it was drawn from a wrong passage (use C.2 or C.1); when the reasoning explicitly flags a claim as uncertain."
+    },
+    {
+      "id": "C.4",
+      "name": "Incomplete_Multi_Hop_Answer",
+      "description": "For a chained multi-hop question, the reasoning stops at an intermediate entity and answers that instead of completing the chain to the final hop.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When the question requires two or more chained lookups (e.g., film → folk tale it is based on → its author) and the reasoning resolves only the first hop, giving the intermediate entity as the final answer.",
+      "when_not_to_use": "When the question is single-hop and the answer is simply wrong due to entity confusion (C.1/C.2); when the full chain is completed but the final entity is wrong."
+    },
+    {
+      "id": "C.5",
+      "name": "Misread_Passage_Fact_Extraction",
+      "description": "The correct passage is used but a specific fact is misread, misattributed, or the wrong attribute of the right entity is extracted (e.g., reading a birth date as a death date, taking the wrong possession from a list of items).",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the reasoning cites the correct passage yet extracts a different field than asked (e.g., returning the sword 'Fragarach' when the boat 'Scuabtuinne' was asked; confusing a 'born' date with a 'died' date; mixing up which of two entities holds the property).",
+      "when_not_to_use": "When the wrong passage is the source (C.2/C.1); when the fact is simply invented (C.3)."
+    },
+    {
+      "id": "C.6",
+      "name": "Ignored_Summary_Disagreement",
+      "description": "Two summaries differ in content or specificity, but the reasoning declares them in agreement and proceeds without reconciling the discrepancy.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When summary_1 and summary_2 state different answers, dates, or levels of specificity, and the final reasoning says 'both summaries agree' or silently picks one without noting the mismatch.",
+      "when_not_to_use": "When the summaries genuinely agree and the error lies elsewhere; when the reasoning explicitly acknowledges and resolves the discrepancy before answering."
+    },
+    {
+      "id": "C.7",
+      "name": "Question_Type_Mismatch",
+      "description": "The reasoning fails to satisfy the question's required answer form: an either/or question is answered by repeating both candidates or dodging the choice, a 'which' question gets a description instead of an entity, or a yes/no question gets no decision.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the final answer does not match the question's demanded form — e.g., answering 'Both candidates are Italian' to an either/or question, or answering a 'which' question with a rationale instead of naming one candidate.",
+      "when_not_to_use": "When the answer form is correct but the chosen candidate is wrong (use C.5 or C.1); when the answer is merely too long but does choose a candidate (C.7)."
+    },
+    {
+      "id": "C.8",
+      "name": "Comparative_Reasoning_From_Incommensurable_Facts",
+      "description": "In comparison questions (which has more locations, which is older, which of two candidates), the reasoning compares facts that are not actually comparable or overlooks that one side's needed fact is missing, rather than noting the missing evidence.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the reasoning makes a comparison using mismatched or stale figures (e.g., comparing a chain-wide count to a single-city count, comparing a 2010 number to a 2020 number) or asserts a comparison when one side has no supporting figure.",
+      "when_not_to_use": "When both sides have comparable figures and one is simply misread (C.5); when the error is in answer form only (C.7/C.8)."
+    },
+    {
+      "id": "C.9",
+      "name": "Music_Timeline_Or_Lineup_Conflation",
+      "description": "In music/band questions, the reasoning conflates different eras, lineups, albums, or singles of the same act — e.g., attributing a pre-breakup song to the post-reunion lineup, or a member's tenure in one band to another era.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The trace mixes facts across different albums, tours, lineup versions, or recording periods of the same artist/band, producing an answer valid for a different era than the question's.",
+      "when_not_to_use": "The wrong band/artist entirely is chosen (use C.1); the correct era is used but a fact is misread (use C.5)."
+    }
+  ],
+  "generation": {
+    "provider": "openai",
+    "model": "z-ai/glm-5.3-flash",
+    "trace_count": 200,
+    "agreement": {
+      "final_kappa": 1.0,
+      "final_coverage": 1.0,
+      "final_kappa_ci95": [
+        1.0,
+        1.0
+      ],
+      "final_kappa_n_subjects": 22,
+      "kappa_history": [
+        0.9456118510965239,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "coverage_history": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "annotator_count": 4,
+      "annotator_model_diversity": "single-model",
+      "rounds_completed": 4,
+      "learned_rules": 1,
+      "anchor_examples": 25
+    }
+  },
+  "codebook": {
+    "learned_rules": [
+      {
+        "situation": "When a trace is truncated mid-sentence during an agent step (e.g., inside a predict call) and NO subsequent steps or final answer appear",
+        "code": "Use A.1 (Abnormal_Termination_Or_Crash), because the pipeline itself terminated abnormally before producing any answer",
+        "reason": "Because the taxonomy says A.1 covers abnormal termination before a final answer due to process-level failure, while A.2 requires the run to have completed with a truncated/malformed output",
+        "not_code": "Don't confuse with A.2 — textual truncation in the trace only maps to A.2 when the pipeline finished and the answer itself was cut off at a token limit; mid-run termination with no answer is A.1"
+      }
+    ],
+    "anchor_examples": [
+      {
+        "trace_id": "6f1206649194",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace is truncated: only Step 1 of 4 (summarize1.predict) is present, with no subsequent steps, agent outputs, or final answer compilation. The pipeline did not produce a complete trajectory.",
+            "location": "RAW TRAJECTORY excerpt — ends mid-Step 1 after summarize1.predict prompt",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final Answer is empty while verdict is INCOMPLETE — no usable output was produced by the multi-step pipeline despite the solver reporting 'success' at Step 1.",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Pipeline halted after Step 1 of 4; steps 2–4 were never executed, so the solver never produced or delivered a final answer (possible early termination or crash after summarize1.predict).",
+            "location": "Between Step 1 and the final verdict — no further steps logged",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The multi-step process (planned as 4 steps) only shows Step 1 of 4; the trajectory is truncated — steps 2 through 4 are absent from the trace, so the solver never completed its task.",
+            "location": "RAW TRAJECTORY excerpt, after STEP 1 of 4",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Pipeline terminated after only Step 1 of 4; final verdict is INCOMPLETE with an empty final answer, despite solver step 1 showing 'success'. Subsequent steps never executed or their outputs are missing from the trace.",
+            "location": "Trace structure — only [STEP 1 of 4] present; Final Verdict: INCOMPLETE; Final Answer empty",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "The trace is truncated mid-sentence: the summarize1.predict prompt output cuts off at 'The band comprised Boy Georg' and no solver answer/synthesis output is visible, so the solver never delivered a complete answer to the question.",
+            "location": "RAW TRAJECTORY excerpt, end of Step 1 passage text",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "No checker, refiner, or arbiter outputs appear in the trace at all — downstream agents did not run or their outputs were not recorded, so no verification or refinement occurred before the final verdict.",
+            "location": "AGENT OUTPUTS section — only solver is present",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "solver",
+            "description": "Empty final answer: Final Verdict is INCOMPLETE and Final Answer is blank, so no answer was delivered despite the answer ('Culture Club') being directly derivable from the passages.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E10",
+            "agent": "system",
+            "description": "Abnormal termination or missing downstream agents: no checker, refiner, or arbiter outputs appear anywhere in the trace, suggesting the multi-agent pipeline crashed or was cut off after the first component.",
+            "location": "AGENT OUTPUTS section",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.2"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.2"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.2"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "b8bdc4c4d46f",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE and the final answer field is empty; the pipeline did not produce a usable final answer.",
+            "location": "Trace header (Final Verdict / Final Answer)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Trace/pipeline terminates abruptly after Step 1 of 4; steps 2-4 never executed, final verdict is INCOMPLETE and final answer is empty.",
+            "location": "End of trace / final verdict",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.2"
+          ],
+          [
+            "A.1",
+            "A.2"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "2a6cbd8450a7",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Pipeline terminated prematurely: the trace only shows Step 1 of 4 (summarize1.predict), and no subsequent steps appear before the final verdict.",
+            "location": "Overall trace structure; only summarize1.predict (Step 1) appears",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final answer is empty (Final Answer field is blank) while verdict is INCOMPLETE — no usable output was produced downstream.",
+            "location": "Final verdict / final answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Final answer is empty — no answer was ever produced despite the question being answerable from the provided passages (Do Re Mi Fa So La Ti Do is the 2008 Guiyeoni film).",
+            "location": "Final Answer field / Final Verdict: INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.2"
+          ],
+          [
+            "A.2"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "4a17feaecd69",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace is incomplete: only Step 1 of 4 is shown, final verdict is INCOMPLETE, and the final answer is empty. The multi-step pipeline did not produce a final result.",
+            "location": "Final Verdict / Final Answer fields; RAW TRAJECTORY ends at Step 1",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally: final verdict is INCOMPLETE and the final answer is empty, despite a 4-step plan. Only Step 1 (summarize1.predict) appears in the trace; steps 2-4 never executed or their outputs are missing.",
+            "location": "Final verdict/answer fields; trace shows only 'STEP 1 of 4'",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Pipeline terminated prematurely: Final Verdict is INCOMPLETE and only Step 1 of 4 is present in the trace, suggesting the multi-step pipeline never completed",
+            "location": "Final Verdict / RAW TRAJECTORY (excerpt)",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Final Answer is empty - no answer to the comparative question was produced",
+            "location": "Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Trace appears truncated: steps 2-4 and downstream agent outputs (summarize, join, verify) are missing from the excerpt",
+            "location": "RAW TRAJECTORY (excerpt)",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.2"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "baff6a8b2876",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer despite the solver reporting success and the passages clearly supporting 'Melianthus' as the honey flower.",
+            "location": "Final verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Pipeline terminated after only Step 1 of 4; solver did not produce a final answer, so its role was unfulfilled despite 'success' status.",
+            "location": "RAW TRAJECTORY excerpt showing only STEP 1 of 4",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.5
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Trace/trajectory is truncated: only STEP 1 of 4 is shown, with the passage text cut off mid-sentence ('Th'). No downstream steps or final answer are visible.",
+            "location": "RAW TRAJECTORY excerpt, STEP 1 summarize1.predict prompt",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "No complete solver output was produced — the trace shows only the Step 1 prompt setup; the summarize1.predict response and subsequent steps (2-4) are absent, resulting in an unusable/empty output downstream.",
+            "location": "Trajectory ends at STEP 1 of 4",
+            "confidence": "medium",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Trace terminates after step 1 of 4 with no further pipeline steps executed; final answer is empty and verdict is INCOMPLETE.",
+            "location": "End of trace / final verdict",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "No usable final output was produced (empty final answer), so the multi-hop question was never answered.",
+            "location": "Final answer field",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.5
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "The pipeline terminated with an INCOMPLETE verdict and an empty final answer, despite the solver step starting successfully with clear passages that directly answer the question (Melianthus = honey flower).",
+            "location": "Final verdict / Final Answer section of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.2"
+          ],
+          [],
+          [
+            "A.2"
+          ],
+          [
+            "A.2"
+          ],
+          [
+            "A.1"
+          ],
+          [],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "d53ab13cd9fa",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Pipeline terminated after Step 1 of 4 — the trace shows only the first summarize1.predict step, with no subsequent steps (summarize2, synthesis, checker, etc.) and no final answer produced. Verdict is INCOMPLETE with an empty final answer.",
+            "location": "Overall trace structure / final verdict",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "No solver answer output was produced — the solver's predicted output is absent from the trace (only the prompt is shown), yielding an empty/unusable output.",
+            "location": "Step 1, summarize1.predict output section",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Trace is truncated mid-sentence during STEP 1 (summarize1.predict prompt) — no further steps or agent outputs appear, indicating pipeline termination/infrastructure failure",
+            "location": "End of RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Final answer is empty, providing no usable output to the user.",
+            "location": "Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally after only Step 1 of 4; steps 2-4 never executed, so the multi-hop pipeline did not complete",
+            "location": "Trace overall — final verdict INCOMPLETE, only [STEP 1 of 4] present",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "solver",
+            "description": "No final answer was produced; the Final Answer field is empty despite the required information (RCD Mallorca, based in Palma) being available in the retrieved passage",
+            "location": "Final Answer field / missing solver output after Step 1",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Multi-hop question incompletely answered: the pipeline did not progress to linking the promoted team (RCD Mallorca is the candidate from passage 1) to its home city (Palma, Balearic Islands), so the reasoning chain was never completed.",
+            "location": "Step 1 of 4 onward (missing steps)",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.2",
+          "A.1",
+          "A.2",
+          "A.1",
+          "A.2",
+          "C.4"
+        ],
+        "reasoning": "High agreement (0.86)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "b2f468b2cea9",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace is truncated mid-passage during the first step (summarize1.predict) with no subsequent steps, no agent outputs, and no final answer — pipeline terminated abnormally (Final Verdict: INCOMPLETE, empty final answer).",
+            "location": "End of trace, inside STEP 1 passage text; corroborated by 'Final Verdict: INCOMPLETE' and empty Final Answer at top",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally: trace cut off mid-sentence during summarize1.predict (Step 1 of 4), with no subsequent steps or final answer produced. Final verdict is INCOMPLETE with empty final answer.",
+            "location": "End of trace, within summarize1.predict prompt/output",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Trace terminates mid-sentence during the summarize1.predict step; no subsequent steps, no solver output, no final answer produced. Pipeline appears to have crashed/truncated before completion.",
+            "location": "End of trace, within STEP 1 of 4 (summarize1.predict prompt/passage content)",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Trace terminates abnormally mid-prompt during the first agent step (summarize1.predict); the pipeline produced no subsequent steps and no final answer (Final Verdict: INCOMPLETE, Final Answer empty).",
+            "location": "End of trace, inside STEP 1 of 4 (summarize1.predict prompt)",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "56966ea8b8a1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace is truncated mid-sentence during the summarize1.predict step (inside the passage text of the Dred Scott article), with no subsequent steps (2-4) or final answer ever appearing. The pipeline terminated abnormally before producing any answer.",
+            "location": "End of trace, within [STEP 1 of 4] summarize1.predict RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Final verdict is INCOMPLETE with an empty final answer; the solver never completed any of its 4 planned steps.",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally mid-execution: trace cuts off during STEP 1 of 4 (inside summarize1.predict prompt/trajectory excerpt) with no subsequent steps and no final answer produced. Final Verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "End of trace, mid-STEP 1 summarize1.predict excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Trace terminates abnormally mid-sentence during the summarize1.predict step (passage text cut off mid-word: 'could claim cit'). Only 1 of 4 planned steps appears, no subsequent steps or final answer are produced, and the final verdict is INCOMPLETE with an empty final answer.",
+            "location": "End of RAW TRAJECTORY excerpt / overall trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "ea5b16786b7f",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace is truncated mid-sentence inside the summarize1.predict step (prompt text cut off mid-word 'Tang Ming'), and no subsequent steps or final answer appear. The pipeline terminated abnormally before producing any answer (Final Verdict: INCOMPLETE, empty Final Answer).",
+            "location": "Step 1 of 4, summarize1.predict prompt excerpt / end of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Trace is truncated mid-sentence during the summarize1.predict step (inside the passage list, mid-prompt). No subsequent steps, no outputs from later steps, and no final answer were produced. The pipeline terminated abnormally before completion.",
+            "location": "Step 1 of 4, summarize1.predict PROMPT — text cuts off mid-passage; Final Verdict: INCOMPLETE with empty Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Trace terminates abnormally mid-run: the pipeline cuts off during Step 1 (summarize1.predict) while constructing the prompt, with no subsequent steps, no agent outputs, and no final answer produced. Final verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "End of trace, mid-way through the summarize1.predict prompt in Step 1 of 4",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver produced no usable output — the run ended before any solver response was generated, leaving the final answer empty.",
+            "location": "Final Answer field (empty) and Final Verdict: INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "275abdea34c0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally after Step 1 of 4: no subsequent steps executed, no final answer produced, and final verdict is INCOMPLETE with empty final answer. This is an infrastructure/process-level termination, not merely a truncated answer.",
+            "location": "End of trace (after STEP 1 prompt excerpt)",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "No solver output was produced — the summarize1.predict step shows only its prompt and no generated response or answer, leaving the multi-hop question unanswered.",
+            "location": "STEP 1 of 4, summarize1.predict component",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The trace terminates abnormally mid-execution: the pipeline cuts off during the summarize1.predict call in Step 1 of 4, with no subsequent steps and no final answer produced. Final Verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "End of trace, within Step 1 [COMPONENT: summarize1.predict]",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "4a17feaecd69",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Pipeline terminates abnormally during Step 1 (summarize1.predict) — the trace is cut off mid-sentence within the prompt passage, with no subsequent steps, no completion of the 4-step pipeline, and no final answer produced (Final Verdict: INCOMPLETE, empty Final Answer).",
+            "location": "Step 1 of 4, summarize1.predict component; trace ends mid-passage",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally after Step 1 (summarize1.predict); no subsequent steps, no final answer produced, verdict INCOMPLETE",
+            "location": "Trace ends mid-Step 1 of 4; final answer empty",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Empty/unusable output: the trace output is cut off mid-sentence within the summarize1.predict prompt content, with no result returned",
+            "location": "End of raw trajectory excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The pipeline terminated abnormally: the trace cuts off mid-sentence inside Step 1 (summarize1.predict), with no output from that step, no subsequent steps (2-4), and no final answer produced. Final Verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "End of trace, during Step 1 of 4 [COMPONENT: summarize1.predict]",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Trace terminates abnormally mid-run: the pipeline cuts off during STEP 1 (summarize1.predict) while the prompt passages are being written (mid-sentence: 'In the documentary,'). Only 1 of 4 steps appears, no agent response is produced, and no final answer is generated. Final Verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "End of trace, within STEP 1 of 4 summarize1.predict prompt construction",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver produced no output at all — the run never reached a completion state, so the multi-hop comparison question (Thin vs Reagan release years) was never answered.",
+            "location": "Overall trace; absence of any solver response or subsequent steps",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "9f834652d587",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace terminates abnormally mid-sentence, cut off in the middle of a passage quote inside the summarize1.predict step, with no subsequent steps, no agent outputs, and no final answer produced",
+            "location": "End of trace, within STEP 1 of 4 summarize1.predict prompt/passage text",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Pipeline never completed: only 1 of 4 planned steps appears and the final answer field is empty (Final Verdict: INCOMPLETE)",
+            "location": "Final Verdict / Final Answer fields and absence of steps 2-4",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally mid-run: trace cuts off during STEP 1 (summarize1.predict) with no output produced, no subsequent steps, and no final answer (Final Answer is empty, verdict INCOMPLETE).",
+            "location": "End of trace, during Step 1 of 4 / final verdict block",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Trace truncated mid-sentence during the summarize1.predict step (passage list cut off mid-entry), with no subsequent steps or final answer produced; final verdict INCOMPLETE with empty final answer",
+            "location": "Step 1 of 4, inside summarize1.predict prompt/raw trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "22c6022078c3",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally mid-run: trace cuts off mid-sentence inside the summarize1.predict step (Step 1 of 4), with no subsequent steps executed and no final answer produced. Final verdict is INCOMPLETE with empty final answer.",
+            "location": "End of trace, within Step 1 [COMPONENT: summarize1.predict] prompt/passage excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Trace ends abruptly mid-sentence inside the summarize1.predict step (passage text cut off mid-word/mid-passage); no subsequent steps (2-4) appear and no final answer is produced",
+            "location": "Step 1 of 4, summarize1.predict RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Trace truncates mid-sentence during summarize1.predict at Step 1 of 4; no subsequent steps, no final answer produced, and the run is marked INCOMPLETE.",
+            "location": "Step 1 of 4, summarize1.predict output (passage text cuts off mid-sentence)",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "e0cc246fe925",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally mid-run: the trace cuts off mid-sentence inside the summarize1.predict step (Step 1 of 4), with no subsequent steps or final answer produced. Final Verdict is INCOMPLETE with an empty final answer.",
+            "location": "End of trace, within [STEP 1 of 4] summarize1.predict output",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Trace terminates abnormally mid-step 1 (inside summarize1.predict) with no subsequent steps or output; pipeline produced no answer, final verdict INCOMPLETE with empty final answer.",
+            "location": "End of trace, immediately after the summarize1.predict prompt begins; Final Verdict: INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Trace truncated mid-sentence during the summarize1.predict step (inside the passage list); no subsequent steps (of 4) and no final answer appear. Pipeline terminated abnormally before producing any answer.",
+            "location": "Step 1 of 4, summarize1.predict output, mid-passage text",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Trace is truncated mid-sentence during step 1 (summarize1.predict), inside the passage text, with no subsequent steps or final answer produced",
+            "location": "Step 1 of 4, summarize1.predict, mid-passage ('List of ...')",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "9a92728699ad",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace terminates abnormally mid-execution: the raw trajectory cuts off inside the summarize1.predict step (Step 1 of 4), with no subsequent steps, no completed pipeline, and no final answer produced. The final verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "STEP 1 of 4, inside summarize1.predict prompt passage content",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver never completed any of its 4 steps; no output or answer was generated for the question",
+            "location": "Entire trace — only STEP 1 begins, pipeline ends there",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Trace terminated abnormally mid-pipeline: the summarize1.predict step is cut off mid-prompt/mid-generation, no subsequent steps (of 4) appear, and no final answer was produced (Final Verdict: INCOMPLETE, Final Answer empty).",
+            "location": "End of trace, during STEP 1 of 4 (summarize1.predict component)",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Trace is truncated mid-sentence during Step 1 (inside the summarize1.predict prompt/agent step), with no subsequent steps, no agent outputs beyond Step 1, and no final answer produced. The pipeline terminated abnormally before completing its 4-step process.",
+            "location": "End of [STEP 1 of 4] summarize1.predict section",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Final Answer is empty and Final Verdict is INCOMPLETE, indicating no usable output was ever generated by the pipeline.",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "f1eadf85f77c",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace terminated abnormally mid-run: the summarize1.predict step at Step 1 of 4 is cut off mid-sentence (passage text truncated mid-quote), with no subsequent steps, no predict output, and no final answer produced. Final verdict is INCOMPLETE with an empty final answer.",
+            "location": "Step 1 of 4, summarize1.predict — prompt shown, generation truncated; entire remainder of pipeline absent",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The trace terminates abnormally mid-execution: the pipeline stops inside Step 1 (summarize1.predict) while the prompt is being assembled, with no output produced for that step, no subsequent steps (2-4), and no final answer. The run ended with an empty Final Answer and verdict INCOMPLETE.",
+            "location": "End of trace, immediately after the summarize1.predict prompt excerpt (passages cut mid-string)",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The solver never produced any output for any of the 4 pipeline steps; no answer was ever generated or delivered.",
+            "location": "Entire solver trajectory (only Step 1 prompt visible, nothing after)",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Trace terminates abnormally mid-run: the pipeline ends during Step 1 of 4 (summarize1.predict prompt display), with the prompt text itself cut off mid-sentence ('Talk radio f'). No subsequent steps, no agent outputs, and no final answer were produced. The pipeline crashed/terminated before completing the multi-step process.",
+            "location": "End of trace, during Step 1 of 4 component summarize1.predict",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Empty/unusable final answer: the run's final answer field is blank and the final verdict is INCOMPLETE, consistent with the abnormal mid-run termination.",
+            "location": "Final verdict / final answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Trace terminates mid-sentence inside the summarize1.predict step (prompt shown, no output produced); pipeline ends with no answer and final verdict INCOMPLETE",
+            "location": "Step 1 of 4, summarize1.predict, end of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "0047fa4b0a44",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace terminates abnormally mid-run during the first agent step (summarize1.predict). The pipeline is cut off mid-sentence within the retrieved passage and no subsequent steps (2-4) or final answer ever appear, despite the task indicating 4 steps. Final verdict is INCOMPLETE with an empty final answer.",
+            "location": "End of trace, during summarize1.predict passage text (Step 1 of 4)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally: trace cuts off mid-way through Step 1 (summarize1.predict) while the prompt/passages are being processed. No subsequent steps (2-4), no agent outputs, and no final answer were produced; Final Verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "Trace ends abruptly inside [STEP 1 of 4] summarize1.predict content; Final Verdict: INCOMPLETE at top",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "4898d7ecf08c",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace is truncated mid-sentence during the summarize1.predict step (passage text cut off at 'recorded by Jerry Lee Lewis in 1958 and by many others s'), and no subsequent steps (2-4) or final answer appear. The pipeline terminated abnormally before producing any answer.",
+            "location": "Step 1 of 4, summarize1.predict, end of trace",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final Verdict is INCOMPLETE with an empty Final Answer, consistent with the run ending prematurely without any output from the solver pipeline.",
+            "location": "Header of trace (Final Verdict / Final Answer fields)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The trace terminates abnormally mid-execution: only Step 1 (summarize1.predict) shows a prompt, and the raw trajectory cuts off mid-passage ('recorded by Jerry Lee Lewis in 1958 and by many others s...'). No output from the predict call, no subsequent steps (2-4), and no final answer are present. Final verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "End of [STEP 1 of 4] raw trajectory excerpt / Final Verdict",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Trace truncates mid-sentence during the summarize1.predict step (inside the passage prompt/processing), with no subsequent steps or final answer produced",
+            "location": "STEP 1 of 4, summarize1.predict, RAW TRAJECTORY excerpt ends mid-sentence ('by many others s')",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally: Final Verdict is INCOMPLETE and Final Answer is empty, indicating the run never completed any of the 4 steps",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Trace terminates mid-sentence during the summarize1.predict step (inside the passage retrieval/summarization content). No subsequent steps (2-4) ever execute, no final answer is produced, and the final verdict is INCOMPLETE with an empty answer. This is a pipeline-level abnormal termination before any answer was generated.",
+            "location": "End of RAW TRAJECTORY excerpt, mid-passage in [STEP 1 of 4] summarize1.predict output",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "247a375e5875",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The pipeline terminated abnormally mid-run: the trace cuts off inside the summarize1.predict component (mid-passage text) during Step 1 of 4, with no subsequent steps, no solver output, and no final answer produced. Final Verdict is INCOMPLETE with empty Final Answer.",
+            "location": "End of trace / RAW TRAJECTORY excerpt, mid-Step 1",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "No usable output was produced: the solver never generated any answer or summary content, so downstream steps never received anything.",
+            "location": "Step 1 of 4, summarize1.predict — output absent",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The trace terminates abruptly mid-way through Step 1 (summarize1.predict). The prompt output is cut off mid-sentence within the passages text, and no subsequent steps (2-4), no predictions, and no final answer ever appear. The pipeline died mid-execution.",
+            "location": "End of trace, during [STEP 1 of 4] summarize1.predict",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Final Verdict is INCOMPLETE with an empty Final Answer — the overall run produced no answer at all, consistent with a process-level abnormal termination rather than a completed run with truncated output.",
+            "location": "Trace header (Final Verdict: INCOMPLETE, Final Answer: empty)",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally mid-step: trace cuts off inside the summarize1.predict step (mid-passage text), no subsequent steps or final answer produced, verdict INCOMPLETE",
+            "location": "Step 1 of 4, summarize1.predict output; end of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Trace truncated mid-sentence during the summarize1.predict step (cut off inside the passage text); no subsequent steps, no completion of step 1 of 4, and no final answer produced. Final verdict is INCOMPLETE with empty final answer.",
+            "location": "End of trace, mid-passage in [STEP 1 of 4] summarize1.predict output",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "053ca49a00fc",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace terminated abnormally mid-step: the summarize1.predict call (Step 1 of 4) is cut off mid-sentence in the passage text, and no subsequent steps, agent outputs, or final answer appear.",
+            "location": "End of trace, inside [STEP 1 of 4] summarize1.predict excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver never produced a final answer — pipeline verdict is INCOMPLETE with empty Final Answer, consistent with the mid-run termination.",
+            "location": "Final Verdict / Final Answer fields and absence of solver completion",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Trace is truncated mid-sentence during the summarize1.predict step (passage text cut off mid-word: 'Loud'). No subsequent steps (2-4) and no final answer ever appear, indicating the pipeline terminated abnormally before producing any output.",
+            "location": "End of trace, within [STEP 1 of 4] summarize1.predict prompt content",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Trace terminates abnormally mid-sentence during the summarize1.predict step (cut off inside a passage: 'ranked 40th in Loud'). No subsequent steps (2-4) and no final answer appear. Final Verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "STEP 1 of 4, summarize1.predict raw trajectory excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Pipeline produced no answer at all — Final Answer field is empty, consistent with an infrastructure-level termination before completion.",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "c2224aab6b19",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace terminates mid-sentence during the summarize1.predict step (cut off inside the passages text), with no subsequent steps (of 4), no answer, and Final Verdict: INCOMPLETE — the pipeline ended abnormally before producing any output.",
+            "location": "End of STEP 1 of 4, summarize1.predict raw trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally mid-execution: the trace cuts off inside the summarize1.predict step during STEP 1 of 4, with no subsequent steps, no final answer, and Final Verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "End of trace, mid-STEP 1 (summarize1.predict passages excerpt)",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Trace terminates abnormally mid-run: the raw trajectory cuts off inside the summarize1.predict step (Step 1 of 4) mid-passage, with no subsequent steps and no final answer produced. Final verdict is INCOMPLETE with an empty final answer.",
+            "location": "End of RAW TRAJECTORY excerpt, during Step 1 summarize1.predict",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      },
+      {
+        "trace_id": "74ebbe2f68b3",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace terminated abnormally mid-run: the summarize1.predict step is cut off mid-sentence (passages string truncated mid-word), with no subsequent steps (only 1 of 4 steps shown) and no final answer produced.",
+            "location": "Step 1 of 4, COMPONENT: summarize1.predict — trace ends abruptly inside the prompt/passage text",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "No answer output was produced by the solver; Final Verdict is INCOMPLETE and Final Answer is empty, consistent with pipeline-level abnormal termination rather than a completed-but-flawed run.",
+            "location": "End of trace / Final Verdict block",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Trace terminates abnormally mid-execution during Step 1 (summarize1.predict); the prompt is cut off mid-sentence and no subsequent steps, agent outputs, or final answer appear. Final verdict is INCOMPLETE with an empty final answer.",
+            "location": "End of trace, inside STEP 1 of 4 [COMPONENT: summarize1.predict] prompt",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Trace is truncated mid-sentence during the summarize1.predict step (prompt/passages cut off mid-string, e.g., 'which was centered in th'), and no subsequent steps or final answer appear. Final Verdict is INCOMPLETE with an empty final answer.",
+            "location": "End of trace, STEP 1 of 4 summarize1.predict",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Trace terminates mid-way through the summarize1.predict step (prompt shown, but no model output follows); no subsequent steps of the 4-step pipeline appear and no final answer is produced. Final Verdict: INCOMPLETE with empty Final Answer.",
+            "location": "End of trace, during STEP 1 of 4 (summarize1.predict)",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Pipeline-level abnormal termination: the run ends before completion with an empty final answer, indicating the process crashed or was cut off rather than finishing with a truncated/malformed answer.",
+            "location": "Overall trace / Final Verdict: INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      },
+      {
+        "trace_id": "a6439b625957",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally before any final answer: Final Verdict is INCOMPLETE and Final Answer is empty, confirming the process ended mid-run (consistent with A.1-type abnormal termination, not completed-with-truncated-answer).",
+            "location": "STEP 1 of 4, summarize1.predict raw trajectory excerpt / end of trace",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Trace terminates abruptly mid-sentence during the summarize1.predict step (passage text cut off mid-quote: 'brands include \"Giordano\"...'). No subsequent steps, no final answer produced.",
+            "location": "Step 1 of 4, RAW TRAJECTORY excerpt — cut off after 'Giordano J'",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Pipeline ended with Final Verdict: INCOMPLETE and an empty Final Answer, indicating process-level abnormal termination rather than a completed run with malformed output.",
+            "location": "Top-level final verdict/answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Trace terminates mid-sentence during the summarize1.predict step (cut off inside the passage content). No subsequent steps appear and no final answer is produced; the Final Verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "STEP 1 of 4, COMPONENT: summarize1.predict, RAW TRAJECTORY excerpt — the passage text ends abruptly mid-mention of Giordano brands",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Pipeline-level abnormal termination: the run ends before completing any of the 4 steps, yielding an empty final answer.",
+            "location": "End of trace / Final Verdict: INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      },
+      {
+        "trace_id": "44cb8193ffe3",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace is truncated mid-sentence inside the summarize1.predict step (passage text cut off mid-way, e.g., 'Philip Bailey ... He was inducted into the Rock and'), with no subsequent steps or final answer produced. The pipeline terminated abnormally before completing any step beyond step 1 of 4.",
+            "location": "End of RAW TRAJECTORY / summarize1.predict output; Final Verdict: INCOMPLETE, Final Answer: empty",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver never completed its pipeline: only 1 of 4 steps appears and no output/answer was generated, so its role was unfulfilled due to the abnormal termination.",
+            "location": "Whole trace — only STEP 1 of 4 appears, no solver completion",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Trace is truncated mid-sentence during step 1 (summarize1.predict), with no subsequent steps or final answer produced; pipeline terminated abnormally (Final Verdict: INCOMPLETE, empty Final Answer).",
+            "location": "End of RAW TRAJECTORY excerpt / Final Verdict",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Trace truncates mid-sentence during the summarize1.predict step (passage text cut off mid-word 'a ' with no continuation); no subsequent steps or final answer appear",
+            "location": "STEP 1 of 4, summarize1.predict prompt/trajectory excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally before producing any answer — Final Verdict: INCOMPLETE with an empty Final Answer",
+            "location": "Trace header / overall output",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      },
+      {
+        "trace_id": "c85e85b71caf",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Pipeline terminated abnormally mid-run: the trace cuts off inside the first step (summarize1.predict) mid-prompt/trajectory, with no subsequent steps (2-4) and no final answer produced. Final Verdict is INCOMPLETE and Final Answer is empty.",
+            "location": "Step 1 of 4, summarize1.predict component; trace ends there",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Trace is truncated mid-sentence during the summarize1.predict step (inside the prompt/trajectory excerpt), with no subsequent steps or final answer produced. Final verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "Step 1 of 4, summarize1.predict component — raw trajectory cuts off mid-passage",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Pipeline terminated abnormally mid-run: the trace cuts off inside the summarize1.predict step (Step 1 of 4) with the prompt/passages truncated mid-sentence, and no subsequent steps or final answer were produced.",
+            "location": "End of trace, inside [STEP 1 of 4] summarize1.predict raw trajectory excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      }
+    ],
+    "disambiguation_rules": {
+      "A.1|A.2": "A.1 requires a process-level failure signal (kill, OOM, API exception, traceback) with no answer at all; A.2 is output-level: the run completes but the output is empty, malformed, missing fields, or truncated at a token limit. If a traceback/exit code shows the process died, it's A.1; if the trace ended normally but the answer is truncated/garbled, it's A.2.",
+      "A.2|A.4": "A.2 truncation is a generation/token-limit artifact (cut off mid-sentence at token cap). A.4 truncation is content loss from context capacity: passages are dropped or forgotten, but the output itself may be well-formed — evidence is summaries referencing only a subset of passages or misremembered instructions.",
+      "A.2|A.8": "A.2 is a binary unusable-output condition (empty/garbled/missing fields). A.8 is a gradient: quality declines over the trace — later segments shorter, less coherent, or off-task compared to earlier ones, with the output still parseable. If any part of the output is coherent and degradation is progressive, it's A.8.",
+      "A.3|A.8": "A.3 is specifically looping: high n-gram/semantic similarity between consecutive segments, same conclusion restated. A.8 is broader decline (shorter, less coherent, laconic) and does not require repetition — later text can be novel but degenerate. Repetition of near-identical text → A.3; general decline without looping → A.8.",
+      "A.5|A.7": "A.5 is about inconsistent structure across multiple upstream summaries (heterogeneous granularity, sentence vs. entity) forcing coercion at aggregation. A.7 is a single agent violating its own prompt constraints. If the mismatch is between agents' output styles, it's A.5; if one agent ignored explicit instructions, it's A.7.",
+      "A.4|A.6": "A.6 is upstream data quality: passages were already truncated/noisy/irrelevant at supply time (check retrieval logs, distractor ratio). A.4 is capacity: passages were supplied intact but the agent couldn't fit/process them (check whether all passages appear in the input context). Root cause differs — bad input vs. limited context window.",
+      "A.7|A.8": "A.7 is a prompt-compliance failure present from the start (answer targets different question, constraints ignored). A.8 is degradation over time: early reasoning was on-task and coherent, later segments drift. Check the beginning of the trace: if the first segments already violate instructions, it's A.7; if drift appears only later, it's A.8.",
+      "C.1|C.2": "C.1 requires the distractor passage to share the SAME or near-identical entity NAME (homonym/similar name, qualifier ignored). C.2 applies when the passage is topically related but the subject/title differs from the queried entity without name ambiguity.",
+      "C.1|C.16": "C.1 is about name ambiguity/homonyms in the context (qualifier ignored). C.16 is about family-member/associate confusion within a biography where names are distinct (e.g., 'his father' vs. the subject).",
+      "C.5|C.6": "C.5 requires the correct passage to be used and a fact misread/misattributed from it (wrong attribute of right entity). C.6 requires TWO summaries that visibly disagree, with the reasoning falsely claiming they agree.",
+      "C.16|C.5": "C.5 is the generic wrong-attribute-from-right-passage error (any entity type). C.16 is the biography-specific version: misattribution across family members, associates, or contradicted chronology. If a relative's achievement is credited to the subject, both match; C.16 is more specific.",
+      "C.10|C.9": "C.9 applies to music/band questions (eras, lineups, albums, singles). C.10 applies to sports questions (seasons, leagues, teams, competitions). Domain topic is the discriminator.",
+      "C.5|C.9": "C.9 is the music-specific conflation of eras/lineups/releases of the same act; C.5 is any generic attribute-selection error. If the error is specifically era/lineup/release conflation in music, C.9 is more precise.",
+      "C.10|C.11": "C.10 is sports statistics/records (seasons, teams, competitions). C.11 is political offices/terms/policies. Domain topic is the discriminator.",
+      "C.11|C.12": "C.11 is political offices/terms (presidents, predecessors/successors). C.12 is space missions/programs/phases (mission numbers, launch vs. landing phases). Domain topic is the discriminator.",
+      "C.1|C.13": "C.13 is about administrative/geographic LEVEL confusion (country vs. state vs. city) within the correct place. C.1 is about name ambiguity between distinct entities. If the answer is the right place at the wrong level, C.13; if it's a different, similarly-named place, C.1.",
+      "C.15|C.5": "C.15 is the legal-specific conflation (case stages, dissent vs. holding). C.5 is generic wrong-attribute extraction. If the error involves procedural stage or opinion type, C.15 is more precise.",
+      "C.4|C.7": "C.4 is specifically multi-hop chains stopped at an intermediate hop (the answer equals an intermediate entity because the chain wasn't completed). C.7 is answer-FORM failure (either/or dodged, attribute given instead of entity). If the intermediate answer is because only one hop was performed, C.4; if the form is wrong (both candidates, nationality instead of name), C.7.",
+      "C.7|C.8": "C.7 is about answer-form failure regardless of underlying facts. C.8 requires the comparison itself to be invalid — comparing incommensurable facts (different scopes/dates/units, or one figure missing from passages). If the reasoning compares valid facts but hedges the answer, C.7; if the comparison evidence is flawed, C.8.",
+      "C.2|C.3": "C.3 means the detail is absent from ALL passages (invented/background knowledge). C.2 means the detail IS present but in a topically-related wrong passage. Check whether the fact appears anywhere in the context.",
+      "C.3|C.5": "C.5 requires the fact to be present in the correct passage but misread. C.3 requires the fact to be absent from all passages. The observable check is whether the 'wrong' fact appears anywhere in the trace's passages."
+    }
+  }
+}

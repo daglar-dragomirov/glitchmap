@@ -1,0 +1,1124 @@
+{
+  "name": "glitchmap",
+  "version": 2,
+  "tasks": [
+    "hotpot"
+  ],
+  "modes": [
+    {
+      "id": "SYS.empty",
+      "name": "Empty final output",
+      "definition": "The program returned no final output (empty or whitespace).",
+      "check": "Is the final output empty?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Make the output field mandatory and give a fallback answer format.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.error",
+      "name": "Step raised an error",
+      "definition": "A step or tool call raised an exception or returned an error instead of a result.",
+      "check": "Does any step carry an error message?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Validate tool arguments and handle tool errors explicitly.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.refusal",
+      "name": "Refusal",
+      "definition": "The final output refuses or declines the task instead of attempting it.",
+      "check": "Does the final output decline the task?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "State that the task is benign and that an answer is always required.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.truncated",
+      "name": "Truncated output",
+      "definition": "The final output stops mid-sentence or mid-structure, typically at a token limit.",
+      "check": "Does the final output end mid-sentence or mid-structure?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Ask for a shorter answer, or raise the output budget.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 49,
+        "fired_passed": 57,
+        "prevalence": 0.8596491228070176,
+        "prevalence_ci": [
+          0.746755353906559,
+          0.9271272385676139
+        ],
+        "lift": -0.045112781954887216,
+        "lift_ci": [
+          -0.16893198285913097,
+          0.07336062970016102
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.loop",
+      "name": "Repeated step",
+      "definition": "The same step output is produced three or more times in one run without new information.",
+      "check": "Is one step output repeated verbatim three or more times?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Tell the agent to stop and answer once a step repeats.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "M.1",
+      "name": "verbose-answer-not-exact-span",
+      "definition": "The final answer step outputs a full sentence or the correct fact wrapped in extra words, justification, comparison, or commentary instead of the concise entity/short answer the gold format expects.",
+      "check": "Does the failed answer contain explanatory text beyond the core answer entity (e.g., 'because', 'compared to', 'while', 'is a', parentheticals, or sentence framing)?",
+      "axis": "role",
+      "roles": [
+        "answer"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hotpot"
+      ],
+      "not_when": "If the output is a verbatim passage copy or contains retrieval artifacts, classify as raw-passage-echo-as-answer or auxiliary-fields-appended instead.",
+      "examples": [
+        "answer: Rosati's has more locations, with 158 locations compared to Buddy's Pizza's 11 restaurants.",
+        "answer: No, Goldenseal and Breynia are not endemic to the same continent. Goldenseal is endemic to North America, while Breynia is native to Asia and Australia.",
+        "answer: Scuabtuinne (\"Wave Sweeper\")"
+      ],
+      "repair_hint": "Instruct the answer step to output only the minimal exact answer span (entity name, number, yes/no, or short phrase) with no explanations, glosses, prefixes, or surrounding words.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 20,
+        "fired_passed": 0,
+        "prevalence": 0.3508771929824561,
+        "prevalence_ci": [
+          0.2400042200916009,
+          0.480581046443498
+        ],
+        "lift": 0.3508771929824561,
+        "lift_ci": [
+          0.22599422817204676,
+          0.480581046443498
+        ],
+        "kappa": 0.7828828334886774,
+        "kappa_ci": [
+          0.6444444444444442,
+          0.8947317120717381
+        ],
+        "by_form": {
+          "pipeline": 0.3508771929824561
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.2",
+      "name": "raw-passage-echo-as-answer",
+      "definition": "The answer step fails to extract the answer and instead copies a raw span of retrieved passage text (including passage titles, pipes, formatting, or biographical boilerplate) as its output.",
+      "check": "Does the failed output consist of verbatim or near-verbatim passage text (including titles, pipes, or biography phrasing) rather than a distilled answer?",
+      "axis": "role",
+      "roles": [
+        "answer",
+        "draft"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hotpot"
+      ],
+      "not_when": "If the answer is a complete sentence with justification rather than copied passage text, classify as verbose-answer-not-exact-span instead.",
+      "examples": [
+        "| Molly Helen Shannon (born September 16, 1964) is an American comic actress who was a cast member on \"Saturday Night Live\"",
+        "David Damiaan, Viscount Frimout (born 21 March 1941 in Poperinge, Belgium) is an astrophysicist for the European Space Agency.",
+        "New York | LaFayette is a town in Onondaga County, New York, United States. The population was 4,952 at the 2010 census. The town is named after the Marquis de Lafayette"
+      ],
+      "repair_hint": "Require the answer step to distill the retrieved passages into the shortest possible answer string and never copy passage text verbatim.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.3",
+      "name": "auxiliary-fields-appended-to-answer",
+      "definition": "The output contains internal retrieval artifacts appended after the answer string — specifically a line beginning with 'hop1_docs:' or 'hop2_docs:' followed by a bracketed list of retrieved passages — appearing after the answer text, polluting the output beyond the answer itself.",
+      "check": "Does the output contain a line starting with 'hop1_docs:' or 'hop2_docs:' followed by a bracketed passage list, appearing after the answer text?",
+      "axis": "system",
+      "roles": [
+        "answer",
+        "tool"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hotpot"
+      ],
+      "not_when": "The output contains only the answer with no 'hop1_docs:'/'hop2_docs:' lines, or such markers appear only as part of the answer's own prose (e.g., the answer text itself mentions or quotes document names) rather than as an appended passage dump.",
+      "examples": [
+        "answer: British hop1_docs: ['What Would You Do? (City High song)",
+        "answer: 49 hop1_docs: ['Mark Prothero |",
+        "answer: White Devil hop1_docs: ['John Willis (gangster) |"
+      ],
+      "repair_hint": "Specify that the final answer field must contain only the answer, with retrieval document dumps kept in separate fields and never concatenated into the answer.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 56,
+        "fired_passed": 63,
+        "prevalence": 0.9824561403508771,
+        "prevalence_ci": [
+          0.9070925082143229,
+          0.9968963353485918
+        ],
+        "lift": -0.01754385964912286,
+        "lift_ci": [
+          -0.09290749178567714,
+          0.04171369694709228
+        ],
+        "kappa": 1.0,
+        "kappa_ci": [
+          1.0,
+          1.0
+        ],
+        "by_form": {
+          "pipeline": 0.9824561403508771
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.4",
+      "name": "unsupported-fact-from-parametric-knowledge",
+      "definition": "The answer asserts a specific supporting detail — a description, nickname, category label, date, or numeric figure — that is not stated in any retrieved passage, indicating the detail was drawn from parametric knowledge or invented. This applies to details embedded in or accompanying the answer (e.g., a date attached to an answer, a number given alongside a comparison), not to the bare identity of the answer entity itself.",
+      "check": "Does the answer contain a specific supporting detail (a date, number, description, nickname, or category label) that appears nowhere in any of the retrieved passages shown in the run?",
+      "axis": "role",
+      "roles": [
+        "answer",
+        "retrieve"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hotpot"
+      ],
+      "not_when": "Do not apply this mode when the answer consists solely of the name of the entity being asked about (a bare entity answer that is absent from the passages is a wrong-answer/retrieval failure, not an unsupported detail). Also do not apply it when a number in the answer is within 1-2 of a number stated in the passages — classify that as numeric-precision-mismatch instead.",
+      "examples": [
+        "answer: The club's crest is a lion rampant, which is reflected in the team's nickname \"The Lions.\"",
+        "answer: 49 hop1_docs: ['Mark Wayne Prothero (1956 – April 19, 2014) was an American attorney in Kent, Washington.",
+        "a book by Abe Burrows, an American humorist."
+      ],
+      "repair_hint": "Instruct the answer step to only state facts directly supported by the retrieved passages; for numeric questions, require quoting the sentence containing the number before answering, and retrieve additional documents if the figure is not found.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 19,
+        "fired_passed": 5,
+        "prevalence": 0.3333333333333333,
+        "prevalence_ci": [
+          0.2249380607515073,
+          0.4627748841994856
+        ],
+        "lift": 0.25396825396825395,
+        "lift_ci": [
+          0.11092448117192813,
+          0.39100527854017003
+        ],
+        "kappa": 0.8611111111111108,
+        "kappa_ci": [
+          0.7473684210526308,
+          0.9383957219251337
+        ],
+        "by_form": {
+          "pipeline": 0.3333333333333333
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.5",
+      "name": "numeric-precision-mismatch",
+      "definition": "For numeric answers, the model reports a value with wrong precision or unit form (e.g., a decimal where the source gives an integer) or a count off by one, instead of the exact figure stated in the source passage.",
+      "check": "Is the failed answer a number that differs from the expected number in value (off by one or two) or in precision/unit form relative to the retrieved passage?",
+      "axis": "domain",
+      "roles": [
+        "answer",
+        "check"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hotpot"
+      ],
+      "not_when": "If the number does not appear anywhere in the retrieved passages at all, classify as unsupported-fact-from-parametric-knowledge instead.",
+      "examples": [
+        "answer: 61.2 square kilometers",
+        "answer: 49"
+      ],
+      "repair_hint": "Require numeric answers to copy the exact figure and unit as written in the source passage; add a verification step that quotes the exact sentence containing the number before answering.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.6",
+      "name": "second-hop-entity-mismatch",
+      "definition": "The second-hop retrieval or entity resolution selects a distractor entity that shares surface features (e.g., the same or similar name, or a shared attribute like profession) with the intended target entity, and the final answer is wrong because it was derived from that distractor's passage rather than the target's passage. The failure must be traceable to the wrong entity being resolved in the second hop, not to other causes such as an incorrect first hop, a counting/comparison error, or a wrong answer drawn from a passage about the correct entity.",
+      "check": "Is the final answer wrong AND was it derived from a second-hop passage about a distractor entity that shares a name or surface attribute with the target entity but is not the entity the question describes?",
+      "axis": "role",
+      "roles": [
+        "retrieve",
+        "answer"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hotpot"
+      ],
+      "not_when": "Not when the final answer is correct (even if annotators find the retrieved passages confusing or tangential); not when the wrong answer comes from a passage about the correct target entity (that is a different failure mode, e.g., reasoning or extraction error); not when the error stems from the first hop, from miscounting, or from comparing attributes rather than resolving the wrong entity; and not when the cited passage merely mentions the target entity in passing (e.g., an influence or co-author mention) while the answer itself concerns the correct entity.",
+      "examples": [
+        "answer: February 21, 1987",
+        "answer: The club's crest is a lion rampant, which is reflected in the team's nickname \"The Lions.\"",
+        "answer: White Devil"
+      ],
+      "repair_hint": "Require the retrieval step to verify that the selected entity satisfies ALL constraints in the question (e.g., starred in the named film, played for a listed club, not already named in the question) before answering.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "kappa": -0.008403361344545886,
+        "kappa_ci": [
+          -0.019830028328613695,
+          1.0
+        ],
+        "by_form": {
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.7",
+      "name": "premature-negative-answer",
+      "definition": "When the first-hop passage's cast list does not visibly contain the answer, the model concludes no valid answer exists instead of retrieving the bridging document that names the shared entity.",
+      "check": "Does the failed run declare that no entity satisfies the question, or answer from only the first-hop passage without resolving the second hop?",
+      "axis": "role",
+      "roles": [
+        "retrieve",
+        "plan"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hotpot"
+      ],
+      "not_when": "",
+      "examples": [
+        "answer: No actor starred in both \"Dunkirk\" and \"The Sense of an Ending.\""
+      ],
+      "repair_hint": "Instruct the planner to always attempt a second-hop retrieval to resolve the bridge entity before concluding that no answer exists.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "kappa": -0.002785515320372611,
+        "kappa_ci": [
+          -0.011235955056182727,
+          1.0
+        ],
+        "by_form": {
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.8",
+      "name": "answer-restates-question-given-fact",
+      "definition": "The model's answer consists of a fact that was already supplied to it in the question itself (e.g., a name, nickname, or attribute stated in the prompt), so the model merely echoes that given fact instead of retrieving the new fact that was actually requested. The echoed fact must come from the question text only — facts that appear in retrieved documents or context passages do not count.",
+      "check": "Does the answer state a name or fact that appears in the question text itself (verbatim or with trivial reformatting such as name order or punctuation), rather than a new fact?",
+      "axis": "domain",
+      "roles": [
+        "answer"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hotpot"
+      ],
+      "not_when": "The answer's fact appears only in retrieved documents, context passages, or the model's own knowledge, and not in the question text — even if the answer matches those documents exactly (e.g., a question asking who wrote a film where the writers' names are in the provided document but not in the question).",
+      "examples": [
+        "answer: White Devil"
+      ],
+      "repair_hint": "Add a check that the answer must be new information not already present in the question, since the question asks for the unknown complement.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 1,
+        "fired_passed": 0,
+        "prevalence": 0.017543859649122806,
+        "prevalence_ci": [
+          0.003103664651408093,
+          0.09290749178567684
+        ],
+        "lift": 0.017543859649122806,
+        "lift_ci": [
+          -0.041713696947092455,
+          0.09290749178567684
+        ],
+        "kappa": 0.4972067039106264,
+        "kappa_ci": [
+          0.49152542372880886,
+          1.0
+        ],
+        "by_form": {
+          "pipeline": 0.017543859649122806
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.9",
+      "name": "truncated-mid-sentence-termination",
+      "definition": "The output is cut off mid-sentence before the answer is stated, so the run ends without producing a complete answer.",
+      "check": "Does the failed output end abruptly mid-sentence without a completed answer statement?",
+      "axis": "system",
+      "roles": [
+        "answer",
+        "repair"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hotpot"
+      ],
+      "not_when": "",
+      "examples": [
+        "Francisco Maturana | Francisco Antonio Maturana García, also known as \"Pacho\" Maturana (born February 15, 194",
+        "answer: British hop1_docs: ['What Would You Do? (City High song) | \"What Would You Do?\" is a song recorded by American R&B/hip hop trio City High."
+      ],
+      "repair_hint": "Ensure the answer step completes and terminates after emitting the answer before any passage dumps or auxiliary fields are printed.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 57,
+        "n_passed": 63,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "kappa": -0.005586592178777405,
+        "kappa_ci": [
+          -0.014084507042268877,
+          1.0
+        ],
+        "by_form": {
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    }
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.1",
+      "detail": "induced: verbose-answer-not-exact-span",
+      "at": "2026-11-29T18:43:31+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.2",
+      "detail": "induced: raw-passage-echo-as-answer",
+      "at": "2026-11-29T18:43:31+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.3",
+      "detail": "induced: auxiliary-fields-appended-to-answer",
+      "at": "2026-11-29T18:43:31+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.4",
+      "detail": "induced: unsupported-fact-from-parametric-knowledge",
+      "at": "2026-11-29T18:43:31+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.5",
+      "detail": "induced: numeric-precision-mismatch",
+      "at": "2026-11-29T18:43:31+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.6",
+      "detail": "induced: second-hop-entity-mismatch",
+      "at": "2026-11-29T18:43:31+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.7",
+      "detail": "induced: premature-negative-answer",
+      "at": "2026-11-29T18:43:31+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.8",
+      "detail": "induced: answer-restates-question-given-fact",
+      "at": "2026-11-29T18:43:31+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.9",
+      "detail": "induced: truncated-mid-sentence-termination",
+      "at": "2026-11-29T18:43:31+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.1",
+      "detail": "candidate -> certified",
+      "at": "2026-11-29T18:44:29+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.2",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:29+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.3",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:29+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.4",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:29+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.5",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:29+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.6",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:29+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.7",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:29+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.8",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:29+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.9",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:30+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.empty",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:30+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.error",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:30+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.refusal",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:30+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.truncated",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:30+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.loop",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:30+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.3",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-11-29T18:44:40+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.8",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-11-29T18:44:40+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.6",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-11-29T18:44:40+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.4",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-11-29T18:44:40+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.3",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:45:38+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.4",
+      "detail": "candidate -> certified",
+      "at": "2026-11-29T18:45:38+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.6",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:45:38+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.8",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:45:38+00:00"
+    }
+  ],
+  "certification": {
+    "version": 2,
+    "n_failed": 57,
+    "n_passed": 63,
+    "coverage": 0.45614035087719296,
+    "coverage_ci": [
+      0.3337260558309283,
+      0.5840931402088065
+    ],
+    "certified": [
+      "M.1",
+      "M.4"
+    ],
+    "provisional": [
+      "M.2",
+      "M.3",
+      "M.5",
+      "M.6",
+      "M.7",
+      "M.8",
+      "M.9"
+    ],
+    "retired": [],
+    "macro_kappa_used": 0.4463464542381027,
+    "per_mode": {
+      "M.1": {
+        "name": "verbose-answer-not-exact-span",
+        "status": "certified",
+        "kappa": 0.7828828334886774,
+        "kappa_ci": [
+          0.6444444444444442,
+          0.8947317120717381
+        ],
+        "prevalence": 0.3508771929824561,
+        "prevalence_ci": [
+          0.2400042200916009,
+          0.480581046443498
+        ],
+        "lift": 0.3508771929824561,
+        "lift_ci": [
+          0.22599422817204676,
+          0.480581046443498
+        ],
+        "fired_failed": 20,
+        "fired_passed": 0,
+        "by_form": {
+          "pipeline": 0.3508771929824561
+        }
+      },
+      "M.2": {
+        "name": "raw-passage-echo-as-answer",
+        "status": "provisional",
+        "kappa": null,
+        "kappa_ci": null,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "by_form": {
+          "pipeline": 0.0
+        }
+      },
+      "M.3": {
+        "name": "auxiliary-fields-appended-to-answer",
+        "status": "provisional",
+        "kappa": 1.0,
+        "kappa_ci": [
+          1.0,
+          1.0
+        ],
+        "prevalence": 0.9824561403508771,
+        "prevalence_ci": [
+          0.9070925082143229,
+          0.9968963353485918
+        ],
+        "lift": -0.01754385964912286,
+        "lift_ci": [
+          -0.09290749178567714,
+          0.04171369694709228
+        ],
+        "fired_failed": 56,
+        "fired_passed": 63,
+        "by_form": {
+          "pipeline": 0.9824561403508771
+        }
+      },
+      "M.4": {
+        "name": "unsupported-fact-from-parametric-knowledge",
+        "status": "certified",
+        "kappa": 0.8611111111111108,
+        "kappa_ci": [
+          0.7473684210526308,
+          0.9383957219251337
+        ],
+        "prevalence": 0.3333333333333333,
+        "prevalence_ci": [
+          0.2249380607515073,
+          0.4627748841994856
+        ],
+        "lift": 0.25396825396825395,
+        "lift_ci": [
+          0.11092448117192813,
+          0.39100527854017003
+        ],
+        "fired_failed": 19,
+        "fired_passed": 5,
+        "by_form": {
+          "pipeline": 0.3333333333333333
+        }
+      },
+      "M.5": {
+        "name": "numeric-precision-mismatch",
+        "status": "provisional",
+        "kappa": null,
+        "kappa_ci": null,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "by_form": {
+          "pipeline": 0.0
+        }
+      },
+      "M.6": {
+        "name": "second-hop-entity-mismatch",
+        "status": "provisional",
+        "kappa": -0.008403361344545886,
+        "kappa_ci": [
+          -0.019830028328613695,
+          1.0
+        ],
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "by_form": {
+          "pipeline": 0.0
+        }
+      },
+      "M.7": {
+        "name": "premature-negative-answer",
+        "status": "provisional",
+        "kappa": -0.002785515320372611,
+        "kappa_ci": [
+          -0.011235955056182727,
+          1.0
+        ],
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "by_form": {
+          "pipeline": 0.0
+        }
+      },
+      "M.8": {
+        "name": "answer-restates-question-given-fact",
+        "status": "provisional",
+        "kappa": 0.4972067039106264,
+        "kappa_ci": [
+          0.49152542372880886,
+          1.0
+        ],
+        "prevalence": 0.017543859649122806,
+        "prevalence_ci": [
+          0.003103664651408093,
+          0.09290749178567684
+        ],
+        "lift": 0.017543859649122806,
+        "lift_ci": [
+          -0.041713696947092455,
+          0.09290749178567684
+        ],
+        "fired_failed": 1,
+        "fired_passed": 0,
+        "by_form": {
+          "pipeline": 0.017543859649122806
+        }
+      },
+      "M.9": {
+        "name": "truncated-mid-sentence-termination",
+        "status": "provisional",
+        "kappa": -0.005586592178777405,
+        "kappa_ci": [
+          -0.014084507042268877,
+          1.0
+        ],
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.06313883485297894
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.05747119958885172,
+          0.06313883485297894
+        ],
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "by_form": {
+          "pipeline": 0.0
+        }
+      },
+      "SYS.truncated": {
+        "name": "Truncated output",
+        "status": "provisional",
+        "lift": -0.045112781954887216,
+        "lift_ci": [
+          -0.16893198285913097,
+          0.07336062970016102
+        ],
+        "fired_failed": 49,
+        "fired_passed": 57
+      }
+    }
+  }
+}

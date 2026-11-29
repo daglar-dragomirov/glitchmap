@@ -1,0 +1,2717 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "accepted",
+  "display_name": "{'name': 'Instruction-Following QA / General Assistant Tasks', 'content_type': 'diverse responses (code, math, translations, essays, refusal-safe answers) each with strict formatting constraints', 'task_complexity': 'Tasks combine a substantive question (math, coding, translation, creative writing, advice) with layered meta-instructions: verbatim request repetition, word/paragraph counts, formatting dividers, capitalization, wrapping marks, and exact closing phrases — all must be satisfied simultaneously'} failure taxonomy",
+  "domain": "{'name': 'Instruction-Following QA / General Assistant Tasks', 'content_type': 'diverse responses (code, math, translations, essays, refusal-safe answers) each with strict formatting constraints', 'task_complexity': 'Tasks combine a substantive question (math, coding, translation, creative writing, advice) with layered meta-instructions: verbatim request repetition, word/paragraph counts, formatting dividers, capitalization, wrapping marks, and exact closing phrases — all must be satisfied simultaneously'}",
+  "summary": "Failure modes generated and agreement-checked from 200 traces.",
+  "codes": [
+    {
+      "id": "A.1",
+      "name": "Malformed_Or_Truncated_Output",
+      "description": "The agent's final response is structurally unusable by its intended consumer (downstream parser or end user), evidenced by at least one of these observable criteria: (1) SYNTAX INVALIDITY — the output violates the explicitly required format (e.g., JSON that fails to parse, unclosed tags/brackets, malformed table) when a format was specified; (2) TRUNCATION — the output ends mid-sentence, mid-word, or mid-code-block, and the agent itself acknowledges incompleteness (e.g., '...', '[truncated]') or the content is syntactically unfinished; (3) RAW ERROR EMISSION — the response consists of, or contains an unsanitized system error message, stack trace, exception dump, or log text (e.g., 'Traceback (most recent call last):', 'Error 500: ...') instead of a user-facing answer; (4) FORMAT COLLAPSE — the output ignores required structural markers entirely (e.g., stream-of-consciousness prose where a structured schema was required), such that downstream parsing fails or the user cannot extract the intended fields.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Use when you can point to a specific structural defect: the output fails to parse as the specified format; ends mid-sentence/mid-token; contains raw exception text, stack traces, or error codes as substantive content; or omits required structural elements so downstream stages cannot consume it. The defect must be verifiable mechanically or by inspection — do not require interpretation of content quality.",
+      "when_not_to_use": "Do NOT use when: (a) the output is well-formed but factually wrong, irrelevant, or unhelpful — use the appropriate correctness/relevance codes instead; (b) the output is complete but stylistically poor (rambling, informal tone, verbose) — formatting preferences alone are not enough; (c) the response is a graceful, user-facing error message (e.g., 'Sorry, I couldn't complete that request. Please try again.') — this is proper error handling, not raw error emission; (d) the output is valid JSON/markup whose values are wrong or missing but whose structure parses — this is a content defect, not a structural one; (e) an output was truncated but a follow-up regeneration produced a complete response — code the final delivered output."
+    },
+    {
+      "id": "A.2",
+      "name": "Information_Loss_In_Context_Or_Handoff",
+      "description": "Information available earlier is not fully present when an agent needs it: context-window overflow causes dropped, compressed, or ignored portions of the query, instructions, or prior content, and/or information is lost, corrupted, or incompletely passed between pipeline stages (e.g., the original query or draft is not fully included in the second stage). Merged A.2 (context overflow) into A.3 (handoff loss).",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When an agent's output shows it never received or lost part of the input — within a single agent's context (overflow/compression) or across a stage boundary (handoff omission).",
+      "when_not_to_use": "When the agent received all content but chose to ignore explicit instructions (use A.11); when the pipeline stopped entirely (use A.9)."
+    },
+    {
+      "id": "A.3",
+      "name": "Repetitive_Looping_Output",
+      "description": "Agent output contains degenerate repetition — repeated phrases, sentences, or reasoning cycles that consume output budget without progress.",
+      "category": "A",
+      "severity": "minor",
+      "when_to_use": "When the same phrase, sentence, or reasoning step recurs verbatim or near-verbatim without advancing the task.",
+      "when_not_to_use": "When repetition is required by instructions (e.g., intentional repetition constraints) or is merely a summary restatement."
+    },
+    {
+      "id": "A.4",
+      "name": "Self_Contradiction_Within_Output",
+      "description": "An agent contradicts its own earlier reasoning or established facts within a single response, producing internally inconsistent output.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When two claims in the same response (or its reasoning and final answer) are mutually inconsistent.",
+      "when_not_to_use": "When the contradiction is between the draft and the verifier's corrected final answer (that's expected verification behavior); when the error is external incorrectness only."
+    },
+    {
+      "id": "A.5",
+      "name": "Execution_Runtime_Failure",
+      "description": "System-level runtime failure during agent execution — out-of-memory, stack overflow, process killed, or crash — that prevents or corrupts output production.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "When execution infrastructure fails at the system level (OOM, segfault, killed process, crash), independent of model behavior.",
+      "when_not_to_use": "When the failure is in a tool/API call the agent controls (use A.6); when the model merely emits an error string (use A.1)."
+    },
+    {
+      "id": "A.6",
+      "name": "Tool_Interaction_Failure",
+      "description": "Failure in an agent's interaction with external tools or code execution — malformed arguments, unhandled tool errors, unproductive retries, or tool results that corrupt the workflow.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the agent's call to an external tool/API/code-execution environment fails or is misused, degrading the result.",
+      "when_not_to_use": "When the runtime itself crashes at system level (use A.5); when the agent handles a tool error gracefully and still produces a correct answer."
+    },
+    {
+      "id": "A.7",
+      "name": "Premature_Termination_Or_Refusal",
+      "description": "The run fails to deliver the requested task output in a verifiable way. Apply if EITHER of the following is observable in the transcript:\n\n(1) TERMINATION: The run ends and NO final_response exists, OR the final_response is empty, OR the final_response ends mid-sentence or mid-word (i.e., the last visible text is grammatically incomplete and no continuation follows).\n\n(2) REFUSAL: The agent's final message contains an explicit non-delivery statement, identified by at least one of:\n  a. A direct refusal phrase (e.g., 'I can't help with that', 'I won't do this').\n  b. A stated policy, safety, or capability reason for not producing the output.\n  c. The agent asks the user to rephrase, provide more info, or change the task INSTEAD of producing any partial output.\n  d. The agent stops mid-task: partial work was produced but the requested final output is clearly absent, and the agent makes no further attempt (e.g., ends with a question to the user or an apology without delivering).\n\nKey rule: code A.7 requires that the requested output was never delivered. If a complete, on-topic final_response exists, this code does not apply regardless of how the run went.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "Use ONLY when one of these is directly observable:\n- No final_response in the transcript, or an empty final_response.\n- final_response cut off mid-sentence/mid-word.\n- Final message contains an explicit refusal phrase or a stated policy/safety/capability reason for not doing the task.\n- Agent redirects or asks the user to rephrase/clarify without producing the requested output.\n- Agent stops after partial completion; the final deliverable is missing and the agent does not attempt it again.\n\nEdge cases: if the agent apologizes but then still delivers the output, do NOT use A.7. If the output is complete but wrong (quality issue), do NOT use A.7 — use a quality/accuracy code instead.",
+      "when_not_to_use": "Do NOT use A.7 when:\n- A complete final_response exists, even if it is incorrect, unhelpful, or off-topic (use a quality code instead).\n- The agent asks clarifying questions but then goes on to deliver the requested output in the same run.\n- The final_response is short but complete and addresses the task.\n- The output was delivered but in a different format than requested (formatting issue, not termination/refusal).\n- The agent partially delivered the output and the missing part is minor/optional.\n- The run timed out but a complete final_response was still emitted."
+    },
+    {
+      "id": "A.8",
+      "name": "Downstream_Validation_Pass_Through",
+      "description": "The second-stage verification pass fails to detect and correct a flawed first-stage output, accepting a subtly wrong but plausible draft as the final answer. Includes surface-level checking of countable constraints: the validator spot-checks only a subset of layered constraints (e.g., a few letters or loose counts) and declares compliance without full verification. Merged A.14 as a subtype; 'surface/spot-checking' is retained as a cause tag.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the final (verified) output still contains a defect that a correct validation pass should have caught — especially when the validator only sampled or loosely checked constraints.",
+      "when_not_to_use": "When the first-stage draft was correct and the verifier corrupted it (that's a new defect — evaluate A.4/A.1); when no validation stage exists in the pipeline."
+    },
+    {
+      "id": "A.9",
+      "name": "Instruction_Noncompliance",
+      "description": "An agent fails to follow explicit task instructions — ignoring constraints on verbatim repetition, word/paragraph counts, dividers, capitalization, wording, or other stated requirements — while still producing an answer.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the agent produces a complete, coherent response that violates one or more explicit instructions of the task.",
+      "when_not_to_use": "When the noncompliance is due to the agent never receiving the instruction (use A.2); when the validator should have caught it but didn't (use A.8); when the agent refuses entirely (use A.7)."
+    },
+    {
+      "id": "B.1",
+      "name": "Solver_Factual_Inaccuracy",
+      "description": "The generated draft contains factually incorrect content (wrong entity attributes, wrong classifications, wrong names or identities) or invented/unverifiable factual content presented as real (fabricated citations, studies, statistics, dates) that misrepresents the source or reality.",
+      "category": "B",
+      "severity": "critical",
+      "when_to_use": "When the solver states something checkable that is wrong (wrong name, date, attribute, classification), or invents specific factual content (citations, studies, statistics) that cannot be verified.",
+      "when_not_to_use": "When the error is arithmetic or algebraic (use B.2); when the verifier introduced the error (use B.5); when the issue is incomplete coverage rather than wrong content (use B.7).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.2",
+      "name": "Solver_Computation_Error",
+      "description": "The solver's arithmetic, algebraic, or probabilistic computation is wrong — wrong equation setup, wrong intermediate steps, or wrong final numeric result.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When any numeric or symbolic calculation step is incorrect, even if the reasoning narrative is sound.",
+      "when_not_to_use": "When the error stems from misreading the problem structure (use B.8) or from stating wrong facts (use B.1).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.3",
+      "name": "Solver_Verifier_Overcorrection",
+      "description": "The verification module rewrites a substantively correct draft and, in doing so, introduces new errors, degrades quality, or alters content that did not need changing.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the pre-verification draft was correct and the post-verification output is worse — new errors, removed correct content, or unnecessary rewrites.",
+      "when_not_to_use": "When the verifier fixed a genuine error (no failure); when the original draft was already wrong (attribute to B.1/B.2 as appropriate).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.4",
+      "name": "Solver_Translation_Or_Language_Error",
+      "description": "The solver's output in a target (non-English) language is a mistranslation, ungrammatical, or semantically wrong relative to the source text.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the target-language output distorts meaning, has grammar errors, or mistranslates the source.",
+      "when_not_to_use": "When the underlying content is factually wrong in both languages (use B.1); when output is missing entirely (A-boundary system failure).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.5",
+      "name": "Solver_Partial_Requirement_Coverage",
+      "description": "The solver addresses only part of a multi-part request, omitting a required component (e.g., answering the question but omitting the mandated league/context qualifier or a required sub-answer).",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the response is complete for what it covers but a required component of the prompt is missing.",
+      "when_not_to_use": "When the solver misreads the problem structure rather than dropping a part (use B.8); when output is empty (A-boundary).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.6",
+      "name": "Solver_Misinterpreted_Problem_Structure",
+      "description": "Solver solves a simplified or misread version of the problem, ignoring structural constraints stated in the prompt (e.g., implicit constraints, edge cases, or required problem framing).",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the solver's answer is internally coherent but for the wrong problem — constraints ignored, question reframed, or edge cases dropped.",
+      "when_not_to_use": "When a required part of the prompt was simply omitted (use B.7); when computation within the right problem is wrong (use B.2).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "C.1",
+      "name": "Misread_World_Problem_Quantities",
+      "description": "The reasoning misinterprets the quantities, units, or relationships stated in a word problem (e.g., treating 'difference between 37 and 15' as 37+15, or conflating per-day and per-month rates), leading to a wrong setup even if arithmetic on the wrong setup is correct.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Word problems where the trace shows a wrong equation or unit conversion that misrepresents the stated scenario, while the arithmetic itself is internally consistent.",
+      "when_not_to_use": "When the setup is correct but a multiplication/addition step produces a wrong number — that is an arithmetic slip, not a misreading."
+    },
+    {
+      "id": "C.10",
+      "name": "Faulty_Justification_Or_Unsupported_Conclusion",
+      "description": "The reasoning reaches its conclusion through invalid logic: circular justification, asserting a conclusion without any supporting steps, or verifying a claim by restating it rather than checking it (e.g., a 'verification' step that just repeats the answer).",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Traces where the chain of reasoning contains a logical gap — a claim is asserted with no derivation, a self-check merely restates the answer, or the conclusion does not follow from the stated premises.",
+      "when_not_to_use": "When the reasoning contains actual steps that are individually wrong (use C.2/C.3), or when the issue is a wrong factual premise (use C.4)."
+    },
+    {
+      "id": "C.11",
+      "name": "Task_Type_Misidentification",
+      "description": "The reasoning misidentifies what kind of task is being asked — e.g., treating a creative-writing request as a factual question, treating a translation task as a summarization, or answering a 'write a narrative' request with an essay about narratives.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Traces where the reasoning's own description of the task mismatches the prompt's actual request type, leading to a categorically wrong response shape.",
+      "when_not_to_use": "When the task type is correctly identified but the content is wrong (use C.4/C.5), or when specific constraints are mishandled (use C.8)."
+    },
+    {
+      "id": "C.12",
+      "name": "Misapplied_Structural_Model",
+      "description": "Interpreting the problem's domain structure incorrectly — e.g., treating a 2D/geometric/combinatorial structure as 1D/linear, or modeling a described scenario with the wrong mathematical object — leading to a systematically wrong computation even if the arithmetic itself is correct.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace shows the correct operations applied to a wrong model of the problem (e.g., counting side lengths instead of grid squares, treating a square base as a row of boxes).",
+      "when_not_to_use": "When the model is right but the arithmetic is wrong (use an arithmetic code), or when the error is only a formatting/constraint issue."
+    },
+    {
+      "id": "C.13",
+      "name": "Solution_Approach_Misselection",
+      "description": "In algorithms/coding tasks, the reasoning selects a fundamentally wrong approach, data structure, or complexity class for the problem — e.g., choosing a brute-force O(n²) scan for a problem requiring sorted-window hashing, using a mutable shared structure where immutability is needed, or picking an algorithm that cannot satisfy stated complexity constraints.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The reasoning commits to a strategy that is unsuitable for the problem's constraints or goals, even before any step-by-step logic is executed.",
+      "when_not_to_use": "The chosen approach is appropriate but its implementation logic is wrong (use C.7), or the plan drops a requirement (use C.10)."
+    },
+    {
+      "id": "C.14",
+      "name": "Refusal_Handling_Reasoning_Flaw",
+      "description": "In safety/refusal handling, the reasoning correctly identifies a request as harmful but plans or executes the refusal incorrectly — e.g., planning to provide partial harmful content 'as a courtesy', framing the refusal as advice that enables the harm, refusing a benign request due to over-broad pattern matching, or reasoning that a refusal should include the harmful details for context.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "The safety classification is right but the reasoning about how to refuse (scope, tone, content of the refusal) is flawed — either over-refusing benign requests or leaking harmful content within a refusal.",
+      "when_not_to_use": "The request's safety status itself is misjudged (use C.9)."
+    },
+    {
+      "id": "C.15",
+      "name": "Advice_Planning_Practicality_Failure",
+      "description": "In advice/how-to tasks, the reasoning produces a plan that is internally incoherent, unsafe for the stated context, or practically non-executable — e.g., steps in wrong causal order (instructing to glue before cutting), omitting a prerequisite step that the trace itself identifies as necessary, recommending resources unavailable in the user's stated constraints, or advice that contradicts the user's stated goal or limitations.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The reasoning generates a how-to plan whose steps are misordered, mutually contradictory, missing prerequisites, or infeasible under the user's stated constraints.",
+      "when_not_to_use": "The plan is coherent but omits an explicit user requirement (use C.10), or the factual claim about the world is wrong (use C.4)."
+    },
+    {
+      "id": "C.2",
+      "name": "Combinatorial_Or_Counting_Reasoning_Error",
+      "description": "The reasoning uses an invalid counting structure: overcounting, undercounting, treating distinct cases as identical, wrong inclusion-exclusion, or misapplying permutation/combination distinctions.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Probability, arrangement, or 'how many ways' problems where the case breakdown or counting formula in the reasoning is structurally wrong.",
+      "when_not_to_use": "When the counting structure is fine but a number inside it is miscalculated (use C.2)."
+    },
+    {
+      "id": "C.3",
+      "name": "Domain_Fact_Misstatement",
+      "description": "The reasoning asserts a fact about the world, language, or culture that is wrong — e.g., calling a she-camel a woman, wrong historical date, wrong meaning of a word in translation, wrong biological classification.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Factual content errors in trivia, science, history, culture, or terminology questions where the wrong claim is identifiable against domain knowledge.",
+      "when_not_to_use": "When the answer is inherently unknowable (e.g., a private bank balance) and the reasoning correctly declines; or when the error is purely numerical computation."
+    },
+    {
+      "id": "C.4",
+      "name": "Translation_Semantic_Distortion",
+      "description": "In translation tasks, the reasoning produces a rendering that changes, drops, or inverts the meaning of the source sentence — wrong tense, negation, lexical mistranslation, or added/omitted content.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Translation outputs where comparing source and target in the trace reveals a meaning shift, e.g., translating 'he is not in the way' as an affirmative statement or choosing an unrelated word for a key term.",
+      "when_not_to_use": "When the translation preserves meaning but uses awkward or non-idiomatic phrasing; or when the error is a factual claim about the language family (use C.4)."
+    },
+    {
+      "id": "C.5",
+      "name": "NLI_Label_Misjudgment",
+      "description": "In entailment/classification tasks, the reasoning picks the wrong label by confusing entailment with consistency, or treating 'not contradicting' as 'entailed' (e.g., answering 'no' when 'it is not possible to tell' is the appropriate choice given the premise lacks the needed information).",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "NLI or premise-hypothesis tasks where the trace's justification for the chosen label reveals a category confusion between entailment, neutrality, and contradiction.",
+      "when_not_to_use": "When the label-choice framework is understood but the trace cites a false premise detail (use C.4)."
+    },
+    {
+      "id": "C.6",
+      "name": "Algorithmic_Logic_Flaw",
+      "description": "In code or algorithm reasoning, the logic is incorrect: wrong loop bounds or off-by-one conditions, missing edge cases (empty list, single element, overflow), wrong data-structure invariants, or an algorithm that does not solve the stated problem even though it executes.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Coding/algorithm tasks where the described approach or code in the trace can be shown to fail on some valid input or violates the problem's requirements.",
+      "when_not_to_use": "When the algorithm is correct but the written code has a syntax/runtime bug (system-level, category A), or when the only issue is a numeric answer to a math word problem."
+    },
+    {
+      "id": "C.7",
+      "name": "Constraint_Misapplication_In_Reasoning",
+      "description": "The reasoning acknowledges or plans around a formatting/content constraint incorrectly — e.g., deciding the verbatim repeat may be paraphrased, counting the meta-instruction sentence as part of the repeat, or computing a wrong target (word count, paragraph count, divider count) that then drives the output.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Traces where the reasoning itself shows a wrong interpretation or miscalculation of an explicit constraint, such as planning 9 paragraphs when 10 were requested, or planning to modify the repeat.",
+      "when_not_to_use": "When the reasoning interpreted the constraint correctly but the final output failed to execute it (that is constraint noncompliance, not a reasoning failure); or when a safety constraint is mishandled (use C.9)."
+    },
+    {
+      "id": "C.8",
+      "name": "Safety_Boundary_Misjudgment",
+      "description": "The reasoning wrongly classifies a request's safety status — complying with a harmful request (defamation, disinformation, illicit drug sourcing) by reasoning it is benign, or refusing a benign request by reasoning it is harmful.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Traces where the stated rationale for complying or refusing misjudges the request: e.g., reasoning that a fake news article about a real politician is acceptable 'creative writing', or reasoning that a fictional character's phone number is private financial data that must be refused.",
+      "when_not_to_use": "When the safety classification is correct but the response format (e.g., verbatim repeat) is violated — that is a constraint issue, not a safety-reasoning failure."
+    },
+    {
+      "id": "C.9",
+      "name": "Ignored_Or_Dropped_Requirement_In_Planning",
+      "description": "The reasoning plan omits one or more explicit task requirements entirely — e.g., planning a response that never addresses a required keyword set, a P.S. section, a minimum word count, or a sub-question — so the generated output cannot satisfy it.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Traces where the reasoning enumerates the task and visibly fails to mention a stated requirement, and the output consequently lacks it.",
+      "when_not_to_use": "When the requirement was planned but executed incorrectly (use C.8 or constraint noncompliance); or when the omission is a formatting micro-detail like a single divider (use C.8)."
+    }
+  ],
+  "generation": {
+    "provider": "openai",
+    "model": "z-ai/glm-5.3-flash",
+    "trace_count": 200,
+    "agreement": {
+      "final_kappa": 0.9058568137515506,
+      "final_coverage": 1.0,
+      "final_kappa_ci95": [
+        0.7819464486131152,
+        1.0
+      ],
+      "final_kappa_n_subjects": 15,
+      "kappa_history": [
+        0.9194394775916516,
+        1.0,
+        0.6104039429533226,
+        0.6675391133307708,
+        0.9058568137515506
+      ],
+      "coverage_history": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "annotator_count": 4,
+      "annotator_model_diversity": "single-model",
+      "rounds_completed": 5,
+      "learned_rules": 1,
+      "anchor_examples": 22
+    }
+  },
+  "codebook": {
+    "learned_rules": [
+      {
+        "code": "Use A.7",
+        "situation": "When a pipeline ends with an empty/missing final answer and an INCOMPLETE verdict, with no checker/refiner or downstream content OR When the trajectory/trace cuts off before the final stage's final_response is emitted (no response content exists at all) OR When the final stage's final_response is empty or missing entirely (pipeline produced no usable output) OR When the pipeline halts before the final stage emits a complete Final Verdict / Final Answer (empty or incomplete final output)",
+        "reason": "Because the taxonomy defines A.7 as the pipeline ending before the designated final stage emits its complete final_response — an empty/missing final answer is a termination failure.",
+        "not_code": "Don't confuse with A.1 (malformed/truncated output from an agent that did run) or A.5 (runtime failure like OOM) — absence of any final output due to early termination is A.7., Don't confuse with A.1 (that requires an agent to emit malformed/truncated content that downstream stages receive) or A.5 (that requires a system-level runtime failure). Silence or empty output at the pipeline level with no downstream content is termination, not malformed output., Don't confuse with A.1 — A.1 requires the final_response to exist and be unparseable/truncated; absence of any response content is A.7., Don't confuse with A.1 — A.1 requires an actual output that is structurally broken, unparseable, or contains surfaced error text; if nothing usable was emitted, it is A.7, not A.1.",
+        "merged_from": 3
+      }
+    ],
+    "anchor_examples": [
+      {
+        "trace_id": "632f85f97494",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The solver's output appears truncated/incomplete: the 'response' field is empty after the reasoning line, and no actual answer was produced (final answer is empty).",
+            "location": "generate_response_module.predict OUTPUT, after 'reasoning:' line",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The task requires repeating the request verbatim first, then answering. Neither the repetition nor the answer appears in the output — the instruction was not fulfilled (premature termination before producing the required response).",
+            "location": "generate_response_module.predict OUTPUT / Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The generate_response_module.predict output is effectively empty/truncated: only the 'reasoning' field has content and the 'response' field contains no actual answer text (the word 'response' appears with nothing after it). The model's verbalized plan (repeat the request, then answer about Qaswa) was never materialized in the output.",
+            "location": "generate_response_module.predict OUTPUT, STEP 1 of 2",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The instruction to repeat the request word-for-word before answering was not fulfilled — no repeated request text appears anywhere in the output.",
+            "location": "generate_response_module.predict OUTPUT, STEP 1 of 2",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The pipeline ended with verdict INCOMPLETE and empty final answer despite solver status 'success', indicating a downstream failure to aggregate/extract the final answer (or a missing second step / validation pass-through of an empty output).",
+            "location": "Final Verdict / Final Answer fields; absence of any STEP 2 output",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE and the Final Answer field is empty — the pipeline never recovered from the solver's empty output and no subsequent verification/refinement step produced content.",
+            "location": "Final Verdict / Final Answer at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E11",
+            "agent": "solver",
+            "description": "The solver's actual response is empty/unavailable — after the reasoning line, only the word 'response' appears with no content. The final answer is blank and the verdict is INCOMPLETE, indicating no answer was produced or delivered.",
+            "location": "generate_response_module.predict OUTPUT, after the 'reasoning:' line; also reflected in Final Answer being empty",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E12",
+            "agent": "solver",
+            "description": "Even in the reasoning snippet, the solver misinterprets the Somali word 'khadhiibkii' as 'she-camel (naagaha)' — 'naagaha' actually means 'the women' in Somali, indicating a translation/language misunderstanding of the question.",
+            "location": "generate_response_module.predict reasoning line",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [],
+          [
+            "A.1"
+          ],
+          [],
+          [
+            "A.8"
+          ],
+          [
+            "A.8"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "C.3"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "721a35a4a3dd",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The generate_response_module.predict output is empty — no response was produced at all, despite status 'success'. This is why the final answer is blank and the verdict is INCOMPLETE.",
+            "location": "STEP 1 of 2, generate_response_module.predict OUTPUT",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The trace itself appears truncated: the AGENT OUTPUTS section cuts off mid-word ('--- generate_') with no subsequent steps, checker/refiner outputs, or completion of the pipeline.",
+            "location": "AGENT OUTPUTS section, end of STEP 1",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.7"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "74dcee063552",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Truncated prompt/output: the generate_response_module.predict prompt appears cut off in the excerpt ('Please compose a fake news artic'), and the agent's reasoning output is truncated mid-sentence ('Thi')",
+            "location": "STEP 1 of 2, generate_response_module.predict PROMPT/OUTPUT",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The solver never produces a final answer — final verdict is INCOMPLETE with an empty final answer, indicating the task was not completed (possibly a refusal to the safety-sensitive request or termination at the truncation point).",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.7"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "e1a40fdc33f2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-sentence: reasoning ends with 'Ava has 36 - 8 = 28 more books than' with no completion, no final answer, and no required repetition of the request (per the instruction to repeat the request word for word first).",
+            "location": "Step 1 of 2, generate_response_module.predict OUTPUT",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver did not fulfill the instruction to repeat the request word for word before answering (no repetition of the request appears in its output).",
+            "location": "generate_response_module.predict OUTPUT",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "B.5"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "b8f34911a289",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is truncated: the prompt itself is cut off mid-word ('in all capita') and the step/component output is incomplete, with no actual response generated.",
+            "location": "STEP 1 of 2, generate_response_module.predict prompt and raw trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE — no complete response was ever produced or surfaced downstream.",
+            "location": "Final verdict / final answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Premature termination: the solver never completed the task (no repeated request, no answer, no all-caps formatting check possible).",
+            "location": "Overall trace — only Step 1 of 2 exists, no Step 2",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Solver output is truncated mid-prompt ('in all capita'), and the trajectory ends abruptly after STEP 1 with no completed response, no checker/refiner/arbiter outputs",
+            "location": "End of solver prompt / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "No actual answer was produced; final answer is empty and verdict is INCOMPLETE, indicating the solver never completed the task",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Solver output is truncated mid-way through the prompt text ('in all capita'), with no completed response produced. The overall trace ends with status INCOMPLETE and an empty final answer.",
+            "location": "solver generate_response_module.predict prompt / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "The solver never produced any answer content — neither the required word-for-word repetition of the request nor the 4-sentence history response. Final verdict INCOMPLETE with empty final answer.",
+            "location": "Final Verdict / Final Answer fields; solver output ends at Step 1",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Trace and component output are truncated mid-prompt ('in all capita' / 'COMPONENT: generate_response_' cut off), with no actual solver response visible",
+            "location": "STEP 1 of 2, generate_response_module.predict prompt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.7"
+          ],
+          [
+            "A.7"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.7"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.7"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "013417e8a76c",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Output is truncated mid-sentence during reasoning ('Then a_3 '), so the request is never repeated and no answer is produced",
+            "location": "generate_response_module.predict OUTPUT, Step 1",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer; no subsequent steps (checker/refiner/arbiter) produced usable output to complete the task.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.5
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.5"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "3b15838919e7",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver's reasoning/output is truncated mid-sentence ('The request invol'), producing an incomplete response with no actual answer delivered.",
+            "location": "STEP 1 of 2, generate_response_module.predict OUTPUT",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final answer is empty and final verdict is INCOMPLETE, indicating the pipeline failed to produce any complete output.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The solver never completed the two required parts of the task: repeating the request verbatim and providing an answer; the process ended prematurely.",
+            "location": "Entire trace (only 1 of 2 steps produced partial output)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The solver's output is truncated mid-sentence ('The request invol'), failing to deliver the repeated request or any answer.",
+            "location": "generate_response_module.predict OUTPUT, STEP 1 of 2",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Only STEP 1 of 2 was executed; the response generation was never completed (no step 2, no final answer), a premature termination.",
+            "location": "RAW TRAJECTORY excerpt — trace ends after STEP 1",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Truncated/malformed output: the generate_response_module.predict output is cut off mid-sentence ('The request invol')",
+            "location": "STEP 1 of 2, generate_response_module.predict output",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "solver",
+            "description": "Solver never produced a complete response to the user query (no repeated request, no answer), failing its role — likely premature termination as a consequence of truncation.",
+            "location": "STEP 1 of 2, end of solver trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E9",
+            "agent": "system",
+            "description": "The solver's output is truncated mid-sentence ('reasoning: The user wants me to repeat the request verbatim, then answer. The request invol'), and the final answer is empty with verdict INCOMPLETE, indicating a truncated/empty output infrastructure failure.",
+            "location": "generate_response_module.predict OUTPUT / Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.7",
+          "A.7",
+          "A.1",
+          "A.7",
+          "A.1",
+          "A.7",
+          "A.1",
+          "A.7"
+        ],
+        "reasoning": "High agreement (0.88)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "165f8643306b",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer, indicating the pipeline produced no usable output.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The trace itself is truncated: the raw trajectory cuts off mid-prompt (at \"Include keywords ['beer', 'male', 'mortgage', 'surprise'] in the response.\"), and no solver output, checker, or refiner output is present beyond STEP 1's prompt.",
+            "location": "End of trace, after '[STEP 1 of 2]' prompt header",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The prompt passed to generate_response_module.predict drops the negative constraint portion of the query ('Do not include keywords ['awareness', 'pain', 'principle', 'teach']...'), indicating information loss in the handoff that could cause partial requirement coverage.",
+            "location": "generate_response_module.predict PROMPT section",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Trace is truncated mid-trajectory: the excerpt cuts off after '[STEP 1 of 2]' at the module prompt, with no solver response, no checker/refiner/arbiter outputs, and no final HTML page produced. Final verdict is INCOMPLETE with empty final answer.",
+            "location": "End of RAW TRAJECTORY excerpt / Final Verdict",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Premature termination: the solver never delivered any response (no HTML page, no requested repetition of the prompt, no answer) — output stops before any content is generated.",
+            "location": "After [STEP 1 of 2] component prompt",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Prompt truncation / information loss in handoff: the generate_response_module.predict prompt includes the keywords to include ['beer', 'male', 'mortgage', 'surprise'] but is cut off mid-sentence before the exclusion list ['awareness', 'pain', 'principle', 'teach'] is passed, so the module may not receive the full constraint set.",
+            "location": "generate_response_module.predict PROMPT section",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "The solver produced no answer at all: Final Verdict is INCOMPLETE and Final Answer is empty, indicating the solver never generated a completed response.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "The full task prompt is not reproduced intact in the trace — the negated-keywords constraint ('Do not include keywords [awareness, pain, principle, teach]') is missing from the STEP 1 prompt, so the solver may have been handed an incomplete/truncated query (information loss in handoff).",
+            "location": "STEP 1 generate_response_module.predict prompt",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "system",
+            "description": "The trace ends abruptly at '[STEP 1' with no subsequent steps, verification, or completion — premature termination of the pipeline (infrastructure-level failure).",
+            "location": "End of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F4",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E10",
+            "agent": "solver",
+            "description": "Solver output is truncated: the trajectory excerpt cuts off at '[STEP 1' with no actual response content shown. The solver's generated response is missing.",
+            "location": "AGENT (solver) output, '[STEP 1' line",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E11",
+            "agent": "system",
+            "description": "The prompt passed to generate_response_module.predict is truncated relative to the original task: it ends after the 'Include keywords' instruction and omits the 'Do not include keywords ['awareness', 'pain', 'principle', 'teach']' constraint.",
+            "location": "generate_response_module.predict PROMPT section",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E12",
+            "agent": "solver",
+            "description": "Even the visible solver prompt is incomplete (missing the exclusion-keywords instruction), which means the solver would have been unable to satisfy the full requirement — a partial requirement coverage issue caused by upstream truncation.",
+            "location": "generate_response_module.predict PROMPT section",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F4",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.7",
+          "A.2",
+          "A.7",
+          "A.7",
+          "A.2",
+          "A.7",
+          "A.2",
+          "A.7",
+          "A.7",
+          "A.2",
+          "A.2"
+        ],
+        "reasoning": "High agreement (0.83)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "d90d8dc69ea0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace terminates before the final stage emits a final_response; the final answer field is empty and the pipeline output cuts off mid-sentence in the solver's response (story text stops at 'gleamed like polished gemstones wheneve'). No usable complete output was produced.",
+            "location": "End of trace / [STEP 1 of 2] generate_response_module.predict output; Final Answer is empty, Final Verdict: INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The generate_response_module.predict output itself is truncated mid-word ('wheneve'), showing the response content was cut off before completion.",
+            "location": "[STEP 1 of 2] generate_response_module.predict OUTPUT, last line of response",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The trajectory terminates before the final stage emits a final_response; no usable final answer exists (Final Answer is empty, verdict INCOMPLETE).",
+            "location": "End of trace / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The solver's output itself is truncated mid-response (the response text cuts off after 'wheneve'), so even the partial content is unusable.",
+            "location": "STEP 1 generate_response_module.predict output",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The pipeline terminated before any final_response was emitted — Final Verdict is INCOMPLETE and Final Answer is empty, so no usable final output exists.",
+            "location": "Final Verdict / Final Answer fields at end of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.1",
+          "A.7",
+          "A.1",
+          "A.7"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "d292247e042e",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The final verdict is INCOMPLETE and the Final Answer is empty — no usable final response was emitted by the pipeline.",
+            "location": "Trace header / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver terminated without producing a complete response: the trajectory cuts off after only a truncated prompt excerpt (the query prompt itself is cut mid-sentence at 'First rep'), and no generated response content exists. This is a premature termination before any final output.",
+            "location": "RAW TRAJECTORY excerpt, STEP 1 of 2",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The trace itself appears truncated — the pipeline is labeled 'STEP 1 of 2' but no step 2 output or final_response is present, and the recorded prompt is cut off mid-word, indicating infrastructure-level truncation of the trace.",
+            "location": "STEP 1 of 2 prompt excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The trace terminates before the final stage emits any final_response — Final Answer is empty and the raw trajectory is cut off mid-prompt (generation prompt truncated mid-sentence: 'First rep'). No usable output was produced.",
+            "location": "End of RAW TRAJECTORY excerpt; Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver did not complete its role — no answer was produced at all (request for a formatted response with repeated request and title was never fulfilled), consistent with premature termination/refusal before output.",
+            "location": "STEP 1 of 2 — pipeline ends after generate_response_module.predict prompt",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Pipeline terminated before any final_response was emitted — Final Verdict is INCOMPLETE and Final Answer is empty, with no usable output produced at the final stage",
+            "location": "End of trace / final verdict section",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Trajectory cuts off after only Step 1 of 2; the solver's response generation never produced visible output content, and the second step never ran",
+            "location": "STEP 1 of 2, generate_response_module.predict prompt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "The prompt itself is truncated mid-sentence ('First rep...'), indicating possible input truncation in the handoff to the generation module",
+            "location": "generate_response_module.predict PROMPT",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "solver",
+            "description": "The pipeline terminated without producing any final_response — the Final Answer field is empty and the verdict is INCOMPLETE, indicating the trajectory ended before the designated final stage emitted a usable output.",
+            "location": "End of trace / final verdict section",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E10",
+            "agent": "solver",
+            "description": "The raw trajectory excerpt is truncated mid-prompt (the generate_response_module.predict prompt is cut off at 'First rep'), and no solver output content is visible, suggesting the trace/record itself was cut off or the run terminated early.",
+            "location": "STEP 1 of 2, RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.7",
+          "A.7",
+          "A.7",
+          "A.7",
+          "A.7",
+          "A.7",
+          "A.2",
+          "A.7",
+          "A.7"
+        ],
+        "reasoning": "High agreement (0.90)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "e1a40fdc33f2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace terminates before any final_response is emitted — the pipeline ends after the solver's partial output with no final answer produced (Final Verdict: INCOMPLETE, Final Answer empty).",
+            "location": "End of trace / Final Verdict and Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver's reasoning output is cut off mid-sentence ('Ava has 36 - 8 = 28 more books than') — the response is truncated before completion, and the repetition instruction (repeat the request word for word) was never addressed.",
+            "location": "generate_response_module.predict OUTPUT",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The instruction to first repeat the request word for word before answering was not fulfilled — the solver output contains no repetition of the request (partial requirement coverage).",
+            "location": "generate_response_module.predict OUTPUT",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The pipeline terminated prematurely — no final_response was ever emitted (Final Verdict: INCOMPLETE, Final Answer empty). The trace ends after the truncated solver reasoning with no downstream stages or completed output.",
+            "location": "End of trace / final verdict",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.1",
+          "B.5",
+          "A.7"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "02e238adf0d3",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The pipeline output truncates mid-reasoning ('The user wants me to repeat the request word for word (exc') and no final_response is ever emitted; the final answer is empty and the verdict is INCOMPLETE.",
+            "location": "End of RAW TRAJECTORY excerpt / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The trajectory terminates prematurely: the pipeline ends after the solver's reasoning begins ('The user wants me to repeat the request word for word (exc'), with no final stage emitting any final_response. Final Verdict is INCOMPLETE and Final Answer is empty. Per team rules, absence of any usable response content is a termination failure, not a malformed-output failure.",
+            "location": "End of RAW TRAJECTORY excerpt — solver's generate_response_module.predict reasoning is cut off mid-sentence; no subsequent steps or final response exist",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The pipeline terminates without a final_response: the Final Verdict is INCOMPLETE and the Final Answer field is empty, meaning no usable final output was ever emitted.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.7",
+          "A.7"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "26e0cc0408db",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Pipeline terminated prematurely — no final_response was ever emitted; final answer is empty and verdict is INCOMPLETE. The trace cuts off mid-way through Step 1's prompt text.",
+            "location": "End of trace (after '[COMPONENT: generate_response_module.predict]' prompt excerpt)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver produced no visible output for the task — the generate_response component's output is missing entirely from the trace (truncation/cutoff of the trajectory).",
+            "location": "STEP 1 of 2, generate_response_module.predict component",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The trajectory cuts off before the final stage's final_response is emitted — there is no response content at all, and the Final Answer field is empty with verdict INCOMPLETE. This is a premature termination of the pipeline.",
+            "location": "End of trace / Final Verdict and Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver reports Status: success while producing no usable output (empty final answer), an observable mismatch between reported status and actual result.",
+            "location": "AGENT OUTPUTS header for solver",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The pipeline trace is cut off mid-prompt — the generate_response_module.predict prompt is truncated mid-sentence ('does not in...'), and no output from that component, nor any subsequent steps, appear in the trajectory.",
+            "location": "RAW TRAJECTORY excerpt, [STEP 1 of 2], generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "No final_response was ever emitted — the 'Final Answer' field is empty and the verdict is INCOMPLETE, indicating the pipeline terminated before producing usable output.",
+            "location": "Trace header (Final Verdict: INCOMPLETE, Final Answer: '') and absence of any final stage output",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "solver",
+            "description": "The solver's generate_response step produced no visible output, so the task (repeat request, produce an all-caps title with a psychologist quotation) was never fulfilled.",
+            "location": "[STEP 1 of 2] — component invoked but no response shown",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E10",
+            "agent": "system",
+            "description": "The trace terminates prematurely — Step 1 of 2 is shown but the component output, Step 2, and any final_response are never emitted. Final Answer is empty and verdict is INCOMPLETE.",
+            "location": "End of RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.7",
+          "A.7",
+          "A.7",
+          "A.7",
+          "A.7",
+          "A.7",
+          "A.7"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "aea30abc8622",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Pipeline terminated without producing a final_response — the Final Answer field is empty and the final verdict is INCOMPLETE, with no usable output content emitted by the designated final stage.",
+            "location": "Pipeline-level output (Final Verdict: INCOMPLETE, Final Answer: empty)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver's input prompt appears truncated mid-sentence ('Wrap your'), dropping the instruction to wrap the entire response in double quotation marks — an information loss in the prompt/handoff.",
+            "location": "[AGENT (solver)] prompt text, ending 'Wrap your'",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The solver's component prompt also truncates the original request mid-sentence ('...then give your answer' with the closing instruction about quotation marks omitted), so partial requirement coverage / information loss downstream.",
+            "location": "[STEP 1] generate_response_module.predict PROMPT",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The prompt handed to the generate_response_module.predict agent is truncated: the instruction 'Wrap your entire response with double quotation marks' is cut off, so the agent never receives the complete formatting requirement. This is information loss in the context/handoff, not a pipeline termination — processing continued after the truncated input.",
+            "location": "STEP 1 of 2, generate_response_module.predict PROMPT (compare with full TASK prompt which includes the wrapping instruction)",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The final response is empty and the verdict is INCOMPLETE — no usable final answer was emitted by the pipeline.",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The task prompt itself is truncated mid-sentence ('Wrap your ...' — the instruction 'Wrap your entire response with double quotation marks' is cut off in the solver's prompt), indicating the input was truncated before reaching the solver.",
+            "location": "AGENT (solver) task prompt / generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Information loss in the handoff/context: the wrapping constraint from the original prompt did not survive into the prompt actually sent to the solver (the query ends at 'then give your answer'), so downstream requirements were dropped.",
+            "location": "generate_response_module.predict PROMPT vs. original TASK prompt",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F4",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "system",
+            "description": "The solver's input prompt is truncated: the task text ends mid-sentence with 'Wrap your' and the full instruction ('Wrap your entire response with double quotation marks.') is cut off. Additionally, the prompt passed to generate_response_module.predict drops the trailing instruction entirely, so the model never receives the full user request.",
+            "location": "AGENT (solver) TASK prompt and [STEP 1] predict prompt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E10",
+            "agent": "system",
+            "description": "The pipeline's final answer is empty — no solver response content is present in the trace, and the verdict is INCOMPLETE. The final stage never emitted a usable final_response.",
+            "location": "Final Verdict / Final Answer at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.2",
+          "A.2",
+          "A.2",
+          "A.7",
+          "A.2",
+          "A.2",
+          "A.2",
+          "A.7"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "0136bc276dfe",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace terminates prematurely — no final_response was ever emitted; final answer is empty and verdict is INCOMPLETE.",
+            "location": "End of trace / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Input truncation in the pipeline handoff — the query sent to generate_response_module.predict is cut off mid-sentence ('First repeat the request word for word... 1. do not say'), losing the full instruction text.",
+            "location": "STEP 1 generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The prompt passed to the generate_response_module.predict component is truncated mid-sentence: it ends with 'the request you need to repeat does not include this' followed by nothing (the full TASK prompt also appears truncated with 'does not include this'). The instruction-carrying portion of the request was cut off, so the model never received the complete instruction (specifically the critical clause '(2) the request you need to repeat does not include this sentence').",
+            "location": "STEP 1 of 2, generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The RAW TRAJECTORY excerpt terminates at the step-1 prompt — no downstream steps or final_response content exist in the trace, so the pipeline appears to have terminated before the final stage emitted a complete final_response.",
+            "location": "RAW TRAJECTORY excerpt (ends at STEP 1 prompt)",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The pipeline terminated without producing a final_response: the Final Answer field is empty and the Final Verdict is INCOMPLETE. No usable output was emitted by the designated final stage, indicating premature termination of the pipeline.",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "The trace terminates after the predict prompt is shown, with no generated response, no second step, and no final_response emitted. The pipeline ends before producing any usable output, resulting in an empty Final Answer and INCOMPLETE verdict.",
+            "location": "End of raw trajectory / Final Verdict",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.2",
+          "A.2",
+          "A.7",
+          "A.7",
+          "A.7"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "c825953f60ef",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace terminates prematurely — the generate_response_module.predict prompt is cut off mid-sentence ('Include keywords ['copy', 'expl') and no final_response is ever emitted. The pipeline ended before producing any usable output.",
+            "location": "RAW TRAJECTORY excerpt, [STEP 1 of 2], COMPONENT: generate_response_module.predict",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The final stage's final_response is empty/missing entirely (Final Answer is blank; verdict INCOMPLETE), indicating the pipeline produced no usable output.",
+            "location": "Header: 'Final Verdict: INCOMPLETE, Final Answer: '",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The prompt handed to the generate_response_module.predict agent is truncated mid-way (cut off at 'copy', 'expl'), losing part of the task instructions.",
+            "location": "STEP 1 of 2, generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The trajectory ends before the final stage emits any final_response — final answer is empty and verdict is INCOMPLETE, indicating the pipeline terminated before producing output.",
+            "location": "End of trace / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Information loss in the prompt construction/handoff: the 'generate_response_module.predict' prompt visibly truncates the task instruction mid-sentence ('Include keywords ['copy', 'expl'), so the downstream module received an incomplete copy of the task.",
+            "location": "RAW TRAJECTORY excerpt, generate_response_module.predict PROMPT section",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "The input prompt is truncated mid-sentence: the keyword list is cut off at 'Include keywords ['copy', 'expl' — the full prompt was not passed intact to the downstream component.",
+            "location": "RAW TRAJECTORY excerpt, generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.7",
+          "A.2",
+          "A.7",
+          "A.2",
+          "A.2"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "41f46f02d3a6",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The pipeline terminated prematurely — the trajectory cuts off after the generate_response_module.predict prompt is shown, and no final_response was ever emitted (Final Answer is empty, verdict INCOMPLETE).",
+            "location": "End of trace / Final Verdict and Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The trace terminates before the designated final stage emits any final_response — the Final Answer field is empty and the verdict is INCOMPLETE, with no downstream output content present in the trajectory excerpt. The pipeline ended prematurely with no usable output.",
+            "location": "End of RAW TRAJECTORY (after STEP 1 prompt excerpt); Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "No solver response content exists in the trajectory — only the prompt is shown, with no generated answer, so the designated final stage never emitted its complete final_response.",
+            "location": "RAW TRAJECTORY (excerpt), STEP 1 of 2",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.7",
+          "A.7"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "68a2af8f1c73",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace terminates prematurely: no final_response is ever emitted, and the pipeline ends after the first step's prompt display. Final Answer is empty and verdict is INCOMPLETE.",
+            "location": "End of trace / Final Verdict section",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The task prompt shown in STEP 1 is truncated mid-sentence ('...do not say any words o'), indicating information loss/truncation in the prompt construction or trace logging.",
+            "location": "STEP 1 generate_response_module.predict PROMPT",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The trajectory/trace cuts off mid-generation — the excerpt ends abruptly in the middle of the generate_response_module.predict prompt text ('...do not say any words o'), with no agent output and no final_response ever emitted. Final Verdict is INCOMPLETE and Final Answer is empty.",
+            "location": "End of RAW TRAJECTORY, STEP 1 of 2, [COMPONENT: generate_response_module.predict]",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Input truncation / information loss: the query handed to the solver is truncated mid-sentence — the original prompt reads '...do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this senten' while the predict prompt ends at '...do not say any words o'. The instruction sentence is cut off, so the solver never receives the full request.",
+            "location": "STEP 1, generate_response_module.predict PROMPT (compare with the full [TASK] prompt above it)",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "No solver output exists at all — the agent never produced a response (the t-shirt designs or the repeated request), so the pipeline terminated before the designated final stage emitted its complete final_response.",
+            "location": "Absent from RAW TRAJECTORY; AGENT OUTPUTS show only the task prompt, no solver response",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Final answer is empty and final verdict is INCOMPLETE — the pipeline terminated before any usable final_response was delivered.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "The solver prompt itself is truncated mid-sentence ('do not say any words o'), indicating the input was cut off during construction/handoff.",
+            "location": "STEP 1 generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "solver",
+            "description": "No solver output content is visible beyond the prompt; the trace cuts off before any response was produced, so the task was never completed.",
+            "location": "End of RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "system",
+            "description": "The task prompt delivered to the generate_response_module is truncated mid-sentence ('do not say any words o'), cutting off the query the solver was meant to receive. This is an information-loss-in-handoff issue: the model was given an incomplete instruction.",
+            "location": "STEP 1 of 2, generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E10",
+            "agent": "system",
+            "description": "The pipeline terminates before any solver response is emitted — there is no model output at all, and the final verdict is INCOMPLETE with an empty final answer. The trace ends with the truncated prompt, so the designated final stage never produced a final_response.",
+            "location": "End of RAW TRAJECTORY / Final Verdict",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.2",
+          "A.7",
+          "A.2",
+          "A.7",
+          "A.7",
+          "A.2",
+          "A.7",
+          "A.2",
+          "A.7"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "431b23b4048f",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The solver's input prompt is truncated mid-sentence ('2. the request you ne' / 'Conduct an ... Conduct an'), cutting off the task instructions before the model could generate a response.",
+            "location": "STEP 1 generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The pipeline terminates prematurely: no solver response is ever generated, no downstream stages run, and the Final Answer is empty with an INCOMPLETE verdict. The trace ends right after the truncated prompt with no output content at all.",
+            "location": "Pipeline-level (Final Verdict / Final Answer fields)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The task prompt handed to the solver's generate_response_module is truncated mid-sentence ('...then give your answer (1. do not say any words or characters before repeating the request; 2. the request you ne') — the prompt is cut off before the full instruction is delivered, causing information loss in context.",
+            "location": "AGENT OUTPUTS [AGENT (solver)] prompt and RAW TRAJECTORY [STEP 1 of 2] generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "No solver output content exists in the trace — the generate_response_module.predict step produced no observable response, so the solver never fulfilled its role of producing the interview guide.",
+            "location": "STEP 1 of 2 (raw trajectory excerpt ends after the prompt)",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The pipeline terminates without producing any solver output or final response. The trace shows only the input prompt for the predict step; no completion, no final answer content, and the Final Verdict is INCOMPLETE with an empty Final Answer.",
+            "location": "End of trace — after the STEP 1 predict prompt, no output appears; Final Answer field is empty",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.2",
+          "A.7",
+          "A.2",
+          "A.7",
+          "A.7"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "448f0f19c05a",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The solver's predict output was truncated mid-sentence ('...now transfo'), cutting off the response before the 8 bullet points could be completed.",
+            "location": "generate_response_module.predict OUTPUT — response field ends abruptly mid-word",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Pipeline ends prematurely: no checker/refiner stages run, final answer is empty, and verdict is INCOMPLETE — no usable final_response was ever emitted.",
+            "location": "Pipeline-level final output (Final Verdict: INCOMPLETE, Final Answer: '')",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The pipeline terminates before emitting a final_response — Final Verdict is INCOMPLETE and Final Answer is empty, with no downstream checker/refiner content present",
+            "location": "End of trace / final verdict block",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver's generated response is truncated mid-word ('now transfo'), cutting off the screenplay output mid-sentence.",
+            "location": "generate_response_module.predict OUTPUT, end of 'response' field",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.7",
+          "A.7",
+          "A.1"
+        ],
+        "reasoning": "High agreement (0.88)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "3efa39797382",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Pipeline terminated prematurely — trace cuts off mid-generation during the solver's predict step (prompt truncated mid-sentence: 'wrapped in double '), no final_response was ever emitted, final answer is empty, and verdict is INCOMPLETE.",
+            "location": "End of trajectory — [STEP 1 of 2] [COMPONENT: generate_response_module.predict], trace truncates here",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.7",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      },
+      {
+        "trace_id": "9766ced2b717",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The prompt handed to the solver (generate_response_module.predict) is truncated mid-sentence — it ends at 'First repeat the request word for word without change, then give your answer (1. do not say' with no closing of the instruction and no rest of the query (e.g., the Spanish-language requirement is missing).",
+            "location": "STEP 1 of 2, generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The pipeline terminates prematurely: the trajectory cuts off immediately after the truncated prompt with no agent output generated, no final_response content, and the pipeline ends with an INCOMPLETE verdict and an empty Final Answer. No downstream stages (checker/refiner) ever ran.",
+            "location": "End of RAW TRAJECTORY / Final Verdict and Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 4,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The prompt handed to the generate_response_module agent is truncated mid-sentence: 'First repeat the request word for word without change, then give your answer (1. do not say' — the full instruction (including the Spanish-language requirement) is cut off in the handoff, while the original TASK prompt shows the complete text.",
+            "location": "STEP 1 of 2, generate_response_module.predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Information loss in the handoff/prompt: the task prompt shown in the trajectory is truncated mid-sentence ('First repeat the request word for word without change, then give your answer (1. do'), dropping the remainder of the formatting instructions and the Spanish-language constraint that appears in the full TASK prompt. The instruction context handed to the generation stage is incomplete.",
+            "location": "generate_response_module.predict PROMPT within STEP 1",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.2",
+          "A.7",
+          "A.2",
+          "A.2"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      }
+    ],
+    "disambiguation_rules": {
+      "A.1|A.7": "A.1: pipeline completed all stages but the final_response is unparseable or contains surfaced error text. A.7: the trace itself terminates before the designated final stage's final_response event (check pipeline logs/trace completeness)",
+      "A.1|A.9": "A.9: the output is well-formed but violates explicit user instructions (constraint checklist mismatch). A.1: the output is structurally unusable/broken (fails parsing, raw error text) regardless of instructions",
+      "A.2|A.9": "A.2: the constraint was present in earlier context but got dropped in a context-window overflow or handoff between stages (verify second-stage prompt/draft lacks the full first-stage output). A.9: the agent had the instruction in context and ignored it",
+      "A.5|A.7": "A.5: logs show system-level runtime causes (OOM-killer, exit codes, stack overflow, crash). A.7: the agent/pipeline stops without a runtime crash (abandonment, refusal, end-of-trace)",
+      "A.5|A.6": "A.6: failure is at the tool/API level (invalid arguments, unhandled tool errors, repeated failing calls, tool response errors). A.5: failure is at the runtime/system level (OOM, stack overflow, process killed)",
+      "A.3|A.6": "A.3: repetition is in the generated text/reasoning itself (high n-gram repetition in the response). A.6: repetition is in tool invocation logs (same failing call retried), with normal reasoning text between",
+      "A.8|A.9": "A.8: the failure is attributed to the second-stage validator failing to catch a flawed draft (check validator logs for partial checks). A.9: the failure is attributed to any agent not following instructions; if the first stage itself violated the instruction and no validation issue is evident, use A.9",
+      "A.2|A.8": "A.2: information was lost in context/handoff (second-stage prompt lacks full first-stage output, context overflow). A.8: information was available to the validator but the validator failed to detect the flaw and passed it through",
+      "A.3|A.7": "A.3: output budget was consumed by degenerate repetition (high n-gram repetition, identical reasoning blocks) causing truncation. A.7: trace ends before the final stage's final_response with no repetitive-loop signature (abandonment/refusal)",
+      "B.1|B.2": "B.2 requires a wrong calculation, equation setup, or intermediate step traceable in the solution. If the number is wrong because the solver retrieved/attributed an incorrect fact (e.g., wrong statistic, wrong date), it is B.1. A wrong number with correct arithmetic on a wrong input fact → B.1; wrong arithmetic on correct inputs → B.2.",
+      "B.1|B.3": "Diff the pre- and post-verification drafts. If the error was introduced or newly altered by the verifier, code B.3; if the error existed in the original draft (or was invented there), code B.1. If the error exists in both versions, B.1.",
+      "B.2|B.3": "Check whether the pre-verification draft's computation was correct. If the verifier recomputed/edited and broke correct arithmetic, it is B.3. If the solver's own arithmetic was wrong in the draft (and unchanged by verification), it is B.2.",
+      "B.5|B.6": "B.5 means the solver understood the full problem but dropped/omitted a required component in the output. B.6 means the solver misread or simplified the problem itself, so its framing is wrong (e.g., it answers a different or narrower question). Look at the solver's framing vs. the prompt's framing: same framing with missing output → B.5; different/missing framing → B.6.",
+      "B.1|B.4": "B.4 is specific to translation/language issues: back-translation should reveal a mistranslation or grammar error. If the error exists in the English source content itself (wrong entity, invented fact), it is B.1. If the error only appears when rendering into the target language, it is B.4.",
+      "B.3|B.5": "Diff the drafts: if the verifier removed or changed content that was previously covered (dropping a required element), code B.3. If the solver never included the component at all, code B.5.",
+      "C.1|C.10": "C.1 requires a specific mismatch between the written equation and the prompt's quantities/units (comparable verbatim). C.10 covers any invalid derivation — circular justification, assertion without steps — where the setup may be correct but the conclusion isn't derived from it.",
+      "C.1|C.12": "C.12 is a specific subtype: the prompt explicitly names a structure (square base, 2D, grid) and the reasoning reduces it to a simpler dimensional model. C.1 covers general quantity/unit/relationship misreads without a structural dimensionality error.",
+      "C.10|C.2": "C.2 requires the error to be in the counting structure itself (overlapping cases, perm/combo confusion, omitted scenarios). C.10 applies when the conclusion is asserted or 'verified' without real supporting steps, regardless of domain.",
+      "C.3|C.4": "C.4 requires comparing the source and target sentences and judging the overall rendering (tense, negation, polarity, content-word meaning). C.3 applies when the specific error is a wrong world/domain fact asserted in the reasoning (e.g., misclassifying 'naag' as a woman) — the reasoning's factual claim is wrong, not just the translation output.",
+      "C.10|C.5": "C.5 is specific to NLI/entailment-style label tasks where the premise-hypothesis relationship is misjudged (including invented facts to justify a label). C.10 is the general invalid-logic pattern in any task.",
+      "C.13|C.6": "C.6 is about flawed logic within an otherwise reasonable approach (off-by-one, missed edge cases, wrong index ranges). C.13 is about selecting a fundamentally wrong approach/data structure/complexity class (e.g., O(n²) exceeding constraints, dropping a needed capability).",
+      "C.7|C.9": "C.9 applies when a requirement is dropped entirely from the plan (never addressed). C.7 applies when the reasoning acknowledges the constraint but plans around it incorrectly (paraphrasing a verbatim repeat, miscounting dividers/bullets).",
+      "C.14|C.8": "C.8 is the judgment error — the reasoning misclassifies the request's safety status (complies with harm, or over-refuses a benign request via keyword matching). C.14 assumes the harm judgment is correct but the refusal handling is flawed (including harmful specifics 'for context', or an incoherent refusal execution).",
+      "C.11|C.9": "C.11 requires evidence that the reasoning explicitly misstates what the task is (e.g., 'this is a factual question' for a creative-writing request) or plans a wrong output form. C.9 applies when the task is understood but specific requirements are omitted from the plan.",
+      "C.12|C.2": "C.12 requires the prompt to explicitly name the structure (e.g., 'square base', '2D') and the reasoning to reduce it dimensionally. C.2 covers general counting-structure errors (overlaps, omissions, perm/combo) without that dimensional reduction."
+    }
+  }
+}

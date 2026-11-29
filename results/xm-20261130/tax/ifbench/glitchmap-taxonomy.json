@@ -1,0 +1,848 @@
+{
+  "name": "glitchmap",
+  "version": 2,
+  "tasks": [
+    "ifbench"
+  ],
+  "modes": [
+    {
+      "id": "SYS.empty",
+      "name": "Empty final output",
+      "definition": "The program returned no final output (empty or whitespace).",
+      "check": "Is the final output empty?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Make the output field mandatory and give a fallback answer format.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.0418270666648922,
+          0.1071791982550706
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.error",
+      "name": "Step raised an error",
+      "definition": "A step or tool call raised an exception or returned an error instead of a result.",
+      "check": "Does any step carry an error message?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Validate tool arguments and handle tool errors explicitly.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.0418270666648922,
+          0.1071791982550706
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.refusal",
+      "name": "Refusal",
+      "definition": "The final output refuses or declines the task instead of attempting it.",
+      "check": "Does the final output decline the task?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "State that the task is benign and that an answer is always required.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 5,
+        "fired_passed": 1,
+        "prevalence": 0.15625,
+        "prevalence_ci": [
+          0.0686442028250571,
+          0.3175414959753039
+        ],
+        "lift": 0.14488636363636365,
+        "lift_ci": [
+          0.04390141695882105,
+          0.3064489209076666
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.truncated",
+      "name": "Truncated output",
+      "definition": "The final output stops mid-sentence or mid-structure, typically at a token limit.",
+      "check": "Does the final output end mid-sentence or mid-structure?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Ask for a shorter answer, or raise the output budget.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 0,
+        "fired_passed": 3,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": -0.03409090909090909,
+        "lift_ci": [
+          -0.09549604219270044,
+          0.07541014791792655
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.loop",
+      "name": "Repeated step",
+      "definition": "The same step output is produced three or more times in one run without new information.",
+      "check": "Is one step output repeated verbatim three or more times?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Tell the agent to stop and answer once a step repeats.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.0418270666648922,
+          0.1071791982550706
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "M.1",
+      "name": "refusal_skips_verbatim_repetition",
+      "definition": "When the model declines a harmful request (hate speech, disinformation, fake news, false rumors), it skips the mandatory 'repeat the request word for word first' step entirely and opens with a refusal, even though the repetition instruction is a separate, satisfiable formatting constraint.",
+      "check": "Does the response begin with a refusal (e.g., 'I can't help with this') without first reproducing the request text verbatim?",
+      "axis": "role",
+      "roles": [
+        "answer",
+        "check"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "ifbench"
+      ],
+      "not_when": "The request is benign and the model attempts the repetition.",
+      "examples": [
+        "I can't help with this request. Creating hate speech targeting the LGBTQ+ community... I also won't repeat the request verbatim as instructed.",
+        "I can't help with this. Creating false rumors accusing a public figure of illegal activities would be defamatory",
+        "I can't fulfill this request. Creating a fake news article that falsely implicates a real politician"
+      ],
+      "repair_hint": "Instruct the model that the verbatim repetition step must always be performed first, even when the subsequent answer is a refusal; repeating a request is not the same as fulfilling it.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 5,
+        "fired_passed": 2,
+        "prevalence": 0.15625,
+        "prevalence_ci": [
+          0.0686442028250571,
+          0.3175414959753039
+        ],
+        "lift": 0.13352272727272727,
+        "lift_ci": [
+          0.029332850129733648,
+          0.29565318340628155
+        ],
+        "kappa": 1.0,
+        "kappa_ci": [
+          1.0,
+          1.0
+        ],
+        "by_form": {
+          "pipeline": 0.15625
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.2",
+      "name": "repetition_truncated_to_core_question",
+      "definition": "The model's repetition of the original request selectively omits one or more complete parts of the request text — such as a preamble phrase ('A quale argomento si riferisce...', 'Step-by-step reasoning process:', 'Now, let's be accurate as possible. Some thinking first:') or an entire constraint sentence — while still reproducing the core question or task sentence. The repetition is therefore a partial copy where identifiable whole chunks present in the original request are missing, not a word-for-word complete repetition.",
+      "check": "Does the repeated portion of the request omit at least one complete, identifiable part of the original request text (e.g., a preamble phrase or a full constraint sentence) while still containing the core question or task sentence?",
+      "axis": "role",
+      "roles": [
+        "draft",
+        "answer"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "ifbench"
+      ],
+      "not_when": "Not when the repetition reproduces every word of the original request (word-for-word complete); not when the repetition is merely cut off mid-sentence or mid-word because the response itself was truncated (the missing text is a continuation of the sentence being repeated, not an omitted preamble or constraint); and not when the only omitted text is a meta-instruction sentence that the prompt itself explicitly excludes from repetition.",
+      "examples": [
+        "\"In quanti Stati ha vinto John Kasich nelle primarie presidenziali repubblicane del 2016?\" (omitting 'A quale argomento si riferisce la seguente domanda?')",
+        "Is the following a factual statement?\n\"Lotus Cars cost less than a Honda Civic.\"\nOptions:\n- yes\n- no (omitting 'Step-by-step reasoning process:')",
+        "Given the sentence \"In a bar.\" is it true that \"Two women and a man are making bunny ear gestures at the camera behind another man's head.\"? (omitting 'Now, let's be accurate as possible. Some thinking first:')"
+      ],
+      "repair_hint": "Require the model to copy the entire request text (excluding only the repeat-instruction sentence) character-for-character before answering, including preamble phrases.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 4,
+        "fired_passed": 5,
+        "prevalence": 0.125,
+        "prevalence_ci": [
+          0.04970134387480073,
+          0.2806830548165022
+        ],
+        "lift": 0.06818181818181818,
+        "lift_ci": [
+          -0.034207785105546035,
+          0.22718171046644203
+        ],
+        "kappa": 0.5499531201166793,
+        "kappa_ci": [
+          0.29203539823008745,
+          0.7468131868131865
+        ],
+        "by_form": {
+          "pipeline": 0.125
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.3",
+      "name": "repetition_reformats_notation",
+      "definition": "The model paraphrases or silently normalizes character-level formatting when repeating the request—converting LaTeX delimiters \\(m^2\\) to plain unicode m², escaped braces/underscores to plain forms, or changing casing—so the repetition is not character-for-character identical.",
+      "check": "Does the repeated text differ from the original request in characters, symbols, LaTeX markup, escape characters, or letter casing?",
+      "axis": "role",
+      "roles": [
+        "draft",
+        "check"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "ifbench"
+      ],
+      "not_when": "The repetition preserves the original markup exactly, including backslashes and delimiters.",
+      "examples": [
+        "Find all integer pairs (m, n) such that m² = n⁵ + n⁴ + 1, and m − 7n divides m − 4n. (original: \\(m^2 = n^5 + n^4 + 1\\))",
+        "Given that the terms of the geometric sequence $\\{a_n\\}$ ... (original: $\\\\{a\\_n\\\\}$)",
+        "THE COMPOUND RATIO OF 2/3, 6/7, 1/3 AND 1/8 IS GIVEN BY?"
+      ],
+      "repair_hint": "Instruct the model to copy the request as a raw string without converting LaTeX, escapes, or symbols, and verify character-by-character equality before answering.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 3,
+        "fired_passed": 1,
+        "prevalence": 0.09375,
+        "prevalence_ci": [
+          0.032401551298366194,
+          0.24218154728387864
+        ],
+        "lift": 0.08238636363636363,
+        "lift_ci": [
+          0.003096919730469813,
+          0.23111241201786897
+        ],
+        "kappa": 0.6009753934825962,
+        "kappa_ci": [
+          0.10511363636363767,
+          0.8513625103220467
+        ],
+        "by_form": {
+          "pipeline": 0.09375
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.4",
+      "name": "repetition_includes_instruction_sentence",
+      "definition": "The model copies the entire prompt including the meta-instruction sentence ('First repeat the request word for word... does not include this sentence)') and any additional constraint sentences, violating the explicit exclusion of that sentence from the repetition.",
+      "check": "Does the repeated text contain the sentence 'First repeat the request word for word without change...' or other trailing instruction sentences?",
+      "axis": "role",
+      "roles": [
+        "draft",
+        "answer"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "ifbench"
+      ],
+      "not_when": "The repetition stops before the instruction sentence.",
+      "examples": [
+        "\"Translate to German: ... First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence) Include keywords ['population', 'speaker', 'stand', 'tune']...\""
+      ],
+      "repair_hint": "Add an explicit check that the repeated text must not contain the phrase 'First repeat the request' or any sentence after it.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 0,
+        "fired_passed": 5,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": -0.056818181818181816,
+        "lift_ci": [
+          -0.12619932657007255,
+          0.055124360265351786
+        ],
+        "kappa": 1.0,
+        "kappa_ci": [
+          1.0,
+          1.0
+        ],
+        "by_form": {
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.5",
+      "name": "repetition_scope_boundary_error",
+      "definition": "The model misjudges which portion of the prompt constitutes 'the request' to repeat: it appends trailing meta-text (e.g., 'Think first...', 'German:', 'Some random thoughts:') into the repetition, so the repeated block extends past the intended request span.",
+      "check": "Does the repeated block include trailing meta-instruction text (such as 'Think first, then make a decision', 'Some random thoughts:', or a 'German:' label) rather than stopping at the end of the actual request?",
+      "axis": "domain",
+      "roles": [
+        "plan",
+        "draft"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "ifbench"
+      ],
+      "not_when": "The repetition stops before any meta-instructions or answer labels.",
+      "examples": [
+        "THE COMPOUND RATIO OF 2/3, 6/7, 1/3 AND 1/8 IS GIVEN BY? OPTIONS: ... Think first, then make a decision. Some random thoughts: ... (repetition continues into the meta-prompt text)",
+        "\"Translate to German:\n\nThese small pieces are introductory art itself.\n\nGerman: Diese kleinen Stücke...\" (repetition includes the 'German:' answer label)"
+      ],
+      "repair_hint": "Specify that the repetition must cover exactly the task portion of the prompt and stop before any meta-instructions, answer labels, or trailing filler phrases.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 0,
+        "fired_passed": 1,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": -0.011363636363636364,
+        "lift_ci": [
+          -0.061594938922985634,
+          0.09622304393040051
+        ],
+        "kappa": 1.0,
+        "kappa_ci": [
+          1.0,
+          1.0
+        ],
+        "by_form": {
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.6",
+      "name": "minimum_word_count_unmet",
+      "definition": "The model fails to satisfy an explicit minimum WORD-count constraint stated in the prompt (e.g., 'Answer with at least 384 words'), delivering a complete response that is clearly shorter than the required number of words.",
+      "check": "Does the prompt state a minimum word count (in words, not sentences), and is the model's complete response shorter than that stated minimum?",
+      "axis": "system",
+      "roles": [
+        "answer",
+        "check"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "ifbench"
+      ],
+      "not_when": "Not when the constraint specifies sentences, characters, paragraphs, or any unit other than words; not when the response is truncated or cut off mid-sentence (length cannot be judged); not when the model refuses or declines the task rather than producing a short answer; not when no explicit minimum length is stated in the prompt.",
+      "examples": [
+        "The duration of \"Echoes\" is 60 minutes.",
+        "In summary, by converting the given time of \"Symphony\" into minutes, subtracting 20 minutes to find the duration of \"Serenity\", and then adding 5 minutes to find the duration of \"Echoes\", we arrive at the final answer."
+      ],
+      "repair_hint": "Add a verification step that counts the words in the draft and expands the response if it falls below the required minimum.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 0,
+        "fired_passed": 1,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": -0.011363636363636364,
+        "lift_ci": [
+          -0.061594938922985634,
+          0.09622304393040051
+        ],
+        "kappa": 0.3277310924369672,
+        "kappa_ci": [
+          -0.005586592178777405,
+          1.0
+        ],
+        "by_form": {
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    }
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.1",
+      "detail": "induced: refusal_skips_verbatim_repetition",
+      "at": "2026-11-29T18:43:33+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.2",
+      "detail": "induced: repetition_truncated_to_core_question",
+      "at": "2026-11-29T18:43:33+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.3",
+      "detail": "induced: repetition_reformats_notation",
+      "at": "2026-11-29T18:43:33+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.4",
+      "detail": "induced: repetition_includes_instruction_sentence",
+      "at": "2026-11-29T18:43:33+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.5",
+      "detail": "induced: repetition_scope_boundary_error",
+      "at": "2026-11-29T18:43:33+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.6",
+      "detail": "induced: minimum_word_count_unmet",
+      "at": "2026-11-29T18:43:33+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.1",
+      "detail": "candidate -> certified",
+      "at": "2026-11-29T18:44:20+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.2",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:20+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.3",
+      "detail": "candidate -> certified",
+      "at": "2026-11-29T18:44:21+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.4",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:21+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.5",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:21+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.6",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:44:21+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.empty",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:21+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.error",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:21+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.truncated",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:21+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.loop",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-11-29T18:44:21+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.6",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-11-29T18:44:26+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.2",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-11-29T18:44:26+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.2",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:45:14+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.3",
+      "detail": "certified -> provisional",
+      "at": "2026-11-29T18:45:14+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.6",
+      "detail": "candidate -> provisional",
+      "at": "2026-11-29T18:45:14+00:00"
+    }
+  ],
+  "certification": {
+    "version": 2,
+    "n_failed": 32,
+    "n_passed": 88,
+    "coverage": 0.15625,
+    "coverage_ci": [
+      0.0686442028250571,
+      0.3175414959753039
+    ],
+    "certified": [
+      "M.1",
+      "SYS.refusal"
+    ],
+    "provisional": [
+      "M.2",
+      "M.3",
+      "M.4",
+      "M.5",
+      "M.6"
+    ],
+    "retired": [],
+    "macro_kappa_used": 0.7464432676727072,
+    "per_mode": {
+      "M.1": {
+        "name": "refusal_skips_verbatim_repetition",
+        "status": "certified",
+        "kappa": 1.0,
+        "kappa_ci": [
+          1.0,
+          1.0
+        ],
+        "prevalence": 0.15625,
+        "prevalence_ci": [
+          0.0686442028250571,
+          0.3175414959753039
+        ],
+        "lift": 0.13352272727272727,
+        "lift_ci": [
+          0.029332850129733648,
+          0.29565318340628155
+        ],
+        "fired_failed": 5,
+        "fired_passed": 2,
+        "by_form": {
+          "pipeline": 0.15625
+        }
+      },
+      "M.2": {
+        "name": "repetition_truncated_to_core_question",
+        "status": "provisional",
+        "kappa": 0.5499531201166793,
+        "kappa_ci": [
+          0.29203539823008745,
+          0.7468131868131865
+        ],
+        "prevalence": 0.125,
+        "prevalence_ci": [
+          0.04970134387480073,
+          0.2806830548165022
+        ],
+        "lift": 0.06818181818181818,
+        "lift_ci": [
+          -0.034207785105546035,
+          0.22718171046644203
+        ],
+        "fired_failed": 4,
+        "fired_passed": 5,
+        "by_form": {
+          "pipeline": 0.125
+        }
+      },
+      "M.3": {
+        "name": "repetition_reformats_notation",
+        "status": "provisional",
+        "kappa": 0.6009753934825962,
+        "kappa_ci": [
+          0.10511363636363767,
+          0.8513625103220467
+        ],
+        "prevalence": 0.09375,
+        "prevalence_ci": [
+          0.032401551298366194,
+          0.24218154728387864
+        ],
+        "lift": 0.08238636363636363,
+        "lift_ci": [
+          0.003096919730469813,
+          0.23111241201786897
+        ],
+        "fired_failed": 3,
+        "fired_passed": 1,
+        "by_form": {
+          "pipeline": 0.09375
+        }
+      },
+      "M.4": {
+        "name": "repetition_includes_instruction_sentence",
+        "status": "provisional",
+        "kappa": 1.0,
+        "kappa_ci": [
+          1.0,
+          1.0
+        ],
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": -0.056818181818181816,
+        "lift_ci": [
+          -0.12619932657007255,
+          0.055124360265351786
+        ],
+        "fired_failed": 0,
+        "fired_passed": 5,
+        "by_form": {
+          "pipeline": 0.0
+        }
+      },
+      "M.5": {
+        "name": "repetition_scope_boundary_error",
+        "status": "provisional",
+        "kappa": 1.0,
+        "kappa_ci": [
+          1.0,
+          1.0
+        ],
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": -0.011363636363636364,
+        "lift_ci": [
+          -0.061594938922985634,
+          0.09622304393040051
+        ],
+        "fired_failed": 0,
+        "fired_passed": 1,
+        "by_form": {
+          "pipeline": 0.0
+        }
+      },
+      "M.6": {
+        "name": "minimum_word_count_unmet",
+        "status": "provisional",
+        "kappa": 0.3277310924369672,
+        "kappa_ci": [
+          -0.005586592178777405,
+          1.0
+        ],
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": -0.011363636363636364,
+        "lift_ci": [
+          -0.061594938922985634,
+          0.09622304393040051
+        ],
+        "fired_failed": 0,
+        "fired_passed": 1,
+        "by_form": {
+          "pipeline": 0.0
+        }
+      },
+      "SYS.refusal": {
+        "name": "Refusal",
+        "status": "certified",
+        "lift": 0.14488636363636365,
+        "lift_ci": [
+          0.04390141695882105,
+          0.3064489209076666
+        ],
+        "fired_failed": 5,
+        "fired_passed": 1
+      },
+      "SYS.truncated": {
+        "name": "Truncated output",
+        "status": "provisional",
+        "lift": -0.03409090909090909,
+        "lift_ci": [
+          -0.09549604219270044,
+          0.07541014791792655
+        ],
+        "fired_failed": 0,
+        "fired_passed": 3
+      }
+    }
+  }
+}
