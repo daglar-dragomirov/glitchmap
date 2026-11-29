@@ -164,3 +164,50 @@ def test_cli_fit_and_diagnose(tmp_path):
     assert main(["diagnose", "--taxonomy", str(tax), "--traces", str(c), "--out", str(out)], llm_factory=fac) == 0
     lines = out.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 24 and any('"M.1"' in x for x in lines)
+
+
+def test_dspy_segmentation_and_outcome_callback():
+    from types import SimpleNamespace
+
+    from glitchmap.integrations.gepa import segment_dspy_batch
+
+    class Sig:
+        input_fields = {"question": 1}
+        output_fields = {"answer": 1}
+
+    class Pred:
+        signature = Sig()
+
+    class Ex(dict):
+        def inputs(self):
+            return {"question": self["question"]}
+
+    trajs = [{"example": Ex(question=f"q{i}"), "prediction": {"answer": "42 WRONG_UNIT" if i else "42 km"},
+              "trace": [(Pred(), {"question": f"q{i}"}, {"answer": "42 WRONG_UNIT" if i else "42 km"})]}
+             for i in range(3)]
+    batch = segment_dspy_batch(SimpleNamespace(trajectories=trajs, scores=[1.0, 0.0, 0.0]),
+                               {(("question",), ("answer",)): "answer"}, feedback=lambda ex, p: "wrong unit")
+    assert batch.trajectories[1]["module_calls"][0]["component"] == "answer"
+    assert batch.trajectories[1]["feedback"] == "wrong unit"
+    gm = make_gm()
+    gm.fit(world(24), cert_traces=world(24, offset=100))
+    gm.planner = Planner(allow_none=False)
+    enr = GlitchmapEnricher(gm, log=lambda m: None,
+                            preprocess=lambda b: segment_dspy_batch(b, {(("question",), ("answer",)): "answer"}))
+    enr(candidate={"answer": "x"}, eval_batch=SimpleNamespace(trajectories=trajs, scores=[1.0, 0.0, 0.0]),
+        components_to_update=["answer"], reflective_dataset={"answer": [{}, {}, {}]})
+    assert enr.pending is not None and enr.last_plan.mode_id == "M.1"
+    cb = enr.callback()
+    cb.on_evaluation_end({"candidate_idx": 0, "scores": [1, 1, 1], "is_seed_candidate": True})
+    assert enr.pending is not None  # parent eval ignored
+    cb.on_evaluation_end({"candidate_idx": None, "scores": [1.0, 1.0, 1.0], "is_seed_candidate": False})
+    assert enr.pending is None and enr.plans[-1]["delta"] == 2.0
+
+
+def test_feedback_contrast_pairs(make):
+    from glitchmap import build_pairs
+
+    t = make(1, score=0.0, out="some text")
+    t.meta["feedback"] = "Constraint 'lowercase' violated"
+    p = build_pairs([t])
+    assert p and p[0].reference_kind == "feedback"

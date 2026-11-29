@@ -80,4 +80,11 @@ def build_pairs(traces: Iterable[Trace], pass_threshold: float = 1.0, use_gold: 
                     ContrastPair(input_key=key, failed=t, reference=t.gold, reference_kind="gold",
                                  failed_span=fs, reference_span=rs)
                 )
+            elif t.meta.get("feedback"):
+                # no correct output exists (e.g. instruction following): the evaluator's feedback is the reference
+                fb = str(t.meta["feedback"])
+                pairs.append(
+                    ContrastPair(input_key=key, failed=t, reference=fb[:1500], reference_kind="feedback",
+                                 failed_span=t.output[-240:], reference_span=fb[:240])
+                )
     return pairs
