@@ -25,6 +25,7 @@ import httpx
 ROOT, PORT, CAP = Path(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3])
 UPSTREAM = "https://openrouter.ai/api/v1"
 PROVIDER = {"order": ["open-inference/fp4"], "allow_fallbacks": False}
+MODEL = "z-ai/glm-5.3-flash"
 KEY_FLOOR_USD = 3.0
 LEDGER = ROOT / "ledger.jsonl"
 STATE = ROOT / "proxy-state.json"
@@ -109,6 +110,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(402, json.dumps({"error": {"message": f"glitchmap-xm budget stop: {stopped_reason}",
                                                          "code": 402}}).encode())
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        req_model = body.get("model")
+        body["model"] = MODEL  # every role of every arm runs on GLM 5.3 Flash, whatever a package defaults to
         body["provider"] = PROVIDER
         body.setdefault("reasoning", {"effort": "low"})
         body["usage"] = {"include": True}
@@ -127,7 +130,10 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             data = None
         row = {"t": round(t0, 3), "tag": tag, "status": r.status_code, "cost": cost, "in": pin, "out": pout,
-               "ms": int(1000 * (time.time() - t0))}
+               "ms": int(1000 * (time.time() - t0)), "model": (data or {}).get("model"),
+               "provider": (data or {}).get("provider")}
+        if req_model != MODEL:
+            row["requested_model"] = req_model
         with lock:
             spent += cost
             calls += 1

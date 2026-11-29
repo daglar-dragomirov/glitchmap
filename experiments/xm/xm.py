@@ -10,10 +10,15 @@ through the budget proxy (proxy.py), which pins GLM 5.3 Flash to open-inference/
   xm.py tax-glitchmap --ds hotpot            induce on TAX[:half], certify on TAX[half:]
   xm.py tax-adamast   --ds hotpot            stock `adamast generate` in its own venv (official, unchanged)
   xm.py base     --ds hotpot                 unoptimized program on DEV
-  xm.py run      --ds hotpot --arm gepa|adamast|glitchmap --seed 0 --budget 1500
+  xm.py reeval   --ds hotpot                 RIDER's saved GEPA program, DEV300 through open-inference
+  xm.py run      --ds hotpot --arm adamast|glitchmap   (budget/seed/valset = the RIDER anchor)
 
-Splits (RIDER roles; TEST is never opened): train = FIT; GEPA valset (selection) = PARETO[:N_VAL];
-taxonomy traces = PARETO[N_VAL:N_VAL+N_TAX]; report = DEV[:N_DEV].
+Conditions = RIDER-4D's official GEPA anchors (R162 HotpotQA, R168 HoVer, R166 IFBench; seed 0): train = FIT,
+GEPA valset (selection) = PARETO (300), budget = the anchor contract's max_metric_calls, reflection minibatch 3,
+Pareto selection, no merge, skip perfect scores; report = DEV300. Taxonomy traces = PARETO[100:300] (base program,
+inside the valset as in the GEPA team's post). TEST is never opened. Bare GEPA is not re-optimized: the anchors'
+best programs are re-evaluated on DEV300 through open-inference (`xm.py reeval`), because the anchors ran on
+GMICloud and runs are never compared across providers.
 """
 
 from __future__ import annotations
@@ -43,6 +48,21 @@ CONTRACTS = {
     "ifbench": "fieldsuite-v2-glm-ifbench-gepa-s0-r166-v1.json",
 }
 N_VAL, N_TAX = 100, 200
+ANCHORS = {  # RIDER-4D official dspy.GEPA runs (GMICloud fp8), seed 0, DEV300
+    "hotpot": "c7c453ef-976b-49e0-bfd1-4c8d351a613f/repo/runs/fieldsuite-glm-hotpotqa-gepa-s0-r162",
+    "hover": "f88c5ec1-3156-43c1-9ea8-ff218dacacda/repo/runs/fieldsuite-glm-hover-gepa-s0-r168",
+    "ifbench": "76eff36b-98ea-472f-b5fd-32c425cffc15/repo/runs/fieldsuite-glm-ifbench-gepa-s0-r166",
+}
+LOCAL_RUNS = Path("/root/.local/share/openresearch/local-runs")
+
+
+def code_version() -> dict:
+    here = Path(__file__).resolve().parents[2]
+
+    def git(*args):
+        return subprocess.run(["git", "-C", str(here), *args], capture_output=True, text=True).stdout.strip()
+    return {"checkout": str(here), "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "commit": git("rev-parse", "HEAD"),
+            "dirty": bool(git("status", "--porcelain"))}
 
 
 def log(*a):
@@ -107,7 +127,7 @@ def names_map(bench) -> dict:
 
 
 def splits(roles, n_dev: int):
-    return {"train": roles["FIT"], "val": roles["PARETO"][:N_VAL], "tax": roles["PARETO"][N_VAL:N_VAL + N_TAX],
+    return {"train": roles["FIT"], "val": roles["PARETO"], "tax": roles["PARETO"][N_VAL:N_VAL + N_TAX],
             "dev": roles["DEV"][:n_dev]}
 
 
@@ -225,6 +245,51 @@ def cmd_base(a):
     log(f"base {a.ds}: DEV {sum(dev.values()) / len(dev):.4f} n={len(dev)}")
 
 
+def cmd_reeval(a):
+    fsw, dspy, bench, roles = setup(a.ds)
+    dspy.configure(lm=make_lm(dspy, f"{a.ds}-gepa-reeval-task"))
+    anchor = LOCAL_RUNS / ANCHORS[a.ds] / "worker"
+    best = json.loads((anchor / "gepa-best-program.json").read_text())
+    prog = bench.make_program()()
+    named = dict(prog.named_predictors())
+    assert set(named) == set(best["instructions"]), (sorted(named), sorted(best["instructions"]))
+    for n, text in best["instructions"].items():
+        named[n].signature = named[n].signature.with_instructions(text)
+    rows = splits(roles, a.n_dev)["dev"]
+    orig = {}
+    for line in (anchor / "eval-gepa-DEV.jsonl").read_text().splitlines():
+        r = json.loads(line)
+        orig[r["uid"]] = r["score"]
+    t0 = time.time()
+    dev = evaluate(dspy, bench, prog, rows, a.threads)
+    out = XM / "runs" / a.ds / "gepa-s0"
+    out.mkdir(parents=True, exist_ok=False)
+    matched = [k for k in dev if k in orig]
+    res = {"ds": a.ds, "arm": "gepa", "seed": 0, "source": str(anchor), "metric_calls": best.get("total_metric_calls"),
+           "candidates": best.get("num_candidates"), "instructions": best["instructions"], "dev": dev,
+           "dev_mean": sum(dev.values()) / len(dev),
+           "dev_original_gmicloud": {k: orig[k] for k in matched},
+           "dev_mean_original_gmicloud": sum(orig[k] for k in matched) / max(1, len(matched)),
+           "dev_items_matched_original": len(matched), "wall_s": round(time.time() - t0), "code": code_version()}
+    (out / "result.json").write_text(json.dumps(res, indent=1, default=str))
+    log(f"reeval {a.ds}: open-inference DEV {res['dev_mean']:.4f} vs original GMICloud "
+        f"{res['dev_mean_original_gmicloud']:.4f} ({len(matched)} items matched)")
+
+
+class EnricherProgress:
+    """Logs every 20th enricher call: how often diagnosis actually reached reflection."""
+
+    def __init__(self, name, fn, stats):
+        self.name, self.fn, self.stats, self.n = name, fn, stats, 0
+
+    def __call__(self, **kw):
+        out = self.fn(**kw)
+        self.n += 1
+        if self.n % 20 == 1:
+            log(f"[{self.name}] enricher call {self.n}: {self.stats()}")
+        return out
+
+
 class ProposalLog:
     """gepa callback: keeps the reflection prompts so we can check what each arm's reflection actually saw."""
 
@@ -243,6 +308,8 @@ def cmd_run(a):
     fsw, dspy, bench, roles = setup(a.ds)
     from glitchmap.integrations.gepa import segment_dspy_batch
     sp = splits(roles, a.n_dev)
+    anchor = json.loads((RIDER / "configs/operational" / CONTRACTS[a.ds]).read_text())["gepa"]
+    budget = a.budget or anchor["max_metric_calls"]
     tag = f"{a.ds}-{a.arm}-s{a.seed}"
     out = XM / "runs" / a.ds / f"{a.arm}-s{a.seed}"
     if out.exists():  # GEPA would silently resume from a saved state in log_dir: never reuse a run directory
@@ -264,7 +331,7 @@ def cmd_run(a):
         def enricher(**kw):
             kw["eval_batch"] = segment_dspy_batch(kw["eval_batch"], names)  # segmentation only; score-blind as theirs
             return inner(**kw)
-        gepa_kwargs["reflective_dataset_enricher"] = enricher
+        gepa_kwargs["reflective_dataset_enricher"] = EnricherProgress("adamast", enricher, inner.summary)
         extra["summary"] = inner.summary
         extra["taxonomy_codes"] = len(tax)
     elif a.arm == "glitchmap":
@@ -277,11 +344,15 @@ def cmd_run(a):
                        config=Config(max_workers=3, judge_only_certified=True))
         enr = GlitchmapEnricher(gm, observe=False, log=lambda m: log(m),
                                 preprocess=lambda b: segment_dspy_batch(b, names, feedback=fb))
-        gepa_kwargs["reflective_dataset_enricher"] = enr
+        gepa_kwargs["reflective_dataset_enricher"] = EnricherProgress(
+            "glitchmap", enr, lambda: {"plans": len(enr.plans), "targeted": sum(p["mode"] is not None for p in enr.plans),
+                                       "judged": sum(p["judged"] for p in enr.plans)})
         gepa_kwargs["callbacks"].append(enr.callback())
         extra["plans"] = lambda: enr.plans
         extra["taxonomy_certified"] = len([m for m in gm.taxonomy.judged() if m.status == "certified"])
-    opt = dspy.GEPA(metric=bench.feedback_metric(), max_metric_calls=a.budget, reflection_lm=refl_lm,
+    assert (anchor["reflection_minibatch_size"], anchor["candidate_selection_strategy"], anchor["use_merge"],
+            anchor["skip_perfect_score"]) == (3, "pareto", False, True), anchor
+    opt = dspy.GEPA(metric=bench.feedback_metric(), max_metric_calls=budget, reflection_lm=refl_lm,
                     reflection_minibatch_size=3, candidate_selection_strategy="pareto", use_merge=False,
                     skip_perfect_score=True, num_threads=a.threads, failure_score=0.0, perfect_score=1.0,
                     log_dir=str(out / "gepa"), track_stats=True, seed=a.seed, gepa_kwargs=gepa_kwargs)
@@ -293,7 +364,7 @@ def cmd_run(a):
     instr = {n: p.signature.instructions for n, p in tuned.named_predictors()}
     t1 = time.time()
     dev = evaluate(dspy, bench, tuned, sp["dev"], a.threads * 2)
-    res = {"ds": a.ds, "arm": a.arm, "seed": a.seed, "budget": a.budget,
+    res = {"ds": a.ds, "arm": a.arm, "seed": a.seed, "budget": budget, "code": code_version(),
            "metric_calls": getattr(dr, "total_metric_calls", None),
            "candidates": len(getattr(dr, "candidates", []) or []) if dr is not None else None,
            "val_best": max(getattr(dr, "val_aggregate_scores", [0]) or [0]) if dr is not None else None,
@@ -308,18 +379,18 @@ def cmd_run(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["harvest", "tax-glitchmap", "tax-adamast", "base", "run"])
+    ap.add_argument("cmd", choices=["harvest", "tax-glitchmap", "tax-adamast", "base", "reeval", "run"])
     ap.add_argument("--ds", required=True, choices=list(CONTRACTS))
-    ap.add_argument("--arm", choices=["gepa", "adamast", "glitchmap"])
+    ap.add_argument("--arm", choices=["adamast", "glitchmap"])
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--budget", type=int, default=1500)
+    ap.add_argument("--budget", type=int, default=0, help="0 = the RIDER anchor's max_metric_calls")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--n-dev", type=int, default=300)
     a = ap.parse_args()
     if (XM / "STOP").exists():
         raise SystemExit("STOP file present: " + (XM / "STOP").read_text())
     {"harvest": cmd_harvest, "tax-glitchmap": cmd_tax_glitchmap, "tax-adamast": cmd_tax_adamast,
-     "base": cmd_base, "run": cmd_run}[a.cmd](a)
+     "base": cmd_base, "reeval": cmd_reeval, "run": cmd_run}[a.cmd](a)
 
 
 if __name__ == "__main__":
