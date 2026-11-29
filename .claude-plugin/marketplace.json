@@ -1,0 +1,14 @@
+{
+  "name": "glitchmap",
+  "owner": { "name": "Daglar Dragomirov" },
+  "metadata": { "description": "GLITCHMAP plugins", "version": "1.0.0" },
+  "plugins": [
+    {
+      "name": "glitchmap",
+      "source": "./plugins/glitchmap",
+      "description": "Certified, contrastive failure taxonomies learned from your own Claude Code sessions.",
+      "version": "1.0.0",
+      "license": "MIT"
+    }
+  ]
+}

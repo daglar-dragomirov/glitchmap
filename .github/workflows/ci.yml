@@ -1,0 +1,23 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --extra dspy
+      - run: uv run ruff check src tests
+      - run: uv run ruff format --check src tests
+      - run: uv run pyright
+      - run: uv run pytest -q --cov --cov-report=term --cov-fail-under=85
+      - name: plugin manifest is valid JSON
+        run: uv run python -c "import json; [json.load(open(p)) for p in ('plugins/glitchmap/.claude-plugin/plugin.json', 'plugins/glitchmap/hooks/hooks.json', '.claude-plugin/marketplace.json')]"

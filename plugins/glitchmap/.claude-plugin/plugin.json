@@ -1,0 +1,8 @@
+{
+  "name": "glitchmap",
+  "version": "1.0.0",
+  "description": "Learns this project's recurring agent failure modes from its own sessions, certifies them, and reminds the agent of one at the right moment, with a randomized holdout to check that reminders help.",
+  "author": { "name": "Daglar Dragomirov" },
+  "license": "MIT",
+  "keywords": ["failure-analysis", "taxonomy", "evaluation"]
+}

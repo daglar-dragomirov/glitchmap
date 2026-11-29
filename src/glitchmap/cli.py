@@ -53,6 +53,48 @@ def _llm(a):
     return OpenRouterLLM(a.model, provider=a.provider or None, max_tokens=a.max_tokens)
 
 
+def live(a, llm_factory=None) -> int:
+    from .live import jobs as J
+    from .live import session as S
+    from .live.store import LiveStore, store_for
+
+    store = LiveStore(a.store) if a.store else store_for(None)
+    if a.action == "init":
+        cfg = store.path("config.json")
+        data = json.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
+        if a.backend:
+            data["backend"] = a.backend
+        cfg.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        print(f"store {store.root} config {data}")
+    elif a.action == "reconcile":
+        print(J.reconcile(store))
+    elif a.action == "plan":
+        print(J.plan_work(store))
+    elif a.action == "run-jobs":
+        from .models import default_llm
+
+        llm = llm_factory() if llm_factory else default_llm()
+        n = J.run_jobs_with(store, llm)
+        print({"answered": n, **J.reconcile(store)})
+    elif a.action == "report":
+        print(json.dumps(S.report(store), indent=1, default=str))
+    else:  # status
+        eps = store.episodes()
+        tax = store.taxonomy()
+        labeled = [e for e in eps if e.score is not None]
+        print(f"store {store.root}  backend={store.config.backend}")
+        print(f"episodes {len(eps)}  labeled {len(labeled)}  failed {sum(1 for e in labeled if (e.score or 0.0) < 1.0)}")
+        print(
+            f"jobs pending {len(J.jobs(store, 'pending'))}  applied {len(J.jobs(store, 'applied'))}  "
+            f"rejected {len(J.jobs(store, 'rejected'))}"
+        )
+        print(
+            f"taxonomy v{tax.version}: {len(tax.judged())} judged modes, "
+            f"certified {[m.id for m in J.certified_modes(tax)]}"
+        )
+    return 0
+
+
 def main(argv: list[str] | None = None, llm_factory=None) -> int:
     ap = argparse.ArgumentParser(prog="glitchmap")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -76,10 +118,22 @@ def main(argv: list[str] | None = None, llm_factory=None) -> int:
             p.add_argument("--taxonomy", required=True)
             p.add_argument("--triage", default="failures", choices=["failures", "all", "disagreement"])
             p.add_argument("--no-contrast", action="store_true")
+    h = sub.add_parser("hook", help="Claude Code hook entry point (reads the hook JSON on stdin)")
+    h.add_argument("event")
+    lv = sub.add_parser("live", help="inspect or drive the live (plugin) store")
+    lv.add_argument("action", choices=["status", "report", "reconcile", "plan", "run-jobs", "init"])
+    lv.add_argument("--store", default=None, help="store directory (default ./.glitchmap)")
+    lv.add_argument("--backend", default=None, choices=["subagent", "provider", "off"], help="init: backend")
     a = ap.parse_args(argv)
     if a.cmd == "show":
         show(a.path)
         return 0
+    if a.cmd == "hook":
+        from .hosts.claude_code import main as hook_main
+
+        return hook_main(a.event)
+    if a.cmd == "live":
+        return live(a, llm_factory)
     from .engine import Config, Glitchmap
     from .judge import Triage
 

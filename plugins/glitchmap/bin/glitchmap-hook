@@ -1,0 +1,12 @@
+#!/bin/sh
+# Runs `glitchmap hook <Event>` if glitchmap is installed locally; otherwise does nothing (never installs, never fails).
+EVENT=${1:-}
+[ -n "$EVENT" ] || exit 0
+if [ -n "${GLITCHMAP_PYTHON:-}" ]; then
+  exec "$GLITCHMAP_PYTHON" -m glitchmap.cli hook "$EVENT"
+fi
+if command -v glitchmap >/dev/null 2>&1; then
+  exec glitchmap hook "$EVENT"
+fi
+cat >/dev/null
+exit 0

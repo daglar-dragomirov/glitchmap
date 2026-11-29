@@ -117,19 +117,15 @@ class Judge:
             parts.append(f"DIFFERENCE: run «{pair.failed_span}» vs correct «{pair.reference_span}»")
         return "\n\n".join(parts)
 
-    def judge_one(self, trace: Trace, pair: ContrastPair | None = None) -> Diagnosis:
+    def prompt(self, trace: Trace, pair: ContrastPair | None = None) -> tuple[str, str]:
+        """(system, user) for one diagnosis; the reply must validate as JudgeOut."""
+        return JUDGE_SYSTEM, self._user(trace, pair)
+
+    def postprocess(
+        self, trace: Trace, out: JudgeOut, pair: ContrastPair | None = None, annotator: str = "judge", cost: float = 0.0
+    ) -> Diagnosis:
+        """Validate a JudgeOut against the taxonomy and the run: unknown modes and unverifiable quotes are dropped."""
         sig = signals.detect(trace)
-        if not self.taxonomy.judged():
-            return Diagnosis(
-                trace_id=trace.trace_id,
-                taxonomy_version=self.taxonomy.version,
-                findings=sig,
-                none_apply=not sig,
-                skipped="empty catalog",
-                annotator=self.llm.name,
-            )
-        before = self.llm.meter.usd
-        out = self.llm.json(JUDGE_SYSTEM, self._user(trace, pair), JudgeOut, tag="judge", temperature=self.temperature)
         full = trace.render(10**9)
         valid = {m.id for m in self.taxonomy.judged()}
         components = {s.component for s in trace.steps}
@@ -160,9 +156,8 @@ class Judge:
             for u in out.uncovered
             if u.description.strip()
         ]
-        # one finding per (mode, component)
         seen, dedup = set(), []
-        for f in findings:
+        for f in findings:  # one finding per (mode, component)
             if (f.mode_id, f.component) not in seen:
                 seen.add((f.mode_id, f.component))
                 dedup.append(f)
@@ -172,9 +167,25 @@ class Judge:
             findings=dedup,
             uncovered=unc,
             none_apply=not dedup and not unc,
-            annotator=self.llm.name,
-            cost_usd=self.llm.meter.usd - before,
+            annotator=annotator,
+            cost_usd=cost,
         )
+
+    def judge_one(self, trace: Trace, pair: ContrastPair | None = None) -> Diagnosis:
+        if not self.taxonomy.judged():
+            sig = signals.detect(trace)
+            return Diagnosis(
+                trace_id=trace.trace_id,
+                taxonomy_version=self.taxonomy.version,
+                findings=sig,
+                none_apply=not sig,
+                skipped="empty catalog",
+                annotator=self.llm.name,
+            )
+        before = self.llm.meter.usd
+        system, user = self.prompt(trace, pair)
+        out = self.llm.json(system, user, JudgeOut, tag="judge", temperature=self.temperature)
+        return self.postprocess(trace, out, pair, annotator=self.llm.name, cost=self.llm.meter.usd - before)
 
     def judge_many(
         self, traces: list[Trace], pairs: dict[str, ContrastPair] | None = None, triage: Triage | None = None
