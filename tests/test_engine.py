@@ -5,11 +5,23 @@ from glitchmap.causal import causal_check
 from glitchmap.integrations.gepa import GlitchmapEnricher
 from glitchmap.types import ModeStatus
 
-UNIT = {"name": "Wrong unit", "definition": "The answer is given in the wrong unit.",
-        "check": "Does the final answer carry a unit other than the one asked?", "axis": "role", "roles": ["answer"],
-        "evidence": ["WRONG_UNIT"], "repair_hint": "Restate the unit asked for before answering."}
-NOISE = {"name": "Verbose answer", "definition": "The answer is long.", "check": "Is it long?", "axis": "system",
-         "roles": [], "evidence": ["noise"]}
+UNIT = {
+    "name": "Wrong unit",
+    "definition": "The answer is given in the wrong unit.",
+    "check": "Does the final answer carry a unit other than the one asked?",
+    "axis": "role",
+    "roles": ["answer"],
+    "evidence": ["WRONG_UNIT"],
+    "repair_hint": "Restate the unit asked for before answering.",
+}
+NOISE = {
+    "name": "Verbose answer",
+    "definition": "The answer is long.",
+    "check": "Is it long?",
+    "axis": "system",
+    "roles": [],
+    "evidence": ["noise"],
+}
 
 
 def respond(system, user, schema, temperature):
@@ -17,8 +29,11 @@ def respond(system, user, schema, temperature):
         if "PROPOSALS:" in user or "[analyst" in user:
             return {"modes": [UNIT, NOISE]}
         if "no catalog mode covered" in system:
-            return {"modes": [{"name": "Mystery", "definition": "d", "check": "c?", "axis": "role",
-                               "evidence": ["MYSTERY"]}]}
+            return {
+                "modes": [
+                    {"name": "Mystery", "definition": "d", "check": "c?", "axis": "role", "evidence": ["MYSTERY"]}
+                ]
+            }
         return {"modes": [UNIT, NOISE]}
     if schema == "JudgeOut":
         run = user.split("RUN:\n", 1)[1]
@@ -46,9 +61,18 @@ def world(n=24, offset=0):
         for form in ("pipeline", "agent"):
             score = 0.0 if (fail and form == "pipeline") else 1.0
             o = out if score == 0.0 else "42 km" + noise
-            ts.append(Trace(trace_id=f"{i}-{form}", input_key=f"q{i}", form=form, inputs=f"distance {i}?", output=o,
-                            score=score, gold="42 km",
-                            steps=[Step(component="answer", output=o)]))
+            ts.append(
+                Trace(
+                    trace_id=f"{i}-{form}",
+                    input_key=f"q{i}",
+                    form=form,
+                    inputs=f"distance {i}?",
+                    output=o,
+                    score=score,
+                    gold="42 km",
+                    steps=[Step(component="answer", output=o)],
+                )
+            )
     return ts
 
 
@@ -73,8 +97,15 @@ def test_diagnose_plan_and_outcome():
     gm = make_gm()
     gm.fit(world(24), cert_traces=world(24, offset=100))
     batch = world(10, offset=200)
-    batch.append(Trace(trace_id="h", input_key="qh", output="HALLUCINATE", score=0.0,
-                       steps=[Step(component="answer", output="HALLUCINATE")]))
+    batch.append(
+        Trace(
+            trace_id="h",
+            input_key="qh",
+            output="HALLUCINATE",
+            score=0.0,
+            steps=[Step(component="answer", output="HALLUCINATE")],
+        )
+    )
     diags = gm.diagnose(batch)
     byid = {d.trace_id: d for d in diags}
     assert byid["200-pipeline"].mode_ids() == {"M.1", "M.2"} or "M.1" in byid["200-pipeline"].mode_ids()
@@ -106,8 +137,16 @@ def test_online_adds_candidate_from_uncovered():
     gm = make_gm()
     gm.cfg.online_min_uncovered = 2
     gm.fit(world(8), cert_traces=world(8, offset=100))
-    batch = [Trace(trace_id=f"m{i}", input_key=f"m{i}", output="MYSTERY", score=0.0,
-                   steps=[Step(component="answer", output="MYSTERY")]) for i in range(3)]
+    batch = [
+        Trace(
+            trace_id=f"m{i}",
+            input_key=f"m{i}",
+            output="MYSTERY",
+            score=0.0,
+            steps=[Step(component="answer", output="MYSTERY")],
+        )
+        for i in range(3)
+    ]
     added = gm.observe(batch, gm.diagnose(batch))
     new = [gm.taxonomy.get(a) for a in added]
     assert new and new[0].origin == "online" and new[0].status == ModeStatus.CANDIDATE
@@ -115,8 +154,12 @@ def test_online_adds_candidate_from_uncovered():
 
 
 def test_causal_harm():
-    v = causal_check("M.1", {"a": 0, "b": 0, "c": 0, "d": 1, "e": 1, "f": 1},
-                     {"a": 1, "b": 1, "c": 1, "d": 0, "e": 0, "f": 0}, {"a", "b", "c"})
+    v = causal_check(
+        "M.1",
+        {"a": 0, "b": 0, "c": 0, "d": 1, "e": 1, "f": 1},
+        {"a": 1, "b": 1, "c": 1, "d": 0, "e": 0, "f": 0},
+        {"a", "b", "c"},
+    )
     assert v.verdict == "harm" and v.did == 2.0
 
 
@@ -126,14 +169,15 @@ def test_gepa_enricher_routes_plan():
     gm.planner = Planner(allow_none=False)
 
     class Batch:
-        trajectories = [{"instance_id": f"z{i}", "module_calls": [{"component": "answer", "output": o}], "output": o}
-                        for i, o in enumerate(["42 WRONG_UNIT", "42 km", "42 WRONG_UNIT", "42 WRONG_UNIT"])]
+        trajectories = [
+            {"instance_id": f"z{i}", "module_calls": [{"component": "answer", "output": o}], "output": o}
+            for i, o in enumerate(["42 WRONG_UNIT", "42 km", "42 WRONG_UNIT", "42 WRONG_UNIT"])
+        ]
         scores = [0.0, 1.0, 0.0, 0.0]
 
     ds = {"answer": [{"Inputs": "x", "Feedback": "wrong"} for _ in range(4)]}
     enr = GlitchmapEnricher(gm, log=lambda m: None)
-    out = enr(candidate={"answer": "instr"}, eval_batch=Batch(), components_to_update=["answer"],
-              reflective_dataset=ds)
+    out = enr(candidate={"answer": "instr"}, eval_batch=Batch(), components_to_update=["answer"], reflective_dataset=ds)
     assert "failure_modes" in out["answer"][0] and "priority_fix" in out["answer"][0]
     assert "failure_modes" not in out["answer"][1]
 
@@ -146,9 +190,12 @@ def test_enricher_fails_soft():
             raise RuntimeError("down")
 
     ds = {"a": [{"x": 1}]}
-    out = GlitchmapEnricher(Boom(), log=lambda m: None)(candidate={}, eval_batch=type("B", (), {
-        "trajectories": [{"instance_id": "1"}], "scores": [0.0]})(), components_to_update=["a"],
-        reflective_dataset=ds)
+    out = GlitchmapEnricher(Boom(), log=lambda m: None)(
+        candidate={},
+        eval_batch=type("B", (), {"trajectories": [{"instance_id": "1"}], "scores": [0.0]})(),
+        components_to_update=["a"],
+        reflective_dataset=ds,
+    )
     assert out is ds
 
 
@@ -159,7 +206,7 @@ def test_cli_fit_and_diagnose(tmp_path):
     t.write_text("\n".join(x.model_dump_json() for x in world(12)), encoding="utf-8")
     c.write_text("\n".join(x.model_dump_json() for x in world(12, offset=100)), encoding="utf-8")
     tax, out = tmp_path / "tax.json", tmp_path / "d.jsonl"
-    fac = lambda: ScriptedLLM(respond)  # noqa: E731
+    fac = lambda: ScriptedLLM(respond)
     assert main(["fit", "--traces", str(t), "--cert", str(c), "--out", str(tax)], llm_factory=fac) == 0
     assert main(["diagnose", "--taxonomy", str(tax), "--traces", str(c), "--out", str(out)], llm_factory=fac) == 0
     lines = out.read_text(encoding="utf-8").splitlines()
@@ -182,20 +229,33 @@ def test_dspy_segmentation_and_outcome_callback():
         def inputs(self):
             return {"question": self["question"]}
 
-    trajs = [{"example": Ex(question=f"q{i}"), "prediction": {"answer": "42 WRONG_UNIT" if i else "42 km"},
-              "trace": [(Pred(), {"question": f"q{i}"}, {"answer": "42 WRONG_UNIT" if i else "42 km"})]}
-             for i in range(3)]
-    batch = segment_dspy_batch(SimpleNamespace(trajectories=trajs, scores=[1.0, 0.0, 0.0]),
-                               {(("question",), ("answer",)): "answer"}, feedback=lambda ex, p: "wrong unit")
+    trajs = [
+        {
+            "example": Ex(question=f"q{i}"),
+            "prediction": {"answer": "42 WRONG_UNIT" if i else "42 km"},
+            "trace": [(Pred(), {"question": f"q{i}"}, {"answer": "42 WRONG_UNIT" if i else "42 km"})],
+        }
+        for i in range(3)
+    ]
+    batch = segment_dspy_batch(
+        SimpleNamespace(trajectories=trajs, scores=[1.0, 0.0, 0.0]),
+        {(("question",), ("answer",)): "answer"},
+        feedback=lambda ex, p: "wrong unit",
+    )
     assert batch.trajectories[1]["module_calls"][0]["component"] == "answer"
     assert batch.trajectories[1]["feedback"] == "wrong unit"
     gm = make_gm()
     gm.fit(world(24), cert_traces=world(24, offset=100))
     gm.planner = Planner(allow_none=False)
-    enr = GlitchmapEnricher(gm, log=lambda m: None,
-                            preprocess=lambda b: segment_dspy_batch(b, {(("question",), ("answer",)): "answer"}))
-    enr(candidate={"answer": "x"}, eval_batch=SimpleNamespace(trajectories=trajs, scores=[1.0, 0.0, 0.0]),
-        components_to_update=["answer"], reflective_dataset={"answer": [{}, {}, {}]})
+    enr = GlitchmapEnricher(
+        gm, log=lambda m: None, preprocess=lambda b: segment_dspy_batch(b, {(("question",), ("answer",)): "answer"})
+    )
+    enr(
+        candidate={"answer": "x"},
+        eval_batch=SimpleNamespace(trajectories=trajs, scores=[1.0, 0.0, 0.0]),
+        components_to_update=["answer"],
+        reflective_dataset={"answer": [{}, {}, {}]},
+    )
     assert enr.pending is not None and enr.last_plan.mode_id == "M.1"
     cb = enr.callback()
     cb.on_evaluation_end({"candidate_idx": 0, "scores": [1, 1, 1], "is_seed_candidate": True})

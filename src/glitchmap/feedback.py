@@ -35,10 +35,7 @@ def plan_feedback(
     if mode.repair_hint:
         lines.append(f"Suggested direction: {mode.repair_hint}")
     by_id = {d.trace_id: d for d in diagnoses}
-    shown = 0
-    for t in fired:
-        if shown >= max_examples:
-            break
+    for t in fired[:max_examples]:
         d = by_id.get(t.trace_id)
         f = next((f for f in (d.findings if d else []) if f.mode_id == mode.id), None)
         p = pairs.get(t.trace_id)
@@ -48,6 +45,5 @@ def plan_feedback(
         if p and p.reference_span:
             ex += f'; a correct output has "{p.reference_span[:200]}"'
         lines.append(ex)
-        shown += 1
     lines.append("Change the instruction so this mode stops occurring, without breaking the runs that already pass.")
     return "\n".join(lines)

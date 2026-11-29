@@ -37,8 +37,11 @@ def causal_check(
     o_ci = bootstrap_mean_ci(oth, cfg.n_boot, seed=1) if oth else (0.0, 0.0)
     did_ci = bootstrap_did_ci(tgt, oth, cfg.n_boot) if tgt and oth else t_ci
     before = len([k for k in keys if k in targeted_keys]) / len(keys) if keys else None
-    after = (len([k for k in keys if k in child_fired_keys]) / len(keys)) if (keys and child_fired_keys is not None) \
+    after = (
+        (len([k for k in keys if k in child_fired_keys]) / len(keys))
+        if (keys and child_fired_keys is not None)
         else None
+    )
     if mode_id is None:
         allv = [child[k] - parent[k] for k in keys]
         a_ci = bootstrap_mean_ci(allv, cfg.n_boot)
@@ -52,9 +55,18 @@ def causal_check(
     else:
         verdict = "no_effect"
     return CausalVerdict(
-        mode_id=mode_id, n_targeted=len(tgt), n_other=len(oth), targeted_delta=mean(tgt), targeted_ci=t_ci,
-        other_delta=mean(oth), other_ci=o_ci, did=mean(tgt) - mean(oth), did_ci=did_ci,
-        mode_rate_before=before, mode_rate_after=after, verdict=verdict,
+        mode_id=mode_id,
+        n_targeted=len(tgt),
+        n_other=len(oth),
+        targeted_delta=mean(tgt),
+        targeted_ci=t_ci,
+        other_delta=mean(oth),
+        other_ci=o_ci,
+        did=mean(tgt) - mean(oth),
+        did_ci=did_ci,
+        mode_rate_before=before,
+        mode_rate_after=after,
+        verdict=verdict,
     )
 
 

@@ -23,8 +23,14 @@ class Ex(dict):
 def test_trace_from_dspy_names_components():
     p1, p2 = FakePred(), FakePred()
     trace = [(p1, {"question": "q"}, {"query": "q1"}), (p2, {"context": "c"}, {"answer": "a"})]
-    t = trace_from_dspy(Ex(question="q", answer="b"), {"answer": "a"}, trace, score=0.0,
-                        names={id(p1): "generate_query", id(p2): "answer"}, output_field=None)
+    t = trace_from_dspy(
+        Ex(question="q", answer="b"),
+        {"answer": "a"},
+        trace,
+        score=0.0,
+        names={id(p1): "generate_query", id(p2): "answer"},
+        output_field=None,
+    )
     assert [s.component for s in t.steps] == ["generate_query", "answer"]
     assert t.gold == "answer: b" and t.failed()
 

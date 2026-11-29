@@ -1,12 +1,12 @@
 """Glitchmap: the facade an optimizer talks to.
 
-    gm = Glitchmap(llm, task="hotpotqa")
-    gm.fit(seed_traces, cert_traces)              # induce from contrast pairs, certify, refine (bounded rounds)
-    diags = gm.diagnose(batch)                    # cheap triage + contrast-aware judge
-    plan = gm.plan(batch, diags, components)      # which mode to target next, or plain reflection
-    ... optimizer mutates with plan.feedback, evaluates the child ...
-    gm.record_outcome(plan, parent_scores, child_scores)   # causal check, updates the fix posterior
-    gm.observe(batch, diags)                      # online: uncovered failures -> new candidate modes
+gm = Glitchmap(llm, task="hotpotqa")
+gm.fit(seed_traces, cert_traces)              # induce from contrast pairs, certify, refine (bounded rounds)
+diags = gm.diagnose(batch)                    # cheap triage + contrast-aware judge
+plan = gm.plan(batch, diags, components)      # which mode to target next, or plain reflection
+... optimizer mutates with plan.feedback, evaluates the child ...
+gm.record_outcome(plan, parent_scores, child_scores)   # causal check, updates the fix posterior
+gm.observe(batch, diags)                      # online: uncovered failures -> new candidate modes
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ class Config:
 class Glitchmap:
     def __init__(
         self,
-        llm: LLM,
+        llm: LLM | None = None,
         *,
         task: str = "default",
         task_description: str = "",
@@ -56,6 +56,10 @@ class Glitchmap:
         config: Config | None = None,
         planner: Planner | None = None,
     ) -> None:
+        if llm is None:
+            from .models import default_llm
+
+            llm = default_llm()
         self.llm = llm
         self.task = task
         self.task_description = task_description
@@ -64,9 +68,14 @@ class Glitchmap:
         self.annotators = annotators or [llm, llm, llm]
         self.taxonomy = taxonomy or Taxonomy.seed(task)
         self.planner = planner or Planner()
-        self.inducer = Inducer([llm], llm, n_proposals=self.cfg.n_proposals,
-                               pairs_per_proposal=self.cfg.pairs_per_proposal, max_modes=self.cfg.max_modes,
-                               max_workers=self.cfg.max_workers)
+        self.inducer = Inducer(
+            [llm],
+            llm,
+            n_proposals=self.cfg.n_proposals,
+            pairs_per_proposal=self.cfg.pairs_per_proposal,
+            max_modes=self.cfg.max_modes,
+            max_workers=self.cfg.max_workers,
+        )
         self.certifier = Certifier(self.annotators, self.cfg.cert, max_workers=self.cfg.max_workers)
         self.reports: list[CertReport] = []
         self.verdicts: list[CausalVerdict] = []
@@ -103,7 +112,7 @@ class Glitchmap:
         return self.taxonomy
 
     def certify(self, traces: list[Trace]) -> CertReport:
-        report = None
+        report: CertReport | None = None
         for r in range(max(1, self.cfg.cert_rounds)):
             ann = self.certifier.annotate(self.taxonomy, traces)
             report = self.certifier.measure(self.taxonomy, traces, ann)
@@ -113,11 +122,14 @@ class Glitchmap:
             changed = self.certifier.refine(self.taxonomy, traces, ann, self.llm)
             if not changed:
                 break
+        assert report is not None
         return report
 
     # -- use ------------------------------------------------------------------------------------------
 
-    def diagnose(self, traces: list[Trace], *, triage: Triage | None = None, contrast: bool | None = None) -> list[Diagnosis]:
+    def diagnose(
+        self, traces: list[Trace], *, triage: Triage | None = None, contrast: bool | None = None
+    ) -> list[Diagnosis]:
         self.prepare(traces)
         use_contrast = self.cfg.contrast if contrast is None else contrast
         pairs = self.pairs(traces) if use_contrast else {}
@@ -130,9 +142,12 @@ class Glitchmap:
         judge = Judge(self.llm, self.taxonomy, max_workers=self.cfg.max_workers)
         return judge.judge_many(traces, pairs, tri)
 
-    def plan(self, traces: list[Trace], diagnoses: list[Diagnosis], components: list[str] | None = None) -> MutationPlan:
-        return self.planner.plan(self.taxonomy, traces, diagnoses, self.pairs(traces), components,
-                                 self.cfg.pass_threshold)
+    def plan(
+        self, traces: list[Trace], diagnoses: list[Diagnosis], components: list[str] | None = None
+    ) -> MutationPlan:
+        return self.planner.plan(
+            self.taxonomy, traces, diagnoses, self.pairs(traces), components, self.cfg.pass_threshold
+        )
 
     def record_outcome(
         self,
@@ -156,8 +171,9 @@ class Glitchmap:
                     m.stats.fix_successes += 1
                 else:
                     m.stats.fix_failures += 1
-                self.taxonomy.record("outcome", m.id, f"{v.verdict}: targeted {v.targeted_delta:+.3f}, "
-                                                      f"other {v.other_delta:+.3f}")
+                self.taxonomy.record(
+                    "outcome", m.id, f"{v.verdict}: targeted {v.targeted_delta:+.3f}, other {v.other_delta:+.3f}"
+                )
         self.verdicts.append(v)
         return v
 
@@ -165,8 +181,11 @@ class Glitchmap:
         """Online update. Returns ids of modes added (as candidates) or retired."""
         tmap = {t.trace_id: t for t in traces}
         changed: list[str] = []
-        judged_failed = [d for d in diagnoses if not d.skipped and tmap.get(d.trace_id) is not None
-                         and tmap[d.trace_id].failed(self.cfg.pass_threshold)]
+        judged_failed = [
+            d
+            for d in diagnoses
+            if not d.skipped and tmap.get(d.trace_id) is not None and tmap[d.trace_id].failed(self.cfg.pass_threshold)
+        ]
         for d in judged_failed:
             self._uncovered.extend(d.uncovered)
             fired = d.mode_ids()
@@ -177,8 +196,14 @@ class Glitchmap:
                 self.taxonomy.retire(m.id, f"silent on {self._silent[m.id]} consecutive judged failures")
                 changed.append(m.id)
         if len(self._uncovered) >= self.cfg.online_min_uncovered:
-            start = 1 + max((int(m.id.split(".")[1]) for m in self.taxonomy.modes if m.id.startswith("M.")
-                             and m.id.split(".")[1].isdigit()), default=0)
+            start = 1 + max(
+                (
+                    int(m.id.split(".")[1])
+                    for m in self.taxonomy.modes
+                    if m.id.startswith("M.") and m.id.split(".")[1].isdigit()
+                ),
+                default=0,
+            )
             try:
                 new = self.inducer.from_uncovered(self._uncovered, self.task, start)
             except Exception:

@@ -28,12 +28,16 @@ def show(path: str) -> None:
     for m in tax.modes:
         s = m.stats
         k = f"{s.kappa:.2f} {_fmt_ci(s.kappa_ci)}" if s.kappa is not None else "n/a"
-        print(f"{m.id:<14} {m.status.value:<11} {m.axis.value:<6} {m.name[:48]:<48} "
-              f"prev={s.prevalence:.2f} lift={s.lift:+.2f} {_fmt_ci(s.lift_ci)} kappa={k}")
+        print(
+            f"{m.id:<14} {m.status.value:<11} {m.axis.value:<6} {m.name[:48]:<48} "
+            f"prev={s.prevalence:.2f} lift={s.lift:+.2f} {_fmt_ci(s.lift_ci)} kappa={k}"
+        )
     c = tax.certification
     if c:
-        print(f"coverage={c.get('coverage', 0):.2f} {_fmt_ci(c.get('coverage_ci'))}  "
-              f"failed={c.get('n_failed')} passed={c.get('n_passed')}")
+        print(
+            f"coverage={c.get('coverage', 0):.2f} {_fmt_ci(c.get('coverage_ci'))}  "
+            f"failed={c.get('n_failed')} passed={c.get('n_passed')}"
+        )
 
 
 def read_traces(path: str) -> list[Trace]:

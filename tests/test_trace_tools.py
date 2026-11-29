@@ -1,4 +1,4 @@
-from glitchmap import Step, Taxonomy, Trace, build_pairs
+from glitchmap import Step, Taxonomy, build_pairs
 from glitchmap.contrast import first_divergent_step
 from glitchmap.judge import Triage, verify_evidence
 from glitchmap.roles import canonical_role
@@ -25,12 +25,25 @@ def test_roles():
 
 
 def test_contrast_pairs_and_divergence(make):
-    ok = make(1, score=1.0, out="The capital is Paris.",
-              steps=[Step(component="q", role="retrieve", output="france capital"),
-                     Step(component="a", role="answer", output="The capital is Paris.")])
-    bad = make(1, form="agent", score=0.0, out="The capital is Lyon.",
-               steps=[Step(component="search", role="retrieve", output="lyon city tourism guide"),
-                      Step(component="final", role="answer", output="The capital is Lyon.")])
+    ok = make(
+        1,
+        score=1.0,
+        out="The capital is Paris.",
+        steps=[
+            Step(component="q", role="retrieve", output="france capital"),
+            Step(component="a", role="answer", output="The capital is Paris."),
+        ],
+    )
+    bad = make(
+        1,
+        form="agent",
+        score=0.0,
+        out="The capital is Lyon.",
+        steps=[
+            Step(component="search", role="retrieve", output="lyon city tourism guide"),
+            Step(component="final", role="answer", output="The capital is Lyon."),
+        ],
+    )
     pairs = build_pairs([ok, bad])
     assert len(pairs) == 1
     p = pairs[0]
@@ -59,10 +72,14 @@ def test_taxonomy_io_and_transfer(tmp_path):
     tax = Taxonomy.seed("a")
     from glitchmap.types import Axis, FailureMode
 
-    tax.add(FailureMode(id="M.1", name="r", definition="d", check="c?", axis=Axis.ROLE,
-                        status=ModeStatus.CERTIFIED), "induced")
-    tax.add(FailureMode(id="M.2", name="d", definition="d", check="c?", axis=Axis.DOMAIN,
-                        status=ModeStatus.CERTIFIED), "induced")
+    tax.add(
+        FailureMode(id="M.1", name="r", definition="d", check="c?", axis=Axis.ROLE, status=ModeStatus.CERTIFIED),
+        "induced",
+    )
+    tax.add(
+        FailureMode(id="M.2", name="d", definition="d", check="c?", axis=Axis.DOMAIN, status=ModeStatus.CERTIFIED),
+        "induced",
+    )
     p = tmp_path / "t.json"
     tax.save(p)
     back = Taxonomy.load(p)

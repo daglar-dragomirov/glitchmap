@@ -71,20 +71,39 @@ def build_pairs(traces: Iterable[Trace], pass_threshold: float = 1.0, use_gold: 
                 ref = next((c for c in correct if c.form == t.form), correct[0])
                 fs, rs = _diff_spans(t.output, ref.output)
                 pairs.append(
-                    ContrastPair(input_key=key, failed=t, reference=ref.output, reference_kind="run",
-                                 divergent_step=first_divergent_step(t, ref), failed_span=fs, reference_span=rs)
+                    ContrastPair(
+                        input_key=key,
+                        failed=t,
+                        reference=ref.output,
+                        reference_kind="run",
+                        divergent_step=first_divergent_step(t, ref),
+                        failed_span=fs,
+                        reference_span=rs,
+                    )
                 )
             elif use_gold and t.gold:
                 fs, rs = _diff_spans(t.output, t.gold)
                 pairs.append(
-                    ContrastPair(input_key=key, failed=t, reference=t.gold, reference_kind="gold",
-                                 failed_span=fs, reference_span=rs)
+                    ContrastPair(
+                        input_key=key,
+                        failed=t,
+                        reference=t.gold,
+                        reference_kind="gold",
+                        failed_span=fs,
+                        reference_span=rs,
+                    )
                 )
             elif t.meta.get("feedback"):
                 # no correct output exists (e.g. instruction following): the evaluator's feedback is the reference
                 fb = str(t.meta["feedback"])
                 pairs.append(
-                    ContrastPair(input_key=key, failed=t, reference=fb[:1500], reference_kind="feedback",
-                                 failed_span=t.output[-240:], reference_span=fb[:240])
+                    ContrastPair(
+                        input_key=key,
+                        failed=t,
+                        reference=fb[:1500],
+                        reference_kind="feedback",
+                        failed_span=t.output[-240:],
+                        reference_span=fb[:240],
+                    )
                 )
     return pairs

@@ -80,8 +80,9 @@ def detect(trace: Trace) -> list[Finding]:
     for s in trace.steps:
         if s.error.strip():
             out.append(
-                Finding(mode_id="SYS.error", component=s.component, evidence=s.error[:300], confidence=1.0,
-                        source="signal")
+                Finding(
+                    mode_id="SYS.error", component=s.component, evidence=s.error[:300], confidence=1.0, source="signal"
+                )
             )
             break
     if final and _REFUSAL.search(final[:400]):

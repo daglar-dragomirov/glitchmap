@@ -19,6 +19,8 @@ from typing import Any, Protocol, TypeVar
 import httpx
 from pydantic import BaseModel, ValidationError
 
+from .errors import BudgetExceeded, ConfigError, LLMError
+
 T = TypeVar("T", bound=BaseModel)
 
 
@@ -57,8 +59,9 @@ class LLM(Protocol):
     name: str
     meter: CostMeter
 
-    def json(self, system: str, user: str, schema: type[T], *, tag: str = "", temperature: float | None = None) -> T:
-        ...
+    def json(
+        self, system: str, user: str, schema: type[T], *, tag: str = "", temperature: float | None = None
+    ) -> T: ...
 
 
 def extract_json(text: str) -> Any:
@@ -134,13 +137,15 @@ class OpenRouterLLM:
         self.retries = retries
         self.meter = meter or CostMeter()
         self.name = name or model
-        self.base_url = (base_url or os.environ.get("OPENROUTER_BASE_URL") or "https://openrouter.ai/api/v1").rstrip("/")
+        self.base_url = (base_url or os.environ.get("OPENROUTER_BASE_URL") or "https://openrouter.ai/api/v1").rstrip(
+            "/"
+        )
         self._client = httpx.Client(timeout=timeout)
 
     def _post(self, messages: list[dict[str, str]], temperature: float) -> tuple[str, dict[str, Any]]:
         key = os.environ.get("OPENROUTER_API_KEY")
         if not key:
-            raise RuntimeError("OPENROUTER_API_KEY is not set")
+            raise ConfigError("OPENROUTER_API_KEY is not set (or pass an LLM of your own)")
         body: dict[str, Any] = {
             "model": self.model,
             "messages": messages,
@@ -163,22 +168,25 @@ class OpenRouterLLM:
                 delay *= 2
                 continue
             if r.status_code == 402:
-                raise RuntimeError("OpenRouter: payment required (key limit or credits exhausted)")
-            r.raise_for_status()
+                raise BudgetExceeded("OpenRouter: payment required (key limit or credits exhausted)")
+            if r.status_code >= 400:
+                raise LLMError(f"OpenRouter HTTP {r.status_code}: {r.text[:200]}")
             data = r.json()
             if "choices" not in data or not data["choices"]:
                 if attempt < 4:
                     time.sleep(delay)
                     delay *= 2
                     continue
-                raise RuntimeError(f"OpenRouter returned no choices: {str(data)[:200]}")
+                raise LLMError(f"OpenRouter returned no choices: {str(data)[:200]}")
             content = data["choices"][0]["message"].get("content") or ""
             return content, data.get("usage") or {}
-        raise RuntimeError("OpenRouter: retries exhausted")
+        raise LLMError("OpenRouter: retries exhausted")
 
     def json(self, system: str, user: str, schema: type[T], *, tag: str = "", temperature: float | None = None) -> T:
         temp = self.temperature if temperature is None else temperature
-        sys_msg = f"{system}\n\nReply with ONE JSON object matching this JSON schema, nothing else:\n{_schema_hint(schema)}"
+        sys_msg = (
+            f"{system}\n\nReply with ONE JSON object matching this JSON schema, nothing else:\n{_schema_hint(schema)}"
+        )
         messages = [{"role": "system", "content": sys_msg}, {"role": "user", "content": user}]
         last_err = ""
         for _ in range(self.retries + 1):
@@ -188,12 +196,14 @@ class OpenRouterLLM:
                 return schema.model_validate(extract_json(content))
             except (ValueError, ValidationError) as e:
                 last_err = str(e)[:500]
-                messages = messages[:2] + [
+                retry = f"That reply was invalid: {last_err}\nReply again with valid JSON only."
+                messages = [
+                    *messages[:2],
                     {"role": "assistant", "content": content[:4000]},
-                    {"role": "user", "content": f"That reply was invalid: {last_err}\nReply again with valid JSON only."},
+                    {"role": "user", "content": retry},
                 ]
         self.meter.failures += 1
-        raise ValueError(f"{self.name}: no valid {schema.__name__} after retries: {last_err}")
+        raise LLMError(f"{self.name}: no valid {schema.__name__} after retries: {last_err}")
 
 
 class ScriptedLLM:

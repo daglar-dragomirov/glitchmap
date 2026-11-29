@@ -43,8 +43,9 @@ def input_id(example: Any) -> str:
     return hashlib.sha1(body.encode("utf-8")).hexdigest()[:12]
 
 
-def segment_dspy_batch(eval_batch: Any, names: Mapping[tuple, str], feedback: Callable[[Any, Any], str] | None = None
-                       ) -> SimpleNamespace:
+def segment_dspy_batch(
+    eval_batch: Any, names: Mapping[tuple, str], feedback: Callable[[Any, Any], str] | None = None
+) -> SimpleNamespace:
     """gepa DspyAdapter trajectories -> [{'instance_id', 'module_calls', 'inputs', 'output', 'feedback'}].
 
     `names` maps (input field names, output field names) of a predictor signature to its component name in the
@@ -60,19 +61,26 @@ def segment_dspy_batch(eval_batch: Any, names: Mapping[tuple, str], feedback: Ca
             p, inputs, outputs = item[0], item[1], item[2]
             sig = getattr(p, "signature", None)
             key = (tuple(getattr(sig, "input_fields", {}) or {}), tuple(getattr(sig, "output_fields", {}) or {}))
-            calls.append({"component": names.get(key, type(p).__name__), "prompt": _text(inputs),
-                          "output": _text(outputs)})
-        rec = {"instance_id": input_id(ex) if ex is not None else f"index-{i}", "module_calls": calls,
-               "inputs": _text(ex.inputs()) if ex is not None and hasattr(ex, "inputs") else "",
-               "output": _text(pred, 20000)}
+            calls.append(
+                {"component": names.get(key, type(p).__name__), "prompt": _text(inputs), "output": _text(outputs)}
+            )
+        rec = {
+            "instance_id": input_id(ex) if ex is not None else f"index-{i}",
+            "module_calls": calls,
+            "inputs": _text(ex.inputs()) if ex is not None and hasattr(ex, "inputs") else "",
+            "output": _text(pred, 20000),
+        }
         if feedback is not None and ex is not None:
             try:
                 rec["feedback"] = feedback(ex, pred)
             except Exception:
                 pass
         out.append(rec)
-    return SimpleNamespace(trajectories=out, scores=list(getattr(eval_batch, "scores", None) or []),
-                           outputs=getattr(eval_batch, "outputs", None))
+    return SimpleNamespace(
+        trajectories=out,
+        scores=list(getattr(eval_batch, "scores", None) or []),
+        outputs=getattr(eval_batch, "outputs", None),
+    )
 
 
 def trajectory_to_trace(traj: Any, index: int, score: float | None, form: str = "pipeline") -> Trace:
@@ -80,20 +88,37 @@ def trajectory_to_trace(traj: Any, index: int, score: float | None, form: str = 
     get = (lambda k, d=None: traj.get(k, d)) if isinstance(traj, Mapping) else (lambda k, d=None: getattr(traj, k, d))
     iid = str(get("instance_id") or get("id") or get("example_id") or f"index-{index}")
     steps = [
-        Step(component=str(c.get("component", "?")), inputs=str(c.get("prompt", c.get("inputs", "")))[:3000],
-             output=str(c.get("output", ""))[:3000], error=str(c.get("error", "") or ""))
+        Step(
+            component=str(c.get("component", "?")),
+            inputs=str(c.get("prompt", c.get("inputs", "")))[:3000],
+            output=str(c.get("output", ""))[:3000],
+            error=str(c.get("error", "") or ""),
+        )
         for c in (get("module_calls") or [])
     ]
     meta = {"feedback": str(get("feedback"))} if get("feedback") else {}
-    return Trace(trace_id=f"{iid}#{index}", input_key=iid, form=str(get("form") or form),
-                 inputs=str(get("inputs") or get("question") or "")[:3000],
-                 output=str(get("output") or get("final_output") or (steps[-1].output if steps else ""))[:3000],
-                 gold=(str(get("gold")) if get("gold") is not None else None), score=score, steps=steps, meta=meta)
+    return Trace(
+        trace_id=f"{iid}#{index}",
+        input_key=iid,
+        form=str(get("form") or form),
+        inputs=str(get("inputs") or get("question") or "")[:3000],
+        output=str(get("output") or get("final_output") or (steps[-1].output if steps else ""))[:3000],
+        gold=(str(get("gold")) if get("gold") is not None else None),
+        score=score,
+        steps=steps,
+        meta=meta,
+    )
 
 
 class GlitchmapEnricher:
-    def __init__(self, engine: Glitchmap, *, observe: bool = True, log: Callable[[str], None] = print,
-                 preprocess: Callable[[Any], Any] | None = None) -> None:
+    def __init__(
+        self,
+        engine: Glitchmap,
+        *,
+        observe: bool = True,
+        log: Callable[[str], None] = print,
+        preprocess: Callable[[Any], Any] | None = None,
+    ) -> None:
         self.engine = engine
         self.observe = observe
         self.log = log
@@ -130,16 +155,22 @@ class GlitchmapEnricher:
         self.last_plan, self.last_diagnoses = plan, diags
         keys = [t.input_key for t in traces]
         self.pending = (plan, {t.input_key: (t.score or 0.0) for t in traces}, keys)
-        self.plans.append({"mode": plan.mode_id, "component": plan.component, "eg": round(plan.expected_gain, 5),
-                           "judged": sum(1 for d in diags if not d.skipped)})
+        self.plans.append(
+            {
+                "mode": plan.mode_id,
+                "component": plan.component,
+                "eg": round(plan.expected_gain, 5),
+                "judged": sum(1 for d in diags if not d.skipped),
+            }
+        )
         tax = self.engine.taxonomy
         out: dict[str, list[dict[str, Any]]] = {}
+        certified = {m.id for m in tax.modes if m.status == "certified"}
         for comp, examples in reflective_dataset.items():
             examples = [dict(e) for e in examples]
             if len(examples) == len(diags):
                 for ex, d in zip(examples, diags, strict=True):
-                    fs = [f for f in d.findings if f.component in (comp, None)
-                          and (tax.get(f.mode_id) is not None and tax.get(f.mode_id).status in ("certified",))]
+                    fs = [f for f in d.findings if f.component in (comp, None) and f.mode_id in certified]
                     if fs:
                         ex[FAILURE_MODES_KEY] = [finding_text(f, tax.get(f.mode_id)) for f in fs]
             if plan.mode_id is not None and plan.component in (comp, None) and examples:
@@ -169,8 +200,11 @@ class GlitchmapEnricher:
 
         class _Outcome:
             def on_evaluation_end(self, event: Mapping[str, Any]) -> None:
-                if enricher.pending is not None and event.get("candidate_idx") is None and \
-                        not event.get("is_seed_candidate"):
+                if (
+                    enricher.pending is not None
+                    and event.get("candidate_idx") is None
+                    and not event.get("is_seed_candidate")
+                ):
                     enricher.record_child(list(event.get("scores") or []))
 
         return _Outcome()
