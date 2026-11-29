@@ -1,0 +1,1 @@
+{"experiment": "gepa-glitchmap", "datasets": ["hotpot", "hover", "ifbench"], "cmd": "run", "arm": "glitchmap", "seed": 0, "budget": "RIDER anchor max_metric_calls (6871/7051/3593)", "valset": "PARETO 300", "threads": 7, "model": "z-ai/glm-5.3-flash", "provider": "open-inference/fp4", "dev": "DEV300", "test": "sealed"}
