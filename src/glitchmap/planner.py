@@ -2,14 +2,15 @@
 
 AdaMAST / the GEPA enricher hand every finding to reflection; the RIDER design says "target the most frequent
 failure". Frequency alone ignores (a) how much score the mode costs and (b) whether mutations aimed at it have
-ever worked. Here each arm is scored
+ever worked. Two Thompson-sampling decisions per mutation:
 
-    EG(m)    = prevalence(m among failed) * loss(m) * theta_m        theta_m    ~ Beta(1 + fixes, 1 + misses)
-    EG(none) = rho * loss(all failed)          * theta_none          theta_none ~ Beta(1 + wins, 1 + losses)
+  1. target:  m* = argmax_m  prevalence(m among failed) * loss(m) * theta_m,   theta_m ~ Beta(1 + prior + fixes, 1 + misses)
+  2. inject:  use m* only if theta_m* >= theta_none,                           theta_none ~ Beta(1 + wins, 1 + losses)
 
-and the arm with the largest Thompson sample is chosen. theta is updated from causal verdicts (causal.py), so a
-taxonomy whose feedback does not help (RIDER's S5/S5b: -0.030 and -0.063 against plain GEPA) loses to the plain
-arm automatically instead of being applied forever.
+theta is "a mutation of this kind improved the child" and is updated from causal verdicts (causal.py), so a taxonomy
+whose feedback does not help (RIDER's S5/S5b: -0.030 and -0.063 against plain GEPA) loses to the plain arm
+automatically instead of being applied forever. `prior` (default 1 pseudo-success) is the credit a certified mode
+starts with: it passed reliability and discrimination tests, so it is tried first.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from .types import ContrastPair, Diagnosis, ModeStatus, MutationPlan, Trace
 @dataclass
 class Planner:
     policy: str = "expected_gain"  # expected_gain | frequency | thompson_off (posterior mean)
-    rho: float = 0.5  # how much of the failure mass plain reflection addresses, relative to a targeted fix
+    prior_fix: float = 1.0  # pseudo-successes a certified mode starts with
     use_statuses: tuple[str, ...] = (ModeStatus.CERTIFIED.value,)
     allow_none: bool = True
     seed: int = 0
@@ -75,6 +76,7 @@ class Planner:
                     fired[f.mode_id].append(t)
                 comp_votes[f.mode_id][f.component] += 1
         scores: dict[str | None, float] = {}
+        thetas: dict[str, float] = {}
         for mid, ts in fired.items():
             m = taxonomy.get(mid)
             prev = len(ts) / len(failed)
@@ -82,17 +84,21 @@ class Planner:
             if self.policy == "frequency":
                 scores[mid] = prev
             else:
-                scores[mid] = fail_rate * prev * loss * self._theta(m.stats.fix_successes, m.stats.fix_failures)
-        if self.allow_none and self.policy != "frequency":
-            scores[None] = fail_rate * self.rho * loss_all * self._theta(self.none_wins, self.none_losses)
+                thetas[mid] = self._theta(self.prior_fix + m.stats.fix_successes, m.stats.fix_failures)
+                scores[mid] = fail_rate * prev * loss * thetas[mid]
         if not scores:
             return MutationPlan(mode_id=None, component=None, expected_gain=0.0,
                                 rationale="no certified mode fired on the failed runs; plain reflection",
                                 feedback="")
-        best = max(scores, key=lambda k: scores[k])
+        best: str | None = max(scores, key=lambda k: scores[k])
+        if self.allow_none and self.policy != "frequency":
+            theta_none = self._theta(self.none_wins, self.none_losses)
+            scores[None] = theta_none
+            if thetas[best] < theta_none:
+                best = None
         if best is None:
-            plan = MutationPlan(mode_id=None, component=None, expected_gain=scores[None],
-                                rationale="plain-reflection arm has the highest expected gain", feedback="")
+            plan = MutationPlan(mode_id=None, component=None, expected_gain=0.0,
+                                rationale="plain-reflection arm sampled higher than the best mode", feedback="")
         else:
             votes = comp_votes[best]
             comp = max(votes, key=lambda c: votes[c]) if votes else None
