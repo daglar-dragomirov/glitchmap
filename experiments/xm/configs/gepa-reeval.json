@@ -1,0 +1,1 @@
+{"experiment": "gepa-reeval", "datasets": ["hotpot", "hover", "ifbench"], "cmd": "reeval", "note": "RIDER anchors R162/R168/R166 best programs, DEV300 via open-inference; no optimization", "model": "z-ai/glm-5.3-flash", "provider": "open-inference/fp4", "dev": "DEV300", "test": "sealed"}
