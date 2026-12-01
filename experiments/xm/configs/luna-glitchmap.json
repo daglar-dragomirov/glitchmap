@@ -1,0 +1,8 @@
+{"experiment": "luna-glitchmap", "question": "does a strong diagnostic model (GPT-6 Luna as reflection LM, judge and taxonomy builder) let failure-taxonomy feedback help GEPA, as in the GEPA team's Sonnet 4.6 setting, where it did not on GLM",
+ "datasets": ["hotpot", "hover", "ifbench"], "cmd": "run", "arm": "glitchmap", "seed": 0,
+ "budget": "RIDER anchor max_metric_calls (6871/7051/3593)", "valset": "PARETO 300", "threads": 7,
+ "task_model": "z-ai/glm-5.3-flash", "task_provider": "open-inference/fp4",
+ "diagnostic_model": "openai/gpt-6-luna", "diagnostic_effort": "medium",
+ "diagnostic_roles": ["reflection", "judge", "taxonomy generation"],
+ "taxonomy_traces": "the GLM harvest of the original run (PARETO[100:300], base program), unchanged",
+ "root": "/root/glitchmap-xm-luna", "dev": "DEV300", "test": "sealed"}
