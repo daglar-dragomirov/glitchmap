@@ -118,6 +118,12 @@ def setup(ds: str):
 
 
 def make_lm(dspy, tag: str, max_tokens: int = 16384, model: str = MODEL):
+    if model != MODEL:
+        # a diagnostic model behind the proxy (which routes the tag to it): an opaque client-side name, because litellm
+        # refuses GLM's sampling settings for model names it knows as reasoning models (gpt-6-luna), and the model's
+        # own default sampling
+        return dspy.LM("openai/diagnostic-model", api_base=f"{PROXY}/t/{tag}/v1", api_key="proxy", cache=False,
+                       max_tokens=max_tokens, num_retries=8)
     return dspy.LM(f"openai/{model}", api_base=f"{PROXY}/t/{tag}/v1", api_key="proxy", cache=False,
                    temperature=0.6, top_p=0.95, max_tokens=max_tokens, num_retries=8, extra_body={"top_k": 20})
 
