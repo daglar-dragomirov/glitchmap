@@ -1,6 +1,6 @@
 """Collect the xm runs: DEV per item, paired differences with 95 % bootstrap CIs, cost per arm, method diagnostics.
 
-Usage: python analyze.py XM_ROOT OUT_JSON
+Usage: python analyze.py XM_ROOT OUT_JSON [ARMS]   (ARMS comma-separated; default gepa,adamast,glitchmap)
 
 Arms (one seed, seed 0, as in RIDER-4D's anchors):
   gepa       RIDER-4D's official dspy.GEPA programs (R162 / R168 / R166), re-evaluated on DEV300 through
@@ -20,9 +20,13 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-ARMS = ["gepa", "adamast", "glitchmap"]
+ARMS = sys.argv[3].split(",") if len(sys.argv) > 3 else ["gepa", "adamast", "glitchmap"]
 DSS = ["hotpot", "ifbench", "hover"]
-PAIRS = (("adamast", "gepa"), ("glitchmap", "gepa"), ("glitchmap", "adamast"))
+PAIRS = tuple((a, "gepa") for a in ARMS if a != "gepa") + tuple(
+    p
+    for p in (("glitchmap", "adamast"), ("glitchmap-online", "glitchmap"), ("glitchmap-online", "adamast"))
+    if p[0] in ARMS and p[1] in ARMS
+)
 
 
 def boot_ci(diffs: dict[str, float], n: int = 10000, seed: int = 0) -> tuple[float, float, float]:
@@ -44,7 +48,7 @@ ledger = [json.loads(line) for line in (ROOT / "ledger.jsonl").read_text().split
 
 def run_cost(ds: str, arm: str) -> dict[str, float]:
     r = runs[(ds, arm)]
-    if arm == "gepa":
+    if arm == "gepa" and not r.get("opt_wall_s"):  # the original run: re-evaluated anchors, not re-optimized
         tags = {f"{ds}-gepa-reeval-task": "task"}
         start = r["_finished"] - (r.get("wall_s") or 0) - 600
     else:
@@ -76,36 +80,67 @@ for ds in DSS:
         for k, v in diffs.items():
             pooled[f"{x}-{y}"][f"{ds}:{k}"] = v
         pt, lo, hi = boot_ci(diffs)
-        d["paired"][f"{x}-{y}"] = {"diff_pp": round(100 * pt, 2), "ci_pp": [round(100 * lo, 2), round(100 * hi, 2)],
-                                   "items_better": sum(v > 0 for v in diffs.values()),
-                                   "items_worse": sum(v < 0 for v in diffs.values()), "n": len(diffs)}
+        d["paired"][f"{x}-{y}"] = {
+            "diff_pp": round(100 * pt, 2),
+            "ci_pp": [round(100 * lo, 2), round(100 * hi, 2)],
+            "items_better": sum(v > 0 for v in diffs.values()),
+            "items_worse": sum(v < 0 for v in diffs.values()),
+            "n": len(diffs),
+        }
     report["datasets"][ds] = d
 for k, diffs in pooled.items():
     if diffs:
         pt, lo, hi = boot_ci(diffs)
-        report["pooled"][k] = {"diff_pp": round(100 * pt, 2), "ci_pp": [round(100 * lo, 2), round(100 * hi, 2)],
-                               "n_items": len(diffs)}
+        report["pooled"][k] = {
+            "diff_pp": round(100 * pt, 2),
+            "ci_pp": [round(100 * lo, 2), round(100 * hi, 2)],
+            "n_items": len(diffs),
+        }
 for (ds, a), r in sorted(runs.items()):
     if a not in ARMS:
         continue
     c = run_cost(ds, a)
-    row = {"ds": ds, "arm": a, "dev_mean": round(r["dev_mean"], 4), "metric_calls": r.get("metric_calls"),
-           "candidates": r.get("candidates"), "val_best": r.get("val_best"), "usd": c,
-           "usd_total": round(sum(c.values()), 4), "opt_wall_min": round((r.get("opt_wall_s") or 0) / 60, 1),
-           "code": r.get("code")}
+    row = {
+        "ds": ds,
+        "arm": a,
+        "dev_mean": round(r["dev_mean"], 4),
+        "metric_calls": r.get("metric_calls"),
+        "candidates": r.get("candidates"),
+        "val_best": r.get("val_best"),
+        "usd": c,
+        "usd_total": round(sum(c.values()), 4),
+        "opt_wall_min": round((r.get("opt_wall_s") or 0) / 60, 1),
+        "code": r.get("code"),
+    }
     if a == "adamast":
         row["enricher"] = r.get("summary")
-    if a == "glitchmap":
+    if a.startswith("glitchmap"):
+        if r.get("online"):
+            row["online"] = {
+                "recerts": r["online"].get("recerts"),
+                "final": r["online"].get("final"),
+                "added": [
+                    e.get("mode_id")
+                    for e in r["online"].get("lineage", [])
+                    if e.get("action") == "add" and "online" in str(e.get("detail"))
+                ],
+            }
         plans = r.get("plans") or []
-        row["plans"] = {"mutations": len(plans), "targeted": sum(p["mode"] is not None for p in plans),
-                        "judged_runs": sum(p["judged"] for p in plans),
-                        "verdicts": {v: sum(p.get("verdict") == v for p in plans)
-                                     for v in ("fixed", "harm", "no_effect", "inconclusive")}}
+        row["plans"] = {
+            "mutations": len(plans),
+            "targeted": sum(p["mode"] is not None for p in plans),
+            "judged_runs": sum(p["judged"] for p in plans),
+            "verdicts": {
+                v: sum(p.get("verdict") == v for p in plans) for v in ("fixed", "harm", "no_effect", "inconclusive")
+            },
+        }
     report["runs"].append(row)
 for a in ARMS:
     rs = [x for x in report["runs"] if x["arm"] == a]
-    report["cost"][a] = {"usd_total": round(sum(x["usd_total"] for x in rs), 4),
-                         "usd_judge": round(sum(x["usd"].get("judge", 0.0) for x in rs), 4)}
+    report["cost"][a] = {
+        "usd_total": round(sum(x["usd_total"] for x in rs), 4),
+        "usd_judge": round(sum(x["usd"].get("judge", 0.0) for x in rs), 4),
+    }
 prep: dict[str, float] = defaultdict(float)
 for row in ledger:
     for key in ("harvest", "gmfit", "adamast-gen"):
@@ -121,18 +156,27 @@ for ds in DSS:
         m = json.loads(man.read_text())
         acc = m.get("acceptance", {})
         codes = json.loads((ROOT / "tax" / ds / "adamast" / "taxonomy.json").read_text()).get("codes", [])
-        t["adamast"] = {"status": m.get("status"), "codes": len(codes), "kappa": acc.get("final_kappa"),
-                        "kappa_ci": acc.get("final_kappa_ci95"), "coverage": acc.get("final_coverage"),
-                        "n_subjects": acc.get("final_kappa_n_subjects")}
+        t["adamast"] = {
+            "status": m.get("status"),
+            "codes": len(codes),
+            "kappa": acc.get("final_kappa"),
+            "kappa_ci": acc.get("final_kappa_ci95"),
+            "coverage": acc.get("final_coverage"),
+            "n_subjects": acc.get("final_kappa_n_subjects"),
+        }
     gt = ROOT / "tax" / ds / "glitchmap-taxonomy.json"
     if gt.exists():
         g = json.loads(gt.read_text())
         cert = g.get("certification", {})
-        t["glitchmap"] = {"modes": sum(1 for m in g["modes"] if m["origin"] != "signal"),
-                          "certified": [m["id"] + " " + m["name"] for m in g["modes"] if m["status"] == "certified"],
-                          "coverage": cert.get("coverage"), "coverage_ci": cert.get("coverage_ci"),
-                          "macro_kappa_used": cert.get("macro_kappa_used"),
-                          "n_failed": cert.get("n_failed"), "n_passed": cert.get("n_passed")}
+        t["glitchmap"] = {
+            "modes": sum(1 for m in g["modes"] if m["origin"] != "signal"),
+            "certified": [m["id"] + " " + m["name"] for m in g["modes"] if m["status"] == "certified"],
+            "coverage": cert.get("coverage"),
+            "coverage_ci": cert.get("coverage_ci"),
+            "macro_kappa_used": cert.get("macro_kappa_used"),
+            "n_failed": cert.get("n_failed"),
+            "n_passed": cert.get("n_passed"),
+        }
     report["taxonomies"][ds] = t
 OUT.write_text(json.dumps(report, indent=1, default=str))
 print(json.dumps({k: report[k] for k in ("pooled", "cost")}, indent=1))
