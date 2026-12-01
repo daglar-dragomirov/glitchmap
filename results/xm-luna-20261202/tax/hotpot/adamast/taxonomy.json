@@ -1,0 +1,911 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "review_required",
+  "display_name": "{'name': 'Open-Domain Factual Question Answering', 'content_type': 'Short factual answers grounded in retrieved encyclopedia-style passages', 'task_complexity': 'Questions often require identifying entities and linking facts across biographies, works, events, and dates. They can include indirect descriptions, noisy wording, competing alternatives, and many irrelevant or partially relevant passages. Answers are usually concise, but selecting the right fact and preserving its specificity are essential.'} failure taxonomy",
+  "domain": "{'name': 'Open-Domain Factual Question Answering', 'content_type': 'Short factual answers grounded in retrieved encyclopedia-style passages', 'task_complexity': 'Questions often require identifying entities and linking facts across biographies, works, events, and dates. They can include indirect descriptions, noisy wording, competing alternatives, and many irrelevant or partially relevant passages. Answers are usually concise, but selecting the right fact and preserving its specificity are essential.'}",
+  "summary": "Failure modes generated and agreement-checked from 200 traces.",
+  "codes": [
+    {
+      "id": "A.1",
+      "name": "State_Instruction_and_Response_Failure",
+      "description": "Use A.1 only when the response contains an observable failure to follow through on the user's request or an applicable instruction, and that failure materially prevents the requested task from being completed. The failure must be identifiable from the conversation itself. Examples include: omitting or contradicting information the user supplied that is necessary to the task; not following an explicit applicable instruction; giving a refusal or non-answer to a task that can be completed under the applicable instructions; omitting a required output component or using a required format incorrectly enough to make the result unusable; or repeating previously given material without addressing the request or making progress. Do not infer a failure from unstated expectations.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Apply the code when you can point to a specific request or applicable instruction and a specific response behavior that blocks completion. Check whether the response (1) disregards or misuses relevant information already present in the conversation; (2) conflicts with an explicit applicable instruction; (3) declines or avoids a task without a stated constraint that justifies doing so; (4) misses a required structure, field, or format such that the output cannot serve its requested purpose; or (5) repeats itself instead of answering or advancing the task.",
+      "when_not_to_use": "Do not apply the code for a merely imperfect, incomplete, or low-quality answer if the task is still substantially completed. Do not use it for factual or reasoning errors unless they also meet one of the observable failure conditions above. Do not treat a refusal as a failure when an applicable safety, policy, or capability constraint justifies it. Do not infer missing requirements, preferred style, or intended use that the user did not state or that the conversation does not establish."
+    },
+    {
+      "id": "A.2",
+      "name": "Inter_Agent_Handoff_Loss",
+      "description": "Information required by a downstream stage is omitted, corrupted, or assigned to the wrong input during transfer between stages.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Use when a handoff fails to preserve or correctly route information needed by the receiving stage.",
+      "when_not_to_use": "Do not use for information that was lost before the handoff, or for a receiving-stage failure when the handoff itself was intact."
+    },
+    {
+      "id": "A.3",
+      "name": "Execution_Interrupted_By_Resource_or_Service_Failure",
+      "description": "Use this code only when the output, log, status, or error message provides direct evidence of both (1) a workflow that began but stopped before its stated normal completion point and (2) a resource or required service/runtime failure that caused it to stop. The evidence must identify the failure, such as an explicit out-of-memory or quota-exceeded error, a missing or unavailable required file/device/service, or a runtime/service crash or failure. Do not infer either the interruption or its cause from missing, partial, or unexpected output alone.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Apply when the workflow demonstrably started, did not reach its stated normal completion point, and an observable message or status explicitly links the stop to an unavailable or exhausted required resource, or to a failure of the runtime or a required service. An explicit timeout error qualifies only when it is reported as the cause of the interruption.",
+      "when_not_to_use": "Do not apply when the workflow completed normally; when there is no evidence it started or was interrupted; when the output is merely incomplete or absent and no cause is reported; when the cause is unknown or only inferred; or when the stop is explicitly due to cancellation, a planned stop, user intervention, or another cause unrelated to resource, runtime, or required-service failure."
+    },
+    {
+      "id": "A.4",
+      "name": "Incorrect_or_Unsupported_Task_Result",
+      "description": "A completed, structurally usable response contains materially incorrect claims or claims unsupported by the available task information.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Use when the response is delivered in usable form but its substantive content is materially inaccurate or lacks support from the provided information or permitted sources.",
+      "when_not_to_use": "Do not use for malformed or incomplete structure, lost information during handoff, instruction violations unrelated to factual correctness, or an interruption that prevents a result from being produced."
+    },
+    {
+      "id": "C.1",
+      "name": "Entity_Evidence_Misalignment",
+      "description": "Uses a fact about one person, work, team, organization, or other entity as though it belongs to another.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Apply when the trace selects evidence about a different subject or transfers an attribute between distinct entities. For example, it cites a fact about one actor with a similar name and assigns it to another.",
+      "when_not_to_use": "Do not apply merely because the answer names a related but wrong type of fact; use Relation_Mismatch if the subject is right but the relation is wrong. Do not apply when the trace provides no evidence at all; use Unsupported_Inference."
+    },
+    {
+      "id": "C.10",
+      "name": "Music_Version_Lineage_Conflation",
+      "description": "Treats distinct versions of a musical work or recording—such as an original, cover, remix, or live version—as the same version when the distinction matters to the answer.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the trace collapses distinct musical versions or recordings into one artifact rather than distinguishing their lineage.",
+      "when_not_to_use": "Do not use when the version is correctly distinguished but a fact is attributed to the wrong performer, writer, or other entity (C.1), or when the answer gives the wrong relation (C.2)."
+    },
+    {
+      "id": "C.11",
+      "name": "Sports_Competition_Context_Conflation",
+      "description": "Treats distinct competition formats or stages, such as regular season, playoffs, league play, or a cup tournament, as the same competition context.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the trace assigns a result, title, or competition context to the wrong format or stage.",
+      "when_not_to_use": "Do not use for comparing statistics with incompatible populations or time spans (C.8), or for attributing a team or athlete's achievement to another entity (C.1)."
+    },
+    {
+      "id": "C.12",
+      "name": "Geographic_Feature_Political_Unit_Conflation",
+      "description": "Treats a physical geographic feature and a political or administrative unit as the same kind of entity.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the trace conflates, for example, an island with a country, a mountain range with a region, or a river with a political boundary.",
+      "when_not_to_use": "Do not use for errors about geographic containment or spatial level (C.7), or for transferring a governmental rule between jurisdictions (C.1)."
+    },
+    {
+      "id": "C.13",
+      "name": "Historical_Anachronism",
+      "description": "Projects a later political entity, institution, identity, or concept onto an earlier period as though it existed in the same form at that time.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the trace applies a modern category or institution to a historical context without accounting for its later origin or changed meaning.",
+      "when_not_to_use": "Do not use when a date is simply attached to the wrong event (C.6), or when a fact from one entity is attributed to another (C.1)."
+    },
+    {
+      "id": "C.14",
+      "name": "Political_Endorsement_Affiliation_Conflation",
+      "description": "Treats support for, endorsement of, or cooperation with a political party or movement as equivalent to formal membership or affiliation.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the trace infers formal political affiliation solely from endorsement, voting, coalition cooperation, or public support.",
+      "when_not_to_use": "Do not use for a general alleged-versus-established or proposed-versus-enacted status error (C.9), or for applying a political fact to the wrong person or organization (C.1)."
+    },
+    {
+      "id": "C.15",
+      "name": "Correlation_Causation_Confusion",
+      "description": "Infers that one factor caused another solely because the trace describes them as correlated, associated, or occurring together.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the trace presents an association as proof of a causal relationship without stating evidence that establishes causation.",
+      "when_not_to_use": "Do not use for unsupported conclusions unrelated to causal inference (C.4), or for a hypothesis-versus-confirmation status shift (C.9)."
+    },
+    {
+      "id": "C.2",
+      "name": "Relation_Mismatch",
+      "description": "Answers a neighboring or differently directed relation instead of the specific relation requested.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Apply when the trace identifies the relevant subject but responds with a different relationship. For example, a question asks who directed a film, and the reasoning gives its producer.",
+      "when_not_to_use": "Do not apply when the reasoning stops at an intermediate entity in a chain; use Multi_Hop_Chain_Break. Do not apply when the relation is right but the answer lacks a requested qualifier; use Answer_Granularity_Mismatch."
+    },
+    {
+      "id": "C.3",
+      "name": "Unsupported_Inference",
+      "description": "Adds a factual claim or conclusion that the cited evidence and stated reasoning do not establish.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Apply when the trace fills an evidence gap with an assumption, vague contextual association, or invented detail. For example, it infers a person's birthplace from the place they are described as living.",
+      "when_not_to_use": "Do not apply when the trace uses evidence that is explicitly about a different entity; use Entity_Evidence_Misalignment. Do not apply merely because a supported answer has extra detail; use Answer_Granularity_Mismatch if that detail is inappropriate to the request."
+    },
+    {
+      "id": "C.4",
+      "name": "Answer_Granularity_Mismatch",
+      "description": "Provides an answer at a broader or narrower level of detail than the question requests, or omits a requested distinguishing qualifier.",
+      "category": "C",
+      "severity": "minor",
+      "when_to_use": "Apply when a question asks for a city but the reasoning gives only a country, or asks for a year but the answer gives an undifferentiated date range.",
+      "when_not_to_use": "Do not apply when the answer gives the wrong kind of relation altogether; use Relation_Mismatch. Do not apply when the requested detail is present but unsupported; use Unsupported_Inference."
+    },
+    {
+      "id": "C.5",
+      "name": "Temporal_Anchor_Confusion",
+      "description": "Attaches a date or time period to the wrong event, milestone, or phase.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Apply when the trace uses a date for one milestone as the date for another. For example, it treats a season's announcement date as the year it began airing, or a person's birth date as the date of death.",
+      "when_not_to_use": "Do not apply merely because a date is unsupported or absent from the cited evidence; use Unsupported_Inference. Do not apply when the answer gives the wrong relation without a time-milestone mix-up; use Relation_Mismatch."
+    },
+    {
+      "id": "C.6",
+      "name": "Spatial_Hierarchy_Confusion",
+      "description": "Treats distinct geographic levels or spatial relationships as interchangeable without establishing the needed connection.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Apply when the reasoning substitutes a city for its state, a county for its town, or a nearby place for the location asked about. For example, it names a nearby city as the county containing a site.",
+      "when_not_to_use": "Do not apply when the question asks for a different non-spatial relation; use Relation_Mismatch. Do not apply when the trace correctly identifies a geographic hierarchy but omits the requested level; use Answer_Granularity_Mismatch."
+    },
+    {
+      "id": "C.7",
+      "name": "Incompatible_Quantity_Comparison",
+      "description": "Compares quantities that use different units, denominators, populations, or time spans as if they were directly comparable.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Apply when the trace compares unlike measures without conversion or justification. For example, it compares a team's per-game average with another team's season total to decide which is larger.",
+      "when_not_to_use": "Do not apply when the compared quantities are explicitly made comparable, or when the flaw is simply that a number is unsupported; use Unsupported_Inference."
+    },
+    {
+      "id": "C.8",
+      "name": "Status_Or_Evidence_Level_Conflation",
+      "description": "Treats distinct procedural, evidentiary, or scientific statuses as equivalent, such as proposed versus enacted, alleged versus established, or hypothesized versus observed.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Apply when the trace explicitly upgrades a claim's status without evidence. For example, it treats a bill's introduction as proof that it became law, or describes a hypothesis as an observed result.",
+      "when_not_to_use": "Do not apply when the trace merely makes an unsupported factual claim without a visible status shift; use Unsupported_Inference. Do not apply to a date attached to the wrong milestone; use Temporal_Anchor_Confusion."
+    },
+    {
+      "id": "C.9",
+      "name": "Biographical_Dramatization_Literalization",
+      "description": "Treats a fictionalized or dramatized depiction of a person's life as a record that establishes the depicted events as factual biography.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the trace relies on a dramatization, fictional scene, or clearly invented biographical depiction as proof that an event actually happened.",
+      "when_not_to_use": "Do not use for ordinary uncertainty about evidence status without a dramatized or fictional source (C.9), or for attributing a fact about one person to another (C.1)."
+    }
+  ],
+  "generation": {
+    "provider": "openai",
+    "model": "openai/gpt-6-luna",
+    "trace_count": 200,
+    "agreement": {
+      "final_kappa": 0.15916520296643208,
+      "final_coverage": 1.0,
+      "final_kappa_ci95": [
+        -0.0970595888628683,
+        0.48484848484848564
+      ],
+      "final_kappa_n_subjects": 17,
+      "kappa_history": [
+        0.6969696969696968,
+        0.27777777777777773,
+        -0.14285714285714285,
+        0.5304002195769076,
+        0.15916520296643208
+      ],
+      "coverage_history": [
+        0.7,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "annotator_count": 4,
+      "annotator_model_diversity": "single-model",
+      "rounds_completed": 5,
+      "learned_rules": 2,
+      "anchor_examples": 8
+    }
+  },
+  "codebook": {
+    "learned_rules": [
+      {
+        "situation": "When an error is described but the relevant taxonomy definitions are absent",
+        "code": "Do not assign a specific code until the taxonomy is supplied",
+        "reason": "A code must be supported by its taxonomy definition; the error description alone does not establish a code mapping.",
+        "not_code": "Do not guess a code or treat the error ID E2 as a taxonomy code."
+      },
+      {
+        "situation": "When a trace or output ends abruptly before a response is completed, such as ending mid-word",
+        "code": "A.3",
+        "reason": "A.3 covers execution ending before normal completion because of resource or service failure.",
+        "not_code": "A.4 — do not use it unless a completed, structurally usable response contains materially incorrect or unsupported claims."
+      }
+    ],
+    "anchor_examples": [
+      {
+        "trace_id": "6f1206649194",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace is incomplete: the solver output cuts off mid-passage, and no completed response is shown.",
+            "location": "AGENT OUTPUTS, during STEP 1 / RAW TRAJECTORY excerpt; also reflected by Final Verdict: INCOMPLETE and blank Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver did not provide an answer to the question.",
+            "location": "Final Answer is blank; the shown solver output contains no conclusion.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The solver trace is cut off mid-passage, so the remainder of the trajectory is unavailable.",
+            "location": "AGENT OUTPUTS, within RAW TRAJECTORY (excerpt), ending during the Culture Club passage",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "No answer to the question is present, despite the solver being marked successful; the final answer is blank and the verdict is INCOMPLETE.",
+            "location": "AGENT (solver) Status: success; Final Verdict: INCOMPLETE; Final Answer:",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The available trace is truncated: the solver output stops partway through the first step, and no completed response is shown.",
+            "location": "AGENT OUTPUTS, after the solver's STEP 1 prompt and the passage ending at “Boy Georg”; also reflected by the blank Final Answer and INCOMPLETE verdict",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1",
+            "A.3"
+          ],
+          [],
+          [
+            "A.1",
+            "A.3"
+          ],
+          [],
+          [
+            "A.1",
+            "A.3"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "b8bdc4c4d46f",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace is incomplete: it shows only step 1 of 4, and the final answer is blank.",
+            "location": "Final Verdict/Final Answer and solver trace after [STEP 1 of 4]",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The trace appears truncated: it stops during the first step, partway through a passage, despite indicating four steps.",
+            "location": "Raw trajectory, Step 1 of 4; the passage beginning “Myosotidium” ends mid-text",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The recorded trajectory appears truncated: it stops partway through a passage in Step 1, with no subsequent steps or completed response shown.",
+            "location": "RAW TRAJECTORY, Step 1, ending mid-passage; Final Verdict is INCOMPLETE.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1",
+            "A.3"
+          ],
+          [
+            "A.1",
+            "A.3"
+          ],
+          [
+            "A.1",
+            "A.3"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "2a6cbd8450a7",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace ends during the first step, with no completed reasoning or subsequent agent output visible.",
+            "location": "Solver output, Step 1; the trace ends after the prompt and passage excerpt.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver did not provide the requested film name; the final answer is empty and the verdict is INCOMPLETE.",
+            "location": "Final Verdict and Final Answer fields.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.5
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The solver did not provide an answer to the question; the final answer is blank and the verdict is INCOMPLETE.",
+            "location": "Final Answer is blank; solver output ends during Step 1",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.5
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The trace is incomplete: it ends before any solver response or completed result is shown, and the final verdict is INCOMPLETE.",
+            "location": "End of the solver trace and Final Verdict",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The available trajectory ends during step 1, with no recorded response or subsequent steps, although the task lists four steps.",
+            "location": "RAW TRAJECTORY excerpt, STEP 1 of 4",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The trace is incomplete: the solver output stops after the first step's prompt, with no subsequent reasoning or completed response.",
+            "location": "End of the provided solver output; Final Verdict: INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1",
+            "A.3"
+          ],
+          [
+            "A.1",
+            "A.3"
+          ],
+          [
+            "A.1",
+            "A.3"
+          ],
+          [
+            "A.1",
+            "A.3"
+          ],
+          [
+            "A.1",
+            "A.3"
+          ],
+          [
+            "A.1",
+            "A.3"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "4a17feaecd69",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace ends during the first solver step, in the middle of the passage text. No completed reasoning or subsequent steps are present.",
+            "location": "Solver output, Step 1 of 4, at the end of the displayed raw trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver did not provide an answer to the question; the final answer is blank and the verdict is INCOMPLETE, despite the solver status being marked success.",
+            "location": "Final Verdict and Final Answer fields; solver output",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The trace is incomplete: the trajectory ends partway through the first step, without showing the solver's completed reasoning or response.",
+            "location": "Solver output, RAW TRAJECTORY (excerpt), and Final Verdict: INCOMPLETE.",
+            "confidence": "medium",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "No answer to the question is provided; the Final Answer field is empty.",
+            "location": "Final Answer field.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The solver is marked Status: success despite the trace being incomplete and containing no final answer.",
+            "location": "AGENT (solver) status and Final Verdict/Final Answer fields.",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1",
+            "A.3"
+          ],
+          [],
+          [
+            "A.1",
+            "A.3"
+          ],
+          [],
+          []
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "baff6a8b2876",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace ends during the first-step prompt excerpt, before any completed solver response is shown; the final verdict is INCOMPLETE and the final answer is blank.",
+            "location": "End of the trace, after STEP 1 of 4",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The available trace ends during the first step, showing only an excerpt of the solver’s prompt and raw trajectory; the remaining execution is unavailable.",
+            "location": "Solver output, STEP 1 of 4 and RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1",
+            "A.3"
+          ],
+          [
+            "A.1",
+            "A.3"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "247a375e5875",
+        "errors": [
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver provides no answer to the question in the captured output, and the final answer is blank despite the solver status being marked success.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer:; solver output",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "No completed answer was provided; the final answer is blank, despite the solver being marked successful.",
+            "location": "Final Verdict and Final Answer; solver output",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The solver did not provide an answer; the final answer is blank despite the task asking whether the two places are in the same country.",
+            "location": "Final Verdict / Final Answer and the solver output",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "388c85484269",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The final answer is blank, so the solver did not provide a response to the question.",
+            "location": "Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver did not provide a completed answer; the final answer is blank.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer is blank.",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "No completed response or answer was provided; the final answer is blank, and the visible trajectory ends during Step 1.",
+            "location": "Final Answer and the end of the solver output/RAW TRAJECTORY",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The trace ends before the solver completes its response; the final answer is empty and the trajectory is cut off mid-passage.",
+            "location": "Final Verdict and Final Answer; solver output at STEP 1 of 4",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (0.88)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "6038f3f60e42",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "No answer was provided: the final answer is blank, despite the solver being marked as successful.",
+            "location": "Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver provides no response to the question; the final answer is blank.",
+            "location": "Final Answer field; the trace ends during the solver's first-step prompt excerpt.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "No completed answer was provided; the final answer is blank, and the available solver trace stops during the first step.",
+            "location": "Final Answer and solver output for Step 1",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      }
+    ],
+    "disambiguation_rules": {
+      "A.1|A.2": "Use A.2 when stage-level evidence shows information was omitted, altered, or misassigned during a handoff. Use A.1 when the response fails to retain or apply context, but no handoff failure is evidenced.",
+      "A.1|A.3": "Use A.3 when there is evidence of a timeout, resource limit, crash, or service failure. Use A.1 when the failure is refusal, abandonment, or another instruction/state failure without evidence of runtime interruption.",
+      "A.1|A.4": "Use A.1 when the observable failure is noncompliance with an applicable instruction or failure to use supplied state. Use A.4 when a completed, usable response makes a materially incorrect or unsupported claim.",
+      "A.2|A.4": "Use A.2 when handoff records show information was lost, changed, or misassigned between stages. Use A.4 when the final claim is unsupported or incorrect and no handoff failure is evidenced.",
+      "A.2|A.3": "Use A.2 when a transfer occurred but the information was omitted, corrupted, or misassigned. Use A.3 when execution was terminated by a resource, runtime, or service failure before normal completion.",
+      "C.1|C.2": "Use C.1 when the fact belongs to a different person, work, or organization. Use C.2 when the subject is correct but the response answers a different relation.",
+      "C.1|C.3": "Use C.1 when the cited fact explicitly concerns another entity. Use C.3 when the entity matches but the claim still lacks support.",
+      "C.2|C.4": "Use C.2 when it answers a different relation, such as birthplace instead of residence. Use C.4 when it answers the right relation but at the wrong level of detail or omits a requested qualifier.",
+      "C.3|C.4": "Use C.4 when the issue is answer detail or granularity, even if the details are supported. Use C.3 when the added detail is not established by the cited evidence.",
+      "C.3|C.8": "Use C.8 when the unsupported leap is specifically between statuses or evidence levels, such as alleged to established or proposed to enacted. Use C.3 for other unsupported claims.",
+      "C.3|C.9": "Use C.9 when the source is a fictionalized or dramatized depiction of a person’s life. Use C.3 when the unsupported claim does not hinge on dramatization.",
+      "C.14|C.3": "Use C.14 when endorsement, campaigning, voting, or cooperation is treated as proof of formal membership. Use C.3 for unsupported inferences about other kinds of status.",
+      "C.15|C.3": "Use C.15 when the unsupported conclusion is specifically causal and the evidence only shows association or co-occurrence. Use C.3 for other unsupported conclusions.",
+      "C.4|C.7": "Use C.4 when the answer omits a requested unit or gives an inappropriate level of detail. Use C.7 when distinct units, denominators, populations, or time spans are compared as though equivalent.",
+      "C.13|C.5": "Use C.5 when a date belonging to one event or milestone is assigned to another. Use C.13 when a later political entity, institution, identity, or concept is projected into an earlier period.",
+      "C.12|C.6": "Use C.6 when the error concerns spatial levels or relationships, such as a city versus a region or proximity versus shared jurisdiction. Use C.12 when a physical feature is treated as a political or administrative unit, or vice versa.",
+      "C.14|C.8": "Use C.14 for the specific confusion between political support or cooperation and formal membership. Use C.8 for other procedural, evidentiary, or scientific status conflations."
+    }
+  }
+}

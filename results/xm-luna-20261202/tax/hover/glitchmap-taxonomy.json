@@ -1,0 +1,568 @@
+{
+  "name": "glitchmap",
+  "version": 2,
+  "tasks": [
+    "hover"
+  ],
+  "modes": [
+    {
+      "id": "SYS.empty",
+      "name": "Empty final output",
+      "definition": "The program returned no final output (empty or whitespace).",
+      "check": "Is the final output empty?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Make the output field mandatory and give a fallback answer format.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.05422613939130178
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.06758198857654187,
+          0.05422613939130178
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.error",
+      "name": "Step raised an error",
+      "definition": "A step or tool call raised an exception or returned an error instead of a result.",
+      "check": "Does any step carry an error message?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Validate tool arguments and handle tool errors explicitly.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.05422613939130178
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.06758198857654187,
+          0.05422613939130178
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.refusal",
+      "name": "Refusal",
+      "definition": "The final output refuses or declines the task instead of attempting it.",
+      "check": "Does the final output decline the task?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "State that the task is benign and that an answer is always required.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.05422613939130178
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.06758198857654187,
+          0.05422613939130178
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.truncated",
+      "name": "Truncated output",
+      "definition": "The final output stops mid-sentence or mid-structure, typically at a token limit.",
+      "check": "Does the final output end mid-sentence or mid-structure?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Ask for a shorter answer, or raise the output budget.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 63,
+        "fired_passed": 49,
+        "prevalence": 0.9402985074626866,
+        "prevalence_ci": [
+          0.8563049895862846,
+          0.9765406488601809
+        ],
+        "lift": 0.015770205575894147,
+        "lift_ci": [
+          -0.07986629347665292,
+          0.12506704635560845
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.loop",
+      "name": "Repeated step",
+      "definition": "The same step output is produced three or more times in one run without new information.",
+      "check": "Is one step output repeated verbatim three or more times?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Tell the agent to stop and answer once a step repeats.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.05422613939130178
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.06758198857654187,
+          0.05422613939130178
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "M.1",
+      "name": "Dumps retrieved passages instead of reporting retrieval results",
+      "definition": "The answer primarily reproduces raw article-passage text instead of reporting retrieval results: it neither explicitly identifies the retrieved supporting Wikipedia documents by title nor summarizes which claim links they support. Passage text does not count as a failure when it is presented as an entry in a retrieved-documents list with its document title.",
+      "check": "Does the answer primarily reproduce raw article-passage text without explicitly identifying the retrieved supporting documents by title or summarizing which claim links they support?",
+      "axis": "role",
+      "roles": [
+        "answer"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hover"
+      ],
+      "not_when": "Do not mark this mode when passage text appears in a retrieved-documents list and is associated with a document title, even if the entries consist mostly of long or verbatim excerpts.",
+      "examples": [
+        "'Walter Cronkite | Walter Leland Cronkite Jr. (November 4, 1916 – July 17, 2009) was an American broadcast journalist'",
+        "'Galata Bridge | The Galata Bridge (Turkish: \"Galata Köprüsü\" , ] ) is a bridge that spans the Golden Horn in Istanbul, Turkey.'",
+        "passages: ['Pocahontas II: Journey to a New World | Pocahontas II: Journey to a New World is a 1998 straight-to-video sequel"
+      ],
+      "repair_hint": "Report the supporting document titles and retrieval coverage instead of reproducing the passage collection.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.05422613939130178
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.06758198857654187,
+          0.05422613939130178
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {
+          "pipeline": 0.0
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.2",
+      "name": "Stops before covering every claim branch",
+      "definition": "Mark this mode only when the claim explicitly requires multiple linked facts, the retrieved documents directly support at least one required link or endpoint, and they provide no direct support for at least one other required link or endpoint. A branch counts as required only if it is necessary to establish the stated claim, not merely because the documents mention several facts.",
+      "check": "Does the claim require at least two linked facts, with retrieved documents directly supporting one required link or endpoint but no direct support for another required link or endpoint?",
+      "axis": "role",
+      "roles": [
+        "retrieve"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hover"
+      ],
+      "not_when": "Do not mark this for a single fact or relationship, or merely because a retrieved passage supports one detail while not stating other contextual details. The omitted item must be an explicitly required link or endpoint in the claim.",
+      "examples": [
+        "Orontioideae is a subfamily of flowering plants in the Araceae family.",
+        "The Ingo tetralogy is a series of four children's novels, set in Cornwall, by British author Helen Dunmore.",
+        "Edward Perronet | Edward Perronet (1726 – 2 January 1792) was the son of an Anglican priest, who worked closely with Anglican priest John Wesley"
+      ],
+      "repair_hint": "Decompose the claim into its required hops, retrieve a supporting document for each link and endpoint, and verify coverage before stopping.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 19,
+        "fired_passed": 7,
+        "prevalence": 0.2835820895522388,
+        "prevalence_ci": [
+          0.18970281181710177,
+          0.4009323828448048
+        ],
+        "lift": 0.15150661785412559,
+        "lift_ci": [
+          0.002023145011792765,
+          0.2864371318252267
+        ],
+        "kappa": 0.2698317307692299,
+        "kappa_ci": [
+          0.11390256323204892,
+          0.4048767047802726
+        ],
+        "by_form": {
+          "pipeline": 0.2835820895522388
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    },
+    {
+      "id": "M.3",
+      "name": "Fills retrieval with topical or keyword neighbors",
+      "definition": "Apply this mode only when at least one retrieved passage is a topical or lexical near-match to the claim—sharing its subject area, entity category, genre, or an isolated keyword—but does not state or entail any specific relation required by the claim. Judge the passage’s content, not the fact that supporting evidence is absent.",
+      "check": "Does at least one retrieved passage share only a broad topic or isolated keyword with the claim, without stating or entailing any specific required relation?",
+      "axis": "role",
+      "roles": [
+        "retrieve"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "hover"
+      ],
+      "not_when": "Do not apply when a retrieved passage states or entails a specific required relation, even if other passages are only topical neighbors. Do not apply when the only issue is that a required endpoint or link is missing and no topical or keyword-neighbor passage is present; classify that as incomplete claim coverage instead.",
+      "examples": [
+        "I Love, You Love | I Love, You Love (Slovak: Ja milujem, ty miluješ ) is a 1989 Czechoslovak drama film directed by Dušan Hanák.",
+        "Jun'ai Monogatari | Jun'ai Monogatari (純愛物語 , A Story of Pure Love) is a 1957 Japanese film directed by Tadashi Imai.",
+        "Cordyline | Cordyline is a genus of about 15 species of woody monocotyledonous flowering plants in family Asparagaceae, subfamily Lomandroideae."
+      ],
+      "repair_hint": "Prioritize documents that state a specific required claim relation, and exclude results that match only broad topics or isolated keywords.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 67,
+        "n_passed": 53,
+        "fired_failed": 6,
+        "fired_passed": 3,
+        "prevalence": 0.08955223880597014,
+        "prevalence_ci": [
+          0.04169095063798864,
+          0.18192752199666207
+        ],
+        "lift": 0.03294846522106448,
+        "lift_ci": [
+          -0.0753048701369692,
+          0.1325204852187137
+        ],
+        "kappa": 0.4352387488969497,
+        "kappa_ci": [
+          0.19999999999999912,
+          0.6330275229357799
+        ],
+        "by_form": {
+          "pipeline": 0.08955223880597014
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    }
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.1",
+      "detail": "induced: Dumps retrieved passages instead of reporting retrieval results",
+      "at": "2026-12-01T14:45:39+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.2",
+      "detail": "induced: Stops before covering every claim branch",
+      "at": "2026-12-01T14:45:39+00:00"
+    },
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.3",
+      "detail": "induced: Fills retrieval with topical or keyword neighbors",
+      "at": "2026-12-01T14:45:39+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.1",
+      "detail": "candidate -> provisional",
+      "at": "2026-12-01T14:51:08+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.2",
+      "detail": "candidate -> provisional",
+      "at": "2026-12-01T14:51:08+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.3",
+      "detail": "candidate -> provisional",
+      "at": "2026-12-01T14:51:08+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.empty",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-12-01T14:51:08+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.error",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-12-01T14:51:08+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.refusal",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-12-01T14:51:08+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.truncated",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-12-01T14:51:08+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.loop",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-12-01T14:51:08+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.3",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-12-01T14:51:48+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.1",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-12-01T14:51:48+00:00"
+    },
+    {
+      "version": 2,
+      "action": "refine",
+      "mode_id": "M.2",
+      "detail": "rewritten after annotator disagreement",
+      "at": "2026-12-01T14:51:48+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.1",
+      "detail": "candidate -> provisional",
+      "at": "2026-12-01T14:56:25+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.2",
+      "detail": "candidate -> provisional",
+      "at": "2026-12-01T14:56:25+00:00"
+    },
+    {
+      "version": 2,
+      "action": "certify",
+      "mode_id": "M.3",
+      "detail": "candidate -> provisional",
+      "at": "2026-12-01T14:56:25+00:00"
+    }
+  ],
+  "certification": {
+    "version": 2,
+    "n_failed": 67,
+    "n_passed": 53,
+    "coverage": 0.0,
+    "coverage_ci": [
+      0.0,
+      0.05422613939130178
+    ],
+    "certified": [],
+    "provisional": [
+      "M.1",
+      "M.2",
+      "M.3"
+    ],
+    "retired": [],
+    "macro_kappa_used": 0.35253523983308976,
+    "per_mode": {
+      "M.1": {
+        "name": "Dumps retrieved passages instead of reporting retrieval results",
+        "status": "provisional",
+        "kappa": null,
+        "kappa_ci": null,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.05422613939130178
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.06758198857654187,
+          0.05422613939130178
+        ],
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "by_form": {
+          "pipeline": 0.0
+        }
+      },
+      "M.2": {
+        "name": "Stops before covering every claim branch",
+        "status": "provisional",
+        "kappa": 0.2698317307692299,
+        "kappa_ci": [
+          0.11390256323204892,
+          0.4048767047802726
+        ],
+        "prevalence": 0.2835820895522388,
+        "prevalence_ci": [
+          0.18970281181710177,
+          0.4009323828448048
+        ],
+        "lift": 0.15150661785412559,
+        "lift_ci": [
+          0.002023145011792765,
+          0.2864371318252267
+        ],
+        "fired_failed": 19,
+        "fired_passed": 7,
+        "by_form": {
+          "pipeline": 0.2835820895522388
+        }
+      },
+      "M.3": {
+        "name": "Fills retrieval with topical or keyword neighbors",
+        "status": "provisional",
+        "kappa": 0.4352387488969497,
+        "kappa_ci": [
+          0.19999999999999912,
+          0.6330275229357799
+        ],
+        "prevalence": 0.08955223880597014,
+        "prevalence_ci": [
+          0.04169095063798864,
+          0.18192752199666207
+        ],
+        "lift": 0.03294846522106448,
+        "lift_ci": [
+          -0.0753048701369692,
+          0.1325204852187137
+        ],
+        "fired_failed": 6,
+        "fired_passed": 3,
+        "by_form": {
+          "pipeline": 0.08955223880597014
+        }
+      },
+      "SYS.truncated": {
+        "name": "Truncated output",
+        "status": "provisional",
+        "lift": 0.015770205575894147,
+        "lift_ci": [
+          -0.07986629347665292,
+          0.12506704635560845
+        ],
+        "fired_failed": 63,
+        "fired_passed": 49
+      }
+    }
+  }
+}

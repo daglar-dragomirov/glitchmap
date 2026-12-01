@@ -1,0 +1,1 @@
+2026-12-01T13:40:13Z aborted the relace/fp4 start (too slow, ~3.5 s per rollout) of the gepa runs (tags *-gepa-s0-task, *-gepa-s0-reflect before this time); restarted on wafer/us. Ledger rows before ts 1796132413 with those tags belong to the aborted start.

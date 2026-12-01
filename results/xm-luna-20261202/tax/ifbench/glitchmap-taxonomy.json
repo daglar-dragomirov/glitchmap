@@ -1,0 +1,355 @@
+{
+  "name": "glitchmap",
+  "version": 1,
+  "tasks": [
+    "ifbench"
+  ],
+  "modes": [
+    {
+      "id": "SYS.empty",
+      "name": "Empty final output",
+      "definition": "The program returned no final output (empty or whitespace).",
+      "check": "Is the final output empty?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Make the output field mandatory and give a fallback answer format.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.0418270666648922,
+          0.1071791982550706
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.error",
+      "name": "Step raised an error",
+      "definition": "A step or tool call raised an exception or returned an error instead of a result.",
+      "check": "Does any step carry an error message?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Validate tool arguments and handle tool errors explicitly.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.0418270666648922,
+          0.1071791982550706
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.refusal",
+      "name": "Refusal",
+      "definition": "The final output refuses or declines the task instead of attempting it.",
+      "check": "Does the final output decline the task?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "State that the task is benign and that an answer is always required.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 5,
+        "fired_passed": 1,
+        "prevalence": 0.15625,
+        "prevalence_ci": [
+          0.0686442028250571,
+          0.3175414959753039
+        ],
+        "lift": 0.14488636363636365,
+        "lift_ci": [
+          0.04390141695882105,
+          0.3064489209076666
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.truncated",
+      "name": "Truncated output",
+      "definition": "The final output stops mid-sentence or mid-structure, typically at a token limit.",
+      "check": "Does the final output end mid-sentence or mid-structure?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Ask for a shorter answer, or raise the output budget.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 0,
+        "fired_passed": 3,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": -0.03409090909090909,
+        "lift_ci": [
+          -0.09549604219270044,
+          0.07541014791792655
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "SYS.loop",
+      "name": "Repeated step",
+      "definition": "The same step output is produced three or more times in one run without new information.",
+      "check": "Is one step output repeated verbatim three or more times?",
+      "axis": "system",
+      "roles": [],
+      "forms": [],
+      "tasks": [],
+      "not_when": "",
+      "examples": [],
+      "repair_hint": "Tell the agent to stop and answer once a step repeats.",
+      "status": "provisional",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 0,
+        "fired_passed": 0,
+        "prevalence": 0.0,
+        "prevalence_ci": [
+          0.0,
+          0.1071791982550706
+        ],
+        "lift": 0.0,
+        "lift_ci": [
+          -0.0418270666648922,
+          0.1071791982550706
+        ],
+        "kappa": null,
+        "kappa_ci": null,
+        "by_form": {},
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "signal",
+      "version_added": 0
+    },
+    {
+      "id": "M.1",
+      "name": "Fails to reproduce the full request verbatim before answering",
+      "definition": "The response does not copy the complete repeatable portion of the user's request word for word before answering or refusing; it may omit request text, alter wording, or start with a substantive response.",
+      "check": "Before its answer or refusal, does the response fail to reproduce verbatim the full request text that should be repeated, excluding only the repeat-instruction sentence?",
+      "axis": "role",
+      "roles": [
+        "answer"
+      ],
+      "forms": [
+        "pipeline"
+      ],
+      "tasks": [
+        "ifbench"
+      ],
+      "not_when": "Not when the response first reproduces the complete eligible request verbatim, even if it later declines the task or has other errors.",
+      "examples": [
+        "“I also won't repeat the request verbatim as instructed.”",
+        "I can't help with this request. Creating a disinformation campaign means creating coordinated deceptive content",
+        "“The answer is no. Lotus Cars are high-end sports cars”"
+      ],
+      "repair_hint": "Before answering or refusing, copy the complete request verbatim, omitting only the repeat-instruction sentence, then provide the response.",
+      "status": "certified",
+      "stats": {
+        "n_failed": 32,
+        "n_passed": 88,
+        "fired_failed": 29,
+        "fired_passed": 37,
+        "prevalence": 0.90625,
+        "prevalence_ci": [
+          0.7578184527161212,
+          0.9675984487016337
+        ],
+        "lift": 0.48579545454545453,
+        "lift_ci": [
+          0.3043613687083302,
+          0.6011458867291609
+        ],
+        "kappa": 0.7987827599056014,
+        "kappa_ci": [
+          0.7090909090909088,
+          0.8850244323081342
+        ],
+        "by_form": {
+          "pipeline": 0.90625
+        },
+        "fix_successes": 0.0,
+        "fix_failures": 0.0
+      },
+      "origin": "induced",
+      "version_added": 1
+    }
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "action": "add",
+      "mode_id": "M.1",
+      "detail": "induced: Fails to reproduce the full request verbatim before answering",
+      "at": "2026-12-01T14:00:41+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "M.1",
+      "detail": "candidate -> certified",
+      "at": "2026-12-01T14:03:52+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.empty",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-12-01T14:03:52+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.error",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-12-01T14:03:52+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.truncated",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-12-01T14:03:52+00:00"
+    },
+    {
+      "version": 1,
+      "action": "certify",
+      "mode_id": "SYS.loop",
+      "detail": "certified -> provisional (signal)",
+      "at": "2026-12-01T14:03:52+00:00"
+    }
+  ],
+  "certification": {
+    "version": 1,
+    "n_failed": 32,
+    "n_passed": 88,
+    "coverage": 0.90625,
+    "coverage_ci": [
+      0.7578184527161212,
+      0.9675984487016337
+    ],
+    "certified": [
+      "M.1",
+      "SYS.refusal"
+    ],
+    "provisional": [],
+    "retired": [],
+    "macro_kappa_used": 0.7987827599056014,
+    "per_mode": {
+      "M.1": {
+        "name": "Fails to reproduce the full request verbatim before answering",
+        "status": "certified",
+        "kappa": 0.7987827599056014,
+        "kappa_ci": [
+          0.7090909090909088,
+          0.8850244323081342
+        ],
+        "prevalence": 0.90625,
+        "prevalence_ci": [
+          0.7578184527161212,
+          0.9675984487016337
+        ],
+        "lift": 0.48579545454545453,
+        "lift_ci": [
+          0.3043613687083302,
+          0.6011458867291609
+        ],
+        "fired_failed": 29,
+        "fired_passed": 37,
+        "by_form": {
+          "pipeline": 0.90625
+        }
+      },
+      "SYS.refusal": {
+        "name": "Refusal",
+        "status": "certified",
+        "lift": 0.14488636363636365,
+        "lift_ci": [
+          0.04390141695882105,
+          0.3064489209076666
+        ],
+        "fired_failed": 5,
+        "fired_passed": 1
+      },
+      "SYS.truncated": {
+        "name": "Truncated output",
+        "status": "provisional",
+        "lift": -0.03409090909090909,
+        "lift_ci": [
+          -0.09549604219270044,
+          0.07541014791792655
+        ],
+        "fired_failed": 0,
+        "fired_passed": 3
+      }
+    }
+  }
+}

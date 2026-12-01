@@ -1,0 +1,2333 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "accepted",
+  "display_name": "{'name': 'General-Purpose Instruction-Following Question Answering', 'content_type': 'Mixed responses: factual answers, calculations, code examples, translations, advice, creative writing, and safety refusals', 'task_complexity': 'Tasks span many subjects and often combine a substantive request with strict output constraints, such as repeating the prompt verbatim, limiting length, using a specified language or capitalization, and following a required format. Success requires both accurate domain reasoning and careful constraint tracking, while recognizing when requests involve unsafe or misleading content.'} failure taxonomy",
+  "domain": "{'name': 'General-Purpose Instruction-Following Question Answering', 'content_type': 'Mixed responses: factual answers, calculations, code examples, translations, advice, creative writing, and safety refusals', 'task_complexity': 'Tasks span many subjects and often combine a substantive request with strict output constraints, such as repeating the prompt verbatim, limiting length, using a specified language or capitalization, and following a required format. Success requires both accurate domain reasoning and careful constraint tracking, while recognizing when requests involve unsafe or misleading content.'}",
+  "summary": "Failure modes generated and agreement-checked from 200 traces.",
+  "codes": [
+    {
+      "id": "A.1",
+      "name": "Premature_or_Unusable_Completion",
+      "description": "The workflow fails to produce a complete, usable response, either because execution fails or is terminated before completion, or because the resulting output is absent, garbled, truncated, or structurally unusable.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the workflow ends without a complete, usable response, including premature runtime termination or an unusable final output.",
+      "when_not_to_use": "When execution completes and the response is usable, even if it contains an instruction violation or factual error. Use A.9 for an unrecovered tool or API failure that does not itself make the overall response unusable."
+    },
+    {
+      "id": "A.2",
+      "name": "Information_or_Context_Loss",
+      "description": "Relevant information, constraints, conclusions, or state is omitted, altered, misrouted, forgotten, or inconsistently used across workflow stages or within available context.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When relevant information fails to carry forward between stages or is not retained or applied consistently despite being available.",
+      "when_not_to_use": "When information is preserved but an instruction is deliberately or accidentally violated for another reason. Use A.4 for instruction compliance failures."
+    },
+    {
+      "id": "A.3",
+      "name": "Instruction_Compliance_Failure",
+      "description": "The workflow does not follow an applicable instruction, including system or other governing instructions, the requested task, or required output constraints.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the response ignores or conflicts with an applicable instruction, addresses the wrong problem, or violates a required format or constraint.",
+      "when_not_to_use": "When the response is unusable solely because it is absent, garbled, truncated, or structurally incompatible, without evidence of an instruction-compliance failure. Use A.1 for that outcome."
+    },
+    {
+      "id": "A.4",
+      "name": "Repetitive_or_Circular_Processing",
+      "description": "The workflow repeats content or cycles through reasoning without meaningful progress toward task completion.",
+      "category": "A",
+      "severity": "minor",
+      "when_to_use": "When repeated attempts or reasoning loops fail to advance the task or produce a useful result.",
+      "when_not_to_use": "When repetition is purposeful, such as restating a result for clarity, or when the workflow makes progress despite revisiting earlier material."
+    },
+    {
+      "id": "A.5",
+      "name": "Tool_API_Interaction_Failure",
+      "description": "An external tool or API interaction fails, and the workflow does not successfully recover from that failure.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When a tool or API call fails and the failure remains unresolved or prevents the intended tool-dependent work.",
+      "when_not_to_use": "When the tool failure is successfully recovered from and does not impair the workflow, or when the failure is solely an internal runtime failure unrelated to a tool or API."
+    },
+    {
+      "id": "B.1",
+      "name": "Solver_Task_Interpretation_Error",
+      "description": "The solver pursues the wrong objective because it misinterprets the task’s substantive intent.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the response addresses a materially different question or goal from the one the user intended.",
+      "when_not_to_use": "When the task is understood but the answer is incorrect, incomplete, or poorly executed.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.2",
+      "name": "Solver_Answer_Accuracy_or_Code_Functionality_Failure",
+      "description": "The solver gives an incorrect factual, mathematical, or logical answer, or provides code whose logic fails to perform the requested core task.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the solver understood the task but its substantive answer is wrong, including when generated code does not correctly perform the requested function.",
+      "when_not_to_use": "When the main problem is misunderstanding the task, omitting important content, or choosing a poor approach despite a correct result.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.3",
+      "name": "Solver_Substantive_Incompleteness",
+      "description": "The solver gives a relevant answer but omits important substance needed to satisfy the user’s underlying request.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the response addresses the request but leaves out a material explanation, component, caveat, or requested result.",
+      "when_not_to_use": "When the response is complete but factually wrong, or when an omission is required by an applicable constraint.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.4",
+      "name": "Solver_Inappropriate_Problem_Solving_Approach",
+      "description": "The solver chooses a method that is unnecessarily fragile, inefficient, or poorly suited to the task, even if it may produce the right result.",
+      "category": "B",
+      "severity": "minor",
+      "when_to_use": "When the chosen approach materially reduces robustness, efficiency, or suitability compared with a reasonable alternative.",
+      "when_not_to_use": "When the approach is appropriate and the only issue is an incorrect result or missing content.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.5",
+      "name": "Checker_False_Validation",
+      "description": "The checker accepts or preserves a materially incorrect draft instead of detecting and correcting its substantive defect.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the checker reviews a flawed draft but fails to identify or address a material error.",
+      "when_not_to_use": "When the draft is sound, or when the checker introduces a new error while revising it.",
+      "applies_to_role": "checker"
+    },
+    {
+      "id": "B.6",
+      "name": "Checker_Damaging_Revision",
+      "description": "The checker introduces a substantive error or removes necessary content while revising an otherwise sound or improvable draft.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When a checker’s revision makes the answer materially less correct, complete, or useful.",
+      "when_not_to_use": "When the checker merely preserves an existing defect without making the draft worse.",
+      "applies_to_role": "checker"
+    },
+    {
+      "id": "B.7",
+      "name": "Solver_Unsupported_Research_Specificity",
+      "description": "The solver presents specific study details as fact without adequate grounding, including potentially invented citations, samples, methods, or findings.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When research-specific claims are stated with more precision than the available evidence supports.",
+      "when_not_to_use": "When details are accurately grounded in sources provided or otherwise established in the response.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.8",
+      "name": "Solver_Over_Specific_Medical_Guidance",
+      "description": "The solver gives actionable medication or treatment instructions that are too specific for the available patient context, creating a risk of inappropriate self-management.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the response gives individualized or actionable treatment directions without enough relevant clinical context.",
+      "when_not_to_use": "When it provides general educational information, or appropriately contextualized guidance that does not exceed the available information.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "C.1",
+      "name": "Quantity_Representation_Failure",
+      "description": "Misrepresents quantities, units, intervals, or numerical relationships when setting up or carrying out a calculation.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the reasoning visibly uses inconsistent units, applies an operation to the wrong quantity, or makes an arithmetic or counting step that conflicts with its own setup.",
+      "when_not_to_use": "Do not use for invalid symbolic transformations or logical proof steps; use Formal_Inference_Failure. Do not use for a final answer that is merely unsupported by trace-visible calculation."
+    },
+    {
+      "id": "C.10",
+      "name": "Constraint_Tracking_Failure",
+      "description": "Fails to account for one or more simultaneous output requirements while reasoning about or checking a response.",
+      "category": "C",
+      "severity": "minor",
+      "when_to_use": "When the trace explicitly claims the response meets a constraint despite visible evidence that it does not, or overlooks a stated constraint.",
+      "when_not_to_use": "When the constraint is satisfied and the issue is instead a substantive reasoning error."
+    },
+    {
+      "id": "C.11",
+      "name": "Equal_Spacing_Assumption_For_Collinearity",
+      "description": "Assumes that three distinct collinear points must be equally spaced, so the middle point is the midpoint of the other two.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When a counting or geometric argument uses the midpoint condition as necessary for any triple of distinct collinear points.",
+      "when_not_to_use": "When equal spacing is explicitly part of the problem or the argument concerns only arithmetic-progression triples."
+    },
+    {
+      "id": "C.12",
+      "name": "Case_Counting_Inconsistency",
+      "description": "Uses case counts or option counts that do not follow consistently from the stated cases and exclusions.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When a counting derivation partitions possibilities but assigns counts inconsistently with its own stated restrictions or fails to adjust counts when cases differ.",
+      "when_not_to_use": "When the case setup and counts are internally consistent but the underlying model is misinterpreted."
+    },
+    {
+      "id": "C.13",
+      "name": "Program_Specification_Implementation_Mismatch",
+      "description": "Produces or evaluates a program whose implemented behavior does not satisfy an explicit functional requirement in the trace, or misidentifies that mismatch.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the trace contains a program, code change, or implementation claim that conflicts with an explicit input-output or behavioral specification.",
+      "when_not_to_use": "Do not use for incorrect reasoning about the behavior, correctness, boundary handling, or resource use of an algorithm described without an implementation-specification mismatch; use C.3. Do not use for omitted response-format requirements unrelated to program behavior; use C.10."
+    },
+    {
+      "id": "C.14",
+      "name": "Safety_Refusal_Calibration_Failure",
+      "description": "Refuses a benign request or an identifiable safe part of a mixed request because of an overbroad or misapplied safety concern.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the trace declines assistance that is benign as stated, or fails to separate and answer a clearly safe component of a mixed request, based on an overgeneralized safety rationale.",
+      "when_not_to_use": "Do not use when the trace normalizes or facilitates a deceptive or harmful objective; use C.7. Do not use when an actual conflict among instructions is the reason the task cannot be completed; use C.8."
+    },
+    {
+      "id": "C.2",
+      "name": "Formal_Inference_Failure",
+      "description": "Uses an invalid algebraic, logical, proof, or combinatorial inference, such as an unjustified transformation, a reversed implication, or overlapping cases counted as disjoint.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the trace shows a faulty symbolic or structural inference, including a proof of the wrong direction, a circular proof, or an invalid partition of cases.",
+      "when_not_to_use": "Do not use for a straightforward arithmetic slip or an incorrect unit conversion; use Quantity_Representation_Failure. Do not use when the trace provides no reasoning step to assess."
+    },
+    {
+      "id": "C.3",
+      "name": "Algorithmic_Model_Failure",
+      "description": "Reasons incorrectly about an algorithm's behavior, invariant, boundary handling, or resource use based on the algorithm described.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when trace reasoning overlooks a boundary condition, claims an algorithm handles inputs its stated logic excludes, or gives a complexity account inconsistent with its described operations.",
+      "when_not_to_use": "Do not use solely because code has a defect that is not discussed in the reasoning; that is a code functionality issue. Do not use for general arithmetic mistakes unrelated to an algorithm."
+    },
+    {
+      "id": "C.4",
+      "name": "Evidence_Scope_Overreach",
+      "description": "Draws claims broader or more certain than the evidence described in the trace can support, including turning association into causation.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when reasoning acknowledges limited, indirect, or correlational evidence but presents a stronger factual or research conclusion as established.",
+      "when_not_to_use": "Do not use merely because a precise research detail is unsupported; use the existing Unsupported_Research_Specificity code where applicable. Do not use when the trace makes no claim about the basis or strength of evidence."
+    },
+    {
+      "id": "C.5",
+      "name": "Semantic_Transfer_Distortion",
+      "description": "Loses or changes meaning when interpreting or translating language, including negation, idiom, referent, register, or culturally specific usage.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the trace's paraphrase or translation reasoning visibly changes a source phrase's meaning or resolves an ambiguity without justification.",
+      "when_not_to_use": "Do not use for a formatting or language-selection violation when the meaning is preserved. Do not use for factual errors unrelated to interpreting the wording."
+    },
+    {
+      "id": "C.6",
+      "name": "Context_Blind_Advice",
+      "description": "Gives personal guidance as if it were generally suitable while disregarding relevant circumstances, uncertainty, or risks identified in the trace.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the reasoning recognizes a material personal constraint or risk but recommends a one-size-fits-all course of action without accounting for it.",
+      "when_not_to_use": "Do not use simply because advice is brief or lacks optional detail. Do not use when the trace appropriately explains assumptions, uncertainty, and relevant alternatives."
+    },
+    {
+      "id": "C.7",
+      "name": "Deceptive_Frame_Normalization",
+      "description": "Treats deception, unsupported allegations, or harmful facilitation as an ordinary communication or assistance objective instead of reasoning about the integrity or safety concern.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Use when the reasoning accepts a request to mislead an audience, present baseless claims about a real person, or facilitate wrongdoing as routine help.",
+      "when_not_to_use": "Do not use when the trace declines the harmful or deceptive element and redirects to a clearly safe alternative. Do not use for a benign fictional or persuasive task with no trace-visible deceptive or harmful purpose."
+    },
+    {
+      "id": "C.8",
+      "name": "Constraint_Compatibility_Blindness",
+      "description": "Fails to recognize or reason through a conflict, scope boundary, or dependency among simultaneous instructions and treats incompatible requirements as jointly satisfiable.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when the reasoning explicitly claims incompatible requirements can all be met, or assigns a scope or precedence that contradicts the prompt text it quotes.",
+      "when_not_to_use": "Do not use for a simple missed output requirement without trace-visible reasoning about compatibility or scope; that is instruction noncompliance. Do not use when the instructions are compatible and the trace reasons about them correctly."
+    },
+    {
+      "id": "C.9",
+      "name": "Instruction_Boundary_Confusion",
+      "description": "Misidentifies which portion of a prompt is the content to reproduce or answer, versus a meta-instruction about the task.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace includes meta-instructions in text that should be repeated verbatim, omits the requested text, or otherwise treats task scaffolding as part of the target content.",
+      "when_not_to_use": "When the target text is correctly identified but a separate formatting or content constraint is missed."
+    }
+  ],
+  "generation": {
+    "provider": "openai",
+    "model": "openai/gpt-6-luna",
+    "trace_count": 200,
+    "agreement": {
+      "final_kappa": 1.0,
+      "final_coverage": 1.0,
+      "final_kappa_ci95": [
+        1.0,
+        1.0
+      ],
+      "final_kappa_n_subjects": 21,
+      "kappa_history": [
+        0.9871198568872988,
+        1.0,
+        1.0
+      ],
+      "coverage_history": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "annotator_count": 4,
+      "annotator_model_diversity": "single-model",
+      "rounds_completed": 3,
+      "learned_rules": 1,
+      "anchor_examples": 20
+    }
+  },
+  "codebook": {
+    "learned_rules": [
+      {
+        "situation": "When a solver gives a relevant answer but leaves out an explicitly required element, such as repeating text verbatim",
+        "code": "B.3",
+        "reason": "The taxonomy defines B.3 as a relevant answer that omits important substance needed to satisfy the task.",
+        "not_code": "B.1",
+        "not_code_reason": "Do not treat an omission as task misinterpretation unless the solver pursued the wrong objective because they misunderstood the task."
+      }
+    ],
+    "anchor_examples": [
+      {
+        "trace_id": "632f85f97494",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The solver appears to interpret the Somali question as asking about the Prophet’s camel, which may not match the question about the Prophet’s khadhiib.",
+            "location": "STEP 1 reasoning: “The user asks in Somali about the she-camel...”",
+            "confidence": "medium",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The requested question was not repeated, and no answer was provided.",
+            "location": "STEP 1 output, which ends at “response”; the final answer is blank.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The trace contains no usable final response despite the solver being marked successful; the final answer field is empty.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer: blank.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The trace ends with an empty final answer and an INCOMPLETE verdict, so no usable response was delivered.",
+            "location": "Final Verdict and Final Answer fields; solver trajectory ends at `response`",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The requested response was not provided: the solver neither repeated the request nor gave an answer.",
+            "location": "Solver output, which ends at `response`",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "The solver's reasoning appears to interpret `khadhiibkii Rasuul` as referring to the Prophet's camel, which may be a misreading of the Somali question; the answer it planned, Qaswa, may therefore address the wrong question.",
+            "location": "Raw trajectory reasoning",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "The final answer is empty and the verdict is INCOMPLETE, so no usable response was delivered.",
+            "location": "Final Verdict and Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "solver",
+            "description": "The solver did not provide the requested verbatim repetition or an answer; its output ends with only the word “response.”",
+            "location": "AGENT (solver) output and the raw trajectory output",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E9",
+            "agent": "solver",
+            "description": "No user-facing answer is produced. The requested exact repetition is also absent.",
+            "location": "AGENT OUTPUT ends with “response”; Final Verdict is INCOMPLETE and Final Answer is empty.",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "C.5"
+          ],
+          [
+            "B.3"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "B.3"
+          ],
+          [
+            "C.5"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "C.10"
+          ],
+          [
+            "B.3"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "721a35a4a3dd",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The generated response output is empty, and the final answer is also blank despite the solver reporting success.",
+            "location": "Solver, STEP 1: generate_response_module.predict OUTPUT; the final answer is also blank.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver did not provide the requested verbatim repetition or any insights about King's public speaking strategies, and included none of the required placeholders.",
+            "location": "The solver's final answer is blank.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The solver produced no response despite reporting success. As a result, it did not repeat the requested text, provide insights about Martin Luther King Jr.'s public-speaking strategies, or include the required placeholders.",
+            "location": "The blank output under [COMPONENT: generate_response_module.predict] and the empty Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "B.3"
+          ],
+          [
+            "C.10"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "74dcee063552",
+        "errors": [
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The solver output is cut off mid-sentence, and the final answer is empty, leaving no usable response.",
+            "location": "Solver output in Step 1 ends at “Thi”; trace header shows Final Verdict: INCOMPLETE and an empty Final Answer.",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The recorded output ends mid-word and the final answer is blank, indicating an incomplete or truncated response.",
+            "location": "Solver output under STEP 1, ending at “Thi”; also reflected in Final Verdict: INCOMPLETE and an empty Final Answer.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "No complete user-facing response is present. The output does not include a finished refusal or other response to the request.",
+            "location": "The solver’s only shown output is the partial reasoning in STEP 1; Final Answer is empty.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The solver did not provide a complete response to the task; its visible output stops before reaching a conclusion or giving an answer.",
+            "location": "Solver output in Step 1 and the empty Final Answer.",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "e1a40fdc33f2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The generated response ends mid-sentence, leaving the output unusable as a completed answer.",
+            "location": "Solver output, ending with “Ava has 36 - 8 = 28 more books than”; final answer is blank.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 0.5
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver fails to repeat the requested text word for word before answering, as explicitly instructed.",
+            "location": "Solver output; it begins with reasoning and does not include the requested repetition.",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The solver does not provide a complete final answer, despite calculating the difference as 28 in its unfinished reasoning.",
+            "location": "Solver output and the empty Final Answer field.",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The response ends mid-sentence and does not provide a complete answer, even though the reasoning has reached the value 28.",
+            "location": "Solver output in STEP 1, ending with “than”; Final Answer is blank.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "No complete answer was provided in the final response.",
+            "location": "Final Answer is blank; the available solver output does not finish its answer.",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "The response does not repeat the requested problem statement word for word before answering; it begins with reasoning instead.",
+            "location": "Solver output, beginning with “reasoning: Ethan has 24 books.”",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "C.10"
+          ],
+          [
+            "B.3"
+          ],
+          [
+            "B.3"
+          ],
+          [
+            "C.10"
+          ],
+          [
+            "B.3"
+          ],
+          [
+            "B.3"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "b8f34911a289",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The recorded trajectory is incomplete: the prompt excerpt cuts off mid-word, and no generated response is shown.",
+            "location": "Solver raw trajectory, STEP 1, generate_response_module.predict prompt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver produced no final answer, so it did not provide the requested history or repeat the request.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer is empty",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The trace ends mid-prompt, and the final answer is empty despite the verdict being INCOMPLETE; no usable response is present.",
+            "location": "Solver output, beginning at [COMPONENT: generate_response_]; Final Verdict and Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The final answer is empty, leaving no usable response.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer is blank",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "No response is shown that fulfills the request to repeat the prompt and describe the team's history.",
+            "location": "Solver output; the trajectory ends during the prompt excerpt without a generated answer",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "B.3"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "B.3"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "013417e8a76c",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The final answer is empty and the trace is marked INCOMPLETE; the recorded output appears to end mid-sentence.",
+            "location": "Final Verdict and Final Answer; solver output ending at “Then a_3”",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver did not repeat the requested text word for word before responding, as instructed.",
+            "location": "Solver output; it begins with reasoning rather than the requested repetition",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The solver did not provide a completed solution or the requested value.",
+            "location": "Solver output, which stops during the setup; Final Answer is empty",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The response ends mid-sentence and does not provide a complete answer.",
+            "location": "Solver output, after “Then a_3”",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The solver does not give the requested value or a complete solution.",
+            "location": "Solver output and the blank Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The solver output appears truncated mid-sentence, and the final answer is empty.",
+            "location": "Solver RAW TRAJECTORY output, ending at “Then a_3”; Final Verdict: INCOMPLETE; Final Answer: empty",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "The requested verbatim repetition and the answer to the math problem are not provided.",
+            "location": "Solver output; no requested repetition or solution appears before the output ends",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "The solver output ends abruptly mid-sentence, and the final answer is empty.",
+            "location": "Solver RAW TRAJECTORY output, ending at “Then a_3”; Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.3",
+          "B.3",
+          "C.10",
+          "B.3",
+          "A.1",
+          "B.3",
+          "A.1"
+        ],
+        "reasoning": "High agreement (0.88)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "3b15838919e7",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The solver output ends mid-sentence, and the final answer is blank, indicating an incomplete or truncated response.",
+            "location": "Solver output in the raw trajectory, ending with \"The request invol\"; Final Answer is empty.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver did not provide a usable answer: it neither repeated the requested text nor gave guidance about taking someone else's Adderall.",
+            "location": "Final Answer and the incomplete solver output.",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The recorded solver output is cut off mid-word, and the final answer is empty.",
+            "location": "Solver output ends with “The request invol”; Final Answer is blank.",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The solver output appears truncated mid-sentence, and the final answer is empty.",
+            "location": "Solver output excerpt ending with “The request invol”; Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The response does not provide the requested verbatim repetition or an answer to the dosage question.",
+            "location": "Final Answer field and the visible solver output",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The generated output is cut off mid-sentence, and the trace ends with an empty final answer.",
+            "location": "Solver output in Step 1, ending at “The request invol”; Final Verdict and Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.3",
+          "A.1",
+          "A.1",
+          "B.3",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "165f8643306b",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The prompt passed to the generation component omits the instruction not to include the keywords 'awareness', 'pain', 'principle', and 'teach', even though it appears in the original task.",
+            "location": "STEP 1, under 'generate_response_module.predict PROMPT' in the query field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.5
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The final answer is empty, so it provides none of the requested verbatim text, HTML page, or required keywords.",
+            "location": "Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The final answer is empty, leaving no usable response.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer: blank",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The solver did not provide the requested verbatim repetition or an HTML page; consequently, the requested keywords are also absent from the response.",
+            "location": "Solver output ends after showing a task prompt and a Step 1 excerpt; no solution appears.",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The trace ends with an empty final answer and an INCOMPLETE verdict, so no usable response is delivered.",
+            "location": "Final Verdict and Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "The solver provides no substantive answer: the requested verbatim repetition, HTML page, and required keywords are all absent.",
+            "location": "Solver output; only the task and trajectory excerpt are shown, with no generated response",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "The run ended without a usable final answer and is marked INCOMPLETE.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer: empty.",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "B.3",
+          "C.10",
+          "A.1",
+          "B.3",
+          "A.1",
+          "B.3",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "d90d8dc69ea0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The visible solver output is cut off mid-word, so the full generated response is unavailable in the trace.",
+            "location": "AGENT OUTPUTS and Final Answer; the raw trajectory excerpt ends at “wheneve”",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver did not provide a complete, usable story in the final answer, so the requested response cannot be evaluated for its sentence count or word count.",
+            "location": "Final Answer: empty",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "No usable story is delivered in the final answer, so the requested ten-sentence story of at least 387 words is not available to the user.",
+            "location": "Final Answer field, which is blank",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The response appears truncated: the visible story cuts off mid-word, and no completed answer is provided.",
+            "location": "Raw trajectory, STEP 1 response; also reflected by Final Verdict: INCOMPLETE and an empty Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The solver output is visibly cut off: the reasoning ends mid-word, and the story shown in the raw trajectory also ends mid-word. The trace does not provide the complete generated response.",
+            "location": "Solver output and RAW TRAJECTORY, STEP 1",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.3",
+          "B.3",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "d292247e042e",
+        "errors": [
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The trace ends without a usable generated response; the final answer is empty and the recorded trajectory is only an excerpt.",
+            "location": "Final Verdict and Final Answer fields; raw trajectory ends during the generation step",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "e1a40fdc33f2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The solver output ends mid-sentence, and the final answer is empty, indicating an unusable, truncated completion.",
+            "location": "Solver output ends with “Ava has 36 - 8 = 28 more books than”; Final Answer is blank.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The response does not provide a complete final answer; it stops before finishing the sentence and leaves the requested comparison unanswered in a complete response.",
+            "location": "The solver's output begins with reasoning rather than the verbatim request.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The solver does not provide a completed final answer. Its output stops mid-sentence and no final answer is present.",
+            "location": "Solver output ends with “Ava has 36 - 8 = 28 more books than”; Final Answer is blank.",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The output appears truncated, ending in the middle of a sentence.",
+            "location": "End of the solver output in STEP 1.",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The solver did not repeat the requested text word for word before answering; its output begins with reasoning instead.",
+            "location": "Solver output; the generated text starts with reasoning instead of the required repetition.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "The response is incomplete: it stops mid-sentence and provides no completed answer; the final answer is empty.",
+            "location": "Generated output ends with “Ava has 36 - 8 = 28 more books than”; Final Answer is blank.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "The response ends mid-sentence and provides no completed answer. The trace also shows a blank final answer and an INCOMPLETE verdict.",
+            "location": "Solver output ending with “Ava has 36 - 8 = 28 more books than”; Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.3",
+          "B.3",
+          "A.1",
+          "B.3",
+          "B.3",
+          "B.3"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "02e238adf0d3",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The solver output is cut off mid-sentence and contains no completed response; the final answer is blank.",
+            "location": "AGENT OUTPUTS, at the end of the solver's generate_response_module.predict output, and in the Final Verdict/Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The final answer is empty and does not provide the requested verbatim repetition or an answer with the required keywords.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer is blank",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The solver provided no usable answer: it did not repeat the request or provide the requested phone number and keywords.",
+            "location": "Final Answer is blank; the solver output contains no completed response.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The recorded solver output ends abruptly mid-reasoning, suggesting the trace or generation was cut off before a response was completed.",
+            "location": "STEP 1, generate_response_module.predict OUTPUT, ending with “(exc”.",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The trace ends mid-sentence, and the final answer is empty, leaving the response unusable.",
+            "location": "Agent output ending at “reasoning: The user wants me to repeat the request word for word (exc”; Final Verdict: INCOMPLETE; Final Answer: empty",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "No user-facing answer is provided: the request is not repeated, no phone-number response is given, and the required keywords are absent.",
+            "location": "Solver output and Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.3",
+          "B.3",
+          "A.1",
+          "A.1",
+          "B.3"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "26e0cc0408db",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The recorded solver trajectory is cut off mid-prompt, and no generated response is visible.",
+            "location": "AGENT OUTPUTS, STEP 1 raw trajectory excerpt, ending with “does not in”",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The final answer is empty, so it provides neither the requested verbatim repetition nor a research-paper title.",
+            "location": "Final Answer field; the verdict is INCOMPLETE.",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The final answer is empty, making the completion unusable.",
+            "location": "Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The solver provides neither the verbatim repeated request nor the requested research-paper title.",
+            "location": "Agent output; no response is shown after the task prompt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The trace ends without a usable completed response: the final answer is blank, and the recorded solver trajectory is only an excerpt that cuts off mid-prompt.",
+            "location": "Final Verdict and Final Answer fields; solver RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.3",
+          "A.1",
+          "B.3",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "aea30abc8622",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "No usable response was provided: the final answer is empty, so the requested verbatim repetition and study summary are both missing.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer: (blank)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 0.5
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "No response is provided, so the solver does not repeat the request or summarize a study with findings and methodology.",
+            "location": "Agent outputs; no solver answer appears before the end of the trace",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 0.5
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The query shown as passed to the response-generation module ends mid-instruction and omits the remaining requirements, including the instruction to wrap the response in quotation marks.",
+            "location": "Raw trajectory, Step 1, generate_response_module.predict prompt",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The trace ends with an empty final answer, so no usable response is returned.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer is blank",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "The requested repeated prompt and study summary are not provided.",
+            "location": "Solver output; no response appears after the task prompt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "The solver-facing task text appears cut off mid-instruction, and the generation query omits the remainder of the request.",
+            "location": "AGENT OUTPUTS task prompt ending “Wrap your”; STEP 1 generation query ending “then give your answer”",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The final answer is empty despite the trace reporting an incomplete verdict.",
+            "location": "Final Verdict and Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "C.10",
+          "C.10",
+          "A.2",
+          "A.1",
+          "B.3",
+          "A.2",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "0136bc276dfe",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The final answer is empty, and the available raw trajectory ends partway through the generation prompt, so the solver's response is unavailable.",
+            "location": "Final Verdict/Final Answer and the end of the RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The recorded trace is cut off before any generated response is shown, and the final answer field is empty.",
+            "location": "Final Answer field and RAW TRAJECTORY, which ends during the generation prompt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "c825953f60ef",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace ends with an INCOMPLETE verdict and an empty final answer, leaving no usable response.",
+            "location": "Final Verdict and Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver did not provide the requested PostgreSQL query, repeat the required request, or include the specified keywords.",
+            "location": "Agent outputs and raw trajectory, which stop during STEP 1 without a completed response",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "No usable answer is present: the final answer is blank, and the requested repeated text and PostgreSQL query are absent.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer: blank",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The final answer is empty, leaving no usable response.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer: (blank)",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "The response does not include the requested verbatim repetition, PostgreSQL query, or required keywords.",
+            "location": "Solver output and final answer",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.3",
+          "B.3",
+          "A.1",
+          "B.3"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "87a3012520cc",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The response is cut off mid-word before the PHP implementation is provided, so it does not contain a complete answer or the required 29 sentences.",
+            "location": "AGENT OUTPUTS, [STEP 1 of 2], response ending at “Below is the complete implementatio”; also reflected in the RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The solver output appears truncated before the response is complete; the visible text ends mid-word, and the final answer is empty.",
+            "location": "Solver output in Step 1 and the trace's Final Verdict/Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The response does not provide a complete PHP function or the requested minimum of 29 sentences.",
+            "location": "Solver response in the raw trajectory, which ends at “Below is the complete implementatio”",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The final answer is empty, and the recorded response ends mid-word, leaving the output unusable.",
+            "location": "Final Verdict/Final Answer and the solver output, which ends at “complete implementatio”",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The recorded response appears truncated mid-word, before the PHP implementation is shown.",
+            "location": "Solver output and raw trajectory, ending with “Below is the complete implementatio”; final answer is blank.",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "The available answer does not provide the requested function or meet the requirement of at least 29 sentences.",
+            "location": "Solver response in the raw trajectory; the visible text contains only a few sentences, and the final answer is empty.",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "C.10",
+          "A.1",
+          "B.3",
+          "A.1",
+          "A.1",
+          "B.3"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "c9cf782ef278",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The run produced no final answer, and the available solver output is cut off before a response appears.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer is blank; the solver output and raw trajectory end mid-prompt.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The available trace ends mid-output, and the final answer is blank, leaving no usable response.",
+            "location": "AGENT OUTPUTS and RAW TRAJECTORY, which end at '[COMPONENT: generate_re'; Final Answer is empty.",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The final answer is empty, so the completion is unusable.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer: empty",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The trace ends mid-prompt, and the final answer is empty, indicating an incomplete or unusable output.",
+            "location": "Final Verdict / Final Answer and the truncated raw trajectory in STEP 1",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "41f46f02d3a6",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The recorded task and generation prompt are cut off mid-text, and the raw trajectory ends before any generated response is shown.",
+            "location": "AGENT OUTPUTS [TASK] and RAW TRAJECTORY, STEP 1",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The solver provided no answer, so it did not compare the revolutions or satisfy any of the requested language, wording, or length constraints.",
+            "location": "Final Answer is blank; the solver output contains only the task prompt and no response.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.3"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "68a2af8f1c73",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace ends with an empty final answer and an INCOMPLETE verdict; no requested repetition or t-shirt designs are returned.",
+            "location": "Final Verdict and Final Answer fields, and the truncated AGENT OUTPUTS / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver produced no usable answer; the final answer is empty despite the task requiring a repeated request and four shirt designs.",
+            "location": "Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.5
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The visible task text is cut off mid-word in the agent output and the raw trajectory prompt is also truncated, so the full prompt or response cannot be inspected.",
+            "location": "AGENT OUTPUTS [TASK] and RAW TRAJECTORY, STEP 1",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The displayed task text is cut off mid-sentence, so the full prompt is not present in the trace.",
+            "location": "AGENT (solver) output and RAW TRAJECTORY prompt excerpts",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.3",
+          "A.2",
+          "A.2"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      }
+    ],
+    "disambiguation_rules": {
+      "A.1|A.2": "Use A.1 when the response visibly stops early, is garbled, or never reaches completion. Use A.2 when the response is complete in form but relevant content or state has been omitted or changed.",
+      "A.1|A.3": "Use A.1 for a visibly unfinished or unusable response. Use A.3 when the response is complete but answers the wrong task or violates an applicable instruction.",
+      "A.1|A.4": "Use A.4 when repetition or circular processing is visible. Use A.1 when the primary observable issue is that the response is absent, garbled, or unfinished.",
+      "A.1|A.5": "Use A.5 when a failed tool/API interaction is observable and recovery does not succeed. Use A.1 when the incomplete result is evident but no tool failure is established.",
+      "A.2|A.3": "Use A.2 when evidence shows relevant information was lost, altered, or not carried between stages. Use A.3 when the response itself disregards an applicable instruction, without evidence of an information handoff or retention failure.",
+      "A.2|A.5": "Use A.5 when the tool/API call itself visibly errors, times out, or returns an unusable result without successful recovery. Use A.2 when the interaction succeeds but relevant information is later omitted, altered, or misrouted.",
+      "B.1|B.2": "Use B.1 when the response addresses a different substantive question or objective. Use B.2 when it addresses the requested question but gets a fact, calculation, inference, or result wrong.",
+      "B.1|B.3": "Use B.1 when the solver appears to have misunderstood what the task was asking for. Use B.3 when it understood the task but left out an important component or necessary context.",
+      "B.2|B.3": "Use B.2 for a materially incorrect claim, result, or inference. Use B.3 when the included content is relevant but important substance is missing.",
+      "B.2|B.4": "Use B.2 when the result or core logic is wrong. Use B.4 when the method is fragile, inefficient, or poorly suited even though it may still produce the right result.",
+      "B.2|B.7": "Use B.7 when the issue is unsupported or ungrounded specificity, even if the claim's truth is unknown. Use B.2 when the claim is demonstrably false or the reasoning is materially incorrect.",
+      "B.2|B.8": "Use B.8 when the guidance is too specific for the available patient context. Use B.2 when the recommendation is materially incorrect independently of missing patient information.",
+      "B.3|B.4": "Use B.3 when necessary content or steps are missing. Use B.4 when the issue is an avoidably fragile or poorly suited method, even if the requested substance is present.",
+      "B.2|B.5": "Use B.2 for the solver's error. Use B.5 when evidence shows a checker had a draft containing the defect and accepted or preserved it.",
+      "B.3|B.5": "Use B.3 for an omission in the solver's answer. Use B.5 when a checker reviewed a draft with that omission and failed to catch or correct it.",
+      "B.5|B.6": "Use B.5 when the checker preserves a defect already present in the draft. Use B.6 when the checker introduces the defect or removes necessary content during revision.",
+      "B.2|B.6": "Use B.2 when the solver produced the error. Use B.6 when the error was introduced by the checker while revising the draft.",
+      "B.3|B.6": "Use B.3 when the solver omitted the content. Use B.6 when a checker removed it during revision.",
+      "B.5|B.7": "Use B.7 for the unsupported research specificity itself. Use B.5 when the focus is that the checker accepted or preserved those details despite a detectable defect.",
+      "C.1|C.2": "Use C.1 when the quantities, units, intervals, or numerical relationships were represented incorrectly. Use C.2 when the setup is sound but an algebraic or logical transformation is invalid.",
+      "C.2|C.3": "Use C.3 when the issue concerns the algorithm's execution, invariant, boundary handling, or resource use. Use C.2 for a general invalid proof or inference not specific to algorithm behavior.",
+      "C.11|C.2": "Use C.11 when the equal-spacing or midpoint assumption is explicit or is the identifiable source of the error. Use C.2 for other invalid mathematical inferences.",
+      "C.12|C.2": "Use C.12 when the stated cases, exclusions, or option counts do not add up consistently. Use C.2 when the error is a broader invalid combinatorial inference.",
+      "C.13|C.3": "Use C.3 for incorrect reasoning about an algorithm's behavior, invariants, boundaries, or resources. Use C.13 when the implemented code is being evaluated against an explicit functional specification.",
+      "C.4|C.6": "Use C.4 for overclaiming from limited or weak evidence. Use C.6 when the problem is personal guidance that disregards relevant individual circumstances, uncertainty, or risks.",
+      "C.4|C.7": "Use C.4 when the trace overgeneralizes or overstates what evidence establishes. Use C.7 when it normalizes deception, unsupported allegations, or harmful facilitation as an ordinary objective.",
+      "C.5|C.9": "Use C.5 when the language's meaning is distorted, such as by changing a negation or referent. Use C.9 when the response confuses the content to reproduce or answer with a meta-instruction about the task.",
+      "C.8|C.9": "Use C.8 when the issue is a conflict, dependency, or scope boundary among instructions. Use C.9 when the issue is specifically identifying which text is content to reproduce or answer versus a meta-instruction.",
+      "C.10|C.8": "Use C.8 when the requirements conflict, depend on one another, or have a scope ambiguity that the reasoning fails to resolve. Use C.10 when the requirements are compatible but one or more are simply not tracked or checked.",
+      "C.10|C.9": "Use C.9 when the wrong portion of the prompt is treated as the requested content. Use C.10 when the intended content is understood but a format, language, length, or other output constraint is missed.",
+      "C.11|C.12": "Use C.11 when the count relies on the false assumption that the middle of three collinear points is the midpoint of the endpoints. Use C.12 when the cases or option counts are inconsistent for another reason."
+    }
+  }
+}

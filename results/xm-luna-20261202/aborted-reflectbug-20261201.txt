@@ -1,0 +1,1 @@
+2026-12-01T13:51:01Z aborted the wafer/us start: every GEPA reflection failed client-side (litellm UnsupportedParamsError for gpt-6-luna). Fixed in xm.py (glitchmap master 'diagnostic LM ... opaque client name'); restarted on wafer/us. Ledger rows before ts 1796133061 with *-gepa-s0-* tags belong to the aborted start.
