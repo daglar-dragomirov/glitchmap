@@ -1,8 +1,28 @@
-{"experiment": "luna-glitchmap", "question": "does a strong diagnostic model (GPT-6 Luna as reflection LM, judge and taxonomy builder) let failure-taxonomy feedback help GEPA, as in the GEPA team's Sonnet 4.6 setting, where it did not on GLM",
- "datasets": ["hotpot", "hover", "ifbench"], "cmd": "run", "arm": "glitchmap", "seed": 0,
- "budget": "RIDER anchor max_metric_calls (6871/7051/3593)", "valset": "PARETO 300", "threads": 7,
- "task_model": "z-ai/glm-5.3-flash", "task_provider": "relace/fp4 (open-inference no longer serves GLM 5.3 Flash; relace is the cheapest endpoint, 32/32 on the probe; a first start on deepinfra/fp4 was aborted after 10 min and restarted whole, 2026-12-01)",
- "diagnostic_model": "openai/gpt-6-luna", "diagnostic_effort": "medium",
- "diagnostic_roles": ["reflection", "judge", "taxonomy generation"],
+{
+ "experiment": "luna-glitchmap",
+ "question": "does a strong diagnostic model (GPT-6 Luna as reflection LM, judge and taxonomy builder) let failure-taxonomy feedback help GEPA, as in the GEPA team's Sonnet 4.6 setting, where it did not on GLM",
+ "datasets": [
+  "hotpot",
+  "hover",
+  "ifbench"
+ ],
+ "cmd": "run",
+ "arm": "glitchmap",
+ "seed": 0,
+ "budget": "RIDER anchor max_metric_calls (6871/7051/3593)",
+ "valset": "PARETO 300",
+ "threads": 7,
+ "task_model": "z-ai/glm-5.3-flash",
+ "task_provider": "wafer/us (nvfp4; open-inference no longer serves GLM 5.3 Flash; starts on deepinfra/fp4 and relace/fp4 were aborted and restarted whole: relace ran ~3x slower, 2026-12-01)",
+ "diagnostic_model": "openai/gpt-6-luna",
+ "diagnostic_effort": "medium",
+ "diagnostic_roles": [
+  "reflection",
+  "judge",
+  "taxonomy generation"
+ ],
  "taxonomy_traces": "the GLM harvest of the original run (PARETO[100:300], base program), unchanged",
- "root": "/root/glitchmap-xm-luna", "dev": "DEV300", "test": "sealed"}
+ "root": "/root/glitchmap-xm-luna",
+ "dev": "DEV300",
+ "test": "sealed"
+}
