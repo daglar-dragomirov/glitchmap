@@ -1,0 +1,22 @@
+{
+ "node": "PS0",
+ "question": "Baseline proposal screen: with GPT-6 Luna as reflection LM and judge, do the AdaMAST enricher and the frozen GLITCHMAP enricher make single GEPA mutations better than plain reflection (plain_b = a second plain sample, the null)?",
+ "datasets": ["hotpot", "ifbench"],
+ "arms": [
+  {"name": "plain", "kind": "plain"},
+  {"name": "plain_b", "kind": "plain"},
+  {"name": "adamast", "kind": "adamast"},
+  {"name": "glitchmap", "kind": "glitchmap", "config": {"judge_only_certified": true}}
+ ],
+ "parents": 6,
+ "minibatches": 3,
+ "screen_items": 60,
+ "threads": 8,
+ "parallel_programs": 2,
+ "seed": 0,
+ "data_root": "/root/glitchmap-xm-luna",
+ "proxy": "http://127.0.0.1:8794",
+ "proxy_root": "/root/glitchmap-screens",
+ "diagnostic_model": "openai/gpt-6-luna",
+ "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
+}
