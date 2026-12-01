@@ -96,6 +96,38 @@ Stand: [`experiments/xm/`](experiments/xm/); each arm ran from its own branch (`
 `exp/gepa-adamast`, `exp/gepa-glitchmap`; the branch heads are the commits recorded in each result, whose `dirty`
 flag only reflects the untracked dependency overlay built next to the checkout). Total spend including pilots and the restarted arm: $19.24.
 
+### With a strong diagnostic model: GPT-6 Luna (2026-12-02)
+
+Same benchmarks, budgets and DEV300; only the diagnostic roles changed: GPT-6 Luna (reasoning effort medium) is
+GEPA's reflection LM, every failure judge, and the builder of both taxonomies (rebuilt from the same base-program
+traces). The task model stays GLM 5.3 Flash, now on `wafer/us` (open-inference stopped serving it), so all four arms,
+GEPA included, were re-optimized here. A fourth arm runs GLITCHMAP 1.1 online: new modes found during the run are
+certified on the last 60 minibatch runs and may then steer mutations.
+
+| DEV300 accuracy, % | GEPA | + AdaMAST | + GLITCHMAP | + GLITCHMAP online |
+|---|---|---|---|---|
+| HotpotQA | 76.0 | 75.0 | 76.0 | 77.0 |
+| IFBench | 88.8 | 89.0 | 89.2 | 87.9 |
+| HoVer | 70.3 | 68.7 | 65.3 | 63.7 |
+| **all 900 items, paired − GEPA** | | −0.8 [−3.0, +1.4] | −1.5 [−3.7, +0.6] | −2.2 [−4.4, +0.1] |
+
+**Read it as: a strong judge does not change the picture, and single GEPA runs are noisier than per-item intervals
+say.** On HoVer neither GLITCHMAP arm injected anything (no mode passed certification: 0 targeted mutations), so both
+are plain GEPA re-runs, yet they land at 65.3 and 63.7 against 70.3, and their per-item intervals exclude zero
+(−5.0 [−9.3, −0.7]). Per-item bootstrap intervals capture DEV sampling only, not the run-to-run variance of the
+optimizer, which is several points here. Whole-run comparisons at one seed therefore cannot rank these methods;
+GLITCHMAP is now developed with a proposal-level screen (`experiments/screens/`, one GEPA mutation at a time from the
+same parent and traces, plain vs enriched reflection, with a second plain sample as the null).
+
+What the run shows about the mechanisms: AdaMAST injected diagnoses into most mutations (HotpotQA 40, IFBench 43,
+HoVer 97 occurrences); GLITCHMAP targeted 4 / 37, 3 / 17 and 0 / 50 mutations, and its causal check concluded once
+(one "fixed", no "harm"; the rest no effect or inconclusive at minibatch size 3). Online found new candidates
+(HotpotQA M.5 "Incomplete full-name answer", M.6; IFBench M.2 "Requested minimum sentence count not met") but none
+stayed certified on 45–60 recent runs, and on IFBench it retired M.1 because, on the optimized program, it fired more
+on passing than on failing runs. Cost: GEPA $5.07, + AdaMAST $5.35, + GLITCHMAP $4.48, + online $5.36 for the three
+benchmarks; taxonomies $1.64; $22.43 in all. Evidence: [`results/xm-luna-20261202/`](results/xm-luna-20261202/)
+(report, every run's per-item DEV results and code version, the Luna taxonomies, the three aborted starts and why).
+
 <details>
 <summary><b>Earlier: smoke test on a constrained-writing task</b></summary>
 
