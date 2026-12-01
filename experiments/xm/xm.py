@@ -37,11 +37,16 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
-XM = Path("/root/glitchmap-xm")
+INFRA = Path("/root/glitchmap-xm")  # venvs, overlays, checkouts
+# data root (taxonomies, runs, STOP); XM_ROOT gives a variant its own tree next to the original run
+XM = Path(os.environ.get("XM_ROOT", str(INFRA)))
 RIDER = Path("/root/projects/rider-4d")
-PROXY = "http://127.0.0.1:8790"
+PROXY = os.environ.get("XM_PROXY", "http://127.0.0.1:8790")
 BM25 = "http://127.0.0.1:8792"
 MODEL = "z-ai/glm-5.3-flash"
+# the model of the diagnostic roles (reflection, judges, taxonomy building); the proxy routes by tag, this name is
+# only what the clients ask for and what results record
+STRONG = os.environ.get("XM_STRONG", MODEL)
 CONTRACTS = {
     "hotpot": "fieldsuite-v2-glm-hotpotqa-gepa-s0-r162-v1.json",
     "hover": "fieldsuite-v2-glm-hover-gepa-s0-r168-v1.json",
@@ -112,8 +117,8 @@ def setup(ds: str):
     return fsw, dspy, bench, roles
 
 
-def make_lm(dspy, tag: str, max_tokens: int = 16384):
-    return dspy.LM(f"openai/{MODEL}", api_base=f"{PROXY}/t/{tag}/v1", api_key="proxy", cache=False,
+def make_lm(dspy, tag: str, max_tokens: int = 16384, model: str = MODEL):
+    return dspy.LM(f"openai/{model}", api_base=f"{PROXY}/t/{tag}/v1", api_key="proxy", cache=False,
                    temperature=0.6, top_p=0.95, max_tokens=max_tokens, num_retries=8, extra_body={"top_k": 20})
 
 
@@ -209,7 +214,7 @@ def cmd_tax_glitchmap(a):
     os.environ["OPENROUTER_API_KEY"] = "proxy"
     tr = [Trace.model_validate_json(x) for x in (XM / "tax" / a.ds / "glitchmap-traces.jsonl").read_text().splitlines()]
     half = 80  # induce on 80 traces, certify on the other 120
-    llm = OpenRouterLLM(MODEL, provider=None, base_url=f"{PROXY}/t/{a.ds}-gmfit/v1", temperature=0.0, max_tokens=16384)
+    llm = OpenRouterLLM(STRONG, provider=None, base_url=f"{PROXY}/t/{a.ds}-gmfit/v1", temperature=0.0, max_tokens=16384)
     desc = {"hotpot": "multi-hop question answering over Wikipedia abstracts (retrieve, summarize, answer)",
             "hover": "multi-hop claim verification: retrieve all supporting Wikipedia documents in three hops",
             "ifbench": "answer a query while following verifiable formatting/content constraints (draft, then fix)"}[a.ds]
@@ -224,9 +229,9 @@ def cmd_tax_adamast(a):
     out = XM / "tax" / a.ds / "adamast"
     env = dict(os.environ, OPENAI_BASE_URL=f"{PROXY}/t/{a.ds}-adamast-gen/v1", OPENAI_API_KEY="proxy",
                PYTHONUTF8="1")
-    py = XM / "adamast-venv/bin/python"
-    cmd = [str(py), str(XM / "glitchmap/experiments/xm/adamast_gen.py"), str(XM / "tax" / a.ds / "adamast-traces.jsonl"),
-           str(out), MODEL]
+    py = INFRA / "adamast-venv/bin/python"
+    cmd = [str(py), str(Path(__file__).with_name("adamast_gen.py")), str(XM / "tax" / a.ds / "adamast-traces.jsonl"),
+           str(out), STRONG]
     log("running", " ".join(cmd))
     r = subprocess.run(cmd, env=env)
     log(f"adamast {a.ds}: exit {r.returncode}")
@@ -316,7 +321,7 @@ def cmd_run(a):
     if out.exists():  # GEPA would silently resume from a saved state in log_dir: never reuse a run directory
         raise SystemExit(f"{out} exists; move it away first")
     out.mkdir(parents=True)
-    task_lm, refl_lm = make_lm(dspy, tag + "-task"), make_lm(dspy, tag + "-reflect")
+    task_lm, refl_lm = make_lm(dspy, tag + "-task"), make_lm(dspy, tag + "-reflect", model=STRONG)
     dspy.configure(lm=task_lm)
     names, fb = names_map(bench), feedback_fn(bench)
     plog = ProposalLog(out / "proposals.jsonl")
@@ -324,7 +329,7 @@ def cmd_run(a):
     extra: dict = {}
     if a.arm == "adamast":
         from failure_taxonomy import LLMFailureJudge, TaxonomyFeedbackEnricher, load_taxonomy
-        judge_lm = make_lm(dspy, tag + "-judge")
+        judge_lm = make_lm(dspy, tag + "-judge", model=STRONG)
         tax = load_taxonomy(XM / "tax" / a.ds / "adamast" / "taxonomy.json")
         def judge_text(prompt: str) -> str:
             # dspy returns {"text", "reasoning_content"} instead of a str when the model reasons
@@ -344,7 +349,7 @@ def cmd_run(a):
         from glitchmap import Config, Glitchmap, OpenRouterLLM, Taxonomy
         from glitchmap.integrations.gepa import GlitchmapEnricher
         os.environ["OPENROUTER_API_KEY"] = "proxy"
-        llm = OpenRouterLLM(MODEL, provider=None, base_url=f"{PROXY}/t/{tag}-judge/v1", temperature=0.0,
+        llm = OpenRouterLLM(STRONG, provider=None, base_url=f"{PROXY}/t/{tag}-judge/v1", temperature=0.0,
                             max_tokens=16384)
         gm = Glitchmap(llm, task=a.ds, taxonomy=Taxonomy.load(XM / "tax" / a.ds / "glitchmap-taxonomy.json"),
                        config=Config(max_workers=3, judge_only_certified=True))
@@ -371,6 +376,7 @@ def cmd_run(a):
     t1 = time.time()
     dev = evaluate(dspy, bench, tuned, sp["dev"], a.threads * 2)
     res = {"ds": a.ds, "arm": a.arm, "seed": a.seed, "budget": budget, "code": code_version(),
+           "models": {"task": MODEL, "diagnostic": STRONG}, "root": str(XM),
            "metric_calls": getattr(dr, "total_metric_calls", None),
            "candidates": len(getattr(dr, "candidates", []) or []) if dr is not None else None,
            "val_best": max(getattr(dr, "val_aggregate_scores", [0]) or [0]) if dr is not None else None,
@@ -387,7 +393,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["harvest", "tax-glitchmap", "tax-adamast", "base", "reeval", "run"])
     ap.add_argument("--ds", required=True, choices=list(CONTRACTS))
-    ap.add_argument("--arm", choices=["adamast", "glitchmap"])
+    ap.add_argument("--arm", choices=["gepa", "adamast", "glitchmap"], help="gepa = plain GEPA, no enricher")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--budget", type=int, default=0, help="0 = the RIDER anchor's max_metric_calls")
     ap.add_argument("--threads", type=int, default=4)

@@ -6,7 +6,11 @@
   * hard cap: once the spend reaches CAP_USD (or a STOP file exists, or the key's limit_remaining falls under
     KEY_FLOOR_USD) every call is refused with HTTP 402 and the run processes are killed.
 
-Usage: python proxy.py <root_dir> <port> <cap_usd>     (reads OPENROUTER_API_KEY from /root/projects/rider-4d/.env)
+  * optional STRONG model: calls tagged as a diagnostic role (*-reflect, *-judge, *-adamast-gen, *-gmfit) go to it
+    instead of GLM (no provider pin, reasoning effort STRONG_EFFORT); task calls stay on pinned GLM.
+
+Usage: python proxy.py <root_dir> <port> <cap_usd> [strong_model]
+       (reads OPENROUTER_API_KEY from /root/projects/rider-4d/.env; STOP stops the units glitchmap-xm-<UNIT_GLOB>)
 """
 
 from __future__ import annotations
@@ -23,6 +27,10 @@ from pathlib import Path
 import httpx
 
 ROOT, PORT, CAP = Path(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3])
+STRONG = sys.argv[4] if len(sys.argv) > 4 else None
+STRONG_EFFORT = os.environ.get("STRONG_EFFORT", "medium")
+UNIT_GLOB = os.environ.get("UNIT_GLOB", "r-*")
+STRONG_ROLES = ("-reflect", "-judge", "-adamast-gen", "-gmfit")
 UPSTREAM = "https://openrouter.ai/api/v1"
 PROVIDER = {"order": ["open-inference/fp4"], "allow_fallbacks": False}
 MODEL = "z-ai/glm-5.3-flash"
@@ -63,7 +71,7 @@ def stop_all(reason: str) -> None:
         return
     stopped_reason = reason
     STOP.write_text(reason + "\n")
-    subprocess.run(["pkill", "-f", r"glitchmap-xm/glitchmap/experiments/xm/(xm|adamast_gen)\.py"], check=False)
+    subprocess.run(["systemctl", "stop", f"glitchmap-xm-{UNIT_GLOB}"], check=False)
 
 
 def key_watch() -> None:
@@ -111,9 +119,15 @@ class Handler(BaseHTTPRequestHandler):
                                                          "code": 402}}).encode())
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         req_model = body.get("model")
-        body["model"] = MODEL  # every role of every arm runs on GLM 5.3 Flash, whatever a package defaults to
-        body["provider"] = PROVIDER
-        body.setdefault("reasoning", {"effort": "low"})
+        strong = STRONG is not None and tag.endswith(STRONG_ROLES)
+        if strong:  # a diagnostic role of a variant: the strong model, its own provider routing
+            body["model"] = STRONG
+            body.pop("provider", None)
+            body["reasoning"] = {"effort": STRONG_EFFORT}
+        else:  # every task call (and every role of the original run) on GLM 5.3 Flash, pinned
+            body["model"] = MODEL
+            body["provider"] = PROVIDER
+            body.setdefault("reasoning", {"effort": "low"})
         body["usage"] = {"include": True}
         body.pop("stream", None)
         t0 = time.time()
@@ -132,7 +146,7 @@ class Handler(BaseHTTPRequestHandler):
         row = {"t": round(t0, 3), "tag": tag, "status": r.status_code, "cost": cost, "in": pin, "out": pout,
                "ms": int(1000 * (time.time() - t0)), "model": (data or {}).get("model"),
                "provider": (data or {}).get("provider")}
-        if req_model != MODEL:
+        if req_model != body["model"]:
             row["requested_model"] = req_model
         with lock:
             spent += cost
@@ -149,5 +163,6 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     ROOT.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=key_watch, daemon=True).start()
-    print(f"proxy on 127.0.0.1:{PORT}, cap ${CAP}, spent so far ${spent:.4f}", flush=True)
+    print(f"proxy on 127.0.0.1:{PORT}, cap ${CAP}, spent so far ${spent:.4f}, strong {STRONG} ({STRONG_EFFORT}), "
+          f"stops glitchmap-xm-{UNIT_GLOB}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
