@@ -32,7 +32,9 @@ STRONG_EFFORT = os.environ.get("STRONG_EFFORT", "medium")
 UNIT_GLOB = os.environ.get("UNIT_GLOB", "r-*")
 STRONG_ROLES = ("-reflect", "-judge", "-adamast-gen", "-gmfit")
 UPSTREAM = "https://openrouter.ai/api/v1"
-PROVIDER = {"order": ["open-inference/fp4"], "allow_fallbacks": False}
+# GLM provider: open-inference/fp4 for the original run; it dropped GLM 5.3 Flash on 2026-12-01, so a variant names
+# its own (one provider per variant tree, never mixed inside one)
+PROVIDER = {"order": [os.environ.get("GLM_PROVIDER", "open-inference/fp4")], "allow_fallbacks": False}
 MODEL = "z-ai/glm-5.3-flash"
 KEY_FLOOR_USD = 3.0
 LEDGER = ROOT / "ledger.jsonl"
@@ -163,6 +165,6 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     ROOT.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=key_watch, daemon=True).start()
-    print(f"proxy on 127.0.0.1:{PORT}, cap ${CAP}, spent so far ${spent:.4f}, strong {STRONG} ({STRONG_EFFORT}), "
+    print(f"proxy on 127.0.0.1:{PORT}, cap ${CAP}, spent so far ${spent:.4f}, GLM via {PROVIDER['order'][0]}, strong {STRONG} ({STRONG_EFFORT}), "
           f"stops glitchmap-xm-{UNIT_GLOB}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
