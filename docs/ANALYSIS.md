@@ -175,3 +175,9 @@ What this says about the points above:
 - Contrast needs either gold labels or a correct run on the same input; label-free use falls back to the
   disagreement triage without contrast.
 - `prior_fix` (the pseudo-successes a certified mode starts with, default 1) is a prior knob; the fix and plain-reflection posteriors are learned, the prior is not.
+- **Online mode is incomplete inside GEPA (found 2026-12-01).** `observe` turns uncovered findings into *candidate*
+  modes and retires silent ones, but the GEPA enricher never certifies candidates during a run, so a new mode can
+  never drive a mutation; with `judge_only_certified` the candidates are not even judged. Online is therefore off
+  in both head-to-head runs (GLM and Luna), like AdaMAST's frozen taxonomy. To do for v2: a bounded, periodic
+  re-certification of candidates on the minibatch traces seen so far (held-out half, same κ and lift gates),
+  then an online-vs-frozen arm on the same three benchmarks.
