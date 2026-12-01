@@ -1,0 +1,31 @@
+{
+ "experiment": "luna-glitchmap-online",
+ "question": "does the online taxonomy (new modes found and certified during the GEPA run) add over the frozen GLITCHMAP taxonomy, with GPT-6 Luna as the diagnostic model",
+ "datasets": [
+  "hotpot",
+  "hover",
+  "ifbench"
+ ],
+ "cmd": "run",
+ "arm": "glitchmap-online",
+ "seed": 0,
+ "budget": "RIDER anchor max_metric_calls (6871/7051/3593)",
+ "valset": "PARETO 300",
+ "threads": 7,
+ "task_model": "z-ai/glm-5.3-flash",
+ "task_provider": "wafer/us (same as the other Luna arms)",
+ "diagnostic_model": "openai/gpt-6-luna",
+ "diagnostic_effort": "medium",
+ "online": {
+  "observe": true,
+  "certify_every": 45,
+  "certify_window": 60,
+  "judge_only_certified": false,
+  "online_min_uncovered": 5,
+  "online_window": 60
+ },
+ "start_taxonomy": "the Luna-fitted glitchmap-taxonomy.json of the frozen arm",
+ "root": "/root/glitchmap-xm-luna",
+ "dev": "DEV300",
+ "test": "sealed"
+}
