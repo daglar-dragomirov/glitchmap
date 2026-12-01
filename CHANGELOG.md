@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 — 2026-12-01
+
+- **Online mode completed inside GEPA.** `GlitchmapEnricher(certify_every=N, certify_window=W)`: after N new minibatch
+  runs, pending candidate modes (found online from uncovered failures) are certified on the last W runs with the same
+  kappa / lift / support gates, so a mode learned during optimization can drive mutations. Before, online candidates
+  were never certified inside an optimizer loop. `Glitchmap.recertify(traces)` does the step; a certified mode that is
+  merely absent from the window keeps its status (absence is not evidence against it); one with negative lift still
+  retires.
+- Experiments: GPT-6 Luna as the diagnostic model (reflection, judges, taxonomy building) with GLM 5.3 Flash as the
+  task model; arms GEPA, + AdaMAST, + GLITCHMAP (frozen), + GLITCHMAP (online).
+
 ## 1.0.0 — 2026-11-29
 
 First stable release. Not published to PyPI; install from the repository.

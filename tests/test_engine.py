@@ -283,3 +283,41 @@ def test_signal_needs_lift():
     gm.fit(tr, cert_traces=tr)
     assert gm.taxonomy.get("SYS.refusal").status == ModeStatus.PROVISIONAL
     assert gm.taxonomy.get("SYS.empty").status == ModeStatus.PROVISIONAL  # never fired
+
+
+def test_online_candidate_gets_certified_inside_the_enricher():
+    gm = make_gm()
+    gm.cfg.online_min_uncovered = 2
+    gm.fit(world(8), cert_traces=world(8, offset=100))
+    mystery = ["42 MYSTERY", "42 km", "42 MYSTERY", "42 km"]
+
+    class Batch:
+        trajectories = [
+            {"instance_id": f"y{i}", "module_calls": [{"component": "answer", "output": o}], "output": o}
+            for i, o in enumerate(mystery)
+        ]
+        scores = [0.0, 1.0, 0.0, 1.0]
+
+    import re
+
+    def respond_online(system, user, schema, temperature):  # the judge also knows a learned "Mystery" mode
+        out = respond(system, user, schema, temperature)
+        if schema == "JudgeOut" and "MYSTERY" in user.split("RUN:\n", 1)[1]:
+            found = re.search(r"- (M\.\d+) \| Mystery", system + user)
+            if found:
+                out["findings"].append(
+                    {"mode_id": found.group(1), "component": "answer", "evidence": "MYSTERY", "confidence": 0.9}
+                )
+                out["uncovered"], out["none_apply"] = [], False
+        return out
+
+    gm.llm.respond = respond_online
+    enr = GlitchmapEnricher(gm, log=lambda m: None, certify_every=8, certify_window=24)
+    ds = {"answer": [{"Inputs": "x", "Feedback": "f"} for _ in range(4)]}
+    for _ in range(4):
+        enr(candidate={"answer": "i"}, eval_batch=Batch(), components_to_update=["answer"], reflective_dataset=ds)
+    online = [m for m in gm.taxonomy.modes if m.origin == "online"]
+    assert online, "the uncovered MYSTERY findings should have become a candidate"
+    assert len(online) == 1 and enr.recerts and online[0].status == ModeStatus.CERTIFIED
+    assert gm.taxonomy.get("M.1").status == ModeStatus.CERTIFIED  # absent from the window, not demoted
+    assert len({t.trace_id for t in enr.recent}) == len(enr.recent)

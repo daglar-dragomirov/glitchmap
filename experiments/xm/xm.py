@@ -351,22 +351,31 @@ def cmd_run(a):
         gepa_kwargs["reflective_dataset_enricher"] = EnricherProgress("adamast", enricher, inner.summary)
         extra["summary"] = inner.summary
         extra["taxonomy_codes"] = len(tax)
-    elif a.arm == "glitchmap":
+    elif a.arm in ("glitchmap", "glitchmap-online"):
         from glitchmap import Config, Glitchmap, OpenRouterLLM, Taxonomy
         from glitchmap.integrations.gepa import GlitchmapEnricher
         os.environ["OPENROUTER_API_KEY"] = "proxy"
         llm = OpenRouterLLM(STRONG, provider=None, base_url=f"{PROXY}/t/{tag}-judge/v1", temperature=0.0,
                             max_tokens=16384)
+        online = a.arm == "glitchmap-online"
+        # frozen: the taxonomy as fitted, judge only when something is certified (as AdaMAST's frozen taxonomy).
+        # online: uncovered findings become candidates, silent modes retire, candidates are certified on the last 60
+        # minibatch runs every 45 new runs; the judge reads every failed run so that new modes can be found.
         gm = Glitchmap(llm, task=a.ds, taxonomy=Taxonomy.load(XM / "tax" / a.ds / "glitchmap-taxonomy.json"),
-                       config=Config(max_workers=3, judge_only_certified=True))
-        enr = GlitchmapEnricher(gm, observe=False, log=lambda m: log(m),
-                                preprocess=lambda b: segment_dspy_batch(b, names, feedback=fb))
+                       config=Config(max_workers=3, judge_only_certified=not online))
+        enr = GlitchmapEnricher(gm, observe=online, log=lambda m: log(m),
+                                preprocess=lambda b: segment_dspy_batch(b, names, feedback=fb),
+                                certify_every=45 if online else 0, certify_window=60)
         gepa_kwargs["reflective_dataset_enricher"] = EnricherProgress(
             "glitchmap", enr, lambda: {"plans": len(enr.plans), "targeted": sum(p["mode"] is not None for p in enr.plans),
                                        "judged": sum(p["judged"] for p in enr.plans)})
         gepa_kwargs["callbacks"].append(enr.callback())
         extra["plans"] = lambda: enr.plans
         extra["taxonomy_certified"] = len([m for m in gm.taxonomy.judged() if m.status == "certified"])
+        if online:
+            extra["online"] = lambda: {"recerts": enr.recerts, "lineage": [e.model_dump() if hasattr(e, "model_dump")
+                                       else vars(e) for e in gm.taxonomy.lineage],
+                                       "final": {m.id: str(m.status) for m in gm.taxonomy.modes}}
     assert (anchor["reflection_minibatch_size"], anchor["candidate_selection_strategy"], anchor["use_merge"],
             anchor["skip_perfect_score"]) == (3, "pareto", False, True), anchor
     opt = dspy.GEPA(metric=bench.feedback_metric(), max_metric_calls=budget, reflection_lm=refl_lm,
@@ -399,7 +408,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["harvest", "tax-glitchmap", "tax-adamast", "base", "reeval", "run"])
     ap.add_argument("--ds", required=True, choices=list(CONTRACTS))
-    ap.add_argument("--arm", choices=["gepa", "adamast", "glitchmap"], help="gepa = plain GEPA, no enricher")
+    ap.add_argument("--arm", choices=["gepa", "adamast", "glitchmap", "glitchmap-online"],
+                    help="gepa = plain GEPA, no enricher; glitchmap-online = the taxonomy learns during the run")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--budget", type=int, default=0, help="0 = the RIDER anchor's max_metric_calls")
     ap.add_argument("--threads", type=int, default=4)

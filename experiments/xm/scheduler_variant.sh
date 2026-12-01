@@ -4,17 +4,18 @@
 # anchor's max_metric_calls (xm.py default), DEV300, THREADS threads. A run whose directory exists without a
 # result.json is reported once and not relaunched (a failed run is never silently retried).
 # env: XM_ROOT XM_PROXY XM_STRONG  PREFIX (unit prefix, e.g. L)  BR (branch prefix, e.g. exp/luna-)  MAXRUN  THREADS
+#      ARMS (default "gepa adamast glitchmap"; the branch of arm A is $BR$A)
 set -u
 INFRA=/root/glitchmap-xm
 L="sh $INFRA/glitchmap/experiments/xm/launch.sh"
-MAXRUN=${MAXRUN:-3}; THREADS=${THREADS:-7}
+MAXRUN=${MAXRUN:-3}; THREADS=${THREADS:-7}; ARMS=${ARMS:-"gepa adamast glitchmap"}
 export XM_ROOT XM_PROXY XM_STRONG
 running() { systemctl list-units "glitchmap-xm-$PREFIX-r-*" --state=active --no-legend | wc -l; }
 declare -A told
 while true; do
   [ -f "$XM_ROOT/STOP" ] && { echo "$(date +%T) STOP"; exit 0; }
   open=0
-  for a in gepa adamast glitchmap; do for d in hotpot hover ifbench; do
+  for a in $ARMS; do for d in hotpot hover ifbench; do
     u=$PREFIX-r-$d-$a
     [ -f "$XM_ROOT/runs/$d/$a-s0/result.json" ] && continue
     if systemctl is-active --quiet "glitchmap-xm-$u"; then open=$((open+1)); continue; fi
@@ -25,7 +26,7 @@ while true; do
     open=$((open+1))
     case $a in
       adamast) [ -f "$XM_ROOT/tax/$d/adamast/taxonomy.json" ] || continue ;;
-      glitchmap) [ -f "$XM_ROOT/tax/$d/glitchmap-taxonomy.json" ] || continue ;;
+      glitchmap*) [ -f "$XM_ROOT/tax/$d/glitchmap-taxonomy.json" ] || continue ;;
     esac
     [ "$(running)" -ge "$MAXRUN" ] && continue
     systemctl reset-failed "glitchmap-xm-$u" 2>/dev/null

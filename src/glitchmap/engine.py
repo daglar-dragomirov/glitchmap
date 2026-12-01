@@ -220,6 +220,29 @@ class Glitchmap:
     def needs_certification(self) -> bool:
         return any(m.status == ModeStatus.CANDIDATE for m in self.taxonomy.judged())
 
+    def recertify(self, traces: list[Trace]) -> CertReport | None:
+        """Online certification: when candidates are pending, certify the taxonomy on recent traces (a candidate that
+        passes the same kappa / lift / support gates becomes certified and may drive mutations; a certified mode that no
+        longer passes on the current program's runs drops back). None when nothing is pending or the traces cannot
+        decide (no failed or no passed run)."""
+        if not self.needs_certification():
+            return None
+        traces = self.prepare(traces)
+        if not any(t.failed(self.cfg.pass_threshold) for t in traces) or not any(
+            t.score is not None and not t.failed(self.cfg.pass_threshold) for t in traces
+        ):
+            return None
+        was_certified = {m.id for m in self.taxonomy.judged() if m.status == ModeStatus.CERTIFIED}
+        report = self.certify(traces)
+        for m in self.taxonomy.judged():  # absence in a short window is not evidence against a certified mode
+            if m.id in was_certified and m.status == ModeStatus.PROVISIONAL:
+                m.status = ModeStatus.CERTIFIED
+                self.taxonomy.record("certify", m.id, "kept certified: no contrary evidence in the online window")
+                if m.id in report.provisional:
+                    report.provisional.remove(m.id)
+                report.certified.append(m.id)
+        return report
+
     def cost(self) -> dict[str, Any]:
         seen, total = set(), {"calls": 0, "usd": 0.0, "by_model": {}}
         for llm in [self.llm, *self.annotators]:

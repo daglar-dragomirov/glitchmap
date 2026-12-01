@@ -14,6 +14,7 @@ enrichers understand.
 from __future__ import annotations
 
 import hashlib
+from collections import deque
 from collections.abc import Callable, Mapping, Sequence
 from types import SimpleNamespace
 from typing import Any
@@ -118,9 +119,18 @@ class GlitchmapEnricher:
         observe: bool = True,
         log: Callable[[str], None] = print,
         preprocess: Callable[[Any], Any] | None = None,
+        certify_every: int = 0,
+        certify_window: int = 60,
     ) -> None:
+        """`observe` turns uncovered findings into candidate modes and retires silent ones. `certify_every` > 0 makes
+        that online loop complete: after that many new minibatch runs, pending candidates are certified on the last
+        `certify_window` runs (unique ids per call, so the same input under two candidates counts twice)."""
         self.engine = engine
         self.observe = observe
+        self.certify_every = certify_every
+        self.recent: deque[Trace] = deque(maxlen=certify_window)
+        self.since_cert = 0
+        self.recerts: list[dict] = []
         self.log = log
         self.preprocess = preprocess
         self.last_plan = None
@@ -148,7 +158,26 @@ class GlitchmapEnricher:
             diags = self.engine.diagnose(traces)
             plan = self.engine.plan(traces, diags, components_to_update)
             if self.observe:
-                self.engine.observe(traces, diags)
+                changed = self.engine.observe(traces, diags)
+                if changed:
+                    self.log(f"[glitchmap] online: {changed}")
+                if self.certify_every > 0:
+                    self.recent.extend(t.model_copy(update={"trace_id": f"{t.trace_id}@{self.calls}"}) for t in traces)
+                    self.since_cert += len(traces)
+                    if self.since_cert >= self.certify_every and self.engine.needs_certification():
+                        rep = self.engine.recertify(list(self.recent))
+                        if rep is not None:
+                            self.since_cert = 0
+                            self.recerts.append(
+                                {
+                                    "call": self.calls,
+                                    "n": len(self.recent),
+                                    "certified": rep.certified,
+                                    "provisional": rep.provisional,
+                                    "retired": rep.retired,
+                                }
+                            )
+                            self.log(f"[glitchmap] recertified on {len(self.recent)} runs: certified={rep.certified}")
         except Exception as e:  # never cost the optimizer its run
             self.log(f"[glitchmap] diagnosis failed: {type(e).__name__}: {e}")
             return reflective_dataset
