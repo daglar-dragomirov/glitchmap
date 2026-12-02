@@ -349,3 +349,34 @@ def test_evidence_bank_adds_earlier_examples_of_the_planned_mode():
         assert all(e["Inputs"] in {"x0", "x2", "x3"} for e in extra)  # only failed runs are banked
         assert ("failure_modes" in second["answer"][0]) is inject
         assert ("same failure mode" in extra[0]["earlier_example"]) is (policy == "mode")
+
+
+def test_choose_component_targets_the_planned_mode_and_shares_the_judge_pass():
+    gm = make_gm()
+    gm.fit(world(24), cert_traces=world(24, offset=100))
+    gm.planner = Planner(allow_none=False)
+
+    class Batch:
+        trajectories = [
+            {
+                "instance_id": f"t{i}",
+                "module_calls": [{"component": "retrieve", "output": "docs"}, {"component": "answer", "output": o}],
+                "output": o,
+            }
+            for i, o in enumerate(["42 WRONG_UNIT", "42 km", "42 WRONG_UNIT"])
+        ]
+        scores = [0.0, 1.0, 0.0]
+
+    enr = GlitchmapEnricher(gm, log=lambda m: None)
+    b = Batch()
+    calls_before = gm.llm.meter.summary()["calls"]
+    assert enr.choose_component(b, ["retrieve", "answer"]) == "answer"
+    after_choose = gm.llm.meter.summary()["calls"]
+    enr(
+        candidate={"answer": "i"},
+        eval_batch=b,
+        components_to_update=["answer"],
+        reflective_dataset={"answer": [{"Inputs": "x", "Feedback": "f"}] * 3},
+    )
+    assert gm.llm.meter.summary()["calls"] == after_choose > calls_before  # one judge pass for both
+    assert enr.choose_component(Batch(), ["retrieve"]) is None  # the mode's component is not offered

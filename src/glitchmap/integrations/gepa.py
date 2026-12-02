@@ -145,6 +145,7 @@ class GlitchmapEnricher:
         self.inject = inject
         self.bank: list[dict[str, Any]] = []
         self.bank_rng = random.Random(seed)
+        self._cache: tuple[Any, list[Trace], list] | None = None
         self.observe = observe
         self.certify_every = certify_every
         self.recent: deque[Trace] = deque(maxlen=certify_window)
@@ -168,13 +169,10 @@ class GlitchmapEnricher:
     ) -> Mapping[str, Sequence[Mapping[str, Any]]]:
         self.calls += 1
         try:
-            batch = self.preprocess(eval_batch) if self.preprocess else eval_batch
-            trajs = list(getattr(batch, "trajectories", None) or [])
-            scores = list(getattr(batch, "scores", None) or [None] * len(trajs))
-            if not trajs:
+            cached = self._diagnosed(eval_batch)
+            if cached is None:
                 return reflective_dataset
-            traces = [trajectory_to_trace(tr, i, s) for i, (tr, s) in enumerate(zip(trajs, scores, strict=False))]
-            diags = self.engine.diagnose(traces)
+            traces, diags = cached
             plan = self.engine.plan(traces, diags, components_to_update)
             if self.observe:
                 changed = self.engine.observe(traces, diags)
@@ -239,6 +237,34 @@ class GlitchmapEnricher:
                 len(v) for v in reflective_dataset.values()
             )
         return out
+
+    def _diagnosed(self, eval_batch: Any) -> tuple[list[Trace], list] | None:
+        """Traces and diagnoses of a minibatch, computed once per batch object (choose_component and the enrichment
+        of the same mutation share one judge pass)."""
+        if self._cache is not None and self._cache[0] is eval_batch:
+            return self._cache[1], self._cache[2]
+        batch = self.preprocess(eval_batch) if self.preprocess else eval_batch
+        trajs = list(getattr(batch, "trajectories", None) or [])
+        scores = list(getattr(batch, "scores", None) or [None] * len(trajs))
+        if not trajs:
+            return None
+        traces = [trajectory_to_trace(tr, i, s) for i, (tr, s) in enumerate(zip(trajs, scores, strict=False))]
+        diags = self.engine.diagnose(traces)
+        self._cache = (eval_batch, traces, diags)
+        return traces, diags
+
+    def choose_component(self, eval_batch: Any, components: list[str]) -> str | None:
+        """The component a targeted mutation should rewrite: the planned mode's component among `components`, or None
+        (no mode planned, or the mode is not tied to one of them) so the caller keeps its own choice."""
+        try:
+            got = self._diagnosed(eval_batch)
+            if got is None:
+                return None
+            plan = self.engine.plan(got[0], got[1], components)
+        except Exception as e:
+            self.log(f"[glitchmap] choose_component failed: {type(e).__name__}: {e}")
+            return None
+        return plan.component if plan.mode_id is not None and plan.component in components else None
 
     def _from_bank(self, comp: str, plan: Any) -> list[dict[str, Any]]:
         """Earlier failed examples of this component (never from the current call), per `bank_policy`."""

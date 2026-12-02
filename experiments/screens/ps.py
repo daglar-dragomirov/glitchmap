@@ -175,16 +175,21 @@ def screen(ds: str) -> dict:
             m = {"parent": p, "minibatch": r, "component": comp, "minibatch_scores": list(eb.scores), "children": {}}
             for a in arms:
                 enr = enrichers[a["name"]]
-                rda = copy.deepcopy(rd)
+                # "target": the enricher picks the component (its planned mode's), else GEPA's round-robin choice
+                ca = (enr.choose_component(eb, comps) or comp) if (a.get("target") and enr is not None) else comp
+                rd_a = rd if ca == comp else adapter.make_reflective_dataset(cand, eb, [ca])
+                rda = copy.deepcopy(rd_a)
                 if enr is not None:
                     try:
-                        rda = enr(candidate=cand, eval_batch=eb, components_to_update=[comp], reflective_dataset=rda)
+                        rda = enr(candidate=cand, eval_batch=eb, components_to_update=[ca], reflective_dataset=rda)
                     except Exception as e:  # an enricher failure leaves the plain dataset, as in the GEPA hook
                         log(f"{ds} {a['name']} enricher failed: {type(e).__name__}: {e}")
-                new = adapter.propose_new_texts(cand, rda, [comp])
+                new = adapter.propose_new_texts(cand, rda, [ca])
                 m["children"][a["name"]] = {
-                    "instruction": new.get(comp, cand[comp]),
-                    "enriched": json.dumps(rda, default=str) != json.dumps(rd, default=str),
+                    "component": ca,
+                    "instruction": new.get(ca, cand[ca]),
+                    "enriched": ca != comp or json.dumps(rda, default=str) != json.dumps(rd, default=str),
+                    "retargeted": ca != comp,
                 }
             muts.append(m)
             log(f"{ds} mutation p{p} b{r} {comp}: minibatch {m['minibatch_scores']}")
@@ -196,7 +201,7 @@ def screen(ds: str) -> dict:
         progs[f"P{p}"] = cands[p]
     for i, m in enumerate(muts):
         for a, ch in m["children"].items():
-            progs[f"M{i}:{a}"] = {**cands[m["parent"]], m["component"]: ch["instruction"]}
+            progs[f"M{i}:{a}"] = {**cands[m["parent"]], ch.get("component", m["component"]): ch["instruction"]}
     scores: dict[str, dict] = {}
     lock = threading.Lock()
 
@@ -224,6 +229,7 @@ def screen(ds: str) -> dict:
             "improved": sum(x > 0 for x in g),
             "worse": sum(x < 0 for x in g),
             "enriched": sum(m["children"][a["name"]]["enriched"] for m in muts),
+            "retargeted": sum(m["children"][a["name"]].get("retargeted", False) for m in muts),
         }
     for a in arms:
         if a["name"] != "plain":
