@@ -140,3 +140,14 @@ same direction on 7 of 9 benchmark-node cells; worth a look before any claim (ar
 only difference left).
 
 Decision: stop screening variations of diagnosis-in-reflection. Open directions are a choice for the user.
+
+## PS5 — the GEPA team's model pair, current versions (node 6535927a), 2026-12-02
+
+Claude Haiku 5.5 task model, Claude Sonnet 5.5 reflection LM and judge (Anthropic provider, no extended thinking),
+IFBench only; taxonomies rebuilt by Sonnet 5.5 from 200 Haiku 5.5 base-program traces (GLITCHMAP certified M.2, M.3;
+AdaMAST accepted). Preparation cost $16.14 (GLITCHMAP fit $10.61: certification reads 120 traces three times in two
+rounds at $2/M input; AdaMAST generation $5.23; Haiku harvest $0.30), against an estimate of about $6.
+
+Run a68d8556 answered nothing: launched by a systemd unit that waited for the taxonomies, it was killed with the
+unit's control group a second after start (exit 143, empty log, no model call). Relaunch waits for the user's budget
+decision (the screen itself needs about $13 more; proxy cap $25).
