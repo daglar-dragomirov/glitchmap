@@ -102,3 +102,41 @@ Repair 1 (2026-12-02 08:25): run c4b0247f answered nothing — a GLM reflection 
 parse raised inside `propose_new_texts` and stopped the screen after 11 mutations (GEPA itself skips such a
 mutation). Master 7a752a0 retries a failed proposal three times, then counts it as no mutation (parent kept,
 `proposal_failed` recorded). Same node, merged fix, run e538e5d1.
+
+Result (91.2 min, $4.48), 48 mutations:
+
+| difference to plain, pp (all / where the arm acted) | HotpotQA |
+|---|---|
+| plain_b (null) | +0.76 [−1.08, +2.92] |
+| glitchmap (gated) | −1.01 [−4.06, +1.70] / −0.50 [−3.50, +2.33] (n 10) |
+| glitchmap_wide (provisional modes too) | −0.38 [−2.19, +1.77] / −0.53 [−2.34, +1.67] (n 47) |
+| adamast | −1.04 [−2.81, +0.59] / −0.45 [−3.71, +2.20] (n 22) |
+
+Reading: the PS3 signal does not replicate (−0.50 where GLITCHMAP acted, against +4.33 on n 5). Opening the gate
+makes GLITCHMAP act on 47 of 48 mutations and changes nothing.
+
+## Stop after PS4 (three of four children without a supported gain) — pooled over PS0–PS4, 2026-12-02 10:45
+
+Paired differences to plain over every mutation of the five screens (bootstrap over mutations):
+
+| arm | all mutations | where the arm acted |
+|---|---|---|
+| plain_b (null) | −0.11 [−0.81, +0.60] (n 228) | — |
+| AdaMAST enricher | **−1.28 [−2.82, −0.06] (n 132)**; GLM reflection −1.51 [−3.06, −0.20] (n 96) | −0.28 [−1.42, +0.73] (n 74) |
+| GLITCHMAP frozen | −0.63 [−1.51, +0.17] (n 228) | +0.65 [−0.25, +1.53] (n 81) |
+
+What is established:
+- The screen is unbiased: two plain samples of the same mutation agree (−0.11 over 228 pairs).
+- The GEPA team's AdaMAST enricher makes single GEPA mutations slightly **worse** (−1.3 pp, CI below zero), mostly
+  with a weak reflection LM; its whole-run gains (+2.3 / +8.6 / +9.7 pp, Sonnet 4.6, three seeds) are not reproduced
+  by any of our measurements.
+- No GLITCHMAP variant tried improves a mutation: mode labels (PS0), earlier examples of the planned mode (PS1),
+  component targeting (PS2), weak reflection LM (PS3, PS4), an open gate (PS4). Where it acts the pooled estimate is
+  +0.65 pp with an interval that includes zero.
+
+Not explained: on the mutations where GLITCHMAP did not act (its reflective dataset identical to plain), its
+children score −1.00 [−2.18, +0.10] below plain_b on the same 147 mutations. Inside the interval of chance, but in the
+same direction on 7 of 9 benchmark-node cells; worth a look before any claim (arm order in the proposal loop is the
+only difference left).
+
+Decision: stop screening variations of diagnosis-in-reflection. Open directions are a choice for the user.
