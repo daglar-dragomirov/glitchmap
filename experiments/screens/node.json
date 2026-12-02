@@ -1,18 +1,56 @@
 {
- "node": "PS0",
- "question": "Baseline proposal screen: with GPT-6 Luna as reflection LM and judge, do the AdaMAST enricher and the frozen GLITCHMAP enricher make single GEPA mutations better than plain reflection (plain_b = a second plain sample, the null)?",
- "datasets": ["hotpot", "ifbench"],
- "arms": [
-  {"name": "plain", "kind": "plain"},
-  {"name": "plain_b", "kind": "plain"},
-  {"name": "adamast", "kind": "adamast"},
-  {"name": "glitchmap", "kind": "glitchmap", "config": {"judge_only_certified": true}}
+ "node": "PS1",
+ "question": "Does evidence beyond the minibatch help a GEPA mutation: earlier failed examples where the planned GLITCHMAP mode fired, against the same number of random earlier failures (no mode texts)?",
+ "datasets": [
+  "hotpot",
+  "ifbench"
  ],
- "parents": 6,
+ "arms": [
+  {
+   "name": "plain",
+   "kind": "plain"
+  },
+  {
+   "name": "plain_b",
+   "kind": "plain"
+  },
+  {
+   "name": "glitchmap",
+   "kind": "glitchmap",
+   "config": {
+    "judge_only_certified": true
+   }
+  },
+  {
+   "name": "glitchmap_bank",
+   "kind": "glitchmap",
+   "config": {
+    "judge_only_certified": true
+   },
+   "enricher": {
+    "evidence_bank": 3,
+    "bank_policy": "mode",
+    "inject": true
+   }
+  },
+  {
+   "name": "plain_bank",
+   "kind": "glitchmap",
+   "config": {
+    "judge_only_certified": true
+   },
+   "enricher": {
+    "evidence_bank": 3,
+    "bank_policy": "random",
+    "inject": false
+   }
+  }
+ ],
+ "parents": 8,
  "minibatches": 3,
  "screen_items": 60,
  "threads": 8,
- "parallel_programs": 2,
+ "parallel_programs": 3,
  "seed": 0,
  "data_root": "/root/glitchmap-xm-luna",
  "proxy": "http://127.0.0.1:8794",
