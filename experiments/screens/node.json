@@ -1,6 +1,6 @@
 {
- "node": "PS1",
- "question": "Does evidence beyond the minibatch help a GEPA mutation: earlier failed examples where the planned GLITCHMAP mode fired, against the same number of random earlier failures (no mode texts)?",
+ "node": "PS2",
+ "question": "Does letting GLITCHMAP choose which component a GEPA mutation rewrites (its planned mode's component) make mutations better than GEPA's round-robin choice, with and without the mode texts?",
  "datasets": [
   "hotpot",
   "ifbench"
@@ -22,26 +22,21 @@
    }
   },
   {
-   "name": "glitchmap_bank",
+   "name": "glitchmap_target",
    "kind": "glitchmap",
+   "target": true,
    "config": {
     "judge_only_certified": true
-   },
-   "enricher": {
-    "evidence_bank": 3,
-    "bank_policy": "mode",
-    "inject": true
    }
   },
   {
-   "name": "plain_bank",
+   "name": "target_only",
    "kind": "glitchmap",
+   "target": true,
    "config": {
     "judge_only_certified": true
    },
    "enricher": {
-    "evidence_bank": 3,
-    "bank_policy": "random",
     "inject": false
    }
   }
@@ -51,7 +46,7 @@
  "screen_items": 60,
  "threads": 8,
  "parallel_programs": 3,
- "seed": 0,
+ "seed": 1,
  "data_root": "/root/glitchmap-xm-luna",
  "proxy": "http://127.0.0.1:8794",
  "proxy_root": "/root/glitchmap-screens",
