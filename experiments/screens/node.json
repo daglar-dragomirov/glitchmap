@@ -1,9 +1,8 @@
 {
- "node": "PS3",
- "question": "With GLM 5.3 Flash as the reflection LM (weak) and GPT-6 Luna as judge (strong), do the AdaMAST and GLITCHMAP enrichers make GEPA mutations better than plain reflection?",
+ "node": "PS4",
+ "question": "GLM reflection, Luna judge, HotpotQA: does GLITCHMAP's gain where it acts replicate on 48 fresh mutations, and does naming provisional modes too (no certification gate) keep it?",
  "datasets": [
-  "hotpot",
-  "ifbench"
+  "hotpot"
  ],
  "arms": [
   {
@@ -15,23 +14,33 @@
    "kind": "plain"
   },
   {
-   "name": "adamast",
-   "kind": "adamast"
-  },
-  {
    "name": "glitchmap",
    "kind": "glitchmap",
    "config": {
     "judge_only_certified": true
    }
+  },
+  {
+   "name": "glitchmap_wide",
+   "kind": "glitchmap",
+   "config": {
+    "judge_only_certified": false
+   },
+   "enricher": {
+    "include_provisional": true
+   }
+  },
+  {
+   "name": "adamast",
+   "kind": "adamast"
   }
  ],
- "parents": 8,
- "minibatches": 3,
+ "parents": 12,
+ "minibatches": 4,
  "screen_items": 60,
  "threads": 8,
- "parallel_programs": 3,
- "seed": 2,
+ "parallel_programs": 4,
+ "seed": 3,
  "data_root": "/root/glitchmap-xm-luna",
  "proxy": "http://127.0.0.1:8794",
  "proxy_root": "/root/glitchmap-screens",
