@@ -321,3 +321,31 @@ def test_online_candidate_gets_certified_inside_the_enricher():
     assert len(online) == 1 and enr.recerts and online[0].status == ModeStatus.CERTIFIED
     assert gm.taxonomy.get("M.1").status == ModeStatus.CERTIFIED  # absent from the window, not demoted
     assert len({t.trace_id for t in enr.recent}) == len(enr.recent)
+
+
+def test_evidence_bank_adds_earlier_examples_of_the_planned_mode():
+    class Batch:
+        trajectories = [
+            {"instance_id": f"z{i}", "module_calls": [{"component": "answer", "output": o}], "output": o}
+            for i, o in enumerate(["42 WRONG_UNIT", "42 km", "42 WRONG_UNIT", "42 WRONG_UNIT"])
+        ]
+        scores = [0.0, 1.0, 0.0, 0.0]
+
+    ds = {"answer": [{"Inputs": f"x{i}", "Feedback": "f"} for i in range(4)]}
+    for policy, inject in (("mode", True), ("random", False)):
+        gm = make_gm()
+        gm.fit(world(24), cert_traces=world(24, offset=100))
+        gm.planner = Planner(allow_none=False)
+        enr = GlitchmapEnricher(gm, log=lambda m: None, evidence_bank=2, bank_policy=policy, inject=inject)
+        first = enr(
+            candidate={"answer": "i"}, eval_batch=Batch(), components_to_update=["answer"], reflective_dataset=ds
+        )
+        assert len(first["answer"]) == 4  # nothing earlier yet
+        second = enr(
+            candidate={"answer": "i"}, eval_batch=Batch(), components_to_update=["answer"], reflective_dataset=ds
+        )
+        extra = second["answer"][4:]
+        assert len(extra) == 2 and all("earlier_example" in e for e in extra)
+        assert all(e["Inputs"] in {"x0", "x2", "x3"} for e in extra)  # only failed runs are banked
+        assert ("failure_modes" in second["answer"][0]) is inject
+        assert ("same failure mode" in extra[0]["earlier_example"]) is (policy == "mode")

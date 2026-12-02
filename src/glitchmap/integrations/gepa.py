@@ -14,6 +14,7 @@ enrichers understand.
 from __future__ import annotations
 
 import hashlib
+import random
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
 from types import SimpleNamespace
@@ -24,6 +25,7 @@ from ..feedback import finding_text
 from ..types import Step, Trace
 
 FAILURE_MODES_KEY = "failure_modes"
+EARLIER_KEY = "earlier_example"
 PLAN_KEY = "priority_fix"
 
 
@@ -121,11 +123,28 @@ class GlitchmapEnricher:
         preprocess: Callable[[Any], Any] | None = None,
         certify_every: int = 0,
         certify_window: int = 60,
+        evidence_bank: int = 0,
+        bank_policy: str = "mode",
+        inject: bool = True,
+        seed: int = 0,
     ) -> None:
         """`observe` turns uncovered findings into candidate modes and retires silent ones. `certify_every` > 0 makes
         that online loop complete: after that many new minibatch runs, pending candidates are certified on the last
-        `certify_window` runs (unique ids per call, so the same input under two candidates counts twice)."""
+        `certify_window` runs (unique ids per call, so the same input under two candidates counts twice).
+
+        `evidence_bank` > 0 gives the reflection evidence beyond its minibatch: earlier failed examples are kept per
+        component, and up to that many are appended to the component's reflective dataset. `bank_policy` "mode"
+        appends only earlier examples where the planned mode fired (nothing when no mode is planned); "random" appends
+        any earlier failures (the control for "more examples"). `inject` False keeps the failure-mode and plan texts
+        out of the dataset (with "random", a plain-reflection arm that only sees more examples)."""
+        if bank_policy not in ("mode", "random"):
+            raise ValueError(f"bank_policy must be 'mode' or 'random', not {bank_policy!r}")
         self.engine = engine
+        self.evidence_bank = evidence_bank
+        self.bank_policy = bank_policy
+        self.inject = inject
+        self.bank: list[dict[str, Any]] = []
+        self.bank_rng = random.Random(seed)
         self.observe = observe
         self.certify_every = certify_every
         self.recent: deque[Trace] = deque(maxlen=certify_window)
@@ -197,14 +216,47 @@ class GlitchmapEnricher:
         certified = {m.id for m in tax.modes if m.status == "certified"}
         for comp, examples in reflective_dataset.items():
             examples = [dict(e) for e in examples]
-            if len(examples) == len(diags):
+            originals = [dict(e) for e in examples]
+            aligned = len(examples) == len(diags)
+            if aligned and self.inject:
                 for ex, d in zip(examples, diags, strict=True):
                     fs = [f for f in d.findings if f.component in (comp, None) and f.mode_id in certified]
                     if fs:
                         ex[FAILURE_MODES_KEY] = [finding_text(f, tax.get(f.mode_id)) for f in fs]
-            if plan.mode_id is not None and plan.component in (comp, None) and examples:
+            if self.inject and plan.mode_id is not None and plan.component in (comp, None) and examples:
                 examples[0][PLAN_KEY] = plan.feedback
+            if self.evidence_bank > 0:
+                examples.extend(self._from_bank(comp, plan))
+                if aligned:
+                    for ex, d, t in zip(originals, diags, traces, strict=True):
+                        if t.score is not None and t.score < self.engine.cfg.pass_threshold:
+                            self.bank.append(
+                                {"comp": comp, "example": ex, "modes": set(d.mode_ids()), "call": self.calls}
+                            )
             out[comp] = examples
+        if self.plans:
+            self.plans[-1]["bank_added"] = sum(len(v) for v in out.values()) - sum(
+                len(v) for v in reflective_dataset.values()
+            )
+        return out
+
+    def _from_bank(self, comp: str, plan: Any) -> list[dict[str, Any]]:
+        """Earlier failed examples of this component (never from the current call), per `bank_policy`."""
+        pool = [b for b in self.bank if b["comp"] == comp and b["call"] != self.calls]
+        if self.bank_policy == "mode":
+            if plan.mode_id is None or plan.component not in (comp, None):
+                return []
+            pool = [b for b in pool if plan.mode_id in b["modes"]]
+        picked = self.bank_rng.sample(pool, min(self.evidence_bank, len(pool)))
+        out = []
+        for b in picked:
+            ex = dict(b["example"])
+            note = "An earlier failed run of this step, from another minibatch"
+            if self.bank_policy == "mode" and self.inject:
+                mode = self.engine.taxonomy.get(plan.mode_id)
+                note += f", with the same failure mode ({plan.mode_id} {mode.name if mode else ''})"
+            ex[EARLIER_KEY] = note + "."
+            out.append(ex)
         return out
 
     def record_child(self, child_scores: Sequence[float]) -> None:
