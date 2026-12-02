@@ -79,3 +79,21 @@ strong reflection LM, no form of diagnosis tried (labels, earlier examples, comp
 
 GLM 5.3 Flash rewrites (the RIDER-4D setting), GPT-6 Luna judges with its taxonomies. Arms: plain, plain_b, adamast,
 glitchmap (frozen). Seed 2. Child of PS2. Hypothesis: diagnosis compensates for a weak reflection LM.
+
+Result (45.7 min, $2.74), 24 mutations per benchmark:
+
+| difference to plain, pp (all / where the arm acted) | HotpotQA | IFBench |
+|---|---|---|
+| plain_b (null) | −0.42 [−2.15, +1.46] | +0.31 [−0.97, +1.53] |
+| adamast | **−3.47 [−8.68, +0.00]** / −1.67 [−4.38, +0.42] (n 8) | −0.49 [−1.46, +0.52] / −0.61 (n 22) |
+| glitchmap | −0.07 [−2.43, +2.29] / **+4.33 [+2.67, +6.00] (n 5)** | +0.42 [−1.08, +1.91] / +0.28 (n 15) |
+
+Reading: the first separation. With a weak reflection LM, AdaMAST's always-on diagnosis tends to hurt on HotpotQA
+(−3.5 over all mutations), while GLITCHMAP's certified-only diagnosis helps where it fires (+4.3, all five positive
+or zero) and does nothing elsewhere. n = 5 is too small to claim; IFBench is flat for both. Next (PS4): replicate on
+48 fresh HotpotQA mutations and ablate the certification gate.
+
+## PS4 — HotpotQA replication and gate ablation (node e3e74228, run c4b0247f, commit 9d87e67), started 2026-12-02 07:40
+
+GLM reflection, Luna judge, HotpotQA only, 12 parents × 4 minibatches (seed 3). Arms: plain, plain_b, glitchmap
+(gated), glitchmap_wide (provisional modes named too, judge on every failure), adamast. Child of PS3.

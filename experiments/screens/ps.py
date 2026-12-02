@@ -189,12 +189,20 @@ def screen(ds: str) -> dict:
                         rda = enr(candidate=cand, eval_batch=eb, components_to_update=[ca], reflective_dataset=rda)
                     except Exception as e:  # an enricher failure leaves the plain dataset, as in the GEPA hook
                         log(f"{ds} {a['name']} enricher failed: {type(e).__name__}: {e}")
-                new = adapter.propose_new_texts(cand, rda, [ca])
+                new, failed = {}, True
+                for _attempt in range(3):  # GEPA skips a mutation whose proposal fails; we retry, then count it as none
+                    try:
+                        new = adapter.propose_new_texts(cand, rda, [ca])
+                        failed = False
+                        break
+                    except Exception as e:
+                        log(f"{ds} {a['name']} proposal failed ({_attempt + 1}/3): {type(e).__name__}: {str(e)[:120]}")
                 m["children"][a["name"]] = {
                     "component": ca,
                     "instruction": new.get(ca, cand[ca]),
                     "enriched": ca != comp or json.dumps(rda, default=str) != json.dumps(rd, default=str),
                     "retargeted": ca != comp,
+                    "proposal_failed": failed,
                 }
             muts.append(m)
             log(f"{ds} mutation p{p} b{r} {comp}: minibatch {m['minibatch_scores']}")
