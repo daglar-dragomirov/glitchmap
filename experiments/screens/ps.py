@@ -115,7 +115,12 @@ def screen(ds: str) -> dict:
 
     sp = xm.splits(roles, 300)
     task_lm = xm.make_lm(dspy, f"{TAG}-{ds}-task")
-    refl_lm = xm.make_lm(dspy, f"{TAG}-{ds}-reflect", model=xm.STRONG)
+    # reflection LM: the diagnostic model (default) or the task model ("reflection_model": "task"; the proxy routes a
+    # *-reflect tag to the diagnostic model, so the task-model reflection gets its own tag)
+    if CFG.get("reflection_model", "diagnostic") == "task":
+        refl_lm = xm.make_lm(dspy, f"{TAG}-{ds}-reflect_task")
+    else:
+        refl_lm = xm.make_lm(dspy, f"{TAG}-{ds}-reflect", model=xm.STRONG)
     dspy.configure(lm=task_lm)
     student = bench.make_program()()
     names, fb = xm.names_map(bench), xm.feedback_fn(bench)
