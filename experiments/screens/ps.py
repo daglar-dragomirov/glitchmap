@@ -232,7 +232,17 @@ def screen(ds: str) -> dict:
             res["paired"][f"{a['name']}-plain"] = {
                 "diff_pp": round(100 * pt, 2),
                 "ci_pp": [round(100 * lo, 2), round(100 * hi, 2)],
+                "n": len(d),
             }
+            # only where the arm changed the reflective dataset (elsewhere it is one more plain sample)
+            de = [x for x, m in zip(d, muts, strict=True) if m["children"][a["name"]]["enriched"]]
+            if len(de) >= 3:
+                pt, lo, hi = boot(de)
+                res["paired"][f"{a['name']}-plain|enriched"] = {
+                    "diff_pp": round(100 * pt, 2),
+                    "ci_pp": [round(100 * lo, 2), round(100 * hi, 2)],
+                    "n": len(de),
+                }
     (out / "result.json").write_text(json.dumps(res, indent=1))
     return res
 
@@ -276,15 +286,12 @@ def main():
         "cost_by_tag": {k: round(v, 4) for k, v in by_tag.items()},
         "proxy": spent,
         "wall_s": round(time.time() - t0),
-        "code": xm.code_version(),
+        "code": {"orx_run": Path.cwd().parent.name, "node": CFG["node"]},  # orx records the commit of the run
         "config_sha256": hashlib.sha256(CFG_TEXT.encode()).hexdigest(),
     }
     Path("summary.json").write_text(json.dumps(summary, indent=1, default=str))
     print("=== GLITCHMAP SCREEN RESULT ===")
-    print(
-        f"node {CFG['node']}  branch {summary['code'].get('branch')}  commit {summary['code'].get('commit')}  "
-        f"config {summary['config_sha256'][:12]}"
-    )
+    print(f"node {CFG['node']}  orx run {summary['code']['orx_run']}  config {summary['config_sha256'][:12]}")
     for ds, r in results.items():
         print(f"{ds}: {r['n_mutations']} mutations x {len(CFG['arms'])} arms, screen {r['n_screen']} PARETO items")
         for a, v in r["arms"].items():
@@ -293,7 +300,7 @@ def main():
                 f"improved {v['improved']} worse {v['worse']} enriched {v['enriched']}"
             )
         for k, v in r["paired"].items():
-            print(f"  {k:<18} diff {v['diff_pp']:+.2f} pp [{v['ci_pp'][0]:+.2f}, {v['ci_pp'][1]:+.2f}]")
+            print(f"  {k:<28} diff {v['diff_pp']:+.2f} pp [{v['ci_pp'][0]:+.2f}, {v['ci_pp'][1]:+.2f}]  n {v['n']}")
     print(f"cost ${summary['cost_usd']}  wall {summary['wall_s'] / 60:.1f} min")
     print("=== END ===")
 
