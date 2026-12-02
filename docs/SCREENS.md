@@ -97,3 +97,8 @@ or zero) and does nothing elsewhere. n = 5 is too small to claim; IFBench is fla
 
 GLM reflection, Luna judge, HotpotQA only, 12 parents × 4 minibatches (seed 3). Arms: plain, plain_b, glitchmap
 (gated), glitchmap_wide (provisional modes named too, judge on every failure), adamast. Child of PS3.
+
+Repair 1 (2026-12-02 08:25): run c4b0247f answered nothing — a GLM reflection reply the JSON adapter could not
+parse raised inside `propose_new_texts` and stopped the screen after 11 mutations (GEPA itself skips such a
+mutation). Master 7a752a0 retries a failed proposal three times, then counts it as no mutation (parent kept,
+`proposal_failed` recorded). Same node, merged fix, run e538e5d1.
