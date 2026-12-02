@@ -127,6 +127,7 @@ class GlitchmapEnricher:
         bank_policy: str = "mode",
         inject: bool = True,
         seed: int = 0,
+        include_provisional: bool = False,
     ) -> None:
         """`observe` turns uncovered findings into candidate modes and retires silent ones. `certify_every` > 0 makes
         that online loop complete: after that many new minibatch runs, pending candidates are certified on the last
@@ -143,6 +144,7 @@ class GlitchmapEnricher:
         self.evidence_bank = evidence_bank
         self.bank_policy = bank_policy
         self.inject = inject
+        self.include_provisional = include_provisional  # also name provisional modes (an ablation of the gate)
         self.bank: list[dict[str, Any]] = []
         self.bank_rng = random.Random(seed)
         self._cache: tuple[Any, list[Trace], list] | None = None
@@ -211,7 +213,8 @@ class GlitchmapEnricher:
         )
         tax = self.engine.taxonomy
         out: dict[str, list[dict[str, Any]]] = {}
-        certified = {m.id for m in tax.modes if m.status == "certified"}
+        allowed = ("certified", "provisional") if self.include_provisional else ("certified",)
+        certified = {m.id for m in tax.modes if m.status in allowed}
         for comp, examples in reflective_dataset.items():
             examples = [dict(e) for e in examples]
             originals = [dict(e) for e in examples]

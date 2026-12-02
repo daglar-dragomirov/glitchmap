@@ -60,3 +60,22 @@ GEPA rewrites components round-robin; GLITCHMAP knows which component its certif
 (`GlitchmapEnricher.choose_component`, one judge pass shared with the enrichment). Arms: plain, plain_b, glitchmap
 (frozen; replication of the IFBench signal on fresh parents), glitchmap_target (the planned mode's component, with
 mode texts), target_only (same choice, no texts). Seed 1: new parents and minibatches. Child of PS1.
+
+Result (61.6 min, $3.51), 24 mutations per benchmark:
+
+| difference to plain, pp (all / where the arm acted) | HotpotQA | IFBench |
+|---|---|---|
+| plain_b (null) | −1.11 [−3.54, +1.67] | −0.80 [−2.19, +0.63] |
+| glitchmap | −1.04 / −0.00 (n 3) | −0.45 / +0.36 [−1.55, +2.50] (n 14) |
+| glitchmap_target (8 / 7 retargeted) | −0.90 / +2.88 [−0.76, +7.88] (n 11) | −0.14 / +0.44 [−1.47, +2.55] (n 17) |
+| target_only | −1.11 / −1.87 [−5.83, +1.46] (n 8) | −1.18 / **−2.08 [−4.31, −0.14] (n 6)** |
+
+Reading: choosing the component from the planned mode does not help; without the mode texts it hurts on IFBench
+(GLITCHMAP picks the wrong step more often than round-robin does). The IFBench mode-text signal of PS1 does not
+replicate on fresh parents (+0.36, n 14); over PS0–PS2 it is about +0.7 pp per mutation, inside the null. With a
+strong reflection LM, no form of diagnosis tried (labels, earlier examples, component choice) improves a mutation.
+
+## PS3 — weak reflection LM (node ac4b7941, run 626b3c38, commit 2b0d228), started 2026-12-02 06:10
+
+GLM 5.3 Flash rewrites (the RIDER-4D setting), GPT-6 Luna judges with its taxonomies. Arms: plain, plain_b, adamast,
+glitchmap (frozen). Seed 2. Child of PS2. Hypothesis: diagnosis compensates for a weak reflection LM.
