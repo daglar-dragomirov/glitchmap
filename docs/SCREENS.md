@@ -151,3 +151,7 @@ rounds at $2/M input; AdaMAST generation $5.23; Haiku harvest $0.30), against an
 Run a68d8556 answered nothing: launched by a systemd unit that waited for the taxonomies, it was killed with the
 unit's control group a second after start (exit 143, empty log, no model call). Relaunch waits for the user's budget
 decision (the screen itself needs about $13 more; proxy cap $25).
+
+Relaunch (user approved, cap raised to $32), 2026-12-02 15:19: the stale run a68d8556 still showed "running" (its
+supervisor died with the unit); cancel was recorded but could not be honoured, so the node was relaunched with
+`orx exp run --force` from an SSH session (nohup), run 09688c83. Model calls confirmed (Haiku 5.5 via Anthropic).
