@@ -1,6 +1,6 @@
 {
- "node": "PS2",
- "question": "Does letting GLITCHMAP choose which component a GEPA mutation rewrites (its planned mode's component) make mutations better than GEPA's round-robin choice, with and without the mode texts?",
+ "node": "PS3",
+ "question": "With GLM 5.3 Flash as the reflection LM (weak) and GPT-6 Luna as judge (strong), do the AdaMAST and GLITCHMAP enrichers make GEPA mutations better than plain reflection?",
  "datasets": [
   "hotpot",
   "ifbench"
@@ -15,29 +15,14 @@
    "kind": "plain"
   },
   {
+   "name": "adamast",
+   "kind": "adamast"
+  },
+  {
    "name": "glitchmap",
    "kind": "glitchmap",
    "config": {
     "judge_only_certified": true
-   }
-  },
-  {
-   "name": "glitchmap_target",
-   "kind": "glitchmap",
-   "target": true,
-   "config": {
-    "judge_only_certified": true
-   }
-  },
-  {
-   "name": "target_only",
-   "kind": "glitchmap",
-   "target": true,
-   "config": {
-    "judge_only_certified": true
-   },
-   "enricher": {
-    "inject": false
    }
   }
  ],
@@ -46,10 +31,11 @@
  "screen_items": 60,
  "threads": 8,
  "parallel_programs": 3,
- "seed": 1,
+ "seed": 2,
  "data_root": "/root/glitchmap-xm-luna",
  "proxy": "http://127.0.0.1:8794",
  "proxy_root": "/root/glitchmap-screens",
  "diagnostic_model": "openai/gpt-6-luna",
- "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
+ "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)",
+ "reflection_model": "task"
 }
