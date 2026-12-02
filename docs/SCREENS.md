@@ -38,3 +38,25 @@ feedback. Next: give the reflection what three traces cannot show (PS1).
 Arms: plain, plain_b, glitchmap (as PS0), glitchmap_bank (+3 earlier failed examples of the same component where the
 planned mode fired, with the mode named), plain_bank (+3 random earlier failed examples, no mode texts: the
 more-examples control). 8 parents × 3 minibatches. Decision: glitchmap_bank − plain_bank > 0 where enriched.
+
+Result (54.8 min, $3.47), 24 mutations per benchmark:
+
+| difference to plain, pp | HotpotQA | IFBench |
+|---|---|---|
+| plain_b (null) | +0.42 [−2.01, +2.71] | +0.03 [−1.25, +1.22] |
+| glitchmap, all / enriched only | −1.46 [−4.58, +1.11] / +0.95 [−5.00, +5.48] (n 7) | +0.62 [−0.35, +1.67] / **+1.47 [+0.19, +2.76] (n 13)** |
+| glitchmap_bank, all / enriched | +0.97 [−0.76, +2.85] / +1.30 [−0.37, +2.96] (n 9) | +0.62 [−0.83, +1.98] / +0.13 [−1.67, +1.73] (n 13) |
+| plain_bank, all / enriched | +1.32 [−0.97, +3.47] / +1.42 [−1.17, +3.83] (n 20) | −0.21 [−1.46, +1.08] / −0.08 [−1.44, +1.29] (n 22) |
+
+Reading: earlier examples of the planned mode are no better than random earlier failures (HotpotQA: both about +1,
+inside the null; IFBench: the bank removes the small gain of the mode texts). The hypothesis of PS1 is not supported.
+One weak signal: GLITCHMAP's mode texts on IFBench, where they were given (+1.47, n 13). Post hoc on PS0's saved
+scores the same comparison is +0.42 [−0.67, +1.50] (n 10): pooled about +1 pp per mutation, not established. Next
+(PS2): the lever may be where GEPA mutates rather than what it reads.
+
+## PS2 — component targeting (node ffc74d22, run 7355e658, commit 6a64198), started 2026-12-02 04:45
+
+GEPA rewrites components round-robin; GLITCHMAP knows which component its certified modes blame
+(`GlitchmapEnricher.choose_component`, one judge pass shared with the enrichment). Arms: plain, plain_b, glitchmap
+(frozen; replication of the IFBench signal on fresh parents), glitchmap_target (the planned mode's component, with
+mode texts), target_only (same choice, no texts). Seed 1: new parents and minibatches. Child of PS1.
