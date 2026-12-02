@@ -155,3 +155,18 @@ decision (the screen itself needs about $13 more; proxy cap $25).
 Relaunch (user approved, cap raised to $32), 2026-12-02 15:19: the stale run a68d8556 still showed "running" (its
 supervisor died with the unit); cancel was recorded but could not be honoured, so the node was relaunched with
 `orx exp run --force` from an SSH session (nohup), run 09688c83. Model calls confirmed (Haiku 5.5 via Anthropic).
+
+Result (run 09688c83, 112.2 min, screen $13.63; with the taxonomies $29.77), IFBench, 24 mutations:
+
+| arm | gain over parent, pp | difference to plain, all / where the arm acted |
+|---|---|---|
+| plain | −0.59 [−1.28, +0.14] (6 improved, 12 worse) | — |
+| plain_b (null) | −1.11 [−2.64, −0.00] | −0.52 [−2.15, +0.80] |
+| AdaMAST enricher (16 / 24 enriched) | −0.49 [−1.35, +0.38] | +0.10 [−0.76, +0.94] / +0.05 [−1.25, +1.30] (n 16) |
+| GLITCHMAP frozen (6 / 24; one mutation's three proposals came back empty: counted as no mutation) | +0.03 [−0.83, +0.90] | +0.63 [−0.17, +1.39] / +0.56 [−1.39, +2.50] (n 6) |
+
+Reading: with the GEPA team's model pair in its current versions, the AdaMAST enricher does nothing to a GEPA
+mutation on IFBench (+0.10, interval ±0.9 pp): the post's +8.6 pp is not reproduced at the level where the enricher
+acts. GLITCHMAP is +0.6 pp, inside the interval. With Haiku 5.5 the saved parents are already strong (one mutation
+more often hurts than helps), so a mechanism has little room per step; this does not rule out a cumulative effect
+over a whole run, which only multi-seed whole runs could show (about $250 at these prices).
