@@ -2,6 +2,7 @@ import pytest
 
 from glitchmap.llm import ScriptedLLM
 from glitchmap.signatures import (
+    CertRule,
     Signature,
     UnsafeExpression,
     certify,
@@ -107,3 +108,49 @@ def test_split_half_stratified_balances_failures():
     fail = [i < 13 for i in range(45)]
     a = split_half(keys, seed=0, strata=fail)
     assert abs(sum(x for x, f in zip(a, fail, strict=True) if f) - 6.5) <= 0.5
+
+
+def test_provenance_helpers():
+    from glitchmap.signatures import first_seen, lost_at, trail
+
+    r = rec("answer: Rome", gold="Paris", steps=[("retrieve", "q", "Paris is ..."), ("final_answer", "Paris", "Rome")])
+    assert trail(r, "Paris") == ["out", "in"]
+    assert first_seen(r, "Paris") == "retrieve" and lost_at(r, "Paris") == "final_answer"
+    assert lost_at(r, "Berlin") == "never"
+    f = compile_predicate(
+        "lost_at(r, r['gold']) == components(r)[-1] and not has(field_of(r['output'], 'answer'), r['gold'])"
+    )
+    assert f(r)
+
+
+def test_repair_and_refine():
+    from glitchmap.signatures import prefer_refinements, refine_predicates
+
+    calls = []
+
+    def respond(system, user, schema, temp):
+        calls.append(user[:40])
+        if user.startswith("These failure signatures do not run"):
+            return {"signatures": [{"name": "broken", "description": "d", "expr": "len(r['steps']) > 5"}]}
+        if "too broad" in user:
+            return {"signatures": [
+                {"name": "kid long", "description": "d", "expr": "words(r['output']) > 3"},
+                {"name": "kid short", "description": "d",
+                 "expr": "words(r['output']) <= 3 and has(r['output'], r['gold'])"},
+            ]}  # fmt: skip
+        return {"signatures": [
+            {"name": "broad", "description": "d", "expr": "has(r['output'], r['gold'])"},
+            {"name": "broken", "description": "d", "expr": "r['steps'][3]['output'] == ''"},
+        ]}  # fmt: skip
+
+    fails = [rec("answer: it is Paris ok", gold="Paris")] * 20 + [rec("answer: Paris!", gold="Paris")] * 20
+    passes = [rec("answer: Rome", gold="Paris")] * 20
+    llm = ScriptedLLM(respond)
+    sigs, rej = induce_predicates(llm, fails, passes, rounds=1, repair=True)
+    assert [s.name for s in sigs] == ["broad", "broken"] and sigs[1].source == "llm+fix" and not rej
+    kids, _ = refine_predicates(llm, sigs[:1], fails, passes, above=0.35)
+    assert {k.parent for k in kids} == {"broad"} and len(kids) == 2
+    allsigs = sigs[:1] + kids
+    certs = [certify(s, fails, passes, rule=CertRule(max_coverage=1.0)) for s in allsigs]
+    kept = prefer_refinements(certs, allsigs)
+    assert "broad" not in {c["name"] for c in kept}

@@ -132,6 +132,28 @@ def items(text: Any) -> list[str]:
     return [x.strip() for x in s.splitlines() if x.strip()]
 
 
+def trail(r: dict, text: Any) -> list[str]:
+    """Where ``text`` appears along the run, one entry per step: "out" (in the step's output), "in" (only in its
+    input) or "" (absent). Normalised containment, as ``has``."""
+    return ["out" if has(s["output"], text) else "in" if has(s["input"], text) else "" for s in r["steps"]]
+
+
+def first_seen(r: dict, text: Any) -> str:
+    """Component of the first step whose input or output contains ``text``; "" if no step does."""
+    return next((s["component"] for s, t in zip(r["steps"], trail(r, text), strict=True) if t), "")
+
+
+def lost_at(r: dict, text: Any) -> str:
+    """Component of the LAST step whose input or output contains ``text`` ("never" if no step does). Compare it with
+    the final step's component to tell "never obtained" from "obtained, then dropped" from "carried to the end"."""
+    seen = [s["component"] for s, t in zip(r["steps"], trail(r, text), strict=True) if t]
+    return seen[-1] if seen else "never"
+
+
+def components(r: dict) -> list[str]:
+    return [s["component"] for s in r["steps"]]
+
+
 HELPERS: dict[str, Callable[..., Any]] = {
     "norm": norm,
     "field_of": field_of,
@@ -141,6 +163,10 @@ HELPERS: dict[str, Callable[..., Any]] = {
     "step_outputs": step_outputs,
     "step_inputs": step_inputs,
     "items": items,
+    "trail": trail,
+    "first_seen": first_seen,
+    "lost_at": lost_at,
+    "components": components,
     "len": len,
     "any": any,
     "all": all,
@@ -157,7 +183,12 @@ HELPERS: dict[str, Callable[..., Any]] = {
 HELP_TEXT = """Helpers (no other functions exist): norm(x) lower-case, no punctuation/articles; field_of(text, name) the
 value of "name:" in a "key: value" block; has(text, needle) normalised containment; rx(pattern, text) case-insensitive
 regex search; words(text) word count; step_outputs(r, component_substring="") / step_inputs(r, ...) lists of step
-texts; items(text) items of a list-like text; len, any, all, min, max, sum, abs, set, sorted, str, int.
+texts; items(text) items of a list-like text; components(r) the step components in order.
+Provenance (where information went along the run): trail(r, text) one entry per step, "out" / "in" / "" (text in the
+step's output / only in its input / absent); first_seen(r, text) the component of the first step that saw text ("" if
+none); lost_at(r, text) the component of the last step that saw text ("never" if none), e.g. compare it with
+components(r)[-1] to tell "never obtained" from "obtained, then dropped".
+Builtins: len, any, all, min, max, sum, abs, set, sorted, str, int.
 String methods allowed: lower, upper, strip, lstrip, rstrip, split, splitlines, join, startswith, endswith, count,
 find, replace, isdigit, isalpha, isupper, islower; dict methods get, keys, values."""
 
@@ -223,7 +254,8 @@ class Signature:
     name: str
     expr: str
     description: str = ""
-    source: str = "llm"  # llm / hand
+    source: str = "llm"  # llm / hand / refine
+    parent: str = ""  # for a refinement: the name of the signature it splits
     _fn: Callable[[dict], bool] | None = field(default=None, repr=False, compare=False)
 
     def fn(self) -> Callable[[dict], bool]:
@@ -242,6 +274,24 @@ class Signature:
                 out.append(False)
                 errors += 1
         return out, errors
+
+    def check(self, records: Sequence[dict], max_error_rate: float = 0.2) -> str:
+        """Empty if the expression compiles and raises on at most ``max_error_rate`` of ``records``; else the reason,
+        with the first exception's text (fed back to the LM by the repair step)."""
+        try:
+            f = self.fn()
+        except UnsafeExpression as e:
+            return str(e)
+        errors, first = 0, ""
+        for r in records:
+            try:
+                f(r)
+            except Exception as e:
+                errors += 1
+                first = first or f"{type(e).__name__}: {str(e)[:160]}"
+        if errors > max_error_rate * max(1, len(records)):
+            return f"raises on {errors} of {len(records)} records, e.g. {first}"
+        return ""
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -392,6 +442,79 @@ def render_record(r: dict, label: str, max_field: int = 700, max_step: int = 350
     return "\n".join(lines)
 
 
+REPAIR_USER = """These failure signatures do not run. Fix each expression so that it runs on every record without
+raising (guard indexing, use the helpers, keep the meaning). Return each fixed signature with its original name; drop
+one you cannot fix.
+
+{broken}
+
+One record for reference:
+{record}"""
+
+REFINE_USER = """Task: {task}
+The failure signature below fires on {share} of the failed runs: it is too broad to say what to fix.
+
+[{name}] {description}
+expr: {expr}
+
+Below are {nf} FAILED runs where it fires and {np} PASSED runs (fields truncated). Split it into 2 to {k} narrower
+signatures, each one distinct mechanism (for example by WHERE along the steps the run went wrong, or by what the
+output did instead), that together still cover the failed runs shown and stay False on the passed runs.
+
+{records}"""
+
+
+def _batch(fails: Sequence[dict], passes: Sequence[dict]) -> str:
+    recs = [render_record(r, f"FAILED run {j + 1}") for j, r in enumerate(fails)]
+    recs += [render_record(r, f"PASSED run {j + 1}") for j, r in enumerate(passes)]
+    return "\n\n".join(recs)
+
+
+def _accept(
+    llm: Any,
+    proposals: Sequence[ProposedSignature],
+    records: Sequence[dict],
+    seen: set[str],
+    out: list[Signature],
+    rejected: list[dict],
+    *,
+    repair: bool,
+    tag: str,
+    source: str = "llm",
+    parent: str = "",
+) -> None:
+    """Keep executable proposals; with ``repair``, send the broken ones back once with their errors."""
+    broken: list[tuple[Signature, str]] = []
+    for p in proposals:
+        key = hashlib.sha1(" ".join(p.expr.split()).encode()).hexdigest()
+        if key in seen:
+            continue
+        seen.add(key)
+        sig = Signature(p.name.strip()[:80], p.expr.strip(), p.description.strip(), source=source, parent=parent)
+        why = sig.check(records)
+        if why:
+            broken.append((sig, why))
+        else:
+            out.append(sig)
+    if repair and broken and records:
+        text = "\n\n".join(f"[{b.name}] {b.description}\nexpr: {b.expr}\nerror: {why}" for b, why in broken)
+        user = REPAIR_USER.format(broken=text, record=render_record(records[0], "a record"))
+        try:
+            fixed = llm.json(INDUCE_SYSTEM.format(help=HELP_TEXT), user, ProposedSignatures, tag=f"{tag}-fix")
+            names = {b.name for b, _ in broken}
+            again = [f for f in fixed.signatures if f.name.strip()[:80] in names]
+            kept: list[Signature] = []
+            _accept(llm, again, records, seen, kept, rejected, repair=False, tag=tag, source=source, parent=parent)
+            for k in kept:
+                k.source = source + "+fix"
+            out.extend(kept)
+            done = {k.name for k in kept}
+            broken = [(b, w) for b, w in broken if b.name not in done]
+        except Exception as e:
+            rejected.append({"name": "repair", "expr": "", "why": f"llm: {str(e)[:200]}"})
+    rejected.extend({"name": b.name, "expr": b.expr, "why": why} for b, why in broken)
+
+
 def induce_predicates(
     llm: Any,
     fails: Sequence[dict],
@@ -404,9 +527,10 @@ def induce_predicates(
     k: int = 8,
     seed: int = 0,
     tag: str = "signatures",
+    repair: bool = False,
 ) -> tuple[list[Signature], list[dict]]:
-    """Ask the LLM for signatures from disjoint batches of failed and passed records; keep those that compile.
-    Returns (signatures, rejected) where rejected lists {name, expr, why}."""
+    """Ask the LLM for signatures from disjoint batches of failed and passed records; keep those that run (with
+    ``repair``, broken ones are sent back once with their error). Returns (signatures, rejected {name, expr, why})."""
     import random
 
     rng = random.Random(seed)
@@ -422,30 +546,83 @@ def induce_predicates(
         fsl = fi[rd * per_round_fail : (rd + 1) * per_round_fail] or fi[:per_round_fail]
         psl = pi[rd * per_round_pass : (rd + 1) * per_round_pass] or pi[:per_round_pass]
         fb, pb = [fails[i] for i in fsl], [passes[i] for i in psl]
-        recs = [render_record(r, f"FAILED run {j + 1}") for j, r in enumerate(fb)]
-        recs += [render_record(r, f"PASSED run {j + 1}") for j, r in enumerate(pb)]
-        user = INDUCE_USER.format(task=task or "unspecified", nf=len(fb), np=len(pb), records="\n\n".join(recs), k=k)
+        user = INDUCE_USER.format(task=task or "unspecified", nf=len(fb), np=len(pb), records=_batch(fb, pb), k=k)
         try:
             resp = llm.json(system, user, ProposedSignatures, tag=f"{tag}-r{rd}")
         except Exception as e:  # one failed round does not end induction
             rejected.append({"name": f"round {rd}", "expr": "", "why": f"llm: {str(e)[:200]}"})
             continue
-        for p in resp.signatures:
-            key = hashlib.sha1(" ".join(p.expr.split()).encode()).hexdigest()
-            if key in seen:
-                continue
-            seen.add(key)
-            sig = Signature(name=p.name.strip()[:80], expr=p.expr.strip(), description=p.description.strip())
-            try:
-                sig.fn()
-                _, errs = sig.fire(list(fb) + list(pb))
-                if errs > 0.2 * (len(fb) + len(pb)):
-                    raise UnsafeExpression(f"raises on {errs} of {len(fb) + len(pb)} induction records")
-            except UnsafeExpression as e:
-                rejected.append({"name": sig.name, "expr": sig.expr, "why": str(e)})
-                continue
-            out.append(sig)
+        _accept(llm, resp.signatures, list(fb) + list(pb), seen, out, rejected, repair=repair, tag=f"{tag}-r{rd}")
     return out, rejected
+
+
+def refine_predicates(
+    llm: Any,
+    sigs: Sequence[Signature],
+    fails: Sequence[dict],
+    passes: Sequence[dict],
+    *,
+    task: str = "",
+    above: float = 0.35,
+    max_false_fire: float = 0.10,
+    max_parents: int = 3,
+    per_parent_fail: int = 12,
+    per_parent_pass: int = 6,
+    k: int = 4,
+    seed: int = 0,
+    tag: str = "refine",
+    repair: bool = True,
+) -> tuple[list[Signature], list[dict]]:
+    """Split broad signatures. Every signature that fires on more than ``above`` of ``fails`` and on at most
+    ``max_false_fire`` of ``passes`` (on the records given: the induction half) is sent to the LM with the failed runs
+    it fires on; the children it writes carry ``parent``. The broadest ``max_parents`` are refined."""
+    import random
+
+    rng = random.Random(seed)
+    broad = []
+    for sg in sigs:
+        ff, _ = sg.fire(fails)
+        fp, _ = sg.fire(passes)
+        cov, fpr = sum(ff) / max(1, len(fails)), sum(fp) / max(1, len(passes))
+        if cov > above and fpr <= max_false_fire:
+            broad.append((cov, sg, [r for r, f in zip(fails, ff, strict=True) if f]))
+    broad.sort(key=lambda x: -x[0])
+    out: list[Signature] = []
+    rejected: list[dict] = []
+    seen: set[str] = set()
+    system = INDUCE_SYSTEM.format(help=HELP_TEXT)
+    for cov, sg, fired in broad[:max_parents]:
+        fb = rng.sample(fired, min(per_parent_fail, len(fired)))
+        pb = rng.sample(list(passes), min(per_parent_pass, len(passes)))
+        user = REFINE_USER.format(task=task or "unspecified", share=f"{100 * cov:.0f} %", name=sg.name,
+                                  description=sg.description, expr=sg.expr, nf=len(fb), np=len(pb), k=k,
+                                  records=_batch(fb, pb))  # fmt: skip
+        try:
+            resp = llm.json(system, user, ProposedSignatures, tag=f"{tag}-{len(out)}")
+        except Exception as e:
+            rejected.append({"name": f"refine {sg.name}", "expr": "", "why": f"llm: {str(e)[:200]}"})
+            continue
+        _accept(llm, resp.signatures, list(fb) + list(pb), seen, out, rejected, repair=repair, tag=tag,
+                source="refine", parent=sg.name)  # fmt: skip
+    return out, rejected
+
+
+def prefer_refinements(certs: Sequence[dict], sigs: Sequence[Signature], min_share: float = 0.8) -> list[dict]:
+    """Drop a certified parent from selection when its certified children together cover at least ``min_share`` of
+    the failures it covers: the finer modes say more about what to fix. ``certs`` and ``sigs`` are aligned."""
+    by_name = {c["name"]: c for c in certs}
+    drop = set()
+    for c, sg in zip(certs, sigs, strict=True):
+        if not c["certified"]:
+            continue
+        kids = [by_name[s.name] for s in sigs if s.parent == sg.name and by_name[s.name]["certified"]]
+        if not kids:
+            continue
+        mine = [i for i, f in enumerate(c["fires_fail"]) if f]
+        kept = sum(any(k["fires_fail"][i] for k in kids) for i in mine)
+        if mine and kept / len(mine) >= min_share:
+            drop.add(c["name"])
+    return [c for c in certs if c["name"] not in drop]
 
 
 def split_half(keys: Sequence[str], seed: int = 0, strata: Sequence[Any] | None = None) -> list[int]:

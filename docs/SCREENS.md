@@ -307,3 +307,43 @@ split failed IFBench, because half B held only 13 of 44 failures; that is why th
 Next if ACCEPT: predicates replace the LLM-annotated modes in the report; fixability per predicate from the pool
 matrix (free replay on saved GEPA states). Next if REJECT on recovery: one repair child that adds the rethink
 helpers' idioms as worked examples in the prompt, then stop.
+
+## G5 — result (run d39e6c7f, node e168cc2b, 1.3 min, $0.012)
+
+| | HotpotQA | HoVer | IFBench |
+|---|---|---|---|
+| proposed / executable / certified / selected | 16 / 12 / 3 / 2 | 16 / 13 / 3 / 2 | 17 / 16 / 2 / 1 |
+| coverage of half-B failures (hand set) | 97.7 % (95.5 %) | 84.6 % (100 %) | 81.8 % (95.5 %) |
+| union false fire on half-B passes | 1.8 % | 0.0 % | 0.0 % |
+| major hand signatures recovered (Jaccard ≥ 0.5) | 1 / 3 (verbose 0.87) | 1 / 2 (missed-1 0.63) | 1 / 2 (verbatim 0.61) |
+
+**Verdict under the fixed rule: REJECT (coverage, recovery).**
+- **Coverage.** It failed only on IFBench, and only on "≥ 2 predicates": one predicate covers 82 %.
+- **Recovery.** 3 of 7.
+
+What it teaches:
+- **Executable modes work as a format.** The LM wrote 49 predicates for $0.012; 41 ran. Counting certified 8, with
+  almost no false fire, and it rejected restatements by itself: "feedback says missed" covers 100 % and was rejected.
+- **The modes are coarse.** The LM separates "verbose answer" from "wrong answer", but does not split "wrong answer"
+  by where it went wrong (never retrieved / retrieved and lost). That split is exactly what decides fixability:
+  62 % against 14–20 % solved by GEPA's best program. IFBench: one "repeat the request" mode merges compliance
+  failures with refusals (25 % against 62 % fixable).
+- **A third of the failures are execution errors** (fields indexed past the end, `.get`). The LM never saw the error.
+
+## G5r — repair child (plan and fixed rule, 2026-12-03)
+
+The one repair allowed by the G5 plan. Three general mechanisms, none specific to these tasks:
+1. **Error feedback.** A predicate that raises is sent back once with its first exception.
+2. **Provenance helpers** in the predicate language: `trail`, `first_seen`, `lost_at`, `components`. They say where
+   along the steps a piece of text (the gold, an entity) was obtained and where it disappeared; that works for any
+   multi-step agent.
+3. **Refinement.** A predicate that covers > 35 % of the induction half's failures with ≤ 10 % false fire is sent
+   back with the failed runs it covers, to be split into 2–4 mechanisms. A certified parent is dropped from
+   selection when its certified children cover ≥ 80 % of its failures.
+
+Guard against designing for the reference: the hand signatures are never shown to the LM, and **the split seed
+changes to 1**, so half B is new to the designer. Oracle calibration on seed 1: ACCEPT, 95.5 / 98.1 / 77.3 %, 7/7.
+
+The rule is unchanged from G5 (≥ 70 % with ≥ 2 predicates per dataset, ≥ 5/7 recovered, ≤ $1). If G5r is also a
+REJECT, the line stops (repair cap). Executable predicates then go into the report only as a deterministic layer,
+with hand signatures where a metric's feedback allows them.
