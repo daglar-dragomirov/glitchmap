@@ -196,3 +196,23 @@ confirmation removes ≥ 20 % of validations and the confirmed passers' mean gai
 passers'. Otherwise **reject**. Power: about ±2.4 pp se on the difference; a 2–4 pp difference that does not clear the
 bound → double the mutations once.
 Estimated cost $2.8–3.5.
+
+G2 launched 2026-12-03 (run 41127738, node 0b2b14b2) after two smoke runs ($0.03 together). The first smoke run
+found that gate mode did not write result.json; fixed on master and merged into the node branch.
+
+## G1u — the library map reproduces the rethink's R7 (free, 2026-12-03)
+
+`experiments/replays/g1_map_policy.py`: `glitchmap.failmap.FailureMap` is driven only through its public calls
+(`record_many`, `plan_rows`, `estimate`), as any optimizer would call them, over the 20 complete saved GEPA runs
+(20 draws each). The setting is top 40 % + 10 % audit, with the first 3 candidates read in full.
+
+| policy | rows read per later candidate | rmse of the estimated mean | corr | returned candidate in real top 3 | regret |
+|---|---|---|---|---|---|
+| map, parent imputation (library default) | 46.0 % | **1.36 pp** (R7: 1.33) | 0.952 | 93.8 % | 0.36 pp |
+| map + audit shift | 46.0 % | 1.78 pp | 0.840 | 85.5 % | 0.71 pp |
+| random rows, same count | 46.0 % | 2.65 pp | 0.784 | 79.5 % | 0.95 pp |
+| random + audit shift | 46.0 % | 2.02 pp | 0.833 | 81.0 % | 0.84 pp |
+
+The library matches R7. The difference is tie-breaking only. Shifting imputed rows by the audit stratum's change
+hurts the map policy: the audit is drawn from the rows the map calls dull, so its shift is not representative. The
+default is therefore off. Imputation chains along a lineage through `FailureMap.full_vector`.

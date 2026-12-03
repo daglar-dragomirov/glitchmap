@@ -91,6 +91,7 @@ class FailureMap:
         self.items: list[Item] = list(items)
         self.pass_score = pass_score
         self._s: dict[Cand, dict[Item, list[float]]] = {}
+        self._est: dict[Cand, dict[Item, float]] = {}
 
     # -- feeding
     def record(self, cand: Cand, item: Item, score: float) -> None:
@@ -158,30 +159,34 @@ class FailureMap:
         strata = {i: "top" for i in head} | {i: "audit" for i in aud}
         return {"rows": head + aud, "strata": strata}
 
-    def estimate(self, cand: Cand, reference: Cand, plan: dict | None = None) -> dict:
-        """Full-set estimate of ``cand``: read rows as they are; unread rows imputed from ``reference``; the audit
-        stratum's mean change vs the reference is added for the unread rows it stands for (a stratified estimate).
+    def full_vector(self, cand: Cand) -> dict[Item, float]:
+        """Read values, completed by the candidate's last estimate where unread."""
+        return self._est.get(cand, {}) | self.read(cand)
 
-        Returns {"estimate", "read", "imputed", "audit_shift", "audit_flips"}.
+    def estimate(self, cand: Cand, reference: Cand, plan: dict | None = None, *, audit_shift: bool = False) -> dict:
+        """Full-set estimate of ``cand``: read rows as they are; unread rows imputed from ``reference``'s full vector
+        (its read values, else its own estimate, so imputation chains along a lineage). With ``audit_shift`` the audit
+        stratum's mean change against the reference is added to the imputed rows (stratified estimate). The completed
+        vector is kept, so a child of ``cand`` can be imputed from it.
+
+        Returns {"estimate", "read", "imputed", "audit_shift", "audit_flips", "audit_n"}.
         """
-        mine, ref = self.read(cand), self.read(reference)
+        if not hasattr(self, "_est"):
+            self._est = {}
+        mine, ref = self.read(cand), self.full_vector(reference)
         strata = (plan or {}).get("strata", {})
-        unread = [i for i in self.items if i not in mine]
         audit_items = [i for i, s in strata.items() if s == "audit" and i in mine and i in ref]
         shift = (sum(mine[i] - ref[i] for i in audit_items) / len(audit_items)) if audit_items else 0.0
         flips = sum(1 for i in audit_items if (mine[i] >= self.pass_score) != (ref[i] >= self.pass_score))
-        total = sum(mine.values())
-        missing = 0
-        for i in unread:
-            if i in ref:
-                total += min(1.0, max(0.0, ref[i] + shift))
-            else:
-                missing += 1
-        denom = len(self.items) - missing
+        vec = dict(mine)
+        for i in self.items:
+            if i not in vec and i in ref:
+                vec[i] = min(1.0, max(0.0, ref[i] + (shift if audit_shift else 0.0)))
+        self._est[cand] = vec
         return {
-            "estimate": total / denom if denom else float("nan"),
+            "estimate": sum(vec.values()) / len(vec) if vec else float("nan"),
             "read": len(mine),
-            "imputed": len(unread) - missing,
+            "imputed": len(vec) - len(mine),
             "audit_shift": shift,
             "audit_flips": flips,
             "audit_n": len(audit_items),
