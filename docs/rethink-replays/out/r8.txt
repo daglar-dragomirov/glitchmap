@@ -1,0 +1,12 @@
+benchmark   n    program  reviewer always   flag rate  recall on failures  cascade (2nd program)  perfect detector  detector at 63 % recall, no false flags
+aime        150    58.0      86.0            53.3 %         96.8 %               86.0               89.3               77.7 (reviewer on 26 % of items)
+bird        200    40.0      59.5            51.5 %         65.8 %               57.5               65.0               55.8 (reviewer on 38 % of items)
+gpqa        118    81.4      82.2            19.5 %         40.9 %               81.4               90.7               87.2 (reviewer on 12 % of items)
+hotpotqa    300    75.7      78.3            16.7 %         49.3 %               79.3               80.7               78.8 (reviewer on 15 % of items)
+hover       300    70.7      77.3            99.7 %        100.0 %               77.3               80.7               77.0 (reviewer on 18 % of items)
+ifbench     300    90.0      92.2            96.3 %         91.8 %               92.2               93.3               92.1 (reviewer on 10 % of items)
+lcb         100    54.0      71.0            93.0 %        100.0 %               71.0               73.0               66.0 (reviewer on 29 % of items)
+livebench   126    61.3      72.7            51.6 %         77.6 %               70.5               77.4               71.4 (reviewer on 29 % of items)
+natplan     200    73.0      87.5            52.0 %         94.4 %               90.5               94.5               86.5 (reviewer on 17 % of items)
+pupa        221    97.0      98.7            99.1 %        100.0 %               98.7               99.7               98.7 (reviewer on 5 % of items)
+toolhop     200    51.5      54.0            45.0 %         85.6 %               60.0               61.0               57.5 (reviewer on 31 % of items)

@@ -1,0 +1,6 @@
+hotpot: 16 candidates with a fresh evaluation on rows 0..59 (mean 2.2 evaluations each)
+  rmse against the fresh evaluation: full validation 4.23 pp; map-sparse (46 % of rows) 4.77 pp; random-sparse (46 %) 5.54 pp
+  correlation with the fresh evaluation across candidates: full 0.72, map-sparse 0.68
+ifbench: 9 candidates with a fresh evaluation on rows 0..59 (mean 2.4 evaluations each)
+  rmse against the fresh evaluation: full validation 4.02 pp; map-sparse (46 % of rows) 4.07 pp; random-sparse (46 %) 3.04 pp
+  correlation with the fresh evaluation across candidates: full -0.32, map-sparse -0.27

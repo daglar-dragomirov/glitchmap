@@ -1,0 +1,22 @@
+20 complete runs; first 3 candidates validated in full; averages over runs and 20 random draws
+policy                              rows read (late cand.)  rmse of est. mean   bias    corr(est, real)  returned = real best  in real top 3  regret
+map     top 25 % + audit 10 %        32.3 %               1.84 pp        -0.59      0.918            46.2 %             92.2 %       0.54 pp
+random  top 25 % + audit 10 %        32.3 %               3.42 pp        -2.23      0.698            31.0 %             71.8 %       1.33 pp
+map     top 33 % + audit 10 %        39.7 %               1.56 pp        -0.26      0.936            52.8 %             93.0 %       0.49 pp
+random  top 33 % + audit 10 %        39.7 %               2.97 pp        -1.85      0.746            37.8 %             76.0 %       0.99 pp
+map     top 40 % + audit 10 %        46.0 %               1.33 pp        -0.11      0.952            53.5 %             94.8 %       0.40 pp
+      hotpot   rows 46.0 %, rmse 1.47 pp, corr 0.966, regret 0.71 pp, returned = real best 49 %
+      hover    rows 46.0 %, rmse 1.80 pp, corr 0.956, regret 0.36 pp, returned = real best 51 %
+      ifbench  rows 46.0 %, rmse 0.87 pp, corr 0.938, regret 0.19 pp, returned = real best 59 %
+random  top 40 % + audit 10 %        46.0 %               2.65 pp        -1.57      0.784            36.5 %             79.5 %       0.95 pp
+      hotpot   rows 46.0 %, rmse 3.03 pp, corr 0.816, regret 1.09 pp, returned = real best 38 %
+      hover    rows 46.0 %, rmse 3.60 pp, corr 0.833, regret 1.39 pp, returned = real best 30 %
+      ifbench  rows 46.0 %, rmse 1.64 pp, corr 0.723, regret 0.51 pp, returned = real best 41 %
+map     top 50 % + audit 10 %        55.0 %               1.08 pp        +0.06      0.963            59.5 %             95.2 %       0.27 pp
+random  top 50 % + audit 10 %        55.0 %               2.18 pp        -1.21      0.836            42.0 %             85.8 %       0.72 pp
+map     top 33 % + audit 0 %         33.0 %               1.91 pp        -0.57      0.927            51.5 %             88.5 %       0.56 pp
+random  top 33 % + audit 0 %         33.0 %               3.39 pp        -2.19      0.695            29.8 %             70.2 %       1.29 pp
+map     top 50 % + audit 0 %         50.0 %               1.23 pp        -0.02      0.956            54.8 %             95.0 %       0.36 pp
+random  top 50 % + audit 0 %         50.0 %               2.43 pp        -1.42      0.808            41.2 %             84.0 %       0.80 pp
+
+Reference: the difference between two full validations of the SAME program has sd about 2.15 pp (HotpotQA) and 1.59 pp (IFBench) on 300 rows (R3).

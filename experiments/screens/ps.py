@@ -156,6 +156,8 @@ def screen(ds: str) -> dict:
     )
     comps = [k for k, _ in preds]
     cands = json.loads((xm.XM / "runs" / ds / "gepa-s0" / "gepa" / "candidates.json").read_text())
+    if CFG.get("mode") == "gate":
+        return gate_screen(ds, dspy, bench, adapter, comps, cands, sp)
     rng = random.Random(CFG["seed"])
     parents = sorted(rng.sample(range(len(cands)), min(CFG["parents"], len(cands))))
     train = [bench.example(r) for r in sp["train"]]
@@ -266,6 +268,162 @@ def screen(ds: str) -> dict:
     return res
 
 
+def gate_screen(ds, dspy, bench, adapter, comps, cands, sp) -> dict:
+    """G2: is a failure-driven proposal written from STABLE failures worth more than one written from flaky ones?
+
+    Proposer-agnostic question (GEPA's reflective proposer is the instance here). Per mutation (parent P, minibatch B
+    of 3 training items, re-drawn while all pass):
+      s1 = P on B (the evidence)             conf = glitchmap.failmap.confirm_failures(s1, re-run P on the failed items)
+      s2 = P on B again (the null child)     child = plain proposal from P's traces on B
+      c1, c2 = child on B, twice             gate (GEPA): sum(child on B) > sum(s1)
+    Parents and every child that passes the plain gate are scored on the same screen rows (PARETO, DEV untouched).
+    """
+    from glitchmap.failmap import confirm_failures
+
+    train = [bench.example(r) for r in sp["train"]]
+    screen_rows = sp["val"][: CFG["screen_items"]]
+    rng0 = random.Random(CFG["seed"])
+    parents = sorted(rng0.sample(range(len(cands)), min(CFG["parents"], len(cands))))
+    out = OUT / ds
+    out.mkdir(parents=True, exist_ok=True)
+
+    def scores_of(batch, cand, capture=False):
+        eb = adapter.evaluate(batch, cand, capture_traces=capture)
+        return eb, [float(s) for s in eb.scores]
+
+    def mutations_of(p: int) -> list[dict]:
+        rng = random.Random(f"{CFG['seed']}|{ds}|{p}")
+        cand, res = cands[p], []
+        for r in range(CFG["minibatches"]):
+            comp = comps[(p + r) % len(comps)]
+            for _ in range(8):
+                batch = rng.sample(train, 3)
+                eb, s1 = scores_of(batch, cand, capture=True)
+                if any(s < 1.0 for s in s1):
+                    break
+            conf = confirm_failures(
+                dict(enumerate(s1)), lambda js: dict(zip(js, scores_of([batch[j] for j in js], cand)[1], strict=True))
+            )
+            _, s2 = scores_of(batch, cand)
+            rd = adapter.make_reflective_dataset(cand, eb, [comp])
+            new, failed = {}, True
+            for _attempt in range(3):
+                try:
+                    new = adapter.propose_new_texts(cand, rd, [comp])
+                    failed = False
+                    break
+                except Exception as e:
+                    log(f"{ds} proposal failed ({_attempt + 1}/3): {type(e).__name__}: {str(e)[:120]}")
+            child = {**cand, comp: new.get(comp, cand[comp])}
+            _, c1 = scores_of(batch, child)
+            _, c2 = scores_of(batch, child)
+            m = {
+                "parent": p, "minibatch": r, "component": comp, "instruction": child[comp], "proposal_failed": failed,
+                "s1": s1, "s2": s2, "c1": c1, "c2": c2,
+                "failed": list(conf.failed), "stable": list(conf.stable), "flaky": list(conf.flaky),
+                "rerun": {str(k): v for k, v in conf.rerun_scores.items()}, "confirmed": conf.confirmed,
+            }
+            log(f"{ds} p{p} b{r}: s1 {s1} rerun {m['rerun']} s2 {s2} c1 {c1} c2 {c2}")
+            res.append(m)
+        return res
+
+    with ThreadPoolExecutor(CFG.get("parallel_parents", 4)) as pool:
+        muts = [m for ms in pool.map(mutations_of, parents) for m in ms]
+    (out / "mutations.json").write_text(json.dumps(muts, indent=1, default=str))
+
+    progs = {f"P{p}": cands[p] for p in parents}
+    for i, m in enumerate(muts):
+        if not m["proposal_failed"] and sum(m["c1"]) > sum(m["s1"]):
+            progs[f"M{i}"] = {**cands[m["parent"]], m["component"]: m["instruction"]}
+    scores: dict[str, dict] = {}
+    lock = threading.Lock()
+
+    def run(key):
+        s = xm.evaluate(dspy, bench, adapter.build_program(progs[key]), screen_rows, CFG["threads"])
+        with lock:
+            scores[key] = s
+
+    with ThreadPoolExecutor(CFG["parallel_programs"]) as pool:
+        list(pool.map(run, sorted(progs)))
+    (out / "scores.json").write_text(json.dumps(scores))
+    return gate_analysis(muts, scores, len(screen_rows))
+
+
+def gate_analysis(muts: list[dict], scores: dict, n_screen: int) -> dict:
+    """Fixed decision rule (docs/SCREENS.md, G2): adopt the stable-failure gate iff, pooled over datasets, plain-gate
+    passers with confirmed failures gain >= 2.0 pp more on the screen rows than passers without (90 % bootstrap lower
+    bound > 0) AND the null pass rate under confirmation is <= half the plain null rate. Only the second -> keep it as
+    a cost saver iff it removes >= 20 % of validations and the passers' mean gain does not drop by > 0.5 pp."""
+
+    def mean(k):
+        return sum(scores[k].values()) / len(scores[k])
+
+    def rate(xs):
+        return round(sum(xs) / len(xs), 4) if xs else None
+
+    ok = [m for m in muts if not m["proposal_failed"]]
+    null_plain = [sum(m["s2"]) > sum(m["s1"]) for m in muts]
+    null_conf = [m["confirmed"] and sum(m["s2"]) > sum(m["s1"]) for m in muts]
+    real_plain = [sum(m["c1"]) > sum(m["s1"]) for m in ok]
+    real_conf = [m["confirmed"] and sum(m["c1"]) > sum(m["s1"]) for m in ok]
+    passers = []
+    for i, m in enumerate(muts):
+        if f"M{i}" in scores:
+            passers.append({"gain": mean(f"M{i}") - mean(f"P{m['parent']}"), "confirmed": m["confirmed"],
+                            "child_repeat_pass": sum(m["c2"]) > sum(m["s1"])})
+    gc = [x["gain"] for x in passers if x["confirmed"]]
+    gu = [x["gain"] for x in passers if not x["confirmed"]]
+    res = {
+        "n_mutations": len(muts), "n_proposals": len(ok), "n_screen": n_screen,
+        "failed_items": sum(len(m["failed"]) for m in muts), "stable_items": sum(len(m["stable"]) for m in muts),
+        "confirmed_minibatches": rate([m["confirmed"] for m in muts]),
+        "null_pass_plain": rate(null_plain), "null_pass_confirmed": rate(null_conf),
+        "real_pass_plain": rate(real_plain), "real_pass_confirmed": rate(real_conf),
+        "passers": passers,
+        "gain_confirmed_pp": round(100 * sum(gc) / len(gc), 2) if gc else None,
+        "gain_unconfirmed_pp": round(100 * sum(gu) / len(gu), 2) if gu else None,
+        "gain_all_passers_pp": round(100 * sum(gc + gu) / len(gc + gu), 2) if gc + gu else None,
+        "n_confirmed_passers": len(gc), "n_unconfirmed_passers": len(gu),
+    }
+    return res
+
+
+def gate_pooled(results: dict) -> dict:
+    rows = [p for r in results.values() for p in r.get("passers", [])]
+    gc = [p["gain"] for p in rows if p["confirmed"]]
+    gu = [p["gain"] for p in rows if not p["confirmed"]]
+    out: dict = {"n_confirmed": len(gc), "n_unconfirmed": len(gu)}
+    if len(gc) >= 3 and len(gu) >= 3:
+        rng = random.Random(0)
+        bs = sorted(
+            sum(rng.choice(gc) for _ in gc) / len(gc) - sum(rng.choice(gu) for _ in gu) / len(gu) for _ in range(10000)
+        )
+        d = sum(gc) / len(gc) - sum(gu) / len(gu)
+        out |= {"diff_pp": round(100 * d, 2), "lb90_pp": round(100 * bs[1000], 2), "ci95_pp": [
+            round(100 * bs[250], 2), round(100 * bs[9749], 2)]}
+    def pooled_rate(key, n_key):
+        num = sum((r.get(key) or 0) * r.get(n_key, 0) for r in results.values())
+        den = sum(r.get(n_key, 0) for r in results.values())
+        return num / den if den else None
+
+    out["null_pass_plain"] = pooled_rate("null_pass_plain", "n_mutations")
+    out["null_pass_confirmed"] = pooled_rate("null_pass_confirmed", "n_mutations")
+    out["real_pass_plain"] = pooled_rate("real_pass_plain", "n_proposals")
+    out["real_pass_confirmed"] = pooled_rate("real_pass_confirmed", "n_proposals")
+    allg = gc + gu
+    out["gain_all_pp"] = round(100 * sum(allg) / len(allg), 2) if allg else None
+    out["gain_confirmed_pp"] = round(100 * sum(gc) / len(gc), 2) if gc else None
+    primary = (out.get("diff_pp") or -99) >= 2.0 and (out.get("lb90_pp") or -99) > 0
+    halved = (out["null_pass_plain"] or 0) > 0 and out["null_pass_confirmed"] <= 0.5 * out["null_pass_plain"]
+    removed = 1 - out["real_pass_confirmed"] / out["real_pass_plain"] if out["real_pass_plain"] else 0
+    saver = removed >= 0.20 and gc and allg and (sum(gc) / len(gc)) >= (sum(allg) / len(allg)) - 0.005
+    out["validations_removed"] = round(removed, 4)
+    out["verdict"] = ("ADOPT (better proposals and halved null)" if primary and halved
+                      else "COST SAVER (null halved, gain kept)" if halved and saver
+                      else "REJECT")
+    return out
+
+
 def main():
     if len(sys.argv) > 1:  # one dataset per process: dspy settings belong to the thread that configured them
         screen(sys.argv[1])
@@ -309,9 +467,27 @@ def main():
         "config_sha256": hashlib.sha256(CFG_TEXT.encode()).hexdigest(),
     }
     Path("summary.json").write_text(json.dumps(summary, indent=1, default=str))
+    gate = CFG.get("mode") == "gate"
+    if gate:
+        summary["pooled"] = gate_pooled({k: v for k, v in results.items() if "error" not in v})
+        Path("summary.json").write_text(json.dumps(summary, indent=1, default=str))
     print("=== GLITCHMAP SCREEN RESULT ===")
     print(f"node {CFG['node']}  orx run {summary['code']['orx_run']}  config {summary['config_sha256'][:12]}")
     for ds, r in results.items():
+        if gate:
+            if "error" in r:
+                print(f"{ds}: {r['error']}")
+                continue
+            print(f"{ds}: {r['n_mutations']} mutations ({r['n_proposals']} proposals), screen {r['n_screen']} PARETO "
+                  f"items; failed items {r['failed_items']}, stable {r['stable_items']}; confirmed minibatches "
+                  f"{r['confirmed_minibatches']}")
+            print(f"  null pass  plain {r['null_pass_plain']}  confirmed {r['null_pass_confirmed']}")
+            print(f"  real pass  plain {r['real_pass_plain']}  confirmed {r['real_pass_confirmed']}")
+            print(f"  passer gain on screen: confirmed {r['gain_confirmed_pp']} pp (n {r['n_confirmed_passers']}), "
+                  f"unconfirmed {r['gain_unconfirmed_pp']} pp (n {r['n_unconfirmed_passers']}), all "
+                  f"{r['gain_all_passers_pp']} pp")
+            continue
+        print(f"{ds}: {r['n_mutations']} mutations x {len(CFG['arms'])} arms, screen {r['n_screen']} PARETO items")
         print(f"{ds}: {r['n_mutations']} mutations x {len(CFG['arms'])} arms, screen {r['n_screen']} PARETO items")
         for a, v in r["arms"].items():
             print(
@@ -320,6 +496,8 @@ def main():
             )
         for k, v in r["paired"].items():
             print(f"  {k:<28} diff {v['diff_pp']:+.2f} pp [{v['ci_pp'][0]:+.2f}, {v['ci_pp'][1]:+.2f}]  n {v['n']}")
+    if gate:
+        print(f"pooled: {json.dumps(summary['pooled'])}")
     print(f"cost ${summary['cost_usd']}  wall {summary['wall_s'] / 60:.1f} min")
     print("=== END ===")
 

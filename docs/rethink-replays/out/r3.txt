@@ -1,0 +1,45 @@
+hotpot: 19 candidates evaluated >= 2 times, 77 evaluation pairs on the same 60 items
+  item imperfect in one evaluation -> higher score in the other: 26.3 %  (PS-only pairs: 27.8 %)
+  item perfect in one evaluation -> lower score in the other:   10.2 %  (PS-only pairs: 10.8 %)
+  sd of the difference between two evaluations of the same program on 60 items: 4.81 pp  (=> about 2.15 pp on 300 items)
+ifbench: 12 candidates evaluated >= 2 times, 57 evaluation pairs on the same 60 items
+  item imperfect in one evaluation -> higher score in the other: 52.0 %  (PS-only pairs: 46.9 %)
+  item perfect in one evaluation -> lower score in the other:   4.3 %  (PS-only pairs: 3.9 %)
+  sd of the difference between two evaluations of the same program on 60 items: 3.56 pp  (=> about 1.59 pp on 300 items)
+
+GEPA's minibatch gate for a child IDENTICAL to its parent (binary task, 3 items, pass iff sum strictly higher):
+  hotpot: 1 failed item(s) in the minibatch -> a null child passes with probability 21 %
+  hotpot: 2 failed item(s) in the minibatch -> a null child passes with probability 42 %
+  hotpot: 3 failed item(s) in the minibatch -> a null child passes with probability 60 %
+  hotpot observed (all 5 whole runs with a state): 1 failed item(s): 68/212 proposals passed = 32 %
+  hotpot observed (all 5 whole runs with a state): 2 failed item(s): 45/64 proposals passed = 70 %
+  hotpot observed (all 5 whole runs with a state): 3 failed item(s): 13/26 proposals passed = 50 %
+  hover observed: 1 failed item(s): 61/198 = 31 %
+  hover observed: 2 failed item(s): 54/153 = 35 %
+  hover observed: 3 failed item(s): 16/19 = 84 %
+
+Failure map from each run's own candidates x validation-items matrix (final best program):
+run                              best   fails  dead  contested  oracle(pool)  best-vs-oracle gap  dead share of fails
+glm     hotpot  adamast            78.7    64    50     14        83.3         +4.7 pp          78 %
+glm     hotpot  glitchmap          77.3    68    50     18        83.3         +6.0 pp          74 %
+glm     hover   adamast            72.3    83    30     53        90.0        +17.7 pp          36 %
+glm     hover   glitchmap          67.7    97    37     60        87.7        +20.0 pp          38 %
+glm     ifbench adamast            91.7    40    14     26        97.4         +5.7 pp          35 %
+glm     ifbench glitchmap          92.4    37    17     20        97.0         +4.6 pp          46 %
+luna    hotpot  adamast            75.7    73    47     26        84.3         +8.7 pp          64 %
+luna    hotpot  gepa               75.0    75    45     30        85.0        +10.0 pp          60 %
+luna    hotpot  glitchmap-online   78.7    64    47     17        84.3         +5.7 pp          73 %
+luna    hotpot  glitchmap          75.0    75    46     29        84.7         +9.7 pp          61 %
+luna    hover   adamast            71.3    86    33     53        89.0        +17.7 pp          38 %
+luna    hover   gepa               70.0    90    33     57        89.0        +19.0 pp          37 %
+luna    hover   glitchmap-online   66.0   102    41     61        86.3        +20.3 pp          40 %
+luna    hover   glitchmap          66.0   102    38     64        87.3        +21.3 pp          37 %
+luna    ifbench adamast            93.2    35    11     24        98.2         +5.0 pp          31 %
+luna    ifbench gepa               93.1    34    10     24        98.1         +5.0 pp          29 %
+luna    ifbench glitchmap-online   93.3    35     9     26        98.6         +5.3 pp          26 %
+luna    ifbench glitchmap          91.1    42    11     31        98.1         +7.0 pp          26 %
+replica ifbench gepa-seed1         70.6   169    78     91        84.5        +13.9 pp          46 %
+replica ifbench adamast-seed1      68.8   171    73     98        83.6        +14.8 pp          43 %
+  hotpot: mean best 76.7, pool oracle 84.2, dead share of the best's failures 68 %, items no candidate ever solved 15.8 % of the validation set
+  hover: mean best 68.9, pool oracle 88.2, dead share of the best's failures 38 %, items no candidate ever solved 11.8 % of the validation set
+  ifbench: mean best 92.5, pool oracle 97.9, dead share of the best's failures 32 %, items no candidate ever solved 4.2 % of the validation set

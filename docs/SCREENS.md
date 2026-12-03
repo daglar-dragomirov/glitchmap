@@ -170,3 +170,29 @@ mutation on IFBench (+0.10, interval ±0.9 pp): the post's +8.6 pp is not reprod
 acts. GLITCHMAP is +0.6 pp, inside the interval. With Haiku 5.5 the saved parents are already strong (one mutation
 more often hurts than helps), so a mechanism has little room per step; this does not rule out a cumulative effect
 over a whole run, which only multi-seed whole runs could show (about $250 at these prices).
+
+## New direction (2026-12-03): GLITCHMAP 2, universal failure map
+
+The PS0–PS5 stop analysis and the rethink (`docs/RETHINK-FABLE-20261203.md`, replays in `docs/rethink-replays/`)
+closed diagnosis-as-feedback. GLITCHMAP 2 is a universal failure map for any agentic optimization method
+(`docs/GLITCHMAP2.md`, `src/glitchmap/failmap.py`); GEPA is one testbed.
+
+## G2 — stable-failure gate (preparation, 2026-12-03)
+
+Question (proposer-agnostic; GEPA's reflective proposer is the instance): is a failure-driven proposal written from
+failures that reproduce worth more than one written from re-rolls, and does a one-rollout confirmation halve the null
+pass rate of the minibatch gate?
+
+Design (`ps.py` mode `gate`): HotpotQA and HoVer, GLM 5.3 Flash for task and reflection (wafer/us), parents = 16
+saved candidates of the Luna-variant GEPA runs, 6 minibatches each (96 mutations per dataset). Per mutation: parent on
+3 training items (s1), its failed items re-run once (`confirm_failures`), parent again (s2, the null child), one plain
+proposal, the child twice on the minibatch (c1, c2). Parents and every child that passes the plain gate
+(sum c1 > sum s1) are scored on 60 PARETO rows.
+
+Decision rule (fixed before the run, from the rethink section 6): **adopt** iff, pooled, plain-gate passers with
+confirmed failures gain ≥ 2.0 pp more on the 60 rows than passers without (90 % bootstrap lower bound > 0) **and**
+the null pass rate under confirmation is ≤ half the plain null rate. If only the second holds: **cost saver** iff
+confirmation removes ≥ 20 % of validations and the confirmed passers' mean gain is not more than 0.5 pp below all
+passers'. Otherwise **reject**. Power: about ±2.4 pp se on the difference; a 2–4 pp difference that does not clear the
+bound → double the mutations once.
+Estimated cost $2.8–3.5.
