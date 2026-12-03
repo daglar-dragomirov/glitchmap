@@ -264,3 +264,46 @@ What it teaches, for any failure-driven proposer:
   more of the program. A flaky failure leads to a conservative rewrite.
 - **Post hoc, not a decision:** a child that passes the minibatch twice (c1 and c2) gained +1.69 pp [−1.14, +4.52]
   more than a single passer (49 against 31). A double-pass gate is a candidate for a later node, not a finding.
+
+## G5 — executable failure signatures, any agent system (plan and fixed rule, 2026-12-03)
+
+Question. Can the diagnostic LM write failure modes as **executable predicates** over a universal record view
+(input, output, gold, the metric's own feedback, steps) that certify on held-out runs? If so, the report layer
+needs no annotators and no κ: a predicate either fires or not, and certification is counting.
+
+Why it is universal. The record view is what any agent, pipeline or program run can produce; the prompt and the
+code are the same for every task (only the task name is passed); nothing depends on GEPA. Module
+`src/glitchmap/signatures.py`: `record_view`, an AST-whitelisted evaluator (no attributes except string methods,
+no dunders, no imports, no builtins), `induce_predicates`, `certify`, `select_cover`.
+
+Design (`ps.py` mode `signatures`, `sigscreen.py`). Base-program runs of HotpotQA, HoVer and IFBench (200 each, the
+same saved traces as the rethink report). Split into halves, stratified by failed/passed, by a hash of the input key
+(seed 0). The LM (GLM 5.3 Flash, wafer/us) sees only half A: 3 rounds of 12 failed + 6 passed runs, up to 8
+predicates per round. Certification and selection on half B only:
+- support ≥ 4 failures;
+- Newcombe lower bound of (fire rate on failures − fire rate on passes) > 0;
+- false fire on passes ≤ 10 %;
+- coverage ≤ 85 % of failures (above that it restates the failure);
+- errors on ≤ 20 % of records.
+
+Then a greedy cover keeps each predicate that adds ≥ 3 % of B failures.
+
+Reference. The hand signatures of the rethink report (1.5), re-expressed in the same predicate language. Their shares
+reproduce the report: HotpotQA 44 / 22 / 24 %, HoVer 75 / 22 %, IFBench 61 / 18 / 9 %. The 7 with share ≥ 10 % are
+"major".
+
+Decision rule (fixed before the run):
+- **ACCEPT** iff all three hold:
+  - on every dataset the selected set covers ≥ 70 % of half-B failures with ≥ 2 predicates;
+  - at least 5 of the 7 major hand signatures are recovered (Jaccard ≥ 0.5 on half-B failures with one selected
+    predicate);
+  - the run costs ≤ $1.
+- Otherwise **REJECT**, naming the failing clause.
+
+Calibration. With the hand signatures fed in as an oracle "LM" (offline, $0), the rule gives ACCEPT: coverage
+88.6 / 98.1 / 81.8 %, recovery 7/7. So the rule is reachable, with margin. A first oracle run with an unstratified
+split failed IFBench, because half B held only 13 of 44 failures; that is why the split is stratified.
+
+Next if ACCEPT: predicates replace the LLM-annotated modes in the report; fixability per predicate from the pool
+matrix (free replay on saved GEPA states). Next if REJECT on recovery: one repair child that adds the rethink
+helpers' idioms as worked examples in the prompt, then stop.

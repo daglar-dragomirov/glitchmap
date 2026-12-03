@@ -473,6 +473,11 @@ def main_loop():
 
 
 def main():
+    if CFG.get("mode") == "signatures":  # G5: no GEPA, no task model; the diagnostic LM writes predicates
+        import sigscreen
+
+        sigscreen.main(CFG, TAG)
+        return
     if len(sys.argv) > 1 and sys.argv[1].startswith("loop:"):
         import loop
 
