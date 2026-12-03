@@ -435,3 +435,34 @@ Limits:
 - The outcome comes from the same six saved runs the designer saw in the G5 post hoc table. The modes are new
   (seed 2), the runs are not.
 - The pairs inside a row are correlated; the bootstrap resamples rows to account for that.
+
+## G6 — result (run 921e2d43, node d6e87b7e, 4.8 min, $0.024)
+
+| | HotpotQA | HoVer | IFBench |
+|---|---|---|---|
+| executable / certified / selected | 9 / 2 / 2 | 19 / 1 / 1 | 27 / 8 / 3 |
+| coverage of half-B failures | **43.2 %** | **9.6 %** | 95.5 % |
+| ε² LM / hand | 0.123 / 0.352 | 0.004 / 0.017 | −0.025 / −0.018 |
+| LM − hand [95 % bootstrap over rows] | −0.229 [−0.398, −0.035] | −0.013 [−0.086, +0.066] | −0.007 [−0.065, +0.031] |
+
+**Verdict under the fixed rule: REJECT.** The mean difference is −0.083; the rule required ≥ −0.02.
+
+The finding is instability, not a different axis:
+- **The same pipeline on a third split lost most of its coverage.**
+
+  | | HotpotQA | HoVer | IFBench |
+  |---|---|---|---|
+  | split seeds 0 / 1 | 97.7 / 84.1 % | 84.6 / 82.7 % | 81.8 / 100 % |
+  | split seed 2 | 43.2 % | 9.6 % | 95.5 % |
+
+  HotpotQA's verbose-answer mode, the most fixable one, was not certified this time and fell into "other".
+- **The post hoc fixability table of G5 and G5r did not replicate** as a property of the pipeline. One induction
+  run is a sample, not a report.
+- **What does hold across all three runs.** Every certified predicate fired on ≤ 2 % of passes. The provenance
+  helpers produce the exact "gold never obtained" mode each time (Jaccard 1.00 with the hand mode in G5r and G6).
+  So counting certification is reliable; induction is the noisy part.
+
+Status of the line: three nodes, three REJECTs. Executable signatures stay in the package as a deterministic layer
+(`signatures.py`, safe evaluator, counting certification), usable with hand-written or metric-derived predicates.
+LM induction of them is not claimed. If it is taken up again, the next question is stability: a union over several
+induction draws, certified once. That would be a new node with its own rule, not a repair.
