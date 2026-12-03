@@ -171,8 +171,6 @@ class FailureMap:
 
         Returns {"estimate", "read", "imputed", "audit_shift", "audit_flips", "audit_n"}.
         """
-        if not hasattr(self, "_est"):
-            self._est = {}
         mine, ref = self.read(cand), self.full_vector(reference)
         strata = (plan or {}).get("strata", {})
         audit_items = [i for i, s in strata.items() if s == "audit" and i in mine and i in ref]
