@@ -1,50 +1,18 @@
 {
- "node": "PS4",
- "question": "GLM reflection, Luna judge, HotpotQA: does GLITCHMAP's gain where it acts replicate on 48 fresh mutations, and does naming provisional modes too (no certification gate) keep it?",
- "datasets": [
-  "hotpot"
- ],
- "arms": [
-  {
-   "name": "plain",
-   "kind": "plain"
-  },
-  {
-   "name": "plain_b",
-   "kind": "plain"
-  },
-  {
-   "name": "glitchmap",
-   "kind": "glitchmap",
-   "config": {
-    "judge_only_certified": true
-   }
-  },
-  {
-   "name": "glitchmap_wide",
-   "kind": "glitchmap",
-   "config": {
-    "judge_only_certified": false
-   },
-   "enricher": {
-    "include_provisional": true
-   }
-  },
-  {
-   "name": "adamast",
-   "kind": "adamast"
-  }
- ],
- "parents": 12,
- "minibatches": 4,
- "screen_items": 60,
- "threads": 8,
- "parallel_programs": 4,
- "seed": 3,
+ "node": "G3",
+ "mode": "loop",
+ "question": "GLITCHMAP 2 G3: does reading each new candidate only on the rows the failure map plans (top 40 % by pool disagreement + 10 % audit, parent imputation) hold in a closed loop at half the evaluation budget? GEPA as the instance, GLM for every role.",
+ "datasets": ["hotpot", "hover"],
+ "arms_loop": ["plain", "map"],
+ "map_budget_fraction": 0.5,
+ "map_top": 0.4,
+ "map_audit": 0.1,
+ "threads": 6,
+ "seed": 0,
+ "n_dev": 300,
  "data_root": "/root/glitchmap-xm-luna",
- "proxy": "http://127.0.0.1:8794",
- "proxy_root": "/root/glitchmap-screens",
- "diagnostic_model": "openai/gpt-6-luna",
- "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)",
- "reflection_model": "task"
+ "proxy": "http://127.0.0.1:8795",
+ "proxy_root": "/root/glitchmap2",
+ "diagnostic_model": "z-ai/glm-5.3-flash",
+ "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
 }
