@@ -216,3 +216,27 @@ found that gate mode did not write result.json; fixed on master and merged into 
 The library matches R7. The difference is tie-breaking only. Shifting imputed rows by the audit stratum's change
 hurts the map policy: the audit is drawn from the rows the map calls dull, so its shift is not representative. The
 default is therefore off. Imputation chains along a lineage through `FailureMap.full_vector`.
+
+## G3 — map-planned evaluation in a closed loop (preparation, 2026-12-03)
+
+Question: a loop reads each new candidate only on the rows the failure map plans: the top 40 % by pool disagreement
+plus a 10 % audit, with unread rows imputed from the parent. Does that hold up when the map steers the search itself,
+at half the evaluation budget? GEPA is the instance. The policy is `integrations/gepa_control.MapEvaluationPolicy`,
+a thin GEPA translation of `failmap.FailureMap`.
+
+Design (`ps.py` mode `loop`, `loop.py`): HotpotQA and HoVer, GLM 5.3 Flash for task and reflection (wafer/us), one
+seed, two whole GEPA runs per dataset:
+- **plain** at the full anchor budget (6,871 / 7,051 calls). Its own state also gives plain@50 %. These runs double
+  as RIDER-4D's S4 plain anchors.
+- **map** at 50 %. At the end its top 3 by estimate are completed to full validation, the best real one is returned,
+  and those rows count against its budget.
+- **Mechanism audit** (outside the budget): the map run's top 5 and 5 random later candidates are completed.
+- DEV300 for plain@100 %, plain@50 % and map@50 %.
+
+Decision rule (fixed before the run, from the rethink section 6):
+- **Mechanism.** Rows per later candidate ≤ 55 %, audit rmse ≤ 1.6 pp, the returned candidate inside the audited
+  real top 3, and validated candidates per 1,000 calls ≥ 1.7 × plain, all on both tasks.
+- **Outcome.** On the mean of the two tasks, DEV(map@50 %) ≥ DEV(plain@50 %) − 1.0 pp and ≥ DEV(plain@100 %) − 2.0 pp.
+- **Repair and stop.** If the mechanism fails on rmse: one repair with top 50 % + 15 % audit, then stop.
+- **Limits.** It is a non-inferiority check inside one-run noise (two plain-equivalent HoVer runs differed by 5 pp),
+  so the decision rests on the mechanism gates. Estimated cost $7.9, of which $4.4 are the plain anchors.

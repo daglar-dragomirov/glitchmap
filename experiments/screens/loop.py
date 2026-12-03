@@ -40,7 +40,9 @@ def _program(bench, instr: dict):
 def run_one(cfg: dict, tag: str, ds: str, arm: str, out_root: Path) -> dict:
     fsw, dspy, bench, roles = xm.setup(ds)
     sp = xm.splits(roles, cfg.get("n_dev", 300))
-    anchor = json.loads((xm.RIDER / "configs/operational" / xm.CONTRACTS[ds]).read_text())["gepa"]
+    if cfg.get("val_override"):  # smoke runs only
+        sp["val"] = sp["val"][: cfg["val_override"]]
+    anchor =json.loads((xm.RIDER / "configs/operational" / xm.CONTRACTS[ds]).read_text())["gepa"]
     assert (
         anchor["reflection_minibatch_size"],
         anchor["candidate_selection_strategy"],
