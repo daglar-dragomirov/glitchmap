@@ -121,6 +121,7 @@ def run_dataset(cfg: dict, tag: str, ds: str, out: Path) -> dict:
     fa = [r for r, f, h in zip(recs, fail, half, strict=True) if f and h == 0]
     pa = [r for r, f, h in zip(recs, fail, half, strict=True) if not f and h == 0]
     fb = [r for r, f, h in zip(recs, fail, half, strict=True) if f and h == 1]
+    fb_ids = [100 + i for i, (f, h) in enumerate(zip(fail, half, strict=True)) if f and h == 1]
     pb = [r for r, f, h in zip(recs, fail, half, strict=True) if not f and h == 1]
     os.environ["OPENROUTER_API_KEY"] = "proxy"
     llm = OpenRouterLLM(
@@ -183,6 +184,7 @@ def run_dataset(cfg: dict, tag: str, ds: str, out: Path) -> dict:
         "hand_coverage_b": round(union_coverage(hcerts, [h["name"] for h in hcerts]), 4),
         "hand_share_all": {h["name"]: round(h["coverage"], 4) for h in hall},
         "recovery": recovery,
+        "fixability": fixability(cfg, ds, fb, fb_ids, sigs, chosen, hand) if cfg.get("fates") else None,
         "signatures": [{**s.to_dict(), **slim(c)} for s, c in zip(sigs, certs, strict=True)],
         "rejected": rejected,
         "hand": [slim(c) for c in hcerts],
@@ -195,6 +197,87 @@ def run_dataset(cfg: dict, tag: str, ds: str, out: Path) -> dict:
     return res
 
 
+def _assign(records: list[dict], ordered: list[Signature]) -> list[str]:
+    """Each record to the first signature (in order) that fires on it, else "other"."""
+    fires = [sg.fire(records)[0] for sg in ordered]
+    return [next((sg.name for sg, f in zip(ordered, fires, strict=True) if f[i]), "other") for i in range(len(records))]
+
+
+def _eta2(groups: list[str], ys: list[float]) -> float:
+    """Epsilon squared: share of the variance of ys explained by the groups, corrected for their number
+    (more modes do not raise it by chance)."""
+    if len(ys) < 2:
+        return 0.0
+    m = sum(ys) / len(ys)
+    tot = sum((y - m) ** 2 for y in ys)
+    if tot == 0:
+        return 0.0
+    by: dict[str, list[float]] = {}
+    for g, y in zip(groups, ys, strict=True):
+        by.setdefault(g, []).append(y)
+    ssb = sum(len(v) * (sum(v) / len(v) - m) ** 2 for v in by.values())
+    k, n = len(by), len(ys)
+    if k < 2 or n <= k:
+        return 0.0
+    msw = (tot - ssb) / (n - k)
+    return (ssb - (k - 1) * msw) / tot  # epsilon squared: eta squared corrected for the number of modes
+
+
+def fixability(cfg: dict, ds: str, fails: list[dict], ids: list[int], sigs: list[Signature], chosen: list[str],
+               hand: list[Signature]) -> dict:  # fmt: skip
+    """How well a partition of half-B failures into modes predicts whether GEPA's best program solves the row.
+
+    Unit: (row, saved GEPA run) where the seed program failed the row; outcome: the run's best program solves it.
+    Each failure goes to the first mode that fires (selected order for the LM, listed order for the hand set), else
+    "other". Statistic: eta squared of the outcome on the mode. Bootstrap over rows for the LM - hand difference."""
+    import random
+
+    fates = json.loads(Path(cfg["fates"]).read_text(encoding="utf-8"))["fates"][ds]
+    by = {sg.name: sg for sg in sigs}
+    lm = _assign(fails, [by[n] for n in chosen])
+    hd = _assign(fails, hand)
+    rows = []  # (row index, outcome) pairs
+    for j, v in enumerate(ids):
+        for run in fates:
+            sd = run["seed"].get(str(v))
+            if sd is not None and sd < 1.0:
+                rows.append((j, 1.0 if run["best"].get(str(v), 0.0) >= 1.0 else 0.0))
+
+    def stats(js: list[tuple[int, float]]) -> tuple[float, float]:
+        ys = [y for _, y in js]
+        return _eta2([lm[j] for j, _ in js], ys), _eta2([hd[j] for j, _ in js], ys)
+
+    e_lm, e_hd = stats(rows)
+    rng = random.Random(cfg.get("seed", 0))
+    by_row: dict[int, list[tuple[int, float]]] = {}
+    for j, y in rows:
+        by_row.setdefault(j, []).append((j, y))
+    keys = list(by_row)
+    diffs = []
+    for _ in range(cfg.get("n_boot", 2000)):
+        pick = [keys[rng.randrange(len(keys))] for _ in keys]
+        a, b = stats([x for k in pick for x in by_row[k]])
+        diffs.append(a - b)
+    diffs.sort()
+
+    def rates(assign: list[str]) -> dict:
+        out: dict[str, list[float]] = {}
+        for j, y in rows:
+            out.setdefault(assign[j], []).append(y)
+        return {k: {"n_pairs": len(v), "best_solves": round(sum(v) / len(v), 3)} for k, v in out.items()}
+
+    return {
+        "n_rows": len(keys),
+        "n_pairs": len(rows),
+        "eta2_lm": round(e_lm, 4),
+        "eta2_hand": round(e_hd, 4),
+        "diff": round(e_lm - e_hd, 4),
+        "diff_ci": (round(diffs[int(0.025 * len(diffs))], 4), round(diffs[int(0.975 * len(diffs)) - 1], 4)),
+        "modes_lm": rates(lm),
+        "modes_hand": rates(hd),
+    }
+
+
 def _union_false_fire(chosen: list[str], sigs: list[Signature], passes: list[dict]) -> float:
     sel = [s for s in sigs if s.name in set(chosen)]
     if not sel or not passes:
@@ -204,6 +287,8 @@ def _union_false_fire(chosen: list[str], sigs: list[Signature], passes: list[dic
 
 
 def analyze(cfg: dict, results: dict, cost: float) -> dict:
+    if cfg.get("rule", {}).get("kind") == "fixability":
+        return analyze_fixability(cfg, results, cost)
     per = {}
     for ds, r in results.items():
         if "error" in r:
@@ -223,6 +308,27 @@ def analyze(cfg: dict, results: dict, cost: float) -> dict:
     return {
         "per_dataset": per,
         "majors_recovered": f"{recovered}/{len(majors)}",
+        "clauses": clauses,
+        "decision": "ACCEPT" if all(clauses.values())
+        else "REJECT (" + ", ".join(k for k, v in clauses.items() if not v) + ")",
+    }  # fmt: skip
+
+
+def analyze_fixability(cfg: dict, results: dict, cost: float) -> dict:
+    """G6 rule: the LM partition predicts fixability at least as well as the hand one (mean epsilon^2 difference
+    over tasks >= -margin), within budget. Superiority (bootstrap lower bound > 0) is reported, not required."""
+    rule = cfg["rule"]
+    fx = {ds: r["fixability"] for ds, r in results.items() if "error" not in r and r.get("fixability")}
+    complete = len(fx) == len(cfg["datasets"])
+    mean_diff = sum(v["diff"] for v in fx.values()) / max(1, len(fx))
+    clauses = {
+        "complete": complete,
+        "non_inferior": complete and mean_diff >= -rule["margin"],
+        "cost": cost <= rule["max_cost_usd"],
+    }
+    return {
+        "per_dataset": {ds: {k: v[k] for k in ("eta2_lm", "eta2_hand", "diff", "diff_ci")} for ds, v in fx.items()},
+        "mean_diff": round(mean_diff, 4),
         "clauses": clauses,
         "decision": "ACCEPT" if all(clauses.values())
         else "REJECT (" + ", ".join(k for k, v in clauses.items() if not v) + ")",
@@ -274,6 +380,14 @@ def main(cfg: dict, tag: str) -> None:
                 )
         for n, v in r["recovery"].items():
             print(f"    hand '{n}'{' (major)' if v['major'] else ''}: best Jaccard {v['jaccard']:.2f} ({v['best']})")
+        fx = r.get("fixability")
+        if fx:
+            print(f"  fixability on {fx['n_rows']} half-B failures x saved GEPA runs ({fx['n_pairs']} pairs): eps2 LM "
+                  f"{fx['eta2_lm']:.3f}  hand {fx['eta2_hand']:.3f}  diff {fx['diff']:+.3f} "
+                  f"[{fx['diff_ci'][0]:+.3f}, {fx['diff_ci'][1]:+.3f}]")  # fmt: skip
+            for who in ("modes_lm", "modes_hand"):
+                parts = [f"{k[:40]} {100 * v['best_solves']:.0f}% (n {v['n_pairs']})" for k, v in fx[who].items()]
+                print(f"    {who[6:]}: " + "; ".join(parts))
         print(f"  cost ${r['cost_usd']}")
     print(f"verdict: {json.dumps(verdict)}")
     print(f"cost ${summary['cost_usd']}  wall {summary['wall_s'] / 60:.1f} min")
