@@ -404,3 +404,34 @@ Post hoc, the same replay (all 200 runs, six saved GEPA runs):
 | HoVer: pipeline itself flags missing evidence | 28 % | 29 % | 41 % |
 | IFBench: answered but skipped the repeat | 75 % | 31 % | 43 % |
 | IFBench: quantity constraint underfilled | 16 % | 48 % | 23 % |
+
+## G6 — do executable LM modes predict what an optimizer can fix? (plan and fixed rule, 2026-12-03)
+
+Question. A report mode is useful when it tells the user which failures an optimizer will fix. Is the LM's partition
+of failures into executable modes as predictive of that as the hand signatures?
+
+Design:
+- **Pipeline.** The G5r pipeline unchanged: induction, error repair, refinement, certification, selection. The split
+  seed is new (2).
+- **Unit.** (row, saved GEPA run) pairs where the run's seed program failed the row, on half B; six saved runs.
+- **Outcome.** The run's best program solves the row.
+- **Partition.** Each half-B failure goes to the first mode that fires: selected order for the LM, listed order for
+  the hand set. A failure no mode fires on goes to "other".
+- **Statistic.** ε² (η² corrected for the number of modes) of the outcome on the mode. The bootstrap is over rows.
+- **Data.** `experiments/screens/data/gepa_fates.json` holds the seed, best and any-candidate scores per run, built
+  from the rethink data.
+
+Decision rule (fixed before the run):
+- **ACCEPT** iff the mean over the three tasks of ε²(LM) − ε²(hand) ≥ −0.02, and the run costs ≤ $1.
+- **Superiority** (a bootstrap lower bound > 0) is reported, not required.
+
+Calibration:
+- With the hand signatures as an oracle "LM" on seed 2: ACCEPT, diff ≈ 0.
+- The hand partition carries almost all its information on HotpotQA (ε² 0.35). On HoVer and IFBench it carries
+  little: 0.02 and −0.02. A floor on every task was planned and dropped before the run, because the hand set
+  itself fails it.
+
+Limits:
+- The outcome comes from the same six saved runs the designer saw in the G5 post hoc table. The modes are new
+  (seed 2), the runs are not.
+- The pairs inside a row are correlated; the bootstrap resamples rows to account for that.
