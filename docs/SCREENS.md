@@ -347,3 +347,60 @@ changes to 1**, so half B is new to the designer. Oracle calibration on seed 1: 
 The rule is unchanged from G5 (≥ 70 % with ≥ 2 predicates per dataset, ≥ 5/7 recovered, ≤ $1). If G5r is also a
 REJECT, the line stops (repair cap). Executable predicates then go into the report only as a deterministic layer,
 with hand signatures where a metric's feedback allows them.
+
+### G5 — post hoc: do the LM's modes predict fixability? (free replay `experiments/replays/g5_fixability.py`)
+
+The rule measured agreement with the hand modes. The question that matters for a report is a different one: does a
+mode say what an optimizer can fix? The test: the base program's failures in six saved GEPA runs, on the same
+validation rows. This is descriptive, not a decision.
+
+| mode (all 200 runs) | share | best program solves | nobody solves |
+|---|---|---|---|
+| HotpotQA, LM: verbose answer wrapping the gold | 52 % | 67 % | 23 % |
+| HotpotQA, LM: wrong entity named | 44 % | 19 % | 64 % |
+| HotpotQA, hand: verbose / lost / never retrieved | 44 / 22 / 24 % | 62 / 14 / 20 % | 27 / 61 / 71 % |
+| HoVer, LM: premature "supported" on partial retrieval | 26 % | **57 %** | **10 %** |
+| HoVer, LM: missed evidence never queried | 55 % | 34 % | 36 % |
+| HoVer, hand: missed 1 / missed 2+ | 75 / 22 % | 44 / 32 % | 25 / 40 % |
+| IFBench, LM: verbatim repeat violated | 80 % | 32 % | 43 % |
+| IFBench, hand: repeat / refused | 61 / 18 % | 25 / 62 % | 46 / 29 % |
+
+- **HotpotQA.** The LM's two modes separate "fixable by instructions" from "not" as sharply as the hand modes do.
+- **HoVer.** The LM found a mode that the hand signatures do not have, and it is more discriminative: 57 % fixable
+  against 44 / 32 %.
+- **IFBench.** The LM merged refusals into one mode and lost the most fixable sub-mode.
+
+So "recovery of the hand modes" undervalues the LM, and a fixability-based criterion is the better target for the
+next design. It is not applied to G5 or G5r: their rule is fixed.
+
+## G5r — result (run f011c72d, node 6dc00a6b, 3.6 min, $0.029)
+
+| | HotpotQA | HoVer | IFBench |
+|---|---|---|---|
+| proposed / executable / certified / selected | 28 / 20 / 8 / 4 | 28 / 18 / 5 / 3 | 31 / 25 / 10 / 3 |
+| where the selected ones came from | 2 repaired, 2 refined | 3 refined | 1 induced, 2 refined and repaired |
+| coverage of half-B failures (hand set) | 84.1 % (95.5 %) | 82.7 % (100 %) | 100 % (86.4 %) |
+| union false fire on half-B passes | 0 % | 0 % | 0 % |
+| major hand signatures recovered | 2 / 3 (verbose 0.75, never retrieved 1.00) | 0 / 2 | 1 / 2 (verbatim 0.80) |
+
+**Verdict under the fixed rule: REJECT (recovery 3/7).** Coverage now passes on every task.
+- **All three repair mechanisms were used.** Every task's selected set has refined children, two have repaired
+  predicates, and the LM now uses `first_seen` ("gold never surfaced in any step" matches the hand mode exactly).
+- **Why recovery fails on HoVer.** The LM splits failures by what the pipeline *did* (declared support after hop 1;
+  flagged the missing evidence itself; re-verified after declaring support). The hand modes split by *how many*
+  documents were missed. Both partitions are valid; they are different axes.
+- **The line stops here, by the repair cap.** "Agreement with the hand modes" is the wrong target. Next is a new
+  question, not a repair.
+
+Post hoc, the same replay (all 200 runs, six saved GEPA runs):
+
+| mode | share | best solves | nobody solves |
+|---|---|---|---|
+| HotpotQA: formatting feedback ignored | 49 % | **73 %** | 17 % |
+| HotpotQA: parenthetical gloss | 19 % | 45 % | 44 % |
+| HotpotQA: gold never surfaced in any step | 23 % | 18 % | 73 % |
+| HotpotQA: answer shorter than gold, lacks qualifier | 13 % | **3 %** | 89 % |
+| HoVer: premature support in hop 1 | 34 % | 55 % | 14 % |
+| HoVer: pipeline itself flags missing evidence | 28 % | 29 % | 41 % |
+| IFBench: answered but skipped the repeat | 75 % | 31 % | 43 % |
+| IFBench: quantity constraint underfilled | 16 % | 48 % | 23 % |

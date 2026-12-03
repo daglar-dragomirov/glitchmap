@@ -1,0 +1,134 @@
+{
+ "hover": {
+  "premature support in first hop": {
+   "share": 0.34285714285714286,
+   "n_pairs": 166,
+   "best_solves": 0.5542168674698795,
+   "nobody_solves": 0.13855421686746983
+  },
+  "pipeline itself flags missing evidence": {
+   "share": 0.2761904761904762,
+   "n_pairs": 147,
+   "best_solves": 0.2857142857142857,
+   "nobody_solves": 0.40816326530612246
+  },
+  "final hop still re-verifies despite declared support": {
+   "share": 0.42857142857142855,
+   "n_pairs": 214,
+   "best_solves": 0.5,
+   "nobody_solves": 0.20560747663551404
+  },
+  "hand: missed 1 gold document": {
+   "share": 0.7523809523809524,
+   "n_pairs": 364,
+   "best_solves": 0.4423076923076923,
+   "nobody_solves": 0.24725274725274726
+  },
+  "hand: missed 2+ gold documents": {
+   "share": 0.21904761904761905,
+   "n_pairs": 117,
+   "best_solves": 0.3247863247863248,
+   "nobody_solves": 0.4017094017094017
+  },
+  "hand: a hop query is not a query": {
+   "share": 0.02857142857142857,
+   "n_pairs": 18,
+   "best_solves": 0.0,
+   "nobody_solves": 0.33333333333333337
+  }
+ },
+ "ifbench": {
+  "repeat_close_but_not_word_for_word": {
+   "share": 0.5227272727272727,
+   "n_pairs": 108,
+   "best_solves": 0.26851851851851855,
+   "nobody_solves": 0.38888888888888884
+  },
+  "quantity_constraint_underfilled": {
+   "share": 0.1590909090909091,
+   "n_pairs": 31,
+   "best_solves": 0.4838709677419355,
+   "nobody_solves": 0.22580645161290325
+  },
+  "answered_but_skipped_repeat": {
+   "share": 0.75,
+   "n_pairs": 155,
+   "best_solves": 0.3096774193548387,
+   "nobody_solves": 0.432258064516129
+  },
+  "hand: repeat the request verbatim": {
+   "share": 0.6136363636363636,
+   "n_pairs": 133,
+   "best_solves": 0.24812030075187969,
+   "nobody_solves": 0.4586466165413534
+  },
+  "hand: repeat the request, model refused": {
+   "share": 0.18181818181818182,
+   "n_pairs": 34,
+   "best_solves": 0.6176470588235294,
+   "nobody_solves": 0.2941176470588235
+  },
+  "hand: sentence count": {
+   "share": 0.09090909090909091,
+   "n_pairs": 15,
+   "best_solves": 0.4666666666666667,
+   "nobody_solves": 0.06666666666666665
+  }
+ },
+ "hotpot": {
+  "answer shorter than gold lacks qualifier": {
+   "share": 0.125,
+   "n_pairs": 65,
+   "best_solves": 0.03076923076923077,
+   "nobody_solves": 0.8923076923076922
+  },
+  "answer appends parenthetical gloss absent from gold": {
+   "share": 0.19318181818181818,
+   "n_pairs": 86,
+   "best_solves": 0.45348837209302323,
+   "nobody_solves": 0.4418604651162791
+  },
+  "gold entity never surfaced in any step": {
+   "share": 0.22727272727272727,
+   "n_pairs": 113,
+   "best_solves": 0.17699115044247787,
+   "nobody_solves": 0.7256637168141593
+  },
+  "formatting_feedback_ignored": {
+   "share": 0.48863636363636365,
+   "n_pairs": 205,
+   "best_solves": 0.7268292682926829,
+   "nobody_solves": 0.1707317073170732
+  },
+  "hand: yes/no answered with a sentence": {
+   "share": 0.07954545454545454,
+   "n_pairs": 33,
+   "best_solves": 0.9696969696969697,
+   "nobody_solves": 0.0
+  },
+  "hand: verbose: gold span inside a longer answer": {
+   "share": 0.4431818181818182,
+   "n_pairs": 192,
+   "best_solves": 0.6197916666666666,
+   "nobody_solves": 0.27083333333333337
+  },
+  "hand: partial: answer is a fragment of the gold": {
+   "share": 0.03409090909090909,
+   "n_pairs": 18,
+   "best_solves": 0.0,
+   "nobody_solves": 0.8333333333333334
+  },
+  "hand: gold retrieved but lost before the final step": {
+   "share": 0.2159090909090909,
+   "n_pairs": 104,
+   "best_solves": 0.14423076923076922,
+   "nobody_solves": 0.6057692307692308
+  },
+  "hand: gold never retrieved": {
+   "share": 0.23863636363636365,
+   "n_pairs": 116,
+   "best_solves": 0.19827586206896552,
+   "nobody_solves": 0.7068965517241379
+  }
+ }
+}
