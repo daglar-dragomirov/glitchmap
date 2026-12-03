@@ -1,0 +1,55 @@
+Part 1: 320 accepted children with >= 3 earlier candidates (complete runs)
+
+  hotpot: 114 children
+    contested fail (parent fails, an earlier candidate solves)      12.3 % of rows; child's score differs from the parent's on  44.6 % of them
+    contested pass (parent solves, an earlier candidate fails)      28.4 % of rows; child's score differs from the parent's on  13.2 % of them
+    dead fail (parent fails, nobody solved it yet)                  18.2 % of rows; child's score differs from the parent's on   2.7 % of them
+    unanimous pass                                                  41.1 % of rows; child's score differs from the parent's on   2.3 % of them
+    random                   change mass in first 25/33/50 % of rows: 25 / 33 / 51 %;  rmse of the final change after 25/33/50/67 % of rows: 3.79 / 3.41 / 2.62 / 1.83 pp;  early rejection: rows read 94.0 %, stopped 24.0 %, wrong stops 0.11 %
+    parent-failed first      change mass in first 25/33/50 % of rows: 45 / 55 / 68 %;  rmse of the final change after 25/33/50/67 % of rows: 4.73 / 4.99 / 4.03 / 2.68 pp;  early rejection: rows read 96.7 %, stopped 20.1 %, wrong stops 0.00 %
+    pool-variance first      change mass in first 25/33/50 % of rows: 69 / 79 / 89 %;  rmse of the final change after 25/33/50/67 % of rows: 1.88 / 1.62 / 1.24 / 0.87 pp;  early rejection: rows read 83.0 %, stopped 31.7 %, wrong stops 0.22 %
+    map (contested first)    change mass in first 25/33/50 % of rows: 75 / 83 / 91 %;  rmse of the final change after 25/33/50/67 % of rows: 3.00 / 2.23 / 1.67 / 1.26 pp;  early rejection: rows read 85.4 %, stopped 28.7 %, wrong stops 0.00 %
+    (children not better than their parent: 41 %: the most any rule of this kind can stop)
+
+  hover: 119 children
+    contested fail (parent fails, an earlier candidate solves)      23.2 % of rows; child's score differs from the parent's on  39.8 % of them
+    contested pass (parent solves, an earlier candidate fails)      28.1 % of rows; child's score differs from the parent's on  22.8 % of them
+    dead fail (parent fails, nobody solved it yet)                  17.5 % of rows; child's score differs from the parent's on   5.1 % of them
+    unanimous pass                                                  31.2 % of rows; child's score differs from the parent's on   2.0 % of them
+    random                   change mass in first 25/33/50 % of rows: 25 / 33 / 50 %;  rmse of the final change after 25/33/50/67 % of rows: 3.64 / 3.31 / 2.63 / 1.93 pp;  early rejection: rows read 98.7 %, stopped 9.5 %, wrong stops 0.00 %
+    parent-failed first      change mass in first 25/33/50 % of rows: 36 / 48 / 65 %;  rmse of the final change after 25/33/50/67 % of rows: 4.00 / 5.50 / 6.14 / 4.09 pp;  early rejection: rows read 99.8 %, stopped 2.1 %, wrong stops 0.00 %
+    pool-variance first      change mass in first 25/33/50 % of rows: 58 / 72 / 89 %;  rmse of the final change after 25/33/50/67 % of rows: 2.23 / 1.66 / 1.02 / 0.68 pp;  early rejection: rows read 91.6 %, stopped 18.4 %, wrong stops 0.84 %
+    map (contested first)    change mass in first 25/33/50 % of rows: 57 / 72 / 90 %;  rmse of the final change after 25/33/50/67 % of rows: 5.52 / 3.74 / 1.11 / 0.94 pp;  early rejection: rows read 93.1 %, stopped 16.8 %, wrong stops 0.00 %
+    (children not better than their parent: 21 %: the most any rule of this kind can stop)
+
+  ifbench: 87 children
+    contested fail (parent fails, an earlier candidate solves)      16.3 % of rows; child's score differs from the parent's on  57.6 % of them
+    contested pass (parent solves, an earlier candidate fails)      18.4 % of rows; child's score differs from the parent's on  25.3 % of them
+    dead fail (parent fails, nobody solved it yet)                  17.3 % of rows; child's score differs from the parent's on  23.2 % of them
+    unanimous pass                                                  48.0 % of rows; child's score differs from the parent's on   2.0 % of them
+    random                   change mass in first 25/33/50 % of rows: 25 / 33 / 50 %;  rmse of the final change after 25/33/50/67 % of rows: 1.93 / 1.77 / 1.45 / 1.10 pp;  early rejection: rows read 97.6 %, stopped 13.4 %, wrong stops 0.00 %
+    parent-failed first      change mass in first 25/33/50 % of rows: 51 / 57 / 69 %;  rmse of the final change after 25/33/50/67 % of rows: 2.89 / 2.80 / 2.89 / 2.60 pp;  early rejection: rows read 98.6 %, stopped 9.9 %, wrong stops 0.00 %
+    pool-variance first      change mass in first 25/33/50 % of rows: 60 / 70 / 81 %;  rmse of the final change after 25/33/50/67 % of rows: 1.32 / 1.18 / 1.04 / 0.71 pp;  early rejection: rows read 92.7 %, stopped 22.1 %, wrong stops 0.00 %
+    map (contested first)    change mass in first 25/33/50 % of rows: 70 / 80 / 87 %;  rmse of the final change after 25/33/50/67 % of rows: 3.47 / 2.73 / 1.68 / 0.89 pp;  early rejection: rows read 93.8 %, stopped 21.8 %, wrong stops 0.00 %
+    (children not better than their parent: 34 %: the most any rule of this kind can stop)
+
+  all: 320 children
+    contested fail (parent fails, an earlier candidate solves)      17.4 % of rows; child's score differs from the parent's on  45.5 % of them
+    contested pass (parent solves, an earlier candidate fails)      25.6 % of rows; child's score differs from the parent's on  19.5 % of them
+    dead fail (parent fails, nobody solved it yet)                  17.7 % of rows; child's score differs from the parent's on   9.0 % of them
+    unanimous pass                                                  39.3 % of rows; child's score differs from the parent's on   2.1 % of them
+    random                   change mass in first 25/33/50 % of rows: 25 / 33 / 50 %;  rmse of the final change after 25/33/50/67 % of rows: 3.31 / 3.00 / 2.35 / 1.68 pp;  early rejection: rows read 96.8 %, stopped 14.5 %, wrong stops 0.04 %
+    parent-failed first      change mass in first 25/33/50 % of rows: 43 / 53 / 67 %;  rmse of the final change after 25/33/50/67 % of rows: 4.04 / 4.72 / 4.69 / 3.27 pp;  early rejection: rows read 98.4 %, stopped 10.4 %, wrong stops 0.00 %
+    pool-variance first      change mass in first 25/33/50 % of rows: 62 / 74 / 87 %;  rmse of the final change after 25/33/50/67 % of rows: 1.87 / 1.54 / 1.12 / 0.77 pp;  early rejection: rows read 88.8 %, stopped 24.1 %, wrong stops 0.51 %
+    map (contested first)    change mass in first 25/33/50 % of rows: 67 / 78 / 89 %;  rmse of the final change after 25/33/50/67 % of rows: 4.23 / 3.01 / 1.49 / 1.07 pp;  early rejection: rows read 90.6 %, stopped 22.5 %, wrong stops 0.00 %
+    (children not better than their parent: 32 %: the most any rule of this kind can stop)
+
+Part 2: best child of a parent chosen on a probe of m rows from one random half (30), read on the other half (PS0-PS4)
+  hotpot   m= 6: random rows: +1.95 [+0.15, +3.79]; pool-variance rows: +2.18 [+0.26, +4.16]; parent-failed first: +2.54 [+0.59, +4.53]; no selection: -0.05 [-1.45, +1.40] | within-parent corr(probe, held-out): random rows 0.18, pool-variance rows 0.18, parent-failed first 0.15
+  hotpot   m=10: random rows: +2.12 [+0.28, +3.99]; pool-variance rows: +2.27 [+0.28, +4.29]; parent-failed first: +2.19 [+0.17, +4.28]; no selection: +0.11 [-1.33, +1.58] | within-parent corr(probe, held-out): random rows 0.22, pool-variance rows 0.22, parent-failed first 0.18
+  hotpot   m=15: random rows: +2.32 [+0.50, +4.31]; pool-variance rows: +2.40 [+0.42, +4.47]; parent-failed first: +2.20 [+0.26, +4.24]; no selection: +0.14 [-1.25, +1.61] | within-parent corr(probe, held-out): random rows 0.24, pool-variance rows 0.24, parent-failed first 0.21
+  hotpot   m=30: random rows: +2.76 [+0.71, +4.86]; pool-variance rows: +2.76 [+0.71, +4.86]; parent-failed first: +2.76 [+0.71, +4.86]; no selection: +0.08 [-1.32, +1.50] | within-parent corr(probe, held-out): random rows 0.29, pool-variance rows 0.29, parent-failed first 0.29
+  ifbench  m= 6: random rows: +1.61 [+0.60, +2.75]; pool-variance rows: +1.35 [+0.26, +2.58]; parent-failed first: +1.34 [+0.25, +2.57]; no selection: +0.98 [+0.02, +2.02] | within-parent corr(probe, held-out): random rows 0.07, pool-variance rows 0.11, parent-failed first 0.12
+  ifbench  m=10: random rows: +1.60 [+0.67, +2.65]; pool-variance rows: +1.38 [+0.35, +2.50]; parent-failed first: +1.38 [+0.35, +2.50]; no selection: +1.03 [+0.09, +2.02] | within-parent corr(probe, held-out): random rows 0.08, pool-variance rows 0.12, parent-failed first 0.12
+  ifbench  m=15: random rows: +1.35 [+0.36, +2.45]; pool-variance rows: +1.33 [+0.26, +2.53]; parent-failed first: +1.33 [+0.26, +2.53]; no selection: +0.85 [-0.09, +1.82] | within-parent corr(probe, held-out): random rows 0.09, pool-variance rows 0.12, parent-failed first 0.12
+  ifbench  m=30: random rows: +1.42 [+0.23, +2.68]; pool-variance rows: +1.42 [+0.23, +2.68]; parent-failed first: +1.42 [+0.23, +2.68]; no selection: +1.03 [-0.01, +2.12] | within-parent corr(probe, held-out): random rows 0.12, pool-variance rows 0.12, parent-failed first 0.12

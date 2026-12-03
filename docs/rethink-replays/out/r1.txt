@@ -1,0 +1,177 @@
+run                                iter skip prop acc gate val%calls seed->best  best@budget  acc dVal mean (sd)   >0  <0 leader+ lineage
+glm     hotpot  adamast           109   42   67  21 0.31   92.6   56.3->78.7    22.1 %     +1.46 (6.27)   13   7    3     4
+glm     hotpot  glitchmap          85   38   47  21 0.45   94.3   56.7->77.3    91.1 %     +2.59 (6.09)   11   8    4     3
+glm     hover   adamast           124   29   95  21 0.22   90.9   49.7->72.3    74.0 %     +3.37 (4.06)   15   5    6     5
+glm     hover   glitchmap          56    9   47  22 0.47   95.7   51.7->67.7    30.5 %     +3.08 (3.53)   17   4    4     2
+glm     ifbench adamast            61   35   26  11 0.42   93.2   85.5->91.7    92.2 %     +2.36 (2.10)    9   2    5     3
+glm     ifbench glitchmap          93   58   35  10 0.29   89.6   86.3->92.4    53.5 %     +2.27 (1.81)    9   1    5     2
+luna    hotpot  adamast            74   26   48  21 0.44   94.7   61.3->75.7    86.4 %     +0.75 (4.34)   12   9    7     6
+luna    hotpot  gepa               67   25   42  21 0.50   95.3   58.3->75.0    73.2 %     +1.52 (5.14)   12   8    5     5
+luna    hotpot  glitchmap-online   96   35   61  21 0.34   93.3   58.3->78.7    86.9 %     +2.16 (4.49)   15   4    7     4
+luna    hotpot  glitchmap          55   18   37  21 0.57   96.0   58.3->75.0    90.8 %     +2.29 (4.72)   14   6    5     4
+luna    hover   adamast            85   26   59  22 0.37   94.1   49.7->71.3    95.9 %     +4.52 (4.01)   20   2    7     3
+luna    hover   gepa               83   21   62  22 0.35   94.1   52.3->70.0    38.7 %     +3.62 (3.29)   18   3    5     3
+luna    hover   glitchmap-online   78   21   57  22 0.39   94.5   50.7->66.0    78.3 %     +2.47 (3.67)   15   7    5     4
+luna    hover   glitchmap          60   10   50  22 0.44   95.4   52.3->66.0    82.8 %     +3.20 (2.78)   20   2    6     4
+luna    ifbench adamast            60   39   21  11 0.52   93.7   85.0->93.2    57.6 %     +1.11 (2.12)    7   4    4     4
+luna    ifbench gepa               36   19   17  11 0.65   95.8   84.0->93.1    58.0 %     +1.74 (2.63)   10   1    4     3
+luna    ifbench glitchmap-online   44   25   19  11 0.58   95.0   84.3->93.3    74.0 %     +1.90 (2.42)    8   3    4     3
+luna    ifbench glitchmap          43   26   17  11 0.65   95.2   86.8->91.1    16.8 %     +0.73 (2.20)    7   4    2     1
+replica ifbench gepa-seed1         65    0   65  20 0.31   90.6   62.1->70.6    86.0 %     +0.53 (2.15)   12   8    5     5
+replica ifbench gepa-seed2         22    0   22  10 0.45   93.8   61.9->67.8    90.6 %     -1.90 (11.60)    8   2    6     3
+replica ifbench gepa-seed3         29    0   29  10 0.34   91.9   61.8->67.1    63.0 %     -2.00 (12.26)    7   3    2     3
+replica ifbench adamast-seed1      42    0   42  18 0.43   93.1   62.3->68.8    62.7 %     +0.57 (2.39)   10   8    3     3
+replica ifbench adamast-seed2      19    0   19   7 0.37   92.7   61.7->63.5    25.5 %     +0.42 (1.18)    4   3    1     1
+replica ifbench adamast-seed3      16    0   16   7 0.44   93.8   61.7->69.5    87.1 %     +0.15 (4.36)    4   3    4     3
+
+ALL complete runs: 360 accepted children
+  paired change on full validation vs own parent: mean +2.22 [+1.80, +2.64] pp; sd 4.02; median +1.67
+  better than parent 254 (71 %), equal 10, worse 96 (27 %)
+  gain >= 1 pp: 219 (61 %);  loss <= -1 pp: 63 (18 %)
+  gain >= 2 pp: 171 (48 %);  loss <= -2 pp: 39 (11 %)
+  gain >= 3 pp: 126 (35 %);  loss <= -3 pp: 19 (5 %)
+  became the new leader: 96 (27 %); on the final best's ancestry: 71 (20 %)
+    gate margin +0.25: n 11, dVal +2.36 [+1.47, +3.32], share > 0: 91 %
+    gate margin +0.33: n 16, dVal +1.23 [+0.21, +2.28], share > 0: 69 %
+    gate margin +0.50: n 27, dVal +0.85 [-0.01, +1.74], share > 0: 63 %
+    gate margin +1.00: n 251, dVal +2.17 [+1.67, +2.71], share > 0: 70 %
+    gate margin +2.00: n 29, dVal +4.51 [+3.08, +6.10], share > 0: 86 %
+    imperfect items in the parent's minibatch = 1: n 180, dVal +1.71 [+1.17, +2.28], share > 0: 68 %
+    imperfect items in the parent's minibatch = 2: n 126, dVal +2.92 [+2.19, +3.69], share > 0: 75 %
+    imperfect items in the parent's minibatch = 3: n 43, dVal +2.58 [+1.30, +3.96], share > 0: 67 %
+    imperfect items in the parent's minibatch = 4: n 6, dVal +1.65 [-0.27, +2.93], share > 0: 83 %
+    imperfect items in the parent's minibatch = 5: n 5, dVal +0.18 [-0.83, +1.20], share > 0: 60 %
+    parent was the leader = True: n 74, dVal +1.67 [+0.78, +2.62], share > 0 59 %
+    parent was the leader = False: n 286, dVal +2.36 [+1.90, +2.83], share > 0 73 %
+    children of the seed: n 76, dVal +4.97 [+4.08, +5.92], share > 0 88 %
+    children of any other parent: n 284, dVal +1.48 [+1.05, +1.92], share > 0 66 %
+
+HotpotQA (binary, n=300): 126 accepted children
+  paired change on full validation vs own parent: mean +1.79 [+0.93, +2.75] pp; sd 5.16; median +1.00
+  better than parent 77 (61 %), equal 7, worse 42 (33 %)
+  gain >= 1 pp: 66 (52 %);  loss <= -1 pp: 31 (25 %)
+  gain >= 2 pp: 48 (38 %);  loss <= -2 pp: 22 (17 %)
+  gain >= 3 pp: 35 (28 %);  loss <= -3 pp: 14 (11 %)
+  became the new leader: 31 (25 %); on the final best's ancestry: 26 (21 %)
+    gate margin +1.00: n 105, dVal +1.17 [+0.26, +2.10], share > 0: 56 %
+    gate margin +2.00: n 15, dVal +4.53 [+2.16, +7.09], share > 0: 87 %
+    imperfect items in the parent's minibatch = 1: n 68, dVal +1.10 [-0.09, +2.27], share > 0: 54 %
+    imperfect items in the parent's minibatch = 2: n 45, dVal +2.02 [+0.65, +3.52], share > 0: 67 %
+    imperfect items in the parent's minibatch = 3: n 13, dVal +4.62 [+1.46, +7.97], share > 0: 77 %
+    parent was the leader = True: n 29, dVal +1.91 [+0.10, +3.94], share > 0 52 %
+    parent was the leader = False: n 97, dVal +1.76 [+0.75, +2.81], share > 0 64 %
+    children of the seed: n 16, dVal +5.83 [+2.83, +8.71], share > 0 75 %
+    children of any other parent: n 110, dVal +1.21 [+0.35, +2.08], share > 0 59 %
+
+HoVer (binary, n=300): 131 accepted children
+  paired change on full validation vs own parent: mean +3.37 [+2.78, +3.98] pp; sd 3.57; median +3.33
+  better than parent 105 (80 %), equal 3, worse 23 (18 %)
+  gain >= 1 pp: 97 (74 %);  loss <= -1 pp: 18 (14 %)
+  gain >= 2 pp: 86 (66 %);  loss <= -2 pp: 8 (6 %)
+  gain >= 3 pp: 68 (52 %);  loss <= -3 pp: 1 (1 %)
+  became the new leader: 33 (25 %); on the final best's ancestry: 21 (16 %)
+    gate margin +1.00: n 118, dVal +3.25 [+2.63, +3.90], share > 0: 80 %
+    gate margin +2.00: n 12, dVal +4.44 [+2.33, +6.25], share > 0: 83 %
+    imperfect items in the parent's minibatch = 1: n 61, dVal +2.81 [+2.08, +3.57], share > 0: 80 %
+    imperfect items in the parent's minibatch = 2: n 54, dVal +4.10 [+3.01, +5.20], share > 0: 81 %
+    imperfect items in the parent's minibatch = 3: n 16, dVal +3.04 [+1.54, +4.54], share > 0: 75 %
+    parent was the leader = True: n 17, dVal +2.90 [+1.53, +4.24], share > 0 76 %
+    parent was the leader = False: n 114, dVal +3.44 [+2.78, +4.08], share > 0 81 %
+    children of the seed: n 30, dVal +6.53 [+5.30, +7.72], share > 0 93 %
+    children of any other parent: n 101, dVal +2.44 [+1.86, +3.00], share > 0 76 %
+
+IFBench stand (fractional, n=300): 65 accepted children
+  paired change on full validation vs own parent: mean +1.68 [+1.14, +2.22] pp; sd 2.23; median +1.44
+  better than parent 50 (77 %), equal 0, worse 15 (23 %)
+  gain >= 1 pp: 39 (60 %);  loss <= -1 pp: 5 (8 %)
+  gain >= 2 pp: 27 (42 %);  loss <= -2 pp: 3 (5 %)
+  gain >= 3 pp: 18 (28 %);  loss <= -3 pp: 2 (3 %)
+  became the new leader: 24 (37 %); on the final best's ancestry: 16 (25 %)
+    gate margin +0.33: n 8, dVal +0.86 [-0.60, +2.21], share > 0: 62 %
+    gate margin +0.50: n 22, dVal +1.05 [+0.10, +2.01], share > 0: 68 %
+    gate margin +1.00: n 23, dVal +1.87 [+1.12, +2.63], share > 0: 83 %
+    imperfect items in the parent's minibatch = 1: n 51, dVal +1.20 [+0.63, +1.78], share > 0: 71 %
+    imperfect items in the parent's minibatch = 2: n 14, dVal +3.41 [+2.48, +4.33], share > 0: 100 %
+    parent was the leader = True: n 19, dVal +0.86 [-0.32, +2.06], share > 0 63 %
+    parent was the leader = False: n 46, dVal +2.01 [+1.45, +2.58], share > 0 83 %
+    children of the seed: n 24, dVal +3.23 [+2.48, +3.94], share > 0 92 %
+    children of any other parent: n 41, dVal +0.76 [+0.19, +1.34], share > 0 68 %
+
+IFBench exact replication (their pipeline, minibatch 5, both arms, seed 1): 38 accepted children
+  paired change on full validation vs own parent: mean +0.55 [-0.16, +1.26] pp; sd 2.24; median +0.79
+  better than parent 22 (58 %), equal 0, worse 16 (42 %)
+  gain >= 1 pp: 17 (45 %);  loss <= -1 pp: 9 (24 %)
+  gain >= 2 pp: 10 (26 %);  loss <= -2 pp: 6 (16 %)
+  gain >= 3 pp: 5 (13 %);  loss <= -3 pp: 2 (5 %)
+  became the new leader: 8 (21 %); on the final best's ancestry: 8 (21 %)
+    gate margin +0.33: n 8, dVal +1.61 [+0.06, +3.20], share > 0: 75 %
+    imperfect items in the parent's minibatch = 2: n 13, dVal +0.60 [-0.48, +1.67], share > 0: 54 %
+    imperfect items in the parent's minibatch = 3: n 14, dVal +0.17 [-1.14, +1.47], share > 0: 50 %
+    imperfect items in the parent's minibatch = 4: n 6, dVal +1.65 [-0.27, +2.93], share > 0: 83 %
+    imperfect items in the parent's minibatch = 5: n 5, dVal +0.18 [-0.83, +1.20], share > 0: 60 %
+    parent was the leader = True: n 9, dVal +0.31 [-1.62, +2.36], share > 0 44 %
+    parent was the leader = False: n 29, dVal +0.62 [-0.07, +1.32], share > 0 62 %
+    children of the seed: n 6, dVal +1.78 [+0.04, +3.65], share > 0 83 %
+    children of any other parent: n 32, dVal +0.32 [-0.42, +1.05], share > 0 53 %
+
+GLM reflection (GLM stand + replication): 144 accepted children
+  paired change on full validation vs own parent: mean +2.03 [+1.36, +2.72] pp; sd 4.21; median +1.44
+  better than parent 96 (67 %), equal 5, worse 43 (30 %)
+  gain >= 1 pp: 83 (58 %);  loss <= -1 pp: 27 (19 %)
+  gain >= 2 pp: 67 (47 %);  loss <= -2 pp: 18 (12 %)
+  gain >= 3 pp: 47 (33 %);  loss <= -3 pp: 7 (5 %)
+  became the new leader: 35 (24 %); on the final best's ancestry: 27 (19 %)
+    gate margin +0.33: n 13, dVal +1.71 [+0.65, +2.77], share > 0: 77 %
+    gate margin +0.50: n 12, dVal +1.43 [+0.04, +2.82], share > 0: 67 %
+    gate margin +1.00: n 89, dVal +2.14 [+1.22, +3.16], share > 0: 66 %
+    imperfect items in the parent's minibatch = 1: n 66, dVal +1.97 [+0.91, +3.01], share > 0: 68 %
+    imperfect items in the parent's minibatch = 2: n 44, dVal +2.68 [+1.51, +4.04], share > 0: 68 %
+    imperfect items in the parent's minibatch = 3: n 23, dVal +1.48 [-0.14, +3.40], share > 0: 57 %
+    imperfect items in the parent's minibatch = 4: n 6, dVal +1.65 [-0.27, +2.93], share > 0: 83 %
+    imperfect items in the parent's minibatch = 5: n 5, dVal +0.18 [-0.83, +1.20], share > 0: 60 %
+    parent was the leader = True: n 27, dVal +1.67 [-0.05, +3.60], share > 0 56 %
+    parent was the leader = False: n 117, dVal +2.12 [+1.40, +2.87], share > 0 69 %
+    children of the seed: n 29, dVal +4.64 [+3.16, +6.27], share > 0 86 %
+    children of any other parent: n 115, dVal +1.38 [+0.68, +2.11], share > 0 62 %
+
+Luna reflection: 216 accepted children
+  paired change on full validation vs own parent: mean +2.34 [+1.84, +2.84] pp; sd 3.89; median +1.67
+  better than parent 158 (73 %), equal 5, worse 53 (25 %)
+  gain >= 1 pp: 136 (63 %);  loss <= -1 pp: 36 (17 %)
+  gain >= 2 pp: 104 (48 %);  loss <= -2 pp: 21 (10 %)
+  gain >= 3 pp: 79 (37 %);  loss <= -3 pp: 12 (6 %)
+  became the new leader: 61 (28 %); on the final best's ancestry: 44 (20 %)
+    gate margin +0.50: n 15, dVal +0.39 [-0.66, +1.43], share > 0: 60 %
+    gate margin +1.00: n 162, dVal +2.19 [+1.63, +2.79], share > 0: 72 %
+    gate margin +2.00: n 23, dVal +4.49 [+2.76, +6.39], share > 0: 87 %
+    imperfect items in the parent's minibatch = 1: n 114, dVal +1.56 [+0.93, +2.17], share > 0: 68 %
+    imperfect items in the parent's minibatch = 2: n 82, dVal +3.05 [+2.16, +3.99], share > 0: 79 %
+    imperfect items in the parent's minibatch = 3: n 20, dVal +3.85 [+2.02, +5.73], share > 0: 80 %
+    parent was the leader = True: n 47, dVal +1.68 [+0.68, +2.73], share > 0 62 %
+    parent was the leader = False: n 169, dVal +2.52 [+1.93, +3.13], share > 0 76 %
+    children of the seed: n 47, dVal +5.17 [+4.08, +6.30], share > 0 89 %
+    children of any other parent: n 169, dVal +1.55 [+1.03, +2.10], share > 0 69 %
+
+plain-GEPA-equivalent runs (Luna gepa x3, HoVer glitchmap arms x3, replication baseline): 140 accepted children
+  paired change on full validation vs own parent: mean +2.38 [+1.78, +2.98] pp; sd 3.57; median +2.00
+  better than parent 104 (74 %), equal 3, worse 33 (24 %)
+  gain >= 1 pp: 90 (64 %);  loss <= -1 pp: 24 (17 %)
+  gain >= 2 pp: 71 (51 %);  loss <= -2 pp: 15 (11 %)
+  gain >= 3 pp: 55 (39 %);  loss <= -3 pp: 7 (5 %)
+  became the new leader: 34 (24 %); on the final best's ancestry: 26 (19 %)
+    gate margin +1.00: n 100, dVal +2.38 [+1.70, +3.07], share > 0: 75 %
+    gate margin +2.00: n 12, dVal +5.08 [+2.81, +7.17], share > 0: 83 %
+    imperfect items in the parent's minibatch = 1: n 57, dVal +1.89 [+1.14, +2.64], share > 0: 75 %
+    imperfect items in the parent's minibatch = 2: n 57, dVal +2.93 [+1.94, +3.98], share > 0: 74 %
+    imperfect items in the parent's minibatch = 3: n 21, dVal +2.78 [+1.23, +4.54], share > 0: 76 %
+    parent was the leader = True: n 25, dVal +2.34 [+0.97, +3.78], share > 0 72 %
+    parent was the leader = False: n 115, dVal +2.39 [+1.76, +3.04], share > 0 75 %
+    children of the seed: n 27, dVal +4.82 [+3.65, +5.97], share > 0 93 %
+    children of any other parent: n 113, dVal +1.80 [+1.18, +2.42], share > 0 70 %
+
+BUDGET over 20 complete runs: 121418 metric calls; full validations 114000 rows (93.9 %)
+  validations of children not better than their parent: 31800 rows (26.2 % of all calls)
+  validations of children that did not become the leader: 79200 rows (65.2 %)
+  validations of children outside the final best's ancestry: 86700 rows (71.4 %)
+  proposals 914, accepted 360, gate pass rate 0.39; skipped minibatches 502 of 1416 iterations
+  share of the budget spent when the final best was found: median 74 %, quartiles 58 / 87 %

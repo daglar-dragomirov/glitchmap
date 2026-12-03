@@ -1,0 +1,250 @@
+{
+ "1/glm/hotpot/glitchmap-s0": {
+  "proposals": 47,
+  "judged": {
+   "2": 9,
+   "1": 34,
+   "3": 4
+  },
+  "targeted": 5,
+  "verdicts_targeted": {
+   "inconclusive": 5
+  }
+ },
+ "1/glm/ifbench/glitchmap-s0": {
+  "proposals": 35,
+  "judged": {
+   "1": 31,
+   "0": 3,
+   "2": 1
+  },
+  "targeted": 2,
+  "verdicts_targeted": {
+   "inconclusive": 2
+  }
+ },
+ "1/glm/hover/glitchmap-s0": {
+  "proposals": 47,
+  "judged": {
+   "0": 47
+  },
+  "targeted": 0,
+  "verdicts_targeted": {}
+ },
+ "1/luna/hotpot/glitchmap-s0": {
+  "proposals": 37,
+  "judged": {
+   "2": 10,
+   "1": 23,
+   "3": 4
+  },
+  "targeted": 4,
+  "verdicts_targeted": {
+   "inconclusive": 4
+  }
+ },
+ "1/luna/hotpot/glitchmap-online-s0": {
+  "proposals": 61,
+  "judged": {
+   "3": 6,
+   "1": 44,
+   "2": 11
+  },
+  "targeted": 9,
+  "verdicts_targeted": {
+   "inconclusive": 9
+  }
+ },
+ "1/luna/ifbench/glitchmap-s0": {
+  "proposals": 17,
+  "judged": {
+   "1": 16,
+   "0": 1
+  },
+  "targeted": 3,
+  "verdicts_targeted": {
+   "inconclusive": 3
+  }
+ },
+ "1/luna/ifbench/glitchmap-online-s0": {
+  "proposals": 19,
+  "judged": {
+   "1": 13,
+   "2": 4,
+   "0": 2
+  },
+  "targeted": 2,
+  "verdicts_targeted": {
+   "inconclusive": 2
+  }
+ },
+ "1/luna/hover/glitchmap-s0": {
+  "proposals": 50,
+  "judged": {
+   "0": 50
+  },
+  "targeted": 0,
+  "verdicts_targeted": {}
+ },
+ "1/luna/hover/glitchmap-online-s0": {
+  "proposals": 57,
+  "judged": {
+   "1": 26,
+   "2": 29,
+   "3": 2
+  },
+  "targeted": 0,
+  "verdicts_targeted": {}
+ },
+ "2/hotpot": {
+  "output_capped": 0.99,
+  "has_unscored_fields": 1.0,
+  "step_capped": 0.76
+ },
+ "2/hover": {
+  "output_capped": 1.0,
+  "has_unscored_fields": 0.0,
+  "step_capped": 0.82
+ },
+ "2/ifbench": {
+  "output_capped": 0.06,
+  "has_unscored_fields": 0.0,
+  "step_capped": 0.105
+ },
+ "3/57-63/0.85/0.05": 0.01,
+ "3/57-63/0.85/0.1": 0.12,
+ "3/57-63/0.85/0.2": 0.56,
+ "3/57-63/0.85/0.35": 0.94,
+ "3/57-63/0.75/0.05": 0.0,
+ "3/57-63/0.75/0.1": 0.02,
+ "3/57-63/0.75/0.2": 0.23,
+ "3/57-63/0.75/0.35": 0.6,
+ "3/20-40/0.85/0.05": 0.0,
+ "3/20-40/0.85/0.1": 0.01,
+ "3/20-40/0.85/0.2": 0.12,
+ "3/20-40/0.85/0.35": 0.45,
+ "3/20-40/0.75/0.05": 0.0,
+ "3/20-40/0.75/0.1": 0.0,
+ "3/20-40/0.75/0.2": 0.03,
+ "3/20-40/0.75/0.35": 0.13,
+ "3/12-33/0.85/0.05": 0.0,
+ "3/12-33/0.85/0.1": 0.04,
+ "3/12-33/0.85/0.2": 0.06,
+ "3/12-33/0.85/0.35": 0.28,
+ "3/12-33/0.75/0.05": 0.0,
+ "3/12-33/0.75/0.1": 0.03,
+ "3/12-33/0.75/0.2": 0.03,
+ "3/12-33/0.75/0.35": 0.13,
+ "4/hotpot/verbose: gold span inside a longer answer": {
+  "n": 39,
+  "share": 0.4431818181818182,
+  "seed_fails": 0.8205128205128205,
+  "best_solves": 0.6197916666666666,
+  "any_solves": 0.7291666666666666
+ },
+ "4/hotpot/gold never retrieved (in captured text)": {
+  "n": 20,
+  "share": 0.22727272727272727,
+  "seed_fails": 0.9166666666666666,
+  "best_solves": 0.20909090909090908,
+  "any_solves": 0.3090909090909091
+ },
+ "4/hotpot/gold absent from summaries but in retrieved text": {
+  "n": 17,
+  "share": 0.19318181818181818,
+  "seed_fails": 0.9019607843137255,
+  "best_solves": 0.16304347826086957,
+  "any_solves": 0.41304347826086957
+ },
+ "4/hotpot/yes/no question answered with a sentence": {
+  "n": 7,
+  "share": 0.07954545454545454,
+  "seed_fails": 0.7857142857142857,
+  "best_solves": 0.9696969696969697,
+  "any_solves": 1.0
+ },
+ "4/hotpot/partial: answer is a fragment of the gold span": {
+  "n": 3,
+  "share": 0.03409090909090909,
+  "seed_fails": 1.0,
+  "best_solves": 0.0,
+  "any_solves": 0.16666666666666666
+ },
+ "4/hotpot/wrong span although gold is in the summaries": {
+  "n": 2,
+  "share": 0.022727272727272728,
+  "seed_fails": 0.9166666666666666,
+  "best_solves": 0.18181818181818182,
+  "any_solves": 0.36363636363636365
+ },
+ "4/hover/missed 1 gold document": {
+  "n": 79,
+  "share": 0.7523809523809524,
+  "seed_fails": 0.7679324894514767,
+  "best_solves": 0.4423076923076923,
+  "any_solves": 0.7527472527472527
+ },
+ "4/hover/missed 2+ gold documents": {
+  "n": 23,
+  "share": 0.21904761904761905,
+  "seed_fails": 0.8478260869565217,
+  "best_solves": 0.3247863247863248,
+  "any_solves": 0.5982905982905983
+ },
+ "4/hover/a hop query is not a query (e.g. 'None', 'Supported')": {
+  "n": 3,
+  "share": 0.02857142857142857,
+  "seed_fails": 1.0,
+  "best_solves": 0.0,
+  "any_solves": 0.6666666666666666
+ },
+ "4/ifbench/repeat request verbatim": {
+  "n": 27,
+  "share": 0.6136363636363636,
+  "seed_fails": 0.8209876543209876,
+  "best_solves": 0.24812030075187969,
+  "any_solves": 0.5413533834586466
+ },
+ "4/ifbench/repeat request verbatim (model refused)": {
+  "n": 8,
+  "share": 0.18181818181818182,
+  "seed_fails": 0.7083333333333334,
+  "best_solves": 0.6176470588235294,
+  "any_solves": 0.7058823529411765
+ },
+ "4/ifbench/sentence count": {
+  "n": 4,
+  "share": 0.09090909090909091,
+  "seed_fails": 0.625,
+  "best_solves": 0.4666666666666667,
+  "any_solves": 0.9333333333333333
+ },
+ "4/ifbench/letter / case": {
+  "n": 2,
+  "share": 0.045454545454545456,
+  "seed_fails": 0.5833333333333334,
+  "best_solves": 0.2857142857142857,
+  "any_solves": 1.0
+ },
+ "4/ifbench/word count / keywords": {
+  "n": 1,
+  "share": 0.022727272727272728,
+  "seed_fails": 1.0,
+  "best_solves": 0.5,
+  "any_solves": 1.0
+ },
+ "4/ifbench/paragraphs": {
+  "n": 1,
+  "share": 0.022727272727272728,
+  "seed_fails": 0.6666666666666666,
+  "best_solves": 0.0,
+  "any_solves": 0.25
+ },
+ "4/ifbench/start / end phrase": {
+  "n": 1,
+  "share": 0.022727272727272728,
+  "seed_fails": 0.6666666666666666,
+  "best_solves": 0.25,
+  "any_solves": 1.0
+ }
+}

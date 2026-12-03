@@ -5,3 +5,5 @@ __pycache__/
 runs/
 .env
 .overlay/
+docs/rethink-replays/data/
+docs/rethink-replays/__pycache__/

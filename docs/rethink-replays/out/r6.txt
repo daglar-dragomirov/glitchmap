@@ -1,0 +1,34 @@
+1. Single-failure minibatches: what the rest of the run says about the failed training item
+  all     never above this score elsewhere   proposals  178, passed the gate  30 (17 %); of those, full-validation change vs parent +1.98 [+0.93, +3.08] pp, better than parent 67 %
+  all     not seen elsewhere                 proposals  265, passed the gate 111 (42 %); of those, full-validation change vs parent +1.41 [+0.76, +2.08] pp, better than parent 65 %
+  all     solved (higher score) elsewhere    proposals   92, passed the gate  39 (42 %); of those, full-validation change vs parent +2.37 [+0.95, +3.79] pp, better than parent 77 %
+  hotpot  never above this score elsewhere   proposals   81, passed the gate  11 (14 %); of those, full-validation change vs parent +0.36 [-1.06, +1.67] pp, better than parent 45 %
+  hotpot  not seen elsewhere                 proposals   81, passed the gate  32 (40 %); of those, full-validation change vs parent +0.80 [-0.91, +2.69] pp, better than parent 47 %
+  hotpot  solved (higher score) elsewhere    proposals   50, passed the gate  25 (50 %); of those, full-validation change vs parent +1.81 [-0.24, +3.89] pp, better than parent 68 %
+  hover   never above this score elsewhere   proposals   93, passed the gate  19 (20 %); of those, full-validation change vs parent +2.91 [+1.61, +4.26] pp, better than parent 79 %
+  hover   not seen elsewhere                 proposals   64, passed the gate  28 (44 %); of those, full-validation change vs parent +2.48 [+1.35, +3.61] pp, better than parent 75 %
+  hover   solved (higher score) elsewhere    proposals   41, passed the gate  14 (34 %); of those, full-validation change vs parent +3.36 [+1.90, +4.81] pp, better than parent 93 %
+  ifbench never above this score elsewhere   proposals    4, passed the gate   0 (0 %)
+  ifbench not seen elsewhere                 proposals  120, passed the gate  51 (42 %); of those, full-validation change vs parent +1.20 [+0.63, +1.78] pp, better than parent 71 %
+  ifbench solved (higher score) elsewhere    proposals    1, passed the gate   0 (0 %)
+
+2. Share of gate passes that a child identical to its parent would also have produced (HotpotQA)
+  1 failed item(s): observed pass rate 32 %, null 21 % -> about 16 % of proposals really fix their minibatch; about 56 % of the passes are re-rolls
+  2 failed item(s): observed pass rate 70 %, null 42 % -> about 59 % of proposals really fix their minibatch; about 24 % of the passes are re-rolls
+  3 failed item(s): observed pass rate 50 %, null 60 % -> about 0 % of proposals really fix their minibatch; about 120 % of the passes are re-rolls
+
+3. Validation rows the parent solves: does the child keep the solve? By the share of earlier candidates that also solve the row
+  hotpot: child keeps a row its parent solves: others solving 0 % (parent is the only solver): 34 % (n 134); others solving 1-25 %: 54 % (n 416); others solving 26-75 %: 80 % (n 2896); others solving 76-99 %: 94 % (n 5747); others solving 100 %: 98 % (n 12231)
+  hotpot: child improves a row its parent fails:  others solving 0 % (parent is the only solver): 2 % (n 5357); others solving 1-25 %: 19 % (n 1305); others solving 26-75 %: 49 % (n 1776); others solving 76-99 %: 76 % (n 505); others solving 100 %: 88 % (n 233)
+  hover: child keeps a row its parent solves: others solving 0 % (parent is the only solver): 24 % (n 258); others solving 1-25 %: 41 % (n 745); others solving 26-75 %: 74 % (n 4042); others solving 76-99 %: 91 % (n 4460); others solving 100 %: 99 % (n 9758)
+  hover: child improves a row its parent fails:  others solving 0 % (parent is the only solver): 4 % (n 5246); others solving 1-25 %: 18 % (n 3090); others solving 26-75 %: 47 % (n 3467); others solving 76-99 %: 72 % (n 743); others solving 100 %: 86 % (n 291)
+  ifbench: child keeps a row its parent solves: others solving 0 % (parent is the only solver): 25 % (n 108); others solving 1-25 %: 36 % (n 283); others solving 26-75 %: 70 % (n 1916); others solving 76-99 %: 88 % (n 1973); others solving 100 %: 98 % (n 9637)
+  ifbench: child improves a row its parent fails:  others solving 0 % (parent is the only solver): 15 % (n 4346); others solving 1-25 %: 28 % (n 1092); others solving 26-75 %: 54 % (n 1384); others solving 76-99 %: 77 % (n 342); others solving 100 %: 89 % (n 219)
+  all: child keeps a row its parent solves: others solving 0 % (parent is the only solver): 27 % (n 500); others solving 1-25 %: 44 % (n 1444); others solving 26-75 %: 75 % (n 8854); others solving 76-99 %: 92 % (n 12180); others solving 100 %: 98 % (n 31626)
+  all: child improves a row its parent fails:  others solving 0 % (parent is the only solver): 7 % (n 14949); others solving 1-25 %: 20 % (n 5487); others solving 26-75 %: 49 % (n 6627); others solving 76-99 %: 74 % (n 1590); others solving 100 %: 87 % (n 743)
+
+4. Best validation score so far by share of the budget (complete runs; pp over the seed)
+  hotpot   n  6: 25 % +15.1, 50 % +16.9, 75 % +17.9, 100 % +18.5;  second half of the budget adds +1.56 [+0.56, +2.61] pp on validation (selection-optimistic)
+  hover    n  6: 25 % +12.1, 50 % +15.9, 75 % +16.8, 100 % +17.8;  second half of the budget adds +1.89 [+0.22, +4.39] pp on validation (selection-optimistic)
+  ifbench  n  8: 25 % +5.6, 50 % +6.3, 75 % +7.0, 100 % +7.2;  second half of the budget adds +0.91 [+0.42, +1.45] pp on validation (selection-optimistic)
+  all      n 20: 25 % +10.4, 50 % +12.4, 75 % +13.2, 100 % +13.8;  second half of the budget adds +1.40 [+0.73, +2.33] pp on validation (selection-optimistic)

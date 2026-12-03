@@ -97,3 +97,146 @@ or zero) and does nothing elsewhere. n = 5 is too small to claim; IFBench is fla
 
 GLM reflection, Luna judge, HotpotQA only, 12 parents × 4 minibatches (seed 3). Arms: plain, plain_b, glitchmap
 (gated), glitchmap_wide (provisional modes named too, judge on every failure), adamast. Child of PS3.
+
+Repair 1 (2026-12-02 08:25): run c4b0247f answered nothing — a GLM reflection reply the JSON adapter could not
+parse raised inside `propose_new_texts` and stopped the screen after 11 mutations (GEPA itself skips such a
+mutation). Master 7a752a0 retries a failed proposal three times, then counts it as no mutation (parent kept,
+`proposal_failed` recorded). Same node, merged fix, run e538e5d1.
+
+Result (91.2 min, $4.48), 48 mutations:
+
+| difference to plain, pp (all / where the arm acted) | HotpotQA |
+|---|---|
+| plain_b (null) | +0.76 [−1.08, +2.92] |
+| glitchmap (gated) | −1.01 [−4.06, +1.70] / −0.50 [−3.50, +2.33] (n 10) |
+| glitchmap_wide (provisional modes too) | −0.38 [−2.19, +1.77] / −0.53 [−2.34, +1.67] (n 47) |
+| adamast | −1.04 [−2.81, +0.59] / −0.45 [−3.71, +2.20] (n 22) |
+
+Reading: the PS3 signal does not replicate (−0.50 where GLITCHMAP acted, against +4.33 on n 5). Opening the gate
+makes GLITCHMAP act on 47 of 48 mutations and changes nothing.
+
+## Stop after PS4 (three of four children without a supported gain) — pooled over PS0–PS4, 2026-12-02 10:45
+
+Paired differences to plain over every mutation of the five screens (bootstrap over mutations):
+
+| arm | all mutations | where the arm acted |
+|---|---|---|
+| plain_b (null) | −0.11 [−0.81, +0.60] (n 228) | — |
+| AdaMAST enricher | **−1.28 [−2.82, −0.06] (n 132)**; GLM reflection −1.51 [−3.06, −0.20] (n 96) | −0.28 [−1.42, +0.73] (n 74) |
+| GLITCHMAP frozen | −0.63 [−1.51, +0.17] (n 228) | +0.65 [−0.25, +1.53] (n 81) |
+
+What is established:
+- The screen is unbiased: two plain samples of the same mutation agree (−0.11 over 228 pairs).
+- The GEPA team's AdaMAST enricher makes single GEPA mutations slightly **worse** (−1.3 pp, CI below zero), mostly
+  with a weak reflection LM; its whole-run gains (+2.3 / +8.6 / +9.7 pp, Sonnet 4.6, three seeds) are not reproduced
+  by any of our measurements.
+- No GLITCHMAP variant tried improves a mutation: mode labels (PS0), earlier examples of the planned mode (PS1),
+  component targeting (PS2), weak reflection LM (PS3, PS4), an open gate (PS4). Where it acts the pooled estimate is
+  +0.65 pp with an interval that includes zero.
+
+Not explained: on the mutations where GLITCHMAP did not act (its reflective dataset identical to plain), its
+children score −1.00 [−2.18, +0.10] below plain_b on the same 147 mutations. Inside the interval of chance, but in the
+same direction on 7 of 9 benchmark-node cells; worth a look before any claim (arm order in the proposal loop is the
+only difference left).
+
+Decision: stop screening variations of diagnosis-in-reflection. Open directions are a choice for the user.
+
+## PS5 — the GEPA team's model pair, current versions (node 6535927a), 2026-12-02
+
+Claude Haiku 5.5 task model, Claude Sonnet 5.5 reflection LM and judge (Anthropic provider, no extended thinking),
+IFBench only; taxonomies rebuilt by Sonnet 5.5 from 200 Haiku 5.5 base-program traces (GLITCHMAP certified M.2, M.3;
+AdaMAST accepted). Preparation cost $16.14 (GLITCHMAP fit $10.61: certification reads 120 traces three times in two
+rounds at $2/M input; AdaMAST generation $5.23; Haiku harvest $0.30), against an estimate of about $6.
+
+Run a68d8556 answered nothing: launched by a systemd unit that waited for the taxonomies, it was killed with the
+unit's control group a second after start (exit 143, empty log, no model call). Relaunch waits for the user's budget
+decision (the screen itself needs about $13 more; proxy cap $25).
+
+Relaunch (user approved, cap raised to $32), 2026-12-02 15:19: the stale run a68d8556 still showed "running" (its
+supervisor died with the unit); cancel was recorded but could not be honoured, so the node was relaunched with
+`orx exp run --force` from an SSH session (nohup), run 09688c83. Model calls confirmed (Haiku 5.5 via Anthropic).
+
+Result (run 09688c83, 112.2 min, screen $13.63; with the taxonomies $29.77), IFBench, 24 mutations:
+
+| arm | gain over parent, pp | difference to plain, all / where the arm acted |
+|---|---|---|
+| plain | −0.59 [−1.28, +0.14] (6 improved, 12 worse) | — |
+| plain_b (null) | −1.11 [−2.64, −0.00] | −0.52 [−2.15, +0.80] |
+| AdaMAST enricher (16 / 24 enriched) | −0.49 [−1.35, +0.38] | +0.10 [−0.76, +0.94] / +0.05 [−1.25, +1.30] (n 16) |
+| GLITCHMAP frozen (6 / 24; one mutation's three proposals came back empty: counted as no mutation) | +0.03 [−0.83, +0.90] | +0.63 [−0.17, +1.39] / +0.56 [−1.39, +2.50] (n 6) |
+
+Reading: with the GEPA team's model pair in its current versions, the AdaMAST enricher does nothing to a GEPA
+mutation on IFBench (+0.10, interval ±0.9 pp): the post's +8.6 pp is not reproduced at the level where the enricher
+acts. GLITCHMAP is +0.6 pp, inside the interval. With Haiku 5.5 the saved parents are already strong (one mutation
+more often hurts than helps), so a mechanism has little room per step; this does not rule out a cumulative effect
+over a whole run, which only multi-seed whole runs could show (about $250 at these prices).
+
+## New direction (2026-12-03): GLITCHMAP 2, universal failure map
+
+The PS0–PS5 stop analysis and the rethink (`docs/RETHINK-FABLE-20261203.md`, replays in `docs/rethink-replays/`)
+closed diagnosis-as-feedback. GLITCHMAP 2 is a universal failure map for any agentic optimization method
+(`docs/GLITCHMAP2.md`, `src/glitchmap/failmap.py`); GEPA is one testbed.
+
+## G2 — stable-failure gate (preparation, 2026-12-03)
+
+Question (proposer-agnostic; GEPA's reflective proposer is the instance): is a failure-driven proposal written from
+failures that reproduce worth more than one written from re-rolls, and does a one-rollout confirmation halve the null
+pass rate of the minibatch gate?
+
+Design (`ps.py` mode `gate`): HotpotQA and HoVer, GLM 5.3 Flash for task and reflection (wafer/us), parents = 16
+saved candidates of the Luna-variant GEPA runs, 6 minibatches each (96 mutations per dataset). Per mutation: parent on
+3 training items (s1), its failed items re-run once (`confirm_failures`), parent again (s2, the null child), one plain
+proposal, the child twice on the minibatch (c1, c2). Parents and every child that passes the plain gate
+(sum c1 > sum s1) are scored on 60 PARETO rows.
+
+Decision rule (fixed before the run, from the rethink section 6): **adopt** iff, pooled, plain-gate passers with
+confirmed failures gain ≥ 2.0 pp more on the 60 rows than passers without (90 % bootstrap lower bound > 0) **and**
+the null pass rate under confirmation is ≤ half the plain null rate. If only the second holds: **cost saver** iff
+confirmation removes ≥ 20 % of validations and the confirmed passers' mean gain is not more than 0.5 pp below all
+passers'. Otherwise **reject**. Power: about ±2.4 pp se on the difference; a 2–4 pp difference that does not clear the
+bound → double the mutations once.
+Estimated cost $2.8–3.5.
+
+G2 launched 2026-12-03 (run 41127738, node 0b2b14b2) after two smoke runs ($0.03 together). The first smoke run
+found that gate mode did not write result.json; fixed on master and merged into the node branch.
+
+## G1u — the library map reproduces the rethink's R7 (free, 2026-12-03)
+
+`experiments/replays/g1_map_policy.py`: `glitchmap.failmap.FailureMap` is driven only through its public calls
+(`record_many`, `plan_rows`, `estimate`), as any optimizer would call them, over the 20 complete saved GEPA runs
+(20 draws each). The setting is top 40 % + 10 % audit, with the first 3 candidates read in full.
+
+| policy | rows read per later candidate | rmse of the estimated mean | corr | returned candidate in real top 3 | regret |
+|---|---|---|---|---|---|
+| map, parent imputation (library default) | 46.0 % | **1.36 pp** (R7: 1.33) | 0.952 | 93.8 % | 0.36 pp |
+| map + audit shift | 46.0 % | 1.78 pp | 0.840 | 85.5 % | 0.71 pp |
+| random rows, same count | 46.0 % | 2.65 pp | 0.784 | 79.5 % | 0.95 pp |
+| random + audit shift | 46.0 % | 2.02 pp | 0.833 | 81.0 % | 0.84 pp |
+
+The library matches R7. The difference is tie-breaking only. Shifting imputed rows by the audit stratum's change
+hurts the map policy: the audit is drawn from the rows the map calls dull, so its shift is not representative. The
+default is therefore off. Imputation chains along a lineage through `FailureMap.full_vector`.
+
+## G3 — map-planned evaluation in a closed loop (preparation, 2026-12-03)
+
+Question: a loop reads each new candidate only on the rows the failure map plans: the top 40 % by pool disagreement
+plus a 10 % audit, with unread rows imputed from the parent. Does that hold up when the map steers the search itself,
+at half the evaluation budget? GEPA is the instance. The policy is `integrations/gepa_control.MapEvaluationPolicy`,
+a thin GEPA translation of `failmap.FailureMap`.
+
+Design (`ps.py` mode `loop`, `loop.py`): HotpotQA and HoVer, GLM 5.3 Flash for task and reflection (wafer/us), one
+seed, two whole GEPA runs per dataset:
+- **plain** at the full anchor budget (6,871 / 7,051 calls). Its own state also gives plain@50 %. These runs double
+  as RIDER-4D's S4 plain anchors.
+- **map** at 50 %. At the end its top 3 by estimate are completed to full validation, the best real one is returned,
+  and those rows count against its budget.
+- **Mechanism audit** (outside the budget): the map run's top 5 and 5 random later candidates are completed.
+- DEV300 for plain@100 %, plain@50 % and map@50 %.
+
+Decision rule (fixed before the run, from the rethink section 6):
+- **Mechanism.** Rows per later candidate ≤ 55 %, audit rmse ≤ 1.6 pp, the returned candidate inside the audited
+  real top 3, and validated candidates per 1,000 calls ≥ 1.7 × plain, all on both tasks.
+- **Outcome.** On the mean of the two tasks, DEV(map@50 %) ≥ DEV(plain@50 %) − 1.0 pp and ≥ DEV(plain@100 %) − 2.0 pp.
+- **Repair and stop.** If the mechanism fails on rmse: one repair with top 50 % + 15 % audit, then stop.
+- **Limits.** It is a non-inferiority check inside one-run noise (two plain-equivalent HoVer runs differed by 5 pp),
+  so the decision rests on the mechanism gates. Estimated cost $7.9, of which $4.4 are the plain anchors.
