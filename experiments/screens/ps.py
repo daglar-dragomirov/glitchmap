@@ -40,6 +40,7 @@ os.environ["XM_ROOT"] = CFG["data_root"]
 os.environ["XM_PROXY"] = CFG["proxy"]
 os.environ["XM_STRONG"] = CFG["diagnostic_model"]
 sys.path.insert(0, str(REPO / "experiments" / "xm"))
+sys.path.insert(0, str(HERE))
 import xm  # noqa: E402  (reads the three variables above at import)
 
 OUT = Path("runs/ps")
@@ -426,9 +427,63 @@ def gate_pooled(results: dict) -> dict:
     return out
 
 
+def main_loop():
+    """mode "loop" (G3): one subprocess per (dataset, arm), each a whole GEPA run; see loop.py."""
+    import subprocess
+
+    import loop
+
+    t0 = time.time()
+    root = Path("runs/loop")
+    jobs = [(ds, arm) for ds in CFG["datasets"] for arm in CFG["arms_loop"]]
+    procs = {j: subprocess.Popen([sys.executable, __file__, f"loop:{j[0]}:{j[1]}"]) for j in jobs}
+    codes = {j: p.wait() for j, p in procs.items()}
+    results = {}
+    for j in jobs:
+        f = root / j[0] / j[1] / "result.json"
+        results[j] = json.loads(f.read_text()) if f.exists() else {"error": f"exit {codes[j]}"}
+    verdict = loop.analyze(CFG, results)
+    by_tag: dict[str, float] = {}
+    ledger = Path(CFG["proxy_root"]) / "ledger.jsonl"
+    if ledger.exists():
+        for line in ledger.read_text().splitlines():
+            row = json.loads(line)
+            if row["tag"].startswith(TAG + "-") and row["t"] >= t0 - 5:
+                by_tag[row["tag"]] = by_tag.get(row["tag"], 0.0) + (row.get("cost") or 0.0)
+    summary = {"node": CFG["node"], "question": CFG["question"],
+               "results": {f"{d}/{a}": r for (d, a), r in results.items()}, "analysis": verdict,
+               "cost_usd": round(sum(by_tag.values()), 4), "cost_by_tag": {k: round(v, 4) for k, v in by_tag.items()},
+               "wall_s": round(time.time() - t0), "code": {"orx_run": Path.cwd().parent.name, "node": CFG["node"]},
+               "config_sha256": hashlib.sha256(CFG_TEXT.encode()).hexdigest()}
+    Path("summary.json").write_text(json.dumps(summary, indent=1, default=str))
+    print("=== GLITCHMAP SCREEN RESULT ===")
+    print(f"node {CFG['node']}  orx run {summary['code']['orx_run']}  config {summary['config_sha256'][:12]}")
+    for (d, a), r in results.items():
+        if "error" in r:
+            print(f"{d}/{a}: {r['error']}")
+            continue
+        extra = (f" rows/later cand {r['rows_per_later_candidate']}  audit rmse {r['audit']['rmse_pp']} pp  "
+                 f"returned in real top3 {r['audit']['returned_in_real_top3']}  calls+c3 {r['calls_with_c3']}"
+                 if a == "map" else "")
+        print(f"{d}/{a}: budget {r['budget']} calls {r['metric_calls']} candidates {r['candidates']} "
+              f"validated/1000 calls {r['validated_per_1000_calls']}  val {r['val_best']}  DEV {r['dev']}{extra}")
+    print(f"analysis: {json.dumps(verdict)}")
+    print(f"cost ${summary['cost_usd']}  wall {summary['wall_s'] / 60:.1f} min")
+    print("=== END ===")
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1].startswith("loop:"):
+        import loop
+
+        _, ds, arm = sys.argv[1].split(":")
+        loop.run_one(CFG, TAG, ds, arm, Path("runs/loop"))
+        return
     if len(sys.argv) > 1:  # one dataset per process: dspy settings belong to the thread that configured them
         screen(sys.argv[1])
+        return
+    if CFG.get("mode") == "loop":
+        main_loop()
         return
     import subprocess
 
