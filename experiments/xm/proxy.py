@@ -35,7 +35,21 @@ UPSTREAM = "https://openrouter.ai/api/v1"
 # GLM provider: open-inference/fp4 for the original run; it dropped GLM 5.3 Flash on 2026-12-01, so a variant names
 # its own (one provider per variant tree, never mixed inside one)
 PROVIDER = {"order": [os.environ.get("GLM_PROVIDER", "open-inference/fp4")], "allow_fallbacks": False}
-MODEL = "z-ai/glm-5.3-flash"
+MODEL = os.environ.get("TASK_MODEL", "z-ai/glm-5.3-flash")  # a variant may change the task model too
+TASK_PROVIDER = os.environ.get("TASK_PROVIDER")  # pins a non-GLM task model (GLM uses PROVIDER)
+STRONG_PROVIDER = os.environ.get("STRONG_PROVIDER")  # optional pin for the strong model
+
+
+def anthropic_compatible(body: dict) -> None:
+    """Anthropic models refuse temperature together with top_p, and any sampling setting under extended thinking:
+    keep only temperature (dropped too when reasoning is on); top_k is not portable."""
+    body.pop("top_k", None)
+    body.pop("top_p", None)
+    if body.get("reasoning"):
+        body.pop("temperature", None)
+    extra = body.get("extra_body")
+    if isinstance(extra, dict):
+        extra.pop("top_k", None)
 KEY_FLOOR_USD = 3.0
 LEDGER = ROOT / "ledger.jsonl"
 STATE = ROOT / "proxy-state.json"
@@ -125,11 +139,24 @@ class Handler(BaseHTTPRequestHandler):
         if strong:  # a diagnostic role of a variant: the strong model, its own provider routing
             body["model"] = STRONG
             body.pop("provider", None)
-            body["reasoning"] = {"effort": STRONG_EFFORT}
-        else:  # every task call (and every role of the original run) on GLM 5.3 Flash, pinned
+            if STRONG_PROVIDER:
+                body["provider"] = {"order": [STRONG_PROVIDER], "allow_fallbacks": False}
+            if STRONG_EFFORT == "none":
+                body.pop("reasoning", None)
+            else:
+                body["reasoning"] = {"effort": STRONG_EFFORT}
+        elif MODEL.startswith("z-ai/"):  # every task call (and every role of the original run) on GLM, pinned
             body["model"] = MODEL
             body["provider"] = PROVIDER
             body.setdefault("reasoning", {"effort": "low"})
+        else:  # another task model: its own pin, no reasoning (the model's default mode)
+            body["model"] = MODEL
+            body.pop("provider", None)
+            body.pop("reasoning", None)
+            if TASK_PROVIDER:
+                body["provider"] = {"order": [TASK_PROVIDER], "allow_fallbacks": False}
+        if body["model"].startswith("anthropic/"):
+            anthropic_compatible(body)
         body["usage"] = {"include": True}
         body.pop("stream", None)
         t0 = time.time()

@@ -1,0 +1,4 @@
+hotpot   minibatch 3: null pass rate 1 imperfect: 21 %, 2 imperfect: 42 %, 3 imperfect: 61 %; all: 28 % | with confirmed (stable) failures: 1: 7 %, 2: 17 %, 3: 30 %; all: 10 %; minibatches discarded as flaky: 33 %
+hotpot   minibatch 5: null pass rate 1 imperfect: 16 %, 2 imperfect: 34 %, 3 imperfect: 54 %; all: 29 % | with confirmed (stable) failures: 1: 6 %, 2: 12 %, 3: 22 %; all: 10 %; minibatches discarded as flaky: 39 %
+ifbench  minibatch 3: null pass rate 1 imperfect: 48 %, 2 imperfect: 77 %; all: 51 % | with confirmed (stable) failures: 1: 32 %; all: 32 %; minibatches discarded as flaky: 54 %
+ifbench  minibatch 5: null pass rate 1 imperfect: 45 %, 2 imperfect: 72 %; all: 50 % | with confirmed (stable) failures: 1: 29 %, 2: 48 %; all: 30 %; minibatches discarded as flaky: 56 %

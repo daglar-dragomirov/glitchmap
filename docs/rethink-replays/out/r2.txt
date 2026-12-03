@@ -1,0 +1,59 @@
+1. GLITCHMAP inside whole GEPA runs
+stand ds      arm               proposals  judged runs/proposal (0/1/2/3+)   targeted  modes used            verdicts on targeted       verdicts on plain
+glm   hotpot  glitchmap            47        0/ 34/  9/  4                   5     {'M.1': 1, 'M.4': 4}  {'inconclusive': 5}        {'no_effect': 41, 'fixed': 1}
+glm   ifbench glitchmap            35        3/ 31/  1/  0                   2     {'SYS.refusal': 2}    {'inconclusive': 2}        {'no_effect': 33}
+glm   hover   glitchmap            47       47/  0/  0/  0                   0     {}                    {}                         {'no_effect': 47}
+luna  hotpot  glitchmap            37        0/ 23/ 10/  4                   4     {'M.4': 3, 'M.1': 1}  {'inconclusive': 4}        {'no_effect': 32, 'fixed': 1}
+luna  hotpot  glitchmap-online     61        0/ 44/ 11/  6                   9     {'M.4': 6, 'M.1': 3}  {'inconclusive': 9}        {'no_effect': 51, 'fixed': 1}
+luna  ifbench glitchmap            17        1/ 16/  0/  0                   3     {'SYS.refusal': 2, 'M.1': 1}{'inconclusive': 3}        {'no_effect': 14}
+luna  ifbench glitchmap-online     19        2/ 13/  4/  0                   2     {'M.1': 1, 'SYS.refusal': 1}{'inconclusive': 2}        {'no_effect': 17}
+luna  hover   glitchmap            50       50/  0/  0/  0                   0     {}                    {}                         {'no_effect': 50}
+luna  hover   glitchmap-online     57        0/ 26/ 29/  2                   0     {}                    {}                         {'no_effect': 57}
+  targeted mutations in all runs: 25; causal verdict 'inconclusive': 25 (the check needs >= 3 targeted items; a minibatch has 3 items and usually 1 failure)
+
+2. What the judge was shown (base-program traces used for induction and certification)
+  hotpot   runs 200: `output` cut at the 3000-character cap in 99 %; starts with field `answer`; contains non-scored fields (retrieved documents) in 100 %; a step input cut at 3000 in 76 %
+  hover    runs 200: `output` cut at the 3000-character cap in 100 %; starts with field `retrieved_docs`; contains non-scored fields (retrieved documents) in 0 %; a step input cut at 3000 in 82 %
+  ifbench  runs 200: `output` cut at the 3000-character cap in 6 %; starts with field `response`; contains non-scored fields (retrieved documents) in 0 %; a step input cut at 3000 in 10 %
+  GLM hotpot: M.3 'auxiliary-fields-appended-to-answer' fires on 56/57 failed and 63/63 passed runs (kappa 1.0) - it describes the rendered trace, not a failure
+  GLM hotpot: SYS.truncated 'Truncated output' fires on 49/57 failed and 57/63 passed runs (kappa None) - it describes the rendered trace, not a failure
+  GLM hover: SYS.truncated 'Truncated output' fires on 63/67 failed and 49/53 passed runs (kappa None) - it describes the rendered trace, not a failure
+  Luna hotpot: M.2 'Leaks retrieval traces into the answer' fires on 49/57 failed and 60/63 passed runs (kappa 0.7076867556838683) - it describes the rendered trace, not a failure
+  Luna hotpot: SYS.truncated 'Truncated output' fires on 49/57 failed and 57/63 passed runs (kappa None) - it describes the rendered trace, not a failure
+  Luna hover: SYS.truncated 'Truncated output' fires on 63/67 failed and 49/53 passed runs (kappa None) - it describes the rendered trace, not a failure
+
+3. Probability that a REAL mode is certified (3 annotators, each sees a true instance with sensitivity 0.85 / 0.75 and fires falsely on 2 % of other runs)
+  offline set, 57 failed / 63 passed               sensitivity 0.85: prevalence 5 % -> 1 %;  prevalence 10 % -> 12 %;  prevalence 20 % -> 56 %;  prevalence 35 % -> 94 %;  
+  offline set, 57 failed / 63 passed               sensitivity 0.75: prevalence 5 % -> 0 %;  prevalence 10 % -> 2 %;  prevalence 20 % -> 23 %;  prevalence 35 % -> 60 %;  
+  online window of 60 runs, 20 failed / 40 passed  sensitivity 0.85: prevalence 5 % -> 0 %;  prevalence 10 % -> 1 %;  prevalence 20 % -> 12 %;  prevalence 35 % -> 45 %;  
+  online window of 60 runs, 20 failed / 40 passed  sensitivity 0.75: prevalence 5 % -> 0 %;  prevalence 10 % -> 0 %;  prevalence 20 % -> 3 %;  prevalence 35 % -> 13 %;  
+  online window of 45 runs, 12 failed / 33 passed  sensitivity 0.85: prevalence 5 % -> 0 %;  prevalence 10 % -> 4 %;  prevalence 20 % -> 6 %;  prevalence 35 % -> 28 %;  
+  online window of 45 runs, 12 failed / 33 passed  sensitivity 0.75: prevalence 5 % -> 0 %;  prevalence 10 % -> 3 %;  prevalence 20 % -> 3 %;  prevalence 35 % -> 13 %;  
+
+4. Deterministic signatures of the base program's failures (from the metric's feedback and the trace), and their fate in the saved GEPA runs
+  hotpot: 88 failed base-program runs of 200; fate over 6 GEPA runs on the same items
+     signature                                              share of failures   seed still fails   best program solves   some candidate solves   nobody solves
+     verbose: gold span inside a longer answer                 44.3 % (n 39)       82.1 %             62.0 %               72.9 %                27.1 %
+     gold never retrieved (in captured text)                   22.7 % (n 20)       91.7 %             20.9 %               30.9 %                69.1 %
+     gold absent from summaries but in retrieved text          19.3 % (n 17)       90.2 %             16.3 %               41.3 %                58.7 %
+     yes/no question answered with a sentence                   8.0 % (n  7)       78.6 %             97.0 %              100.0 %                 0.0 %
+     partial: answer is a fragment of the gold span             3.4 % (n  3)      100.0 %              0.0 %               16.7 %                83.3 %
+     wrong span although gold is in the summaries               2.3 % (n  2)       91.7 %             18.2 %               36.4 %                63.6 %
+  hover: 105 failed base-program runs of 200; fate over 6 GEPA runs on the same items
+     signature                                              share of failures   seed still fails   best program solves   some candidate solves   nobody solves
+     missed 1 gold document                                    75.2 % (n 79)       76.8 %             44.2 %               75.3 %                24.7 %
+     missed 2+ gold documents                                  21.9 % (n 23)       84.8 %             32.5 %               59.8 %                40.2 %
+     a hop query is not a query (e.g. 'None', 'Supported')      2.9 % (n  3)      100.0 %              0.0 %               66.7 %                33.3 %
+  ifbench: 44 failed base-program runs of 200; fate over 6 GEPA runs on the same items
+     signature                                              share of failures   seed still fails   best program solves   some candidate solves   nobody solves
+     repeat request verbatim                                   61.4 % (n 27)       82.1 %             24.8 %               54.1 %                45.9 %
+     repeat request verbatim (model refused)                   18.2 % (n  8)       70.8 %             61.8 %               70.6 %                29.4 %
+     sentence count                                             9.1 % (n  4)       62.5 %             46.7 %               93.3 %                 6.7 %
+     letter / case                                              4.5 % (n  2)       58.3 %             28.6 %              100.0 %                 0.0 %
+     word count / keywords                                      2.3 % (n  1)      100.0 %             50.0 %              100.0 %                 0.0 %
+     paragraphs                                                 2.3 % (n  1)       66.7 %              0.0 %               25.0 %                75.0 %
+     start / end phrase                                         2.3 % (n  1)       66.7 %             25.0 %              100.0 %                 0.0 %
+
+real	0m42.682s
+user	0m0.062s
+sys	0m0.015s
