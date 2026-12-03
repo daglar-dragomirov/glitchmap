@@ -1,7 +1,7 @@
 {
- "node": "G5r",
+ "node": "G6",
  "mode": "signatures",
- "question": "Repair of G5: with error feedback, provenance helpers and refinement of broad modes, do LM-written executable failure signatures certify on held-out runs and recover the hand signatures?",
+ "question": "Do LM-written executable failure modes predict which failures GEPA fixes as well as the hand signatures?",
  "datasets": [
   "hotpot",
   "hover",
@@ -19,10 +19,8 @@
  },
  "min_gain": 0.03,
  "rule": {
-  "min_coverage": 0.7,
-  "min_selected": 2,
-  "min_jaccard": 0.5,
-  "min_recovered": 5,
+  "kind": "fixability",
+  "margin": 0.02,
   "max_cost_usd": 1.0
  },
  "seed": 0,
@@ -32,12 +30,14 @@
  "proxy_root": "/root/glitchmap2",
  "diagnostic_model": "z-ai/glm-5.3-flash",
  "task_model": "none (reads saved base-program traces)",
- "split_seed": 1,
+ "split_seed": 2,
  "repair": true,
  "refine": {
   "above": 0.35,
   "max_parents": 3,
   "k": 4,
   "min_share": 0.8
- }
+ },
+ "fates": "experiments/screens/data/gepa_fates.json",
+ "n_boot": 2000
 }
