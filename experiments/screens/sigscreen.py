@@ -26,7 +26,9 @@ from glitchmap.signatures import (
     certify,
     induce_predicates,
     jaccard,
+    prefer_refinements,
     record_view,
+    refine_predicates,
     score_of,
     select_cover,
     split_half,
@@ -115,7 +117,7 @@ def load(path: Path) -> tuple[list[dict], list[float], list[str]]:
 def run_dataset(cfg: dict, tag: str, ds: str, out: Path) -> dict:
     recs, scores, keys = load(Path(cfg["data_root"]) / "tax" / ds / "glitchmap-traces.jsonl")
     fail = [s < 1.0 for s in scores]
-    half = split_half(keys, seed=cfg.get("seed", 0), strata=fail)
+    half = split_half(keys, seed=cfg.get("split_seed", cfg.get("seed", 0)), strata=fail)
     fa = [r for r, f, h in zip(recs, fail, half, strict=True) if f and h == 0]
     pa = [r for r, f, h in zip(recs, fail, half, strict=True) if not f and h == 0]
     fb = [r for r, f, h in zip(recs, fail, half, strict=True) if f and h == 1]
@@ -133,10 +135,25 @@ def run_dataset(cfg: dict, tag: str, ds: str, out: Path) -> dict:
     sigs, rejected = induce_predicates(
         llm, fa, pa, task=ds, rounds=cfg["rounds"], per_round_fail=cfg["per_round_fail"],
         per_round_pass=cfg["per_round_pass"], k=cfg["k"], seed=cfg.get("seed", 0), tag=f"{tag}-{ds}",
+        repair=cfg.get("repair", False),
     )  # fmt: skip
     rule = CertRule(**cfg.get("cert", {}))
+    ref = cfg.get("refine")
+    if ref:  # split broad modes, on the induction half only
+        kids, rej2 = refine_predicates(
+            llm, sigs, fa, pa, task=ds, above=ref["above"], max_false_fire=rule.max_false_fire,
+            max_parents=ref["max_parents"], k=ref["k"], seed=cfg.get("seed", 0), tag=f"{tag}-{ds}-refine",
+            repair=cfg.get("repair", False),
+        )  # fmt: skip
+        names = {s.name for s in sigs}
+        for kd in kids:  # names must stay unique: they key the selection
+            while kd.name in names:
+                kd.name += "'"
+            names.add(kd.name)
+        sigs, rejected = sigs + kids, rejected + rej2
     certs = [certify(s, fb, pb, rule) for s in sigs]
-    chosen = select_cover(certs, min_gain=cfg.get("min_gain", 0.03))
+    pool = prefer_refinements(certs, sigs, ref.get("min_share", 0.8)) if ref else certs
+    chosen = select_cover(pool, min_gain=cfg.get("min_gain", 0.03))
     cover = union_coverage(certs, chosen)
     hand = [Signature(n, e, source="hand") for n, e, _ in HAND[ds]]
     major = {n for n, _, m in HAND[ds] if m}
