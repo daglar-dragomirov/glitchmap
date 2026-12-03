@@ -159,11 +159,11 @@ value of "name:" in a "key: value" block; has(text, needle) normalised containme
 regex search; words(text) word count; step_outputs(r, component_substring="") / step_inputs(r, ...) lists of step
 texts; items(text) items of a list-like text; len, any, all, min, max, sum, abs, set, sorted, str, int.
 String methods allowed: lower, upper, strip, lstrip, rstrip, split, splitlines, join, startswith, endswith, count,
-find, replace, isdigit, isalpha, isupper, islower."""
+find, replace, isdigit, isalpha, isupper, islower; dict methods get, keys, values."""
 
 _STR_METHODS = {
     "lower", "upper", "strip", "lstrip", "rstrip", "split", "splitlines", "join", "startswith", "endswith", "count",
-    "find", "replace", "isdigit", "isalpha", "isupper", "islower",
+    "find", "replace", "isdigit", "isalpha", "isupper", "islower", "get", "keys", "values",
 }  # fmt: skip
 _ALLOWED = (
     ast.Expression, ast.BoolOp, ast.And, ast.Or, ast.UnaryOp, ast.Not, ast.USub, ast.BinOp, ast.Add, ast.Sub,

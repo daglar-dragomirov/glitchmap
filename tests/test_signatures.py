@@ -59,7 +59,7 @@ def test_safe_expression_runs_with_helpers():
     assert not f(rec("answer: Paris", gold="Paris"))
     g = compile_predicate("len(items(r['feedback'])) >= 1 and any('missed' in s.lower() for s in [r['feedback']])")
     assert g(rec("", feedback="You missed: {'a'}"))
-    h = compile_predicate("any(len(o) < 12 for o in step_outputs(r, 'query'))")
+    h = compile_predicate("any(len(o) < 12 for o in step_outputs(r, 'query')) and r.get('gold', '') == ''")
     assert h(rec("", steps=[("create_query_hop2", "x", "None")]))
 
 
