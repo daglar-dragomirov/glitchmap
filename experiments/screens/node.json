@@ -1,7 +1,7 @@
 {
- "node": "G5",
+ "node": "G5r",
  "mode": "signatures",
- "question": "Can the diagnostic LM write failure modes as executable predicates over a universal run record (input, output, gold, metric feedback, steps) that certify on held-out runs, for any agent system?",
+ "question": "Repair of G5: with error feedback, provenance helpers and refinement of broad modes, do LM-written executable failure signatures certify on held-out runs and recover the hand signatures?",
  "datasets": [
   "hotpot",
   "hover",
@@ -31,5 +31,13 @@
  "proxy": "http://127.0.0.1:8795",
  "proxy_root": "/root/glitchmap2",
  "diagnostic_model": "z-ai/glm-5.3-flash",
- "task_model": "none (reads saved base-program traces)"
+ "task_model": "none (reads saved base-program traces)",
+ "split_seed": 1,
+ "repair": true,
+ "refine": {
+  "above": 0.35,
+  "max_parents": 3,
+  "k": 4,
+  "min_share": 0.8
+ }
 }
