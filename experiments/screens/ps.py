@@ -346,7 +346,9 @@ def gate_screen(ds, dspy, bench, adapter, comps, cands, sp) -> dict:
     with ThreadPoolExecutor(CFG["parallel_programs"]) as pool:
         list(pool.map(run, sorted(progs)))
     (out / "scores.json").write_text(json.dumps(scores))
-    return gate_analysis(muts, scores, len(screen_rows))
+    res = gate_analysis(muts, scores, len(screen_rows))
+    (out / "result.json").write_text(json.dumps(res, indent=1))
+    return res
 
 
 def gate_analysis(muts: list[dict], scores: dict, n_screen: int) -> dict:
