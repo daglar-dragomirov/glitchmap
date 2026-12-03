@@ -240,3 +240,27 @@ Decision rule (fixed before the run, from the rethink section 6):
 - **Repair and stop.** If the mechanism fails on rmse: one repair with top 50 % + 15 % audit, then stop.
 - **Limits.** It is a non-inferiority check inside one-run noise (two plain-equivalent HoVer runs differed by 5 pp),
   so the decision rests on the mechanism gates. Estimated cost $7.9, of which $4.4 are the plain anchors.
+
+## G2 — result (run 41127738, node 0b2b14b2, 78 min, $2.74)
+
+| | HotpotQA | HoVer | pooled |
+|---|---|---|---|
+| minibatches whose failure reproduced on a re-run | 78 % (93 of 133 failed items stable) | 81 % (102 of 138) | — |
+| null pass rate (parent re-run vs itself), plain gate | 36.5 % | 29.2 % | 32.8 % |
+| null pass rate with confirmation | 21.9 % | 17.7 % | 19.8 % (−40 %, rule: −50 %) |
+| real pass rate, plain / with confirmation | 45.8 % / 35.4 % | 37.5 % / 26.0 % | 41.7 % / 30.7 % (26 % of validations removed) |
+| passer gain on 60 PARETO rows, confirmed / unconfirmed | −1.67 pp (n 34) / +0.17 (n 10) | +1.47 (n 25) / +5.30 (n 11) | **confirmed − unconfirmed −3.20 pp [−6.35, −0.02]** |
+
+**Verdict under the fixed rule: REJECT.** Confirmation does not halve the null rate, and the proposals it keeps are
+worse rather than better. The difference is pooled over 59 against 21 passers, so its upper bound only just
+excludes zero.
+
+What it teaches, for any failure-driven proposer:
+- **The minibatch gate is mostly noise.** A re-run of the parent passes it 33 % of the time; real proposals pass
+  42 %. About four in five passes are what a re-roll would also produce. This holds for any method that accepts
+  "better on 3 items".
+- **Stable failures are not better teaching material.** Proposals written from reproducible failures did not carry
+  more real gain; if anything less. One reading: a stable failure is a hard item, and a rewrite aimed at it changes
+  more of the program. A flaky failure leads to a conservative rewrite.
+- **Post hoc, not a decision:** a child that passes the minibatch twice (c1 and c2) gained +1.69 pp [−1.14, +4.52]
+  more than a single passer (49 against 31). A double-pass gate is a candidate for a later node, not a finding.
