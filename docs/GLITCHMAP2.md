@@ -60,3 +60,8 @@ the evaluator (`plan` + `paired_estimate`, GEPA: `CarriedMapPolicy`), the propos
 - **P1**, randomized repair test: is a parent's failure on a hard row repaired at least twice as often as on a dead row?
 - **P2**, GEPA second run with the carried map on HotpotQA and HoVer: cheaper, accurate, search not distorted, DEV not
   worse.
+
+Results (docs/SCREENS.md): **P1 SUPPORTED** (dead rows repaired 6.6 / 3.2 %, hard rows 36 / 27 %, ratio intervals
+[3.7, 8.8] and [5.6, 14.6]); the proposer consumer stays. **P2 STOP EVALUATOR CONSUMER** (throughput x1.88 / x1.49
+against x1.6, rmse 0.67 / 1.66 pp, DEV lower bounds -3.33 / -8.0 pp against -3); `CarriedMapPolicy` is kept only as an
+experiment.

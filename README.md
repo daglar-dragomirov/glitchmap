@@ -71,10 +71,15 @@ correlates 0.91-0.95 between independent runs. Rows no GEPA candidate solved are
 MORPHEN's forms either (HotpotQA: 0 of 26). A map carried from earlier runs estimates a new run's candidates better
 than one built inside the run (1.30 vs 1.63 pp) and needs no warm-up. In saved GEPA traces a failure on a "dead"
 training row is repaired 5 % of the time, on a hard row 29 % (observational). This is GLITCHMAP 2.1's
-`glitchmap.taskmap`, under test now (P1: randomized repair test; P2: GEPA with a carried map).
+`glitchmap.taskmap`. Two tests with rules fixed before the runs (2026-12-04): **P1**, randomized: with the parent
+held fixed, GEPA's proposer repairs a dead training row 6.6 % / 3.2 % of the time and a hard row 36 % / 27 %
+(HotpotQA / HoVer), so dead rows are kept out of reflection minibatches (`make_fixability_sampler`). **P2**, a whole
+GEPA run whose evaluator reads only what the carried map calls open: estimates accurate (rmse 0.7 / 1.7 pp) and
+throughput x1.88 on HotpotQA, but only x1.49 on HoVer (rule: x1.6), and the DEV check failed on both. The carried-map
+evaluator (`CarriedMapPolicy`) is therefore not recommended; it stays in the library as an experiment.
 
 Limits: one seed, two tasks (HotpotQA, HoVer) for the closed-loop runs, GLM only. Cost: $7.23 (GEPA) and $11.82
-(MIPROv2). Evidence and fixed rules: [docs/SCREENS.md](docs/SCREENS.md) (G3, G4u, G4u-r, audit).
+(MIPROv2). Evidence and fixed rules: [docs/SCREENS.md](docs/SCREENS.md) (G3, G4u, G4u-r, audit, P1, P2). P1 + P2: $16.02.
 
 ### What did not work: failure diagnoses as text for the optimizer
 
@@ -271,7 +276,7 @@ fm.record_many("cand-7", read(cand_7, plan["rows"]))
 print(fm.estimate("cand-7", reference="seed", plan=plan, audit_shift="js")["estimate"])
 ```
 
-A map carried across runs of the same task (2.1, under test):
+A map carried across runs of the same task (2.1; the evaluator use did not pass its test, see above):
 
 ```python
 from glitchmap.taskmap import TaskMap
@@ -286,7 +291,7 @@ Inside an optimizer:
 ```python
 # GEPA (gepa.optimize, or dspy.GEPA(gepa_kwargs=...))
 from glitchmap.integrations.gepa_control import CarriedMapPolicy, MapEvaluationPolicy
-policy = MapEvaluationPolicy(top=0.3, audit=0.23, audit_shift="js")   # or CarriedMapPolicy(tm, run_id="s0")
+policy = MapEvaluationPolicy(top=0.3, audit=0.23, audit_shift="js")   # CarriedMapPolicy(tm, ...): experimental
 gepa_kwargs = {"val_evaluation_policy": policy, "callbacks": [policy]}
 
 # MIPROv2 (dspy 3.x)
