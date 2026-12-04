@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import importlib
 import json
 import os
 import random
@@ -492,6 +493,53 @@ def main_loop():
     print("=== END ===")
 
 
+def main_per_dataset():
+    """mode "repair" (P1, repair.py) or "carried" (P2, carried_loop.py): one subprocess per dataset."""
+    import subprocess
+
+    mode = CFG["mode"]
+    mod = importlib.import_module("repair" if mode == "repair" else "carried_loop")
+    t0 = time.time()
+    root = Path(f"runs/{mode}")
+    procs = {ds: subprocess.Popen([sys.executable, __file__, f"{mode}:{ds}"]) for ds in CFG["datasets"]}
+    codes = {ds: p.wait() for ds, p in procs.items()}
+    results = {}
+    for ds in CFG["datasets"]:
+        f = root / ds / "result.json"
+        results[ds] = json.loads(f.read_text()) if f.exists() else {"error": f"exit {codes[ds]}"}
+    verdict = mod.analyze(CFG, results)
+    by_tag: dict[str, float] = {}
+    ledger = Path(CFG["proxy_root"]) / "ledger.jsonl"
+    if ledger.exists():
+        for line in ledger.read_text().splitlines():
+            row = json.loads(line)
+            if row["tag"].startswith(TAG + "-") and row["t"] >= t0 - 5:
+                by_tag[row["tag"]] = by_tag.get(row["tag"], 0.0) + (row.get("cost") or 0.0)
+    summary = {"node": CFG["node"], "question": CFG["question"], "results": results, "analysis": verdict,
+               "cost_usd": round(sum(by_tag.values()), 4), "cost_by_tag": {k: round(v, 4) for k, v in by_tag.items()},
+               "wall_s": round(time.time() - t0), "code": {"orx_run": Path.cwd().parent.name, "node": CFG["node"]},
+               "config_sha256": hashlib.sha256(CFG_TEXT.encode()).hexdigest()}  # fmt: skip
+    Path("summary.json").write_text(json.dumps(summary, indent=1, default=str))
+    print("=== GLITCHMAP SCREEN RESULT ===")
+    print(f"node {CFG['node']}  orx run {summary['code']['orx_run']}  config {summary['config_sha256'][:12]}")
+    for ds, r in results.items():
+        if "error" in r:
+            print(f"{ds}: {r['error']}")
+        elif mode == "repair":
+            print(f"{ds}: proposals {r['proposals']} completed {r['completed']} skipped {r['skipped']}  repair "
+                  f"{json.dumps(r['repair'])}  ratio hard/dead {r['ratio_hard_over_dead']} CI {r['ratio_ci95']}  "
+                  f"accepted {r['accepted']}")  # fmt: skip
+        else:
+            print(f"{ds}: budget {r['budget']} calls {r['metric_calls']} candidates {r['candidates']} "
+                  f"validated/1000 {r['validated_per_1000_calls']} (baseline {r['baseline_validated_per_1000_calls']}) "
+                  f"rows/sparse cand {r['rows_per_sparse_candidate']}  seed-parent share {r['seed_parent_share']} "
+                  f"(baseline {r['baseline_seed_parent_share']})  audit rmse {r['audit']['rmse_pp']} pp bias "
+                  f"{r['audit']['bias_pp']}  DEV {json.dumps(r['dev'])}")  # fmt: skip
+    print(f"analysis: {json.dumps(verdict)}")
+    print(f"cost ${summary['cost_usd']}  wall {summary['wall_s'] / 60:.1f} min")
+    print("=== END ===")
+
+
 def main():
     if CFG.get("mode") == "signatures":  # G5: no GEPA, no task model; the diagnostic LM writes predicates
         import sigscreen
@@ -510,11 +558,19 @@ def main():
         _, ds, arm = sys.argv[1].split(":")
         mipro_loop.run_one(CFG, TAG, ds, arm, Path("runs/mipro"))
         return
+    if len(sys.argv) > 1 and sys.argv[1].split(":")[0] in ("repair", "carried"):
+        mode, ds = sys.argv[1].split(":")
+        mod = importlib.import_module("repair" if mode == "repair" else "carried_loop")
+        mod.run_one(CFG, TAG, ds, Path(f"runs/{mode}"))
+        return
     if len(sys.argv) > 1:  # one dataset per process: dspy settings belong to the thread that configured them
         screen(sys.argv[1])
         return
     if CFG.get("mode") in ("loop", "mipro"):
         main_loop()
+        return
+    if CFG.get("mode") in ("repair", "carried"):
+        main_per_dataset()
         return
     import subprocess
 

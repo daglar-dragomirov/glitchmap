@@ -11,6 +11,12 @@ evaluates the parameter combination with the best mean minibatch score. Both go 
   score Optuna sees and MIPROv2 averages;
 * ``mode="plain"``: the stock random minibatch and its raw mean, reproduced exactly (same rng calls), only logged.
 
+What G4u-r showed, read honestly (docs/GLITCHMAP-FABLE-ANALYSIS-20261204.md, section 1.1): the map objective is
+close to the full score mainly because most of it is the reference's own score. A constant predictor ("the current
+reference score, no rows read") errs by 3.0-3.9 pp on the same full evaluations, against 2.9 for the map and 8.2 for
+the stock minibatch. So this adapter removes the stock objective's winner's curse by shrinkage to the incumbent; it
+does not show that the map's row choice helps. The objective also jumps when the reference changes.
+
 Nothing here is specific to MIPROv2 beyond the function it replaces: the map, the plan and the estimate are the
 optimizer-agnostic services of ``glitchmap.failmap``.
 """

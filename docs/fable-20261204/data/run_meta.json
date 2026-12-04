@@ -1,0 +1,742 @@
+{
+"fieldsuite-screen-s3/worker/gepa": {
+"c": "v2-glm-hotpotqa-screen-s3-v2",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 2405,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-r158-s0/worker/gepa": {
+"c": "v2-hotpotqa-hetreflect-s0-r158-v2",
+"w": "qwen3-14b",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "{'id': 'qwen/qwen3-235b-a22b-2507', 'max",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-aime-gepa-s1-rl/worker/gepa": {
+"c": "v2-glm-aime-gepa-s1-ma1-repair-ratelimit-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "aime"
+},
+"fieldsuite-glm-toolhop-gepa-s0/worker/gepa": {
+"c": "v2-glm-toolhop-gepa-s0-tha0-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 2000,
+"sel": "pareto",
+"refl": "",
+"bench": "toolhop"
+},
+"fieldsuite-glm-hotpotqa-highprop-s0-r164/worker/gepa": {
+"c": "v2-glm-hotpotqa-highprop-s0-r164-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "{'id': 'z-ai/glm-5.3-flash', 'max_tokens",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-hotpotqa-agent-ra1-rc-w2/worker/gepa": {
+"c": "v2-glm-hotpotqa-agent-ra1-repair-wall-v2",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-fnxl-gepa-s0/worker/gepa": {
+"c": "v2-glm-fnxl-gepa-s0-fnxd-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 6000,
+"sel": "pareto",
+"refl": "",
+"bench": "fnxl"
+},
+"fieldsuite-gepa-gmv/worker/gepa": {
+"c": "v2-glm-hover-gepamerge-gmv-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 7051,
+"sel": "pareto",
+"refl": "",
+"bench": "hover"
+},
+"fieldsuite-gepa-gmi/worker/gepa": {
+"c": "v2-glm-ifbench-gepamerge-gmi-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 3593,
+"sel": "pareto",
+"refl": "",
+"bench": "ifbench"
+},
+"fieldsuite-gepa-gmh/worker/gepa": {
+"c": "v2-glm-hotpotqa-gepamerge-gmh-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 8,
+"budget": 2405,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-aime-gepa-s1/worker/gepa": {
+"c": "v2-glm-aime-gepa-s1-ma1-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "aime"
+},
+"fieldsuite-glm-hotpotqa-gepa-s0-r162/worker/gepa": {
+"c": "v2-glm-hotpotqa-gepa-s0-r162-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-aime-gepa-s0-rl/worker/gepa": {
+"c": "v2-glm-aime-gepa-s0-ma0-repair-ratelimit-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "aime"
+},
+"fieldsuite-screen-s7b/worker/gepa": {
+"c": "v2-glm-hotpotqa-screen-s7b-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 2405,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-hover-gepa-s0-r168/worker/gepa": {
+"c": "v2-glm-hover-gepa-s0-r168-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 7051,
+"sel": "pareto",
+"refl": "",
+"bench": "hover"
+},
+"fieldsuite-glm-pupa-gepa-s0-r172-stock-rc-bd/worker/gepa": {
+"c": "v2-glm-pupa-gepa-s0-r172-stock-repair-baidu-v1",
+"w": "glm-5.3-flash",
+"p": "coreweave/fp8",
+"mb": 3,
+"budget": 2426,
+"sel": "pareto",
+"refl": "",
+"bench": "pupa"
+},
+"fieldsuite-screen-s7/worker/gepa": {
+"c": "v2-glm-hotpotqa-screen-s7-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 2405,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-hotpotqa-agent-a1-rc/worker/gepa": {
+"c": "v2-glm-hotpotqa-agent-a1-repair-credits-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-bfcl-gepa-s0-r/worker/gepa": {
+"c": "v2-glm-bfcl-gepa-s0-bb0-repair-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 600,
+"sel": "pareto",
+"refl": "",
+"bench": "bfcl"
+},
+"fieldsuite-glm-hover-gepa-s1-r169/worker/gepa": {
+"c": "v2-glm-hover-gepa-s1-r169-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 7051,
+"sel": "pareto",
+"refl": "",
+"bench": "hover"
+},
+"fieldsuite-glm-tau2-gepa-s0-r/worker/gepa": {
+"c": "v2-glm-tau2-gepa-s0-bt0-repair-arm-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 600,
+"sel": "pareto",
+"refl": "",
+"bench": "tau2"
+},
+"fieldsuite-gepa-gmp2/worker/gepa": {
+"c": "v2-glm-pupa-gepamerge-gmp2-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 2426,
+"sel": "pareto",
+"refl": "",
+"bench": "pupa"
+},
+"fieldsuite-glm-livebench-gepa-s0/worker/gepa": {
+"c": "v2-glm-livebench-gepa-s0-ml0-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "livebench"
+},
+"fieldsuite-glm-hotpotqa-gepa-s1-r163/worker/gepa": {
+"c": "v2-glm-hotpotqa-gepa-s1-r163-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-pupa-gepa-s0-r170-repair-r3/worker/gepa": {
+"c": "v2-glm-pupa-gepa-s0-r170-repair-v3",
+"w": "glm-5.3-flash",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 2426,
+"sel": "pareto",
+"refl": "",
+"bench": "pupa"
+},
+"fieldsuite-screen-s4/worker/gepa": {
+"c": "v2-glm-hotpotqa-screen-s4-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 2405,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-pupa-gepa-s1-r171-repair-r3/worker/gepa": {
+"c": "v2-glm-pupa-gepa-s1-r171-repair-v3",
+"w": "glm-5.3-flash",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 2426,
+"sel": "pareto",
+"refl": "",
+"bench": "pupa"
+},
+"fieldsuite-glm-lcb-gepa-s0/worker/gepa": {
+"c": "v2-glm-lcb-gepa-s0-bl0-v2",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 640,
+"sel": "pareto",
+"refl": "",
+"bench": "lcb"
+},
+"fieldsuite-ifbench-gepa-seed1-r161/worker/gepa": {
+"c": "v2-ifbench-gepa-seed1-r161-v1",
+"w": "qwen3-14b",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 3593,
+"sel": "pareto",
+"refl": "",
+"bench": "ifbench"
+},
+"fieldsuite-glm-livebench-gepa-s1/worker/gepa": {
+"c": "v2-glm-livebench-gepa-s1-ml1-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "livebench"
+},
+"fieldsuite-glm-livebench-gepa-s1-rl/worker/gepa": {
+"c": "v2-glm-livebench-gepa-s1-ml1-repair-ratelimit-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "livebench"
+},
+"fieldsuite-ifbench-hetreflect-s1-r160/worker/gepa": {
+"c": "v2-ifbench-hetreflect-s1-r160-v1",
+"w": "qwen3-14b",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 3593,
+"sel": "pareto",
+"refl": "{'id': 'qwen/qwen3-235b-a22b-2507', 'max",
+"bench": "ifbench"
+},
+"fieldsuite-glm-pupa-gepa-s0-r172-stock/worker/gepa": {
+"c": "v2-glm-pupa-gepa-s0-r172-stock-v1",
+"w": "glm-5.3-flash",
+"p": "coreweave/fp8",
+"mb": 3,
+"budget": 2426,
+"sel": "pareto",
+"refl": "",
+"bench": "pupa"
+},
+"fieldsuite-glm-gpqa-gepa-s0/worker/gepa": {
+"c": "v2-glm-gpqa-gepa-s0-ga0-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "gpqa"
+},
+"fieldsuite-ifbench-hetreflect-s0-r160/worker/gepa": {
+"c": "v2-ifbench-hetreflect-s0-r160-v1",
+"w": "qwen3-14b",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 3593,
+"sel": "pareto",
+"refl": "{'id': 'qwen/qwen3-235b-a22b-2507', 'max",
+"bench": "ifbench"
+},
+"fieldsuite-gepa-gml/worker/gepa": {
+"c": "v2-glm-livebench-gepamerge-gml-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "livebench"
+},
+"bfcl-gepa-lossless-v2/official-gepa": {
+"c": "bfcl-gepa-lossless-v2",
+"w": "hy3",
+"p": "tencent/fp8",
+"mb": null,
+"budget": null,
+"sel": null,
+"refl": "",
+"bench": "bfcl"
+},
+"fieldsuite-glm-hotpotqa-highprop-s1-r165-repair/worker/gepa": {
+"c": "v2-glm-hotpotqa-highprop-s1-r165-repair-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "{'id': 'z-ai/glm-5.3-flash', 'max_tokens",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-bfcl-gepa-s1-r/worker/gepa": {
+"c": "v2-glm-bfcl-gepa-s1-bb1-repair-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 600,
+"sel": "pareto",
+"refl": "",
+"bench": "bfcl"
+},
+"fieldsuite-r158-s1/worker/gepa": {
+"c": "v2-hotpotqa-hetreflect-s1-r158-v2",
+"w": "qwen3-14b",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "{'id': 'qwen/qwen3-235b-a22b-2507', 'max",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-aime-gepa-s0/worker/gepa": {
+"c": "v2-glm-aime-gepa-s0-ma0-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "aime"
+},
+"fieldsuite-screen-s4b/worker/gepa": {
+"c": "v2-glm-hotpotqa-screen-s4b-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 2405,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"bfcl-gepa-fresh-train-v1/official-gepa": {
+"c": "bfcl-gepa-fresh-train-v1",
+"w": "hy3",
+"p": "tencent/fp8",
+"mb": null,
+"budget": null,
+"sel": null,
+"refl": "",
+"bench": "bfcl"
+},
+"fieldsuite-screen-s5/worker/gepa": {
+"c": "v2-glm-hotpotqa-screen-s5-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 2405,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-aime-gepa-s0-oi/worker/gepa": {
+"c": "v2-glm-aime-gepa-s0-ma2-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "aime"
+},
+"fieldsuite-glm-hotpotqa-agent-ra1-rc/worker/gepa": {
+"c": "v2-glm-hotpotqa-agent-ra1-repair-credits-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-gepa-gmg/worker/gepa": {
+"c": "v2-glm-gpqa-gepamerge-gmg-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "gpqa"
+},
+"fieldsuite-glm-ifbench-gepa-s0-r166/worker/gepa": {
+"c": "v2-glm-ifbench-gepa-s0-r166-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 3593,
+"sel": "pareto",
+"refl": "",
+"bench": "ifbench"
+},
+"fieldsuite-rev9-t2/worker/gepa": {
+"c": "v2-glm-hotpotqa-rev9-rejoin-t2-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 1800,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-livebench-gepa-s0-rl/worker/gepa": {
+"c": "v2-glm-livebench-gepa-s0-ml0-repair-ratelimit-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "livebench"
+},
+"fieldsuite-glm-lcb-gepa-s0-r/worker/gepa": {
+"c": "v2-glm-lcb-gepa-s0-bl0r-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 640,
+"sel": "pareto",
+"refl": "",
+"bench": "lcb"
+},
+"fieldsuite-gepa-gmc/worker/gepa": {
+"c": "v2-glm-lcb-gepamerge-gmc-noguard-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 640,
+"sel": "pareto",
+"refl": "",
+"bench": "lcb"
+},
+"fieldsuite-gepa-gmnp/worker/gepa": {
+"c": "v2-glm-natplan-gepamerge-gmnp-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 2000,
+"sel": "pareto",
+"refl": "",
+"bench": "natplan"
+},
+"fieldsuite-glm-ifbench-gepa-s1-r167/worker/gepa": {
+"c": "v2-glm-ifbench-gepa-s1-r167-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 3593,
+"sel": "pareto",
+"refl": "",
+"bench": "ifbench"
+},
+"fieldsuite-rider-v1-v2v-r/worker/gepa": {
+"c": "v2-glm-hover-rider-v1-v2v-repair-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 7051,
+"sel": "pareto",
+"refl": "",
+"bench": "hover"
+},
+"fieldsuite-screen-s2/worker/gepa": {
+"c": "v2-glm-hotpotqa-screen-s2-v2",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 2405,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-gepa-gmbr/worker/gepa": {
+"c": "v2-glm-bird-gepamerge-gmbr-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 2000,
+"sel": "pareto",
+"refl": "",
+"bench": "bird"
+},
+"fieldsuite-r153/worker/gepa_ics": {
+"c": "v2-hotpotqa-ics-r153-v1",
+"w": "qwen3-14b",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-gepa-gmth/worker/gepa": {
+"c": "v2-glm-toolhop-gepamerge-gmth-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 2000,
+"sel": "pareto",
+"refl": "",
+"bench": "toolhop"
+},
+"fieldsuite-r154/worker/gepa": {
+"c": "v2-hotpotqa-gepa-seed1-r154-v1",
+"w": "qwen3-14b",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-rider-v1-v2i-r/worker/gepa": {
+"c": "v2-glm-ifbench-rider-v1-v2i-repair-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 3593,
+"sel": "pareto",
+"refl": "",
+"bench": "ifbench"
+},
+"fieldsuite-screen-s1/worker/gepa": {
+"c": "v2-glm-hotpotqa-screen-s1-v2",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 8,
+"budget": 2405,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-glm-aime-gepa-s0-rl-o/worker/gepa": {
+"c": "v2-glm-aime-gepa-s0-ma0-repair-slow-v2",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "aime"
+},
+"fieldsuite-glm-pupa-gepa-s1-r173-stock/worker/gepa": {
+"c": "v2-glm-pupa-gepa-s1-r173-stock-v1",
+"w": "glm-5.3-flash",
+"p": "coreweave/fp8",
+"mb": 3,
+"budget": 2426,
+"sel": "pareto",
+"refl": "",
+"bench": "pupa"
+},
+"fieldsuite-glm-bird-gepa-s0/worker/gepa": {
+"c": "v2-glm-bird-gepa-s0-bra0-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 2000,
+"sel": "pareto",
+"refl": "",
+"bench": "bird"
+},
+"fieldsuite-gepa-gma/worker/gepa": {
+"c": "v2-glm-aime-gepamerge-gma-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 1839,
+"sel": "pareto",
+"refl": "",
+"bench": "aime"
+},
+"fieldsuite-glm-natplan-gepa-s0/worker/gepa": {
+"c": "v2-glm-natplan-gepa-s0-npa0-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 2000,
+"sel": "pareto",
+"refl": "",
+"bench": "natplan"
+},
+"fieldsuite-glm-hotpotqa-highprop-s1-r165/worker/gepa": {
+"c": "v2-glm-hotpotqa-highprop-s1-r165-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "{'id': 'z-ai/glm-5.3-flash', 'max_tokens",
+"bench": "hotpotqa"
+},
+"fieldsuite-r156/worker/gepa": {
+"c": "v2-ifbench-anchor-r156-relaunch-v2",
+"w": "qwen3-14b",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 3593,
+"sel": "pareto",
+"refl": "",
+"bench": "ifbench"
+},
+"fieldsuite-glm-hotpotqa-agent-a1-rc-w/worker/gepa": {
+"c": "v2-glm-hotpotqa-agent-a1-repair-wall-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-r151/worker/gepa": {
+"c": "ifbench-r151-v1",
+"w": "qwen3-14b",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 3593,
+"sel": "pareto",
+"refl": "same model and sampling, max_tokens 8192",
+"bench": "ifbench"
+},
+"fieldsuite-gepa-gmb/worker/gepa": {
+"c": "v2-glm-bfcl-gepamerge-gmb-v1",
+"w": "glm-5.3-flash",
+"p": "open-inference/fp4",
+"mb": 3,
+"budget": 600,
+"sel": "pareto",
+"refl": "",
+"bench": "bfcl"
+},
+"fieldsuite-screen-s5b/worker/gepa": {
+"c": "v2-glm-hotpotqa-screen-s5b-v1",
+"w": "glm-5.3-flash",
+"p": "gmicloud/fp8",
+"mb": 3,
+"budget": 2405,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+},
+"fieldsuite-r152/worker/gepa": {
+"c": "v2-hotpotqa-r152-v1",
+"w": "qwen3-14b",
+"p": "deepinfra/fp8",
+"mb": 3,
+"budget": 6871,
+"sel": "pareto",
+"refl": "",
+"bench": "hotpotqa"
+}
+}

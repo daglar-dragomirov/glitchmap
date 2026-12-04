@@ -1,0 +1,64 @@
+node.json: {'datasets': ['hotpot', 'hover'], 'map_budget_fraction': 0.5, 'map_top': 0.4, 'map_audit': 0.1, 'threads': 6, 'seed': 0, 'n_dev': 300}
+
+===== hotpot =====
+map: candidates 19 (result 19), rows read per candidate [(138, 16), (300, 3)]
+  rows per later candidate 0.4600 (result 0.46)   total evals 3543 (result 3543)  budget 3436
+  validation rows 3108 (87.7 % of calls), minibatch calls 435; iterations 90, accepted 18, skipped-perfect 35
+plain: candidates 22, total evals 6966, validation rows 6600 (94.7 %), minibatch calls 366; iterations 74, accepted 21, skipped-perfect 26
+  validated per 1000 calls: map 5.080 plain 3.015 ratio 1.685  (result: 5.08 / 3.015)
+  plain at the map run's own call count (3543): 11 validated -> 3.105 per 1000; ratio 1.636
+  proposal overhead per validated candidate: map 24.2 calls, plain 17.4 calls (minibatch calls of accepted, rejected and skipped proposals)
+  ratio implied by the design with 3 full reads then 138 rows, 18 validated: 1.685 at the map arm's own overhead; 1.745 at the plain arm's overhead; asymptote (infinitely long run) 2.042
+  ratio implied by the design with 1 full reads then 138 rows, 18 validated: 1.855 at the map arm's own overhead; 1.928 at the plain arm's overhead; asymptote (infinitely long run) 2.042
+    cand  3 rows 138 est(saved) 0.6167 est(replayed) 0.6167 full 0.5933 err +2.34 
+    cand  7 rows 138 est(saved) 0.7300 est(replayed) 0.7300 full 0.7400 err -1.00 
+    cand  9 rows 138 est(saved) 0.7433 est(replayed) 0.7433 full 0.7500 err -0.67 
+    cand 10 rows 138 est(saved) 0.7467 est(replayed) 0.7467 full 0.7600 err -1.33 
+    cand 11 rows 138 est(saved) 0.7367 est(replayed) 0.7367 full 0.7400 err -0.33 
+    cand 14 rows 138 est(saved) 0.7467 est(replayed) 0.7467 full 0.7467 err +0.00 
+    cand 15 rows 138 est(saved) 0.7567 est(replayed) 0.7567 full 0.7600 err -0.33 
+    cand 16 rows 138 est(saved) 0.7733 est(replayed) 0.7733 full 0.7833 err -1.00 
+    cand 17 rows 138 est(saved) 0.7567 est(replayed) 0.7567 full 0.7600 err -0.33 
+    cand 18 rows 138 est(saved) 0.7533 est(replayed) 0.7533 full 0.7567 err -0.34 
+  audit: n 10  rmse 1.007 (result 1.006)  bias -0.299 (result -0.3)  MAE 0.767
+  baseline 'child = its parent's estimate, no row read' on the same audited candidates: rmse 4.952 bias -3.567
+  top3 by estimate [16, 15, 17]; top5 [16, 15, 17, 18, 10]; audited [3, 7, 9, 10, 11, 14, 15, 16, 17, 18]; real_top3 among completed [16, 10, 15]; returned {'map@50': 16}
+  raw mean over read rows (= GEPAResult.val_aggregate_scores): warm [0.557, 0.577, 0.737], later candidates mean 0.754 max 0.848
+  GEPAResult.best_idx (argmax of the raw mean) = candidate 16 (map estimate 0.7733); policy.get_best_program = 16 (estimate 0.7733)
+  parent selection once >= 6 candidates exist: a warm candidate (0/1/2) is selected in 34/68 = 50 % of map iterations vs 6/69 = 9 % of plain iterations
+  rows never read by any later candidate: 7 of 300; per-row front membership at the end: warm [222, 228, 276], later candidates mean 113 max 126
+  plain run, same statistic: first three [222, 220, 261], later candidates mean 254 max 276
+  DEV300: {'plain@100': '77.3 (binomial se 2.4)', 'plain@50': '77.0 (binomial se 2.4)', 'map@50': '79.0 (binomial se 2.4)'}
+  val -> DEV change of each pick: plain@100 +1.0, plain@50 +1.7, map@50 +0.7
+
+===== hover =====
+map: candidates 20 (result 20), rows read per candidate [(138, 17), (300, 3)]
+  rows per later candidate 0.4600 (result 0.46)   total evals 3531 (result 3531)  budget 3526
+  validation rows 3246 (91.9 % of calls), minibatch calls 285; iterations 53, accepted 19, skipped-perfect 11
+plain: candidates 23, total evals 7323, validation rows 6900 (94.2 %), minibatch calls 423; iterations 82, accepted 22, skipped-perfect 23
+  validated per 1000 calls: map 5.381 plain 3.004 ratio 1.791  (result: 5.381 / 3.004)
+  plain at the map run's own call count (3531): 11 validated -> 3.115 per 1000; ratio 1.727
+  proposal overhead per validated candidate: map 15.0 calls, plain 19.2 calls (minibatch calls of accepted, rejected and skipped proposals)
+  ratio implied by the design with 3 full reads then 138 rows, 19 validated: 1.791 at the map arm's own overhead; 1.751 at the plain arm's overhead; asymptote (infinitely long run) 2.030
+  ratio implied by the design with 1 full reads then 138 rows, 19 validated: 1.972 at the map arm's own overhead; 1.924 at the plain arm's overhead; asymptote (infinitely long run) 2.030
+    cand  2 rows 300 est(saved) 0.6700 est(replayed) 0.6700 full 0.6700 err +0.00 (read in full in-run: excluded from rmse)
+    cand  3 rows 138 est(saved) 0.6300 est(replayed) 0.6300 full 0.6267 err +0.33 
+    cand  7 rows 138 est(saved) 0.6433 est(replayed) 0.6433 full 0.6567 err -1.34 
+    cand  9 rows 138 est(saved) 0.6333 est(replayed) 0.6333 full 0.6267 err +0.66 
+    cand 10 rows 138 est(saved) 0.6467 est(replayed) 0.6467 full 0.6533 err -0.66 
+    cand 12 rows 138 est(saved) 0.6800 est(replayed) 0.6800 full 0.7100 err -3.00 
+    cand 13 rows 138 est(saved) 0.6300 est(replayed) 0.6300 full 0.6333 err -0.33 
+    cand 17 rows 138 est(saved) 0.6767 est(replayed) 0.6767 full 0.6767 err +0.00 
+    cand 18 rows 138 est(saved) 0.6600 est(replayed) 0.6600 full 0.6633 err -0.33 
+    cand 19 rows 138 est(saved) 0.6233 est(replayed) 0.6233 full 0.6100 err +1.33 
+  audit: n 9  rmse 1.237 (result 1.237)  bias -0.371 (result -0.37)  MAE 0.887
+  baseline 'child = its parent's estimate, no row read' on the same audited candidates: rmse 3.018 bias -0.852
+  top3 by estimate [12, 17, 2]; top5 [12, 17, 2, 18, 10]; audited [2, 3, 7, 9, 10, 12, 13, 17, 18, 19]; real_top3 among completed [12, 17, 2]; returned {'map@50': 12}
+  raw mean over read rows (= GEPAResult.val_aggregate_scores): warm [0.49, 0.583, 0.67], later candidates mean 0.614 max 0.703
+  GEPAResult.best_idx (argmax of the raw mean) = candidate 12 (map estimate 0.6800); policy.get_best_program = 12 (estimate 0.6800)
+  parent selection once >= 6 candidates exist: a warm candidate (0/1/2) is selected in 21/39 = 54 % of map iterations vs 12/70 = 17 % of plain iterations
+  rows never read by any later candidate: 13 of 300; per-row front membership at the end: warm [206, 234, 260], later candidates mean 92 max 104
+  plain run, same statistic: first three [198, 215, 217], later candidates mean 217 max 240
+  DEV300: {'plain@100': '71.3 (binomial se 2.6)', 'plain@50': '63.3 (binomial se 2.8)', 'map@50': '69.7 (binomial se 2.7)'}
+  val -> DEV change of each pick: plain@100 +2.0, plain@50 -3.0, map@50 -1.3
+
