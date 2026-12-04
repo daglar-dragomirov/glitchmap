@@ -14,7 +14,10 @@ Python callables, so that no optimizer has to be changed beyond calling them:
 * ``FailureMap`` - a candidates x items score matrix fed by any evaluator. It classifies items (dead / contested /
   unanimous / unread), orders them by how much they can tell candidates apart, plans which items a new candidate is
   read on (contested rows plus a random audit), and estimates its full score from the rows read (unread rows imputed
-  from a reference candidate, usually its parent).
+  from a reference candidate, usually its parent, plus an optional audit shift).
+
+The map here lives inside one run. ``glitchmap.taskmap.TaskMap`` keeps item classes across runs of the same task,
+which the 2026-12-04 analysis found to be the stronger form (docs/GLITCHMAP-FABLE-ANALYSIS-20261204.md).
 
 Adapters for particular optimizers live in ``glitchmap.integrations``; nothing here imports one.
 """
@@ -87,9 +90,11 @@ class FailureMap:
     (candidate, item) are kept, which is what makes stability measurable.
     """
 
-    def __init__(self, items: Iterable[Item], *, pass_score: float = 1.0):
+    def __init__(self, items: Iterable[Item], *, pass_score: float = 1.0, lo: float = 0.0, hi: float = 1.0):
+        if not lo < hi:
+            raise ValueError("lo must be below hi")
         self.items: list[Item] = list(items)
-        self.pass_score = pass_score
+        self.pass_score, self.lo, self.hi = pass_score, lo, hi
         self._s: dict[Cand, dict[Item, list[float]]] = {}
         self._est: dict[Cand, dict[Item, float]] = {}
 
@@ -124,8 +129,6 @@ class FailureMap:
             return DEAD
         if all(x >= self.pass_score for x in col):
             return UNANIMOUS
-        if max(col) - min(col) < 1e-9:  # graded metrics: identical partial scores
-            return DEAD if col[0] < self.pass_score else UNANIMOUS
         return CONTESTED
 
     def classes(self, exclude: Cand | None = None) -> dict[Item, str]:
@@ -163,29 +166,57 @@ class FailureMap:
         """Read values, completed by the candidate's last estimate where unread."""
         return self._est.get(cand, {}) | self.read(cand)
 
-    def estimate(self, cand: Cand, reference: Cand, plan: dict | None = None, *, audit_shift: bool = False) -> dict:
+    def estimate(
+        self, cand: Cand, reference: Cand, plan: dict | None = None, *, audit_shift: bool | str = False
+    ) -> dict:
         """Full-set estimate of ``cand``: read rows as they are; unread rows imputed from ``reference``'s full vector
-        (its read values, else its own estimate, so imputation chains along a lineage). With ``audit_shift`` the audit
-        stratum's mean change against the reference is added to the imputed rows (stratified estimate). The completed
-        vector is kept, so a child of ``cand`` can be imputed from it.
+        (its read values, else its own estimate, so imputation chains along a lineage). The completed vector is kept,
+        so a child of ``cand`` can be imputed from it.
 
-        Returns {"estimate", "read", "imputed", "audit_shift", "audit_flips", "audit_n"}.
+        ``audit_shift`` sets what is added to the imputed rows, from r, the mean change against the reference on the
+        audit stratum (a random sample of the rows outside the top share):
+          ``False`` / ``"none"``  nothing (the default of 2.0; it is biased wherever the search moves)
+          ``True`` / ``"full"``   r (the unbiased difference estimator)
+          ``"js"``                lam * r, lam = max(0, 1 - var(r) / r^2) (positive-part James-Stein; best on replay
+                                  of 67 runs at >= 100 rows, 2.2 vs 4.3 pp rmse; on smaller sets use ``"none"``)
+        Imputed values are clipped to the metric's range [lo, hi]. An item that is neither read nor in the reference
+        vector cannot be imputed and raises ValueError (read it), so the denominator is always every item.
+
+        Returns {"estimate", "read", "imputed", "audit_shift", "audit_lambda", "audit_flips", "audit_n"}.
+        ``audit_flips`` (audit rows whose pass/fail differs from the reference) is a diagnostic: nothing acts on it.
         """
+        mode = {False: "none", True: "full"}.get(audit_shift, audit_shift)  # type: ignore[arg-type]
+        if mode not in ("none", "full", "js"):
+            raise ValueError(f"audit_shift must be False, True, 'none', 'full' or 'js', not {audit_shift!r}")
         mine, ref = self.read(cand), self.full_vector(reference)
         strata = (plan or {}).get("strata", {})
         audit_items = [i for i, s in strata.items() if s == "audit" and i in mine and i in ref]
-        shift = (sum(mine[i] - ref[i] for i in audit_items) / len(audit_items)) if audit_items else 0.0
+        res = [mine[i] - ref[i] for i in audit_items]
+        shift = sum(res) / len(res) if res else 0.0
+        if mode == "full":
+            lam = 1.0
+        elif mode == "js" and len(res) > 1 and shift != 0.0:
+            var_mean = sum((x - shift) ** 2 for x in res) / (len(res) - 1) / len(res)
+            lam = max(0.0, 1.0 - var_mean / (shift * shift))
+        else:
+            lam = 0.0
         flips = sum(1 for i in audit_items if (mine[i] >= self.pass_score) != (ref[i] >= self.pass_score))
+        missing = [i for i in self.items if i not in mine and i not in ref]
+        if missing:
+            raise ValueError(
+                f"{len(missing)} items are neither read for {cand!r} nor known for the reference: read them"
+            )
         vec = dict(mine)
         for i in self.items:
-            if i not in vec and i in ref:
-                vec[i] = min(1.0, max(0.0, ref[i] + (shift if audit_shift else 0.0)))
+            if i not in vec:
+                vec[i] = min(self.hi, max(self.lo, ref[i] + lam * shift))
         self._est[cand] = vec
         return {
             "estimate": sum(vec.values()) / len(vec) if vec else float("nan"),
             "read": len(mine),
             "imputed": len(vec) - len(mine),
             "audit_shift": shift,
+            "audit_lambda": lam,
             "audit_flips": flips,
             "audit_n": len(audit_items),
         }

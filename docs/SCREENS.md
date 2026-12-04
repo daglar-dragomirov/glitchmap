@@ -472,11 +472,14 @@ induction draws, certified once. That would be a new node with its own rule, not
 | | HotpotQA | HoVer |
 |---|---|---|
 | rows read per later candidate (≤ 55 %) | 46 % ✓ | 46 % ✓ |
-| audit rmse, 10 completed candidates (≤ 1.6 pp) | 1.01 pp ✓ (bias −0.30) | 1.24 pp ✓ (bias −0.37) |
+| audit rmse, completed candidates (≤ 1.6 pp) | 1.01 pp over 10 ✓ (bias −0.30) | 1.24 pp over 9 ✓ (bias −0.37) ¹ |
 | returned candidate inside the audited real top 3 | ✓ | ✓ |
 | validated candidates per 1,000 calls, map / plain (ratio ≥ 1.7) | 5.08 / 3.02 = **1.685 ✗** | 5.38 / 3.00 = 1.79 ✓ |
 | DEV300: map@50 % / plain@50 % / plain@100 % | **79.0** / 77.0 / 77.3 | 69.7 / 63.3 / 71.3 |
 | calls including the top-3 completion (map) | 4,029 of 6,871 | 3,855 of 7,051 |
+
+¹ Corrected 2026-12-04: on HoVer candidate 2 had been read in full, so 9 of the 10 audited candidates carried an
+estimate.
 
 Outcome on the mean of the two tasks:
 - map@50 % **74.33** = plain@100 % **74.33**.
@@ -553,3 +556,104 @@ the best minibatch mean is always overrated); the map's is +0.5. DEV: map +1.3 p
 
 Repair (one, per the repair cap): child node G4u-r reruns only HotpotQA plain with the fix and reuses the three
 finished runs; the rule is unchanged.
+
+## G4u-r — result (run 2a84f65e, node 77c13de7, 1.7 h, $2.19; G4u + G4u-r $11.82): **ADOPT**
+
+HotpotQA plain rerun with the error-catching adapter (its last full evaluation, 300 rows, raised and scored 0.0, as
+stock, so plain has 12 valid full evaluations and map 13; corrected 2026-12-04, it was first written as a
+minibatch); the three other
+runs reused from G4u (2d5fdd6e).
+
+| | HotpotQA plain | HotpotQA map | HoVer plain | HoVer map |
+|---|---|---|---|---|
+| trials / full evaluations / valset rows read | 57 / 13 / 5,595 | 57 / 13 / 5,895 | 57 / 13 / 5,895 | 57 / 13 / 5,895 |
+| objective − full score: MAE (bias) | 9.46 pp (+9.46) | 2.92 pp (−0.06) | 7.10 pp (+7.10) | 2.79 pp (+0.49) |
+| best full valset score | 79.0 | 79.0 | 72.0 | 73.3 |
+| DEV300 of the returned program | 76.3 | **78.3** | 71.3 | **72.7** |
+
+Under the fixed rule:
+- **Mechanism.** Pooled over 23 / 24 full evaluations: MAE map **2.86** vs plain 8.23 pp (ratio 0.35 ≤ 0.75 ✓);
+  bias map +0.22 vs plain +8.23 pp ✓.
+- **Outcome.** Mean DEV300 map **75.50** vs plain 73.83 (+1.67 pp; non-inferiority at −1.0 ✓).
+- **Verdict: ADOPT.**
+
+Reading:
+- The stock objective is the winner's curse in pure form. Every combination MIPROv2 fully evaluated had been seen on
+  one minibatch of 35 rows, and was picked because that minibatch scored high: it was overrated by 8 pp on average,
+  every time. The map estimate, at the same row cost, is off by under 3 pp and nearly unbiased.
+- The same `FailureMap` with no change, behind a short adapter of the one function MIPROv2 evaluates through, does
+  for MIPROv2 what `MapEvaluationPolicy` did for GEPA in G3 (rmse 1.0–1.2 pp there, at half the rows). The map is not
+  a GEPA device.
+- DEV gains (+2.0, +1.3 pp) are inside one-seed noise; the claim rests on the mechanism.
+- Limits: one seed, two tasks, GLM only, MIPROv2 at `medium`.
+
+## Audit of G3 and G4u (2026-12-04, independent re-analysis of every log)
+
+Full text, replay scripts and outputs: [GLITCHMAP-FABLE-ANALYSIS-20261204.md](GLITCHMAP-FABLE-ANALYSIS-20261204.md),
+`docs/fable-20261204/`. The verdicts above stand as written under their rules; what they show changes.
+
+- **G4u-r (MIPROv2).** The numbers reproduce. A constant predictor, "the current reference's full score, no rows
+  read", has MAE 3.42 / 3.61 / 3.92 pp on the same full evaluations (three ways of choosing the reference), against
+  2.86 for the map and 8.23 for the stock minibatch. The pre-registered rule (MAE ≤ 0.75 × plain) is passed by the
+  constant too, so it did not test the map. About 85-90 % of the improvement is shrinkage to the incumbent. The map
+  objective also jumps by up to ~15 pp when the reference changes.
+- **G3 (GEPA).** The estimates were accurate, but the search changed: the three warm candidates, read in full, owned
+  the per-row Pareto fronts and were parents in 50-54 % of the map runs' iterations, against 9-17 % in plain. The
+  1.685 throughput miss and the 1.79 pass both follow from warm-up arithmetic. The +4.17 pp DEV over plain@50 % is
+  within one-seed noise (5 pp between two plain-equivalent HoVer runs).
+- **Code defects found** (fixed on master the same day unless noted): `GEPAResult.best_idx` was taken over raw means
+  of the rows read, so `dspy.GEPA` would have returned the wrong program (0.848 raw vs 0.783 real; G3 itself picked
+  through the policy and was not affected); imputed scores were clipped to [0, 1]; rows missing from the reference
+  left the denominator; `audit_flips` was computed and never used, while the design note suggested a safeguard.
+- **Population.** Over 67 saved runs on 12 benchmarks, the 2.0 estimator (unread rows equal to the parent) erred by
+  4.31 pp at 46 % of the rows; a random subset of the same size by 2.80; with a James-Stein-shrunk audit shift 1.86-2.23.
+- **What is not claimed:** that the map removes the winner's curse in MIPROv2; that G3 ran "the same search at 46 %
+  of the validation cost"; any DEV gain from G3 or G4u.
+- **The finding that survives:** item difficulty is a property of the task (per-row solve rates correlate 0.91-0.95
+  across runs; rows no GEPA candidate solved are not solved by MIPROv2, SIMBA or MORPHEN forms either). A map carried
+  from earlier runs estimates better than an in-run map (1.30 vs 1.63 pp) with no warm-up, and a failure on a dead
+  training row is repaired 5.1 % of the time against 29 % on a hard row (observational, from saved traces). Tested
+  next by P1 and P2.
+
+## P1 — randomized repair test (plan and fixed rule, 2026-12-04)
+
+Question: is a parent's failure on a hard training row repaired more often than one on a dead row, with the rows
+assigned at random? The observational split (5.1 % vs 29 %, E9 of the audit) could come from the parents.
+
+Design (`ps.py` mode `repair`, `repair.py`): HotpotQA and HoVer, GLM 5.3 Flash as task and reflection model
+(wafer/us), one seed. Classes of the 150 FIT rows from the carried map built without the G3 plain run
+(`experiments/screens/build_taskmaps.py` → `data/taskmap_<ds>_p1.json`; dead = solved in ≤ 5 % of ≥ 6 earlier
+observations, hard = 5-50 %; HotpotQA 10 dead / 31 hard rows, HoVer 12 / 49). 200 proposals per arm per task, the arm
+of each proposal by a balanced coin flip:
+- parent: a candidate of the G3 plain run (3a31316f), drawn uniformly;
+- rows: **dead** arm, 3 dead rows; **hard** arm, 1 hard row + 2 non-dead rows; re-drawn within the arm while the
+  parent passes all three (up to 8 times), as GEPA skips perfect minibatches;
+- GEPA's own step on them: parent traces, reflective dataset for one component (round robin), GEPA's proposer, the
+  child run on the same 3 rows. Repair = the child solves a row the parent failed, by the row's map class.
+
+Decision rule (fixed before the run): **SUPPORTED** iff on both tasks repair(hard) ≥ 2 × repair(dead), the 95 %
+bootstrap interval of the ratio (over proposals) is above 1, and repair(dead) ≤ 10 %. If repair(dead) > 15 % on either
+task: **DROP PROPOSER CONSUMER** (no fixability sampler). Otherwise **NOT SUPPORTED**. Estimated cost ≈ $2.
+
+## P2 — GEPA's second run with the carried map (plan and fixed rule, 2026-12-04)
+
+Question: on a task that has been optimized before, does a map carried from the earlier runs make the next GEPA run
+cheaper without distorting it?
+
+Design (`ps.py` mode `carried`, `carried_loop.py`): HotpotQA and HoVer, one GEPA run each, GLM 5.3 Flash (wafer/us)
+for every role, one seed, the same budget (6,871 / 7,051 metric calls) and settings as the G3 plain runs, which are
+reused as the baseline. `CarriedMapPolicy` with `data/taskmap_<ds>_p2.json` (every earlier GLM run on the task, G3
+included): a new candidate is read on the contested and unknown rows plus a random 15 % audit (at least 8) of the dead
+and settled rows, scored as parent + James-Stein shrunk audit shift; the completed vector enters GEPA's state and the
+Pareto fronts; the fixability sampler keeps dead training rows out of reflection minibatches. The run returns its best
+candidate by estimate. Outside the budget: 8 random sparsely read candidates read in full on PARETO, and every
+candidate of the new and the baseline runs read on DEV300.
+
+Decision rule (fixed before the run), on both tasks: (i) validated candidates per 1,000 metric calls ≥ 1.6 × the
+baseline's; (ii) estimate rmse on the 8 audited candidates ≤ 2.0 pp; (iii) share of iterations whose parent is the seed
+≤ baseline + 10 pp; (iv) paired-by-item DEV300 difference of the returned programs (new − baseline plain@100), lower
+95 % bound ≥ −3 pp. **PASS** iff all four hold on both tasks; (i) or (ii) failing on either task: **STOP EVALUATOR
+CONSUMER**; otherwise **FAIL**. With one seed it cannot show that the final program is better, only that the run was
+cheaper, its estimates accurate and its search undistorted. Estimated cost ≈ $10.
+
+Both nodes share one budget proxy (port 8797, root /root/glitchmap5, cap $16, wafer/us).
