@@ -501,3 +501,34 @@ Next:
 - **G4u.** The same map policy (`MapEvaluationPolicy`, no GEPA-specific logic beyond the adapter) on a second
   optimizer, as the universality question. This is a new node with its own rule.
 - A second seed of G3 would only be run on the user's request (one-seed policy).
+
+## G4u — the same map inside a second optimizer, MIPROv2 (plan and fixed rule, 2026-12-04)
+
+Question: is the failure map an optimizer-agnostic service, or a GEPA device? MIPROv2 searches differently from
+GEPA: Optuna proposes combinations of instructions and few-shot demos, scores each trial on a random minibatch of 35
+validation rows, and every few trials fully evaluates the combination with the best mean trial score. The map enters
+through the one function both kinds of evaluation go through (`eval_candidate_program`), with no change to MIPROv2:
+`integrations/mipro_control.MapMinibatchEvaluator`.
+
+Design (`ps.py` mode `mipro`, `mipro_loop.py`): HotpotQA and HoVer, GLM 5.3 Flash as task and prompt model
+(wafer/us), one seed, two whole MIPROv2 runs per dataset with identical settings (auto `medium`, 4 bootstrapped +
+4 labeled demos, minibatch 35, full evaluation every 5 trials; train = FIT, valset = PARETO 300):
+- **plain**: the stock minibatch (same rng draw), its raw mean is the trial score.
+- **map**: 30 rows the map ranks most informative among the program's unread rows plus 5 random audit rows; the trial
+  score is the map estimate (read rows as read, the rest imputed from the best fully evaluated program).
+- Full evaluations are stock in both arms, so both arms read the same number of rows: the map changes only what
+  Optuna learns from and which combinations get a full evaluation.
+- MIPROv2 returns its best fully evaluated program; DEV300 of it.
+
+Decision rule (fixed before the run):
+- **Mechanism.** For every full evaluation after the default program's, the objective MIPROv2 selected it on (the
+  mean of its trial scores) against its full score. Pooled over both tasks: MAE(map) ≤ 0.75 × MAE(plain), and
+  |bias(map)| ≤ max(|bias(plain)|, 1.0 pp). At least 4 such pairs per arm, else INCOMPLETE.
+- **Outcome.** Mean DEV300 over the two tasks: map ≥ plain − 1.0 pp.
+- **ADOPT** iff both hold; "MECHANISM OK, OUTCOME NOT" or "MECHANISM FAILED" otherwise.
+- **Limits.** One seed, whole-run noise of several pp on DEV, so the decision rests on the mechanism. The plain arm is
+  stock MIPROv2 at `medium`, not RIDER's earlier `heavy` contracts (open-inference, another provider). Own budget
+  proxy (port 8796, cap $12).
+- **Smoke** (HotpotQA, 20 val rows, 6 trials, minibatch 8, $0.09, 7.7 min): both arms ran end to end through the
+  patched function, on wafer/us, with the same rows read (128). Objective error on 3 full evaluations: plain MAE
+  10.8 pp (bias +10.8, the winner's curse of a small random minibatch), map 3.3 pp (bias −3.3). Not evidence, a check.
