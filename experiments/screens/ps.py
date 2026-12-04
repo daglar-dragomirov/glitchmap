@@ -428,15 +428,17 @@ def gate_pooled(results: dict) -> dict:
 
 
 def main_loop():
-    """mode "loop" (G3): one subprocess per (dataset, arm), each a whole GEPA run; see loop.py."""
+    """mode "loop" (G3, GEPA; loop.py) or "mipro" (G4u, MIPROv2; mipro_loop.py): one subprocess per (dataset, arm),
+    each a whole optimizer run."""
+    import importlib
     import subprocess
 
-    import loop
-
+    mode = CFG["mode"]
+    loop = importlib.import_module("loop" if mode == "loop" else "mipro_loop")
     t0 = time.time()
-    root = Path("runs/loop")
+    root = Path(f"runs/{mode}")
     jobs = [(ds, arm) for ds in CFG["datasets"] for arm in CFG["arms_loop"]]
-    procs = {j: subprocess.Popen([sys.executable, __file__, f"loop:{j[0]}:{j[1]}"]) for j in jobs}
+    procs = {j: subprocess.Popen([sys.executable, __file__, f"{mode}:{j[0]}:{j[1]}"]) for j in jobs}
     codes = {j: p.wait() for j, p in procs.items()}
     results = {}
     for j in jobs:
@@ -462,6 +464,11 @@ def main_loop():
         if "error" in r:
             print(f"{d}/{a}: {r['error']}")
             continue
+        if mode == "mipro":
+            print(f"{d}/{a}: trials {r['trials']} full evals {r['full_evals']} val rows read {r['val_rows_read']}  "
+                  f"default {r['default_full']} val best {r['val_best']}  objective mae {r['mae_pp']} pp "
+                  f"bias {r['bias_pp']} pp  DEV {r['dev']}")
+            continue
         extra = (f" rows/later cand {r['rows_per_later_candidate']}  audit rmse {r['audit']['rmse_pp']} pp  "
                  f"returned in real top3 {r['audit']['returned_in_real_top3']}  calls+c3 {r['calls_with_c3']}"
                  if a == "map" else "")
@@ -484,10 +491,16 @@ def main():
         _, ds, arm = sys.argv[1].split(":")
         loop.run_one(CFG, TAG, ds, arm, Path("runs/loop"))
         return
+    if len(sys.argv) > 1 and sys.argv[1].startswith("mipro:"):
+        import mipro_loop
+
+        _, ds, arm = sys.argv[1].split(":")
+        mipro_loop.run_one(CFG, TAG, ds, arm, Path("runs/mipro"))
+        return
     if len(sys.argv) > 1:  # one dataset per process: dspy settings belong to the thread that configured them
         screen(sys.argv[1])
         return
-    if CFG.get("mode") == "loop":
+    if CFG.get("mode") in ("loop", "mipro"):
         main_loop()
         return
     import subprocess
