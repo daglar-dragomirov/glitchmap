@@ -781,3 +781,14 @@ Hand labels of every row, with the reason (`experiments/screens/data/a1_labels.j
 Fixed rule: on HotpotQA at least half of the dead rows are item defects (83 %), so the reporter consumer ships a
 defect list (`a1_labels.json`) and the next node tests selection on PARETO without those rows. On HoVer the dead rows
 are real program failures (retrieval of an unnamed bridge entity), a target for the program, not for the map.
+
+### A2 — selection on PARETO without the defect rows (plan and fixed rule, child of A1)
+
+Question: does leaving A1's defect rows (labels F and I) out of the validation mean change which program GEPA returns?
+Design (`ps.py` mode `cleansel`, `cleansel.py`, no model call): every saved GLM GEPA state on HotpotQA and HoVer with 300
+PARETO rows (as `build_taskmaps.py` keeps them), pick by the mean over all rows vs over the clean rows; for the G3
+plain runs, whose every candidate P2 read on DEV300, the DEV300 of both picks. Rule (fixed in `cleansel.py` before any
+number was seen): the defect list enters the evaluator iff the returned program changes in ≥ 20 % of the saved runs of
+a task, or the DEV300 of the G3 plain pick changes by ≥ 1 pp; otherwise it is reporting-only. Note: the replay's
+counting code was dry-run locally on the saved matrices before the node, which showed no changed pick; the node is
+the record.
