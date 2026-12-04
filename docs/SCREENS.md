@@ -792,3 +792,15 @@ number was seen): the defect list enters the evaluator iff the returned program 
 a task, or the DEV300 of the G3 plain pick changes by ≥ 1 pp; otherwise it is reporting-only. Note: the replay's
 counting code was dry-run locally on the saved matrices before the node, which showed no changed pick; the node is
 the record.
+
+### A2 — result (run dba8e2f3, node b0882282, 0.5 min, $0): **REPORTING ONLY**
+
+| task | defect rows | clean ceiling | saved runs | returned program changed | G3 plain pick, DEV300 |
+|---|---|---|---|---|---|
+| HotpotQA | 30 | 90.0 % | 18 | 0 | 21 → 21, 78.33 → 78.33 |
+| HoVer | 2 | 99.3 % | 6 | 0 | 22 → 22, 69.33 → 69.33 |
+
+No candidate solves a defect row, so leaving the rows out rescales every candidate's mean by the same factor and the
+argmax cannot move. The defect list changes what a score means, not which program wins: HotpotQA's best programs
+(about 77 % on PARETO) sit at about 86 % of what is scorable (77 / 90), and half of their remaining failures are rows
+no program can pass. It ships with the reporter consumer (`TaskMap.ceiling` plus the labels), not with the evaluator.
