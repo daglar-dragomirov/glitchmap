@@ -57,10 +57,14 @@ def norm(s: str) -> str:
     return " ".join(s.split())
 
 
-def lenient(gold: dict, pred: dict) -> int:
-    golds = [norm(v) for v in gold.values() if isinstance(v, str) and norm(v)]
-    preds = [norm(v) for v in pred.values() if isinstance(v, str) and norm(v)]
-    return int(any(g in p or (len(p) >= 3 and p in g) for g in golds for p in preds))
+def lenient(gold: dict, pred: dict) -> int | None:
+    """Normalized containment either way, on the predicted fields named like a gold field only (a reasoning or summary
+    field often quotes the gold); None when the prediction has no such field."""
+    keys = [k for k in gold if k in pred]
+    if not keys:
+        return None
+    pairs = [(norm(gold[k]), norm(pred[k])) for k in keys]
+    return int(any(g and p and (g in p or (len(p) >= 3 and p in g)) for g, p in pairs))
 
 
 def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
@@ -127,7 +131,7 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
         lenient_any = sum(1 for k in rows if any(r["lenient"] for r in rs if r["row"] == k))
         return {"rows": len(rows), "reads": len(rs), "strict_pass_rate": round(sum(r["score"] >= 1.0 for r in rs)
                 / max(1, len(rs)), 4), "rows_solved_in_any_read": solved_any,
-                "lenient_pass_rate": round(sum(r["lenient"] for r in rs) / max(1, len(rs)), 4),
+                "lenient_pass_rate": round(sum(r["lenient"] or 0 for r in rs) / max(1, len(rs)), 4),
                 "rows_lenient_in_any_read": lenient_any,
                 "errors": sum(1 for r in rs if "error" in r["pred"])}  # fmt: skip
 
