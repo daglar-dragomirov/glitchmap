@@ -576,7 +576,7 @@ Reading:
 - The stock objective is the winner's curse in pure form. Every combination MIPROv2 fully evaluated had been seen on
   one minibatch of 35 rows, and was picked because that minibatch scored high: it was overrated by 8 pp on average,
   every time. The map estimate, at the same row cost, is off by under 3 pp and nearly unbiased.
-- The same `FailureMap` with no change, behind a 150-line adapter of the one function MIPROv2 evaluates through, does
+- The same `FailureMap` with no change, behind a short adapter of the one function MIPROv2 evaluates through, does
   for MIPROv2 what `MapEvaluationPolicy` did for GEPA in G3 (rmse 1.0–1.2 pp there, at half the rows). The map is not
   a GEPA device.
 - DEV gains (+2.0, +1.3 pp) are inside one-seed noise; the claim rests on the mechanism.
