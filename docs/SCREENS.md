@@ -748,3 +748,36 @@ failure.
 Decision rule for the next step (fixed now): if on HotpotQA at least half of the dead rows are item defects
 (gold-format or ill-posed), the reporter consumer ships a defect list and the next node tests selection on PARETO
 without those rows; otherwise the dead rows are taken as genuine and the ceiling stands. Estimated cost < $0.50.
+
+## A1 — result (run 4c897ac4, node 3bbb6fd1, 3 min, $0.10): **item defects dominate on HotpotQA**
+
+From the run's result block (seed and best program, two reads each; control = 10 rows solved by 30-70 % of
+candidates):
+
+| task | dead rows | strict pass in this audit | rows passing a lenient match | control strict pass |
+|---|---|---|---|---|
+| HotpotQA | 36 | 0 of 144 reads | 17 of 36 | 47.5 % |
+| HoVer | 21 | 2 of 84 reads (one row) | — (retrieval score) | 60 % |
+| IFBench | 3 | 0 of 12 reads | — | 55 % |
+
+Hand labels of every row, with the reason (`experiments/screens/data/a1_labels.json`):
+
+| task | gold-format artefact | ill-posed / unscorable | genuine failure | solved here | item defects |
+|---|---|---|---|---|---|
+| HotpotQA | 17 | 13 | 6 | 0 | **30 of 36 (83 %)** |
+| HoVer | 1 | 1 | 18 | 1 | 2 of 21 (10 %) |
+| IFBench | 0 | 3 | 0 | 0 | 3 of 3 |
+
+- HotpotQA: the program's answer is right but exact match fails on 17 rows (full legal names: "Ronald Eugene Rivera"
+  for "Ron Rivera"; a clause: "located in Frankfurt"; a unit: "61 sqkm"; a misspelt gold), and 13 rows have no single
+  right answer ("Who was born November 27 1967?", "Where is Belle Isle located?") or a free-form gold. 10 % of PARETO
+  cannot be scored by any program; the ceiling is about 90 %, not 100 %.
+- HoVer: the dead rows are genuine. Almost all are a bridge document the program never retrieves, an entity the claim
+  does not name (Shanghai, Mick Jagger, Claude Simon), sometimes one it does ("Neymar", "Forbes"). One gold title keeps
+  an HTML entity ("Percy Jackson &amp; the Olympians") and can never match.
+- IFBench: all three rows combine "repeat the request word for word, nothing before it" with "wrap the whole response
+  in quotation marks", which no response can satisfy.
+
+Fixed rule: on HotpotQA at least half of the dead rows are item defects (83 %), so the reporter consumer ships a
+defect list (`a1_labels.json`) and the next node tests selection on PARETO without those rows. On HoVer the dead rows
+are real program failures (retrieval of an unnamed bridge entity), a target for the program, not for the map.
