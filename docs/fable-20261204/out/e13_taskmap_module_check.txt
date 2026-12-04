@@ -1,0 +1,6 @@
+hotpotqa   15 runs: rows read 52.5 %  rmse 1.64 pp  bias -0.78  95 % interval covers the full read in 72 % of candidates;  leader: apparent 77.44, cross-fitted 76.46
+hover       4 runs: rows read 64.5 %  rmse 1.22 pp  bias -0.64  95 % interval covers the full read in 66 % of candidates;  leader: apparent 74.00, cross-fitted 72.37
+ifbench     4 runs: rows read 41.8 %  rmse 0.79 pp  bias -0.50  95 % interval covers the full read in 58 % of candidates;  leader: apparent 94.02, cross-fitted 93.32
+livebench   5 runs: rows read 62.8 %  rmse 1.68 pp  bias +0.92  95 % interval covers the full read in 55 % of candidates;  leader: apparent 78.00, cross-fitted 75.36
+pooled rmse 1.49 pp over 334 candidates
+sampler smoke test: 120 ids drawn, dead ids among them 0, distinct non-dead ids 24 of 24

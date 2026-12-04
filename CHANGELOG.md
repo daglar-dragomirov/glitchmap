@@ -1,15 +1,24 @@
 # Changelog
 
-## Unreleased (GLITCHMAP 2: the failure map)
+## Unreleased (GLITCHMAP 2: the failure map; 2.1: the task map)
 
 - **`glitchmap.failmap`**: `FailureMap` (record, classes, order, plan_rows, estimate) and `confirm_failures`, plain
   callables for any loop that compares candidates on items; no optimizer import.
-- **GEPA adapter** `integrations.gepa_control.MapEvaluationPolicy`: a new candidate is read only on the planned rows
-  (top 40 % by disagreement + 10 % audit), the rest imputed. G3: 46 % of rows read, estimate rmse 1.0-1.2 pp; at half
-  the budget DEV equal to GEPA at the full budget (74.3 = 74.3).
+- **`glitchmap.taskmap`** (2.1, opt-in): `TaskMap`, per-item counts kept across runs and optimizers of one task;
+  `plan`, `paired_estimate` (James-Stein shrunk audit shift, metric-range clipping), `fixability` and a GEPA batch
+  sampler, `ceiling`, `crossfit_leader`. From the 2026-12-04 analysis (docs/GLITCHMAP-FABLE-ANALYSIS-20261204.md).
+- **GEPA adapters** `integrations.gepa_control`: `MapEvaluationPolicy` (in-run map) and `CarriedMapPolicy` (carried
+  `TaskMap`). Fixed: `GEPAResult.best_idx`, and so the program `dspy.GEPA` returns, was chosen on raw means of the
+  rows read; the completed vector is now written into GEPA's state (`complete_state`). New `impute_fronts`: a sparsely
+  read candidate also enters the Pareto fronts of its imputed rows.
+- **`FailureMap.estimate`**: `audit_shift="js"`; imputed values clipped to the metric's range (`lo`, `hi`), not [0, 1];
+  an item neither read nor known for the reference raises instead of leaving the denominator; `audit_flips` is
+  documented as a diagnostic (nothing acts on it). Unreachable branch of `item_class` removed.
 - **MIPROv2 adapter** `integrations.mipro_control.MapMinibatchEvaluator` + `patch_mipro`: trials read planned rows and
-  report the map estimate. G4u-r: the error of the score MIPROv2 selects on falls from 8.2 to 2.9 pp at the same rows
-  (ADOPT). An evaluation that raises scores 0.0, as the stock function does.
+  report the map estimate. An evaluation that raises scores 0.0, as the stock function does.
+- Results, corrected after the audit: G3 (GEPA) estimates rmse 1.0-1.2 pp at 46 % of rows, but parent selection
+  changed; G4u-r (MIPROv2) error 8.2 -> 2.9 pp, but a constant reaches 3.0-3.9 pp (shrinkage to the incumbent). No DEV
+  difference is claimed.
 - Diagnoses as text for the proposer (1.x) are kept as a developer report; screens PS0-PS5, G2, G5, G5r and G6 found
   no gain from them inside an optimizer.
 

@@ -1,0 +1,470 @@
+runs kept: 83; by benchmark: aime 7, bfcl 1, bird 2, fnxl 1, gpqa 2, hotpotqa 27, hover 11, ifbench 17, livebench 5, natplan 2, pupa 6, toolhop 2
+validation sets of >= 100 rows: 67 runs; smaller (45-80 rows): 16 runs
+
+--- all runs with >= 100 validation rows (67 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.0%   4.33 [ 2.77,  5.74]       -0.36      -1.95  100.0%   0.04         0.32      -       -
+random rows + parent                      46.0%   4.73 [ 3.55,  5.97]       -1.64      -3.30   97.0%   0.21         0.95      -       -
+var rows + parent + audit shift 1.0       46.0%   2.59 [ 2.35,  2.85]       -0.46      -0.70   99.6%   0.14         0.52      -       -
+var rows + parent + audit shift 0.3       46.0%   3.09 [ 2.14,  4.02]       -0.32      -1.44  100.0%   0.04         0.30      -       -
+var rows + parent + JS audit shift        46.0%   2.26 [ 2.01,  2.53]       -0.26      -1.10   99.6%   0.05         0.48      -       -
+var rows + parent + EB audit shift        46.0%   2.88 [ 2.22,  3.59]       -0.23      -1.37  100.0%   0.06         0.34      -       -
+random rows + parent + JS shift           46.0%   2.39 [ 2.22,  2.56]       -1.03      -2.01   96.3%   0.21         0.85      -       -
+var rows + calib + JS shift               46.0%   2.69 [ 2.44,  2.93]       +0.41      -0.23   98.1%   0.14         0.90   1.84   77.0%
+pred rows + calib + JS shift              46.0%   2.49 [ 2.28,  2.71]       +0.33      -0.17   95.5%   0.18         0.71   1.98   74.5%
+var + parent + JS, top 25 %               32.6%   2.93 [ 2.59,  3.34]       -0.49      -1.95   98.5%   0.20         0.82      -       -
+var + parent + JS, top 25 % audit 25 %    43.7%   1.94 [ 1.77,  2.12]       -0.33      -1.16   99.6%   0.06         0.49      -       -
+var + parent + JS, top 30 % audit 20 %    44.0%   1.97 [ 1.79,  2.17]       -0.27      -1.13   98.9%   0.11         0.54      -       -
+var rows + calib                          46.0%   4.24 [ 2.88,  5.55]       +0.99      -0.83   97.8%   0.14         0.48   2.75   74.7%
+var rows + calib + shift 0.3              46.0%   3.15 [ 2.31,  4.02]       +0.68      -0.49   98.5%   0.11         0.48   2.06   81.4%
+pred rows + calib                         46.0%   4.21 [ 2.81,  5.60]       -0.64      -2.11   99.3%   0.08         0.46   3.07   70.6%
+pred rows + calib + shift 0.3             46.0%   3.11 [ 2.23,  4.00]       -0.40      -1.48   98.9%   0.06         0.34   2.32   80.7%
+random rows + calib                       46.0%   4.18 [ 3.01,  5.36]       +0.25      -2.28   97.4%   0.14         0.83   2.42   76.4%
+pred rows + calib, top 25 %               32.6%   5.25 [ 3.51,  6.99]       -0.41      -2.52   95.9%   0.14         0.72   3.25   72.8%
+lib, top 25 %                             32.6%   5.83 [ 3.80,  7.62]       -0.96      -3.13   98.9%   0.10         0.49      -       -
+pred rows + calib, top 15 %               23.6%   6.07 [ 4.11,  7.96]       -0.42      -3.61   95.5%   0.29         0.98   3.28   74.0%
+lib, top 15 %                             23.6%   6.97 [ 4.82,  8.93]       -1.89      -4.41   97.8%   0.21         0.95      -       -
+   rmse difference to the library policy, random rows + parent: +0.40 pp [+0.03, +0.91]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: -1.74 pp [-2.99, -0.29]
+   rmse difference to the library policy, var rows + parent + JS audit shift: -2.07 pp [-3.30, -0.70]
+   rmse difference to the library policy, var rows + parent + EB audit shift: -1.45 pp [-2.22, -0.51]
+   rmse difference to the library policy, var rows + calib + JS shift: -1.65 pp [-2.95, -0.19]
+   rmse difference to the library policy, pred rows + calib + JS shift: -1.84 pp [-3.21, -0.31]
+
+--- aime (n_val 45) (7 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.7%   5.60 [ 4.85,  6.24]       -2.43      -6.67   85.7%   0.56         3.25      -       -
+random rows + parent                      46.7%   7.77 [ 6.71,  9.25]       -1.24      -9.07   82.1%   2.70         5.32      -       -
+var rows + parent + audit shift 1.0       46.7%   9.85 [ 8.86, 10.54]       -1.17      -3.42   71.4%   1.90         4.52      -       -
+var rows + parent + audit shift 0.3       46.7%   6.17 [ 5.59,  6.65]       -1.94      -5.66   85.7%   1.27         3.49      -       -
+var rows + parent + JS audit shift        46.7%   7.00 [ 6.07,  7.73]       -1.64      -5.86   85.7%   1.43         4.76      -       -
+var rows + parent + EB audit shift        46.7%   5.90 [ 5.21,  6.38]       -2.36      -6.39   85.7%   0.48         3.41      -       -
+random rows + parent + JS shift           46.7%   7.50 [ 7.01,  8.24]       -0.77      -5.09   78.6%   1.83         4.68      -       -
+var rows + calib + JS shift               46.7%   8.72 [ 7.26,  9.96]       +0.25      -1.92   85.7%   0.95         7.14   1.83   77.3%
+pred rows + calib + JS shift              46.7%   8.91 [ 7.96,  9.60]       +0.91      -1.55   78.6%   1.59         6.43   1.92   72.7%
+var + parent + JS, top 25 %               31.1%  10.32 [ 9.04, 11.31]       -1.48      -8.73   67.9%   2.94         6.51      -       -
+var + parent + JS, top 25 % audit 25 %    42.2%   7.47 [ 6.88,  7.95]       -0.63      -1.78   85.7%   1.03         3.41      -       -
+var + parent + JS, top 30 % audit 20 %    44.4%   7.68 [ 7.30,  7.99]       -0.47      -5.76   89.3%   1.98         4.21      -       -
+var rows + calib                          46.7%   4.62 [ 3.98,  5.13]       -0.22      -4.10   92.9%   0.16         1.51   0.98   94.3%
+var rows + calib + shift 0.3              46.7%   5.90 [ 5.52,  6.32]       -0.18      -2.95   89.3%   0.79         2.54   1.24   87.0%
+pred rows + calib                         46.7%   5.05 [ 4.52,  5.68]       -0.02      -6.19   82.1%   1.51         3.49   1.12   89.9%
+pred rows + calib + shift 0.3             46.7%   6.29 [ 6.02,  6.60]       +0.15      -3.74   78.6%   1.03         4.29   1.38   84.2%
+random rows + calib                       46.7%   5.29 [ 4.94,  5.63]       +0.82      -4.37   92.9%   1.03         3.73   1.07   94.3%
+pred rows + calib, top 25 %               31.1%   7.11 [ 6.04,  8.22]       +1.36      -8.46   67.9%   1.98         5.00   1.32   87.0%
+lib, top 25 %                             31.1%   7.52 [ 6.00,  9.14]       -2.48     -10.93   78.6%   2.38         4.21      -       -
+pred rows + calib, top 15 %               24.4%   6.88 [ 5.85,  8.07]       +0.60      -8.16   71.4%   3.02         6.35   1.20   86.6%
+lib, top 15 %                             24.4%   8.99 [ 7.20, 11.28]       -3.47     -12.69   71.4%   2.94         4.92      -       -
+   rmse difference to the library policy, random rows + parent: +2.18 pp [+1.18, +3.29]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: +4.26 pp [+3.23, +4.87]
+   rmse difference to the library policy, var rows + parent + JS audit shift: +1.40 pp [+0.75, +1.85]
+   rmse difference to the library policy, var rows + parent + EB audit shift: +0.30 pp [-0.03, +0.77]
+   rmse difference to the library policy, var rows + calib + JS shift: +3.12 pp [+1.31, +4.45]
+   rmse difference to the library policy, pred rows + calib + JS shift: +3.31 pp [+1.83, +4.44]
+
+--- bfcl (n_val 49) (1 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.9%   7.50 [ 7.50,  7.50]       +5.31       +nan  100.0%   0.00         0.00      -       -
+random rows + parent                      46.9%   4.13 [ 4.13,  4.13]       +0.82       +nan  100.0%   0.00         0.00      -       -
+var rows + parent + audit shift 1.0       46.9%   8.26 [ 8.26,  8.26]       +1.12       +nan  100.0%   0.00         0.00      -       -
+var rows + parent + audit shift 0.3       46.9%   6.07 [ 6.07,  6.07]       +3.84       +nan  100.0%   0.00         0.00      -       -
+var rows + parent + JS audit shift        46.9%   7.50 [ 7.50,  7.50]       +4.08       +nan  100.0%   0.00         0.00      -       -
+var rows + parent + EB audit shift        46.9%   7.38 [ 7.38,  7.38]       +4.93       +nan  100.0%   0.00         0.00      -       -
+random rows + parent + JS shift           46.9%   4.29 [ 4.29,  4.29]       +0.44       +nan  100.0%   0.00         1.02      -       -
+var rows + calib + JS shift               46.9%   9.21 [ 9.21,  9.21]       +1.97       +nan  100.0%   0.00         0.00   2.43   55.0%
+pred rows + calib + JS shift              46.9%   9.77 [ 9.77,  9.77]       +1.29       +nan  100.0%   0.00         0.00   2.72   55.0%
+var + parent + JS, top 25 %               32.7%   8.93 [ 8.93,  8.93]       +2.69       +nan  100.0%   0.00         0.00      -       -
+var + parent + JS, top 25 % audit 25 %    42.9%   5.36 [ 5.36,  5.36]       +1.75       +nan  100.0%   0.00         0.00      -       -
+var + parent + JS, top 30 % audit 20 %    44.9%   6.95 [ 6.95,  6.95]       +4.29       +nan  100.0%   0.00         0.00      -       -
+var rows + calib                          46.9%   4.94 [ 4.94,  4.94]       -0.12       +nan  100.0%   0.00         0.00   1.28   85.0%
+var rows + calib + shift 0.3              46.9%   5.05 [ 5.05,  5.05]       +0.07       +nan  100.0%   0.00         0.00   1.31   85.0%
+pred rows + calib                         46.9%   6.08 [ 6.08,  6.08]       +0.21       +nan  100.0%   0.00         0.00   1.67   80.0%
+pred rows + calib + shift 0.3             46.9%   6.73 [ 6.73,  6.73]       -0.08       +nan  100.0%   0.00         0.00   1.83   80.0%
+random rows + calib                       46.9%   4.47 [ 4.47,  4.47]       +0.19       +nan  100.0%   0.00         0.00   1.08   95.0%
+pred rows + calib, top 25 %               32.7%   5.75 [ 5.75,  5.75]       -0.90       +nan  100.0%   0.00         0.00   1.30   90.0%
+lib, top 25 %                             32.7%   6.78 [ 6.78,  6.78]       +4.59       +nan  100.0%   0.00         0.00      -       -
+pred rows + calib, top 15 %               22.4%   6.95 [ 6.95,  6.95]       -0.62       +nan  100.0%   0.00         0.00   1.39   90.0%
+lib, top 15 %                             22.4%   7.29 [ 7.29,  7.29]       +3.78       +nan  100.0%   0.00         0.00      -       -
+   rmse difference to the library policy, random rows + parent: -3.37 pp [-3.37, -3.37]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: +0.76 pp [+0.76, +0.76]
+   rmse difference to the library policy, var rows + parent + JS audit shift: -0.00 pp [-0.00, -0.00]
+   rmse difference to the library policy, var rows + parent + EB audit shift: -0.12 pp [-0.12, -0.12]
+   rmse difference to the library policy, var rows + calib + JS shift: +1.71 pp [+1.71, +1.71]
+   rmse difference to the library policy, pred rows + calib + JS shift: +2.27 pp [+2.27, +2.27]
+
+--- bird (n_val 50) (2 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.0%   4.15 [ 3.02,  5.09]       -1.94      -4.50   75.0%   1.00         1.75      -       -
+random rows + parent                      46.0%   5.49 [ 5.19,  5.79]       -1.01      -8.00   75.0%   1.50         4.75      -       -
+var rows + parent + audit shift 1.0       46.0%   8.13 [ 6.93,  9.25]       +1.36      +3.08   75.0%   1.25         2.25      -       -
+var rows + parent + audit shift 0.3       46.0%   4.32 [ 3.62,  4.96]       -0.14      -1.54   75.0%   0.75         3.25      -       -
+var rows + parent + JS audit shift        46.0%   5.89 [ 5.02,  6.69]       -1.17      -2.25   62.5%   1.50         2.50      -       -
+var rows + parent + EB audit shift        46.0%   4.16 [ 3.04,  5.09]       -1.88      -4.50   75.0%   1.00         1.75      -       -
+random rows + parent + JS shift           46.0%   5.08 [ 4.76,  5.35]       -0.51      -6.77   75.0%   1.75         4.25      -       -
+var rows + calib + JS shift               46.0%   7.55 [ 6.74,  8.34]       +1.23      +3.41   75.0%   0.75         4.25   1.78   70.5%
+pred rows + calib + JS shift              46.0%   6.55 [ 6.30,  6.81]       +0.87      +0.76   75.0%   1.25         3.75   1.75   71.9%
+var + parent + JS, top 25 %               32.0%   7.30 [ 7.01,  7.60]       +0.31      -0.24   75.0%   1.25         4.50      -       -
+var + parent + JS, top 25 % audit 25 %    42.0%   5.36 [ 4.47,  6.18]       -0.75      -2.25   87.5%   1.25         2.00      -       -
+var + parent + JS, top 30 % audit 20 %    44.0%   5.48 [ 3.78,  6.85]       -0.10      +1.76   75.0%   1.00         2.00      -       -
+var rows + calib                          46.0%   5.58 [ 4.81,  6.30]       +4.03      +1.98   75.0%   0.50         1.25   0.89   89.7%
+var rows + calib + shift 0.3              46.0%   5.64 [ 4.91,  6.33]       +2.99      +3.00   87.5%   0.75         2.00   1.12   85.3%
+pred rows + calib                         46.0%   4.90 [ 3.42,  6.10]       +2.36      -1.78   87.5%   1.00         2.00   1.06   91.5%
+pred rows + calib + shift 0.3             46.0%   5.63 [ 5.17,  6.09]       +2.48      +1.82   50.0%   1.50         2.50   1.34   82.1%
+random rows + calib                       46.0%   6.22 [ 4.90,  7.39]       +1.48      -5.32   62.5%   1.50         1.75   1.41   84.4%
+pred rows + calib, top 25 %               32.0%   6.76 [ 4.83,  8.35]       +3.41      -1.98   62.5%   1.25         2.50   1.23   88.8%
+lib, top 25 %                             32.0%   5.27 [ 4.35,  6.10]       -1.43      -5.00   87.5%   0.50         2.75      -       -
+pred rows + calib, top 15 %               24.0%   8.23 [ 6.98,  9.39]       +4.77      -2.01   50.0%   1.50         2.25   1.33   80.8%
+lib, top 15 %                             24.0%   6.44 [ 4.90,  7.76]       -1.80      -6.75   62.5%   1.75         4.25      -       -
+   rmse difference to the library policy, random rows + parent: +1.34 pp [+0.70, +2.17]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: +3.98 pp [+3.90, +4.16]
+   rmse difference to the library policy, var rows + parent + JS audit shift: +1.74 pp [+1.60, +2.00]
+   rmse difference to the library policy, var rows + parent + EB audit shift: +0.00 pp [-0.00, +0.02]
+   rmse difference to the library policy, var rows + calib + JS shift: +3.40 pp [+3.25, +3.71]
+   rmse difference to the library policy, pred rows + calib + JS shift: +2.40 pp [+1.71, +3.28]
+
+--- fnxl (n_val 300) (1 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.0%   4.56 [ 4.56,  4.56]       -3.46      -7.13  100.0%   0.00         0.00      -       -
+random rows + parent                      46.0%   4.59 [ 4.59,  4.59]       -3.62     -10.27  100.0%   0.00         4.58      -       -
+var rows + parent + audit shift 1.0       46.0%   3.19 [ 3.19,  3.19]       -0.12      +1.39  100.0%   0.00         0.00      -       -
+var rows + parent + audit shift 0.3       46.0%   3.30 [ 3.30,  3.30]       -2.13      -4.41  100.0%   0.00         0.00      -       -
+var rows + parent + JS audit shift        46.0%   2.96 [ 2.96,  2.96]       -1.16      -0.81  100.0%   0.00         1.84      -       -
+var rows + parent + EB audit shift        46.0%   3.19 [ 3.19,  3.19]       -1.69      -3.93  100.0%   0.00         0.00      -       -
+random rows + parent + JS shift           46.0%   2.40 [ 2.40,  2.40]       -1.16      -4.27  100.0%   0.82         2.35      -       -
+var rows + calib + JS shift               46.0%   3.73 [ 3.73,  3.73]       +1.22      -0.72  100.0%   0.00         0.00   1.96   63.2%
+pred rows + calib + JS shift              46.0%   3.89 [ 3.89,  3.89]       +1.50      +0.73  100.0%   0.00         0.82   2.09   60.3%
+var + parent + JS, top 25 %               32.7%   3.74 [ 3.74,  3.74]       -1.04      -4.15  100.0%   0.00         4.24      -       -
+var + parent + JS, top 25 % audit 25 %    43.7%   2.65 [ 2.65,  2.65]       -1.33      -4.22  100.0%   0.00         1.64      -       -
+var + parent + JS, top 30 % audit 20 %    44.0%   2.91 [ 2.91,  2.91]       -1.36      -4.04  100.0%   0.00         0.82      -       -
+var rows + calib                          46.0%   4.88 [ 4.88,  4.88]       +3.84      -0.44  100.0%   0.00         0.00   1.71   38.2%
+var rows + calib + shift 0.3              46.0%   3.67 [ 3.67,  3.67]       +2.64      -0.11  100.0%   0.00         0.00   1.44   58.8%
+pred rows + calib                         46.0%   5.14 [ 5.14,  5.14]       +4.15      -0.46  100.0%   0.00         0.00   1.83   41.2%
+pred rows + calib + shift 0.3             46.0%   3.91 [ 3.91,  3.91]       +2.69      -1.84  100.0%   0.00         0.00   1.71   60.3%
+random rows + calib                       46.0%   4.31 [ 4.31,  4.31]       +1.45      -4.47  100.0%   0.00         0.00   2.25   66.2%
+pred rows + calib, top 25 %               32.7%   5.10 [ 5.10,  5.10]       +3.13      -2.32  100.0%   0.00         0.00   2.06   64.7%
+lib, top 25 %                             32.7%   6.09 [ 6.09,  6.09]       -5.14      -9.67  100.0%   0.00         0.00      -       -
+pred rows + calib, top 15 %               23.7%   5.50 [ 5.50,  5.50]       +2.22      -4.50  100.0%   0.00         0.00   2.34   63.2%
+lib, top 15 %                             23.7%   7.70 [ 7.70,  7.70]       -6.47     -13.35  100.0%   0.00         0.00      -       -
+   rmse difference to the library policy, random rows + parent: +0.03 pp [+0.03, +0.03]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: -1.37 pp [-1.37, -1.37]
+   rmse difference to the library policy, var rows + parent + JS audit shift: -1.59 pp [-1.59, -1.59]
+   rmse difference to the library policy, var rows + parent + EB audit shift: -1.37 pp [-1.37, -1.37]
+   rmse difference to the library policy, var rows + calib + JS shift: -0.83 pp [-0.83, -0.83]
+   rmse difference to the library policy, pred rows + calib + JS shift: -0.67 pp [-0.67, -0.67]
+
+--- gpqa (n_val 45) (2 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.7%   2.92 [ 2.64,  3.09]       -0.23      -1.94  100.0%   0.00         0.83      -       -
+random rows + parent                      46.7%   4.56 [ 4.38,  4.67]       -0.88      -7.50   75.0%   1.94         2.78      -       -
+var rows + parent + audit shift 1.0       46.7%   6.99 [ 6.60,  7.54]       -1.59      -1.19  100.0%   0.56         3.89      -       -
+var rows + parent + audit shift 0.3       46.7%   3.46 [ 3.43,  3.48]       -0.63      -1.53   87.5%   0.28         0.83      -       -
+var rows + parent + JS audit shift        46.7%   2.94 [ 2.64,  3.13]       -0.21      -1.94  100.0%   0.00         0.83      -       -
+var rows + parent + EB audit shift        46.7%   2.92 [ 2.64,  3.08]       -0.24      -1.94  100.0%   0.00         0.83      -       -
+random rows + parent + JS shift           46.7%   5.27 [ 4.91,  5.50]       -0.79      -6.93   75.0%   1.94         2.22      -       -
+var rows + calib + JS shift               46.7%   5.32 [ 4.86,  5.93]       +0.29      +3.19  100.0%   0.00         3.61   1.37   85.5%
+pred rows + calib + JS shift              46.7%   4.91 [ 4.73,  5.16]       +0.39      +1.61   75.0%   0.56         2.22   1.38   90.5%
+var + parent + JS, top 25 %               31.1%   4.99 [ 3.76,  6.40]       -0.40      -2.89   62.5%   1.67         4.44      -       -
+var + parent + JS, top 25 % audit 25 %    42.2%   4.85 [ 4.68,  5.10]       -0.82      -2.12  100.0%   0.56         2.78      -       -
+var + parent + JS, top 30 % audit 20 %    44.4%   3.50 [ 3.41,  3.63]       -0.14      -2.14   75.0%   1.11         1.67      -       -
+var rows + calib                          46.7%   3.51 [ 2.65,  3.98]       -1.31      -2.44  100.0%   0.00         1.11   0.84   97.0%
+var rows + calib + shift 0.3              46.7%   4.21 [ 4.18,  4.22]       -1.14      -0.67  100.0%   0.00         0.00   1.04   92.5%
+pred rows + calib                         46.7%   3.37 [ 2.88,  3.66]       -2.18      -2.06   87.5%   0.00         0.56   0.70   97.5%
+pred rows + calib + shift 0.3             46.7%   4.06 [ 4.02,  4.12]       -1.76      -2.60   75.0%   0.28         0.83   1.02   92.0%
+random rows + calib                       46.7%   3.41 [ 3.30,  3.56]       -0.18      -4.92   75.0%   0.83         3.33   0.81   98.5%
+pred rows + calib, top 25 %               31.1%   4.15 [ 4.14,  4.15]       -1.63      -4.76   75.0%   0.83         2.22   0.85   97.5%
+lib, top 25 %                             31.1%   3.98 [ 3.76,  4.30]       -0.18      -3.89   62.5%   1.67         4.44      -       -
+pred rows + calib, top 15 %               24.4%   4.39 [ 3.96,  4.66]       -1.54      -7.58   75.0%   2.22         4.17   0.84   97.0%
+lib, top 15 %                             24.4%   4.92 [ 4.81,  5.09]       -0.12      -4.72   50.0%   2.78         4.44      -       -
+   rmse difference to the library policy, random rows + parent: +1.64 pp [+1.58, +1.74]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: +4.07 pp [+3.51, +4.90]
+   rmse difference to the library policy, var rows + parent + JS audit shift: +0.03 pp [+0.00, +0.04]
+   rmse difference to the library policy, var rows + parent + EB audit shift: -0.00 pp [-0.01, +0.00]
+   rmse difference to the library policy, var rows + calib + JS shift: +2.40 pp [+1.77, +3.29]
+   rmse difference to the library policy, pred rows + calib + JS shift: +1.99 pp [+1.64, +2.52]
+
+--- hotpotqa (n_val 300) (27 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.0%   3.91 [ 2.42,  5.28]       -1.20      -2.38  100.0%   0.01         0.38      -       -
+random rows + parent                      46.0%   4.48 [ 3.51,  5.39]       -2.25      -3.95   96.3%   0.29         0.96      -       -
+var rows + parent + audit shift 1.0       46.0%   2.35 [ 1.98,  2.71]       -0.32      -0.38  100.0%   0.13         0.63      -       -
+var rows + parent + audit shift 0.3       46.0%   2.63 [ 1.82,  3.37]       -0.72      -1.46  100.0%   0.03         0.34      -       -
+var rows + parent + JS audit shift        46.0%   2.27 [ 1.81,  2.70]       -0.37      -0.94   99.1%   0.05         0.59      -       -
+var rows + parent + EB audit shift        46.0%   2.49 [ 1.85,  3.09]       -0.51      -1.20  100.0%   0.06         0.39      -       -
+random rows + parent + JS shift           46.0%   2.30 [ 2.02,  2.57]       -1.04      -2.30   95.4%   0.25         0.99      -       -
+var rows + calib + JS shift               46.0%   2.83 [ 2.41,  3.23]       +0.46      -0.07   97.2%   0.21         1.01   2.09   68.7%
+pred rows + calib + JS shift              46.0%   2.25 [ 1.89,  2.57]       +0.15      -0.15   97.2%   0.16         0.48   2.15   73.1%
+var + parent + JS, top 25 %               32.7%   2.76 [ 2.22,  3.27]       -0.76      -1.94   98.1%   0.24         0.93      -       -
+var + parent + JS, top 25 % audit 25 %    43.7%   1.81 [ 1.47,  2.13]       -0.31      -1.06   99.1%   0.06         0.44      -       -
+var + parent + JS, top 30 % audit 20 %    44.0%   1.87 [ 1.55,  2.17]       -0.32      -0.99   97.2%   0.13         0.56      -       -
+var rows + calib                          46.0%   3.94 [ 3.00,  4.88]       +1.33      +0.02   94.4%   0.25         0.71   2.80   55.5%
+var rows + calib + shift 0.3              46.0%   2.90 [ 2.30,  3.51]       +0.92      +0.08   98.1%   0.13         0.63   2.07   69.5%
+pred rows + calib                         46.0%   3.52 [ 2.52,  4.40]       -1.11      -1.91  100.0%   0.14         0.52   2.91   60.7%
+pred rows + calib + shift 0.3             46.0%   2.62 [ 1.95,  3.21]       -0.76      -1.35   99.1%   0.09         0.48   2.25   73.9%
+random rows + calib                       46.0%   3.81 [ 3.04,  4.57]       +0.13      -1.64   96.3%   0.12         0.93   2.66   68.0%
+pred rows + calib, top 25 %               32.7%   4.66 [ 3.34,  5.87]       -1.14      -2.12   95.4%   0.17         0.75   3.24   65.2%
+lib, top 25 %                             32.7%   5.63 [ 3.32,  7.67]       -2.18      -3.86   99.1%   0.07         0.40      -       -
+pred rows + calib, top 15 %               23.7%   5.67 [ 3.93,  7.29]       -1.13      -3.34   94.4%   0.40         0.86   3.45   67.9%
+lib, top 15 %                             23.7%   7.13 [ 4.29,  9.62]       -3.32      -5.43   99.1%   0.21         0.82      -       -
+   rmse difference to the library policy, random rows + parent: +0.57 pp [-0.12, +1.46]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: -1.55 pp [-2.62, -0.33]
+   rmse difference to the library policy, var rows + parent + JS audit shift: -1.64 pp [-2.62, -0.47]
+   rmse difference to the library policy, var rows + parent + EB audit shift: -1.42 pp [-2.25, -0.38]
+   rmse difference to the library policy, var rows + calib + JS shift: -1.08 pp [-2.21, +0.20]
+   rmse difference to the library policy, pred rows + calib + JS shift: -1.66 pp [-2.79, -0.33]
+
+--- hover (n_val 300) (11 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.0%   1.80 [ 1.58,  2.01]       -0.83      -2.48  100.0%   0.09         0.30      -       -
+random rows + parent                      46.0%   3.47 [ 2.99,  3.92]       -2.45      -3.29  100.0%   0.20         1.08      -       -
+var rows + parent + audit shift 1.0       46.0%   2.22 [ 2.05,  2.38]       -0.62      -1.15  100.0%   0.16         0.55      -       -
+var rows + parent + audit shift 0.3       46.0%   1.69 [ 1.53,  1.83]       -0.76      -1.99  100.0%   0.05         0.23      -       -
+var rows + parent + JS audit shift        46.0%   1.76 [ 1.62,  1.89]       -0.69      -1.89  100.0%   0.08         0.56      -       -
+var rows + parent + EB audit shift        46.0%   1.78 [ 1.61,  1.95]       -0.79      -2.17  100.0%   0.08         0.30      -       -
+random rows + parent + JS shift           46.0%   2.64 [ 2.41,  2.83]       -1.47      -1.83  100.0%   0.17         0.88      -       -
+var rows + calib + JS shift               46.0%   2.24 [ 2.06,  2.39]       +0.30      -0.61  100.0%   0.08         1.18   1.47   85.1%
+pred rows + calib + JS shift              46.0%   2.63 [ 2.41,  2.81]       +0.08      -0.78   93.2%   0.36         1.23   1.91   71.4%
+var + parent + JS, top 25 %               32.7%   2.58 [ 2.33,  2.79]       -1.16      -2.89  100.0%   0.27         0.84      -       -
+var + parent + JS, top 25 % audit 25 %    43.7%   2.04 [ 1.87,  2.17]       -0.90      -1.85  100.0%   0.17         0.80      -       -
+var + parent + JS, top 30 % audit 20 %    44.0%   1.72 [ 1.57,  1.86]       -0.61      -1.44  100.0%   0.01         0.53      -       -
+var rows + calib                          46.0%   1.65 [ 1.39,  1.88]       +0.56      -1.15  100.0%   0.08         0.33   1.02   92.7%
+var rows + calib + shift 0.3              46.0%   1.70 [ 1.55,  1.85]       +0.37      -0.78  100.0%   0.11         0.36   1.09   93.2%
+pred rows + calib                         46.0%   2.28 [ 2.02,  2.49]       -1.40      -3.14  100.0%   0.05         0.61   1.28   76.5%
+pred rows + calib + shift 0.3             46.0%   1.96 [ 1.80,  2.08]       -0.87      -2.01  100.0%   0.04         0.34   1.25   84.8%
+random rows + calib                       46.0%   2.32 [ 2.10,  2.52]       +0.37      -2.56  100.0%   0.16         1.00   1.44   82.1%
+pred rows + calib, top 25 %               32.7%   2.30 [ 2.08,  2.50]       -0.24      -2.64  100.0%   0.10         0.55   1.39   84.2%
+lib, top 25 %                             32.7%   2.74 [ 2.37,  3.12]       -1.67      -3.84  100.0%   0.19         0.67      -       -
+pred rows + calib, top 15 %               23.7%   2.67 [ 2.36,  2.94]       +0.25      -3.04   97.7%   0.26         0.74   1.43   83.3%
+lib, top 15 %                             23.7%   4.10 [ 3.53,  4.65]       -3.01      -5.80   90.9%   0.59         1.48      -       -
+   rmse difference to the library policy, random rows + parent: +1.67 pp [+1.21, +2.11]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: +0.42 pp [+0.22, +0.66]
+   rmse difference to the library policy, var rows + parent + JS audit shift: -0.03 pp [-0.17, +0.12]
+   rmse difference to the library policy, var rows + parent + EB audit shift: -0.02 pp [-0.11, +0.07]
+   rmse difference to the library policy, var rows + calib + JS shift: +0.45 pp [+0.15, +0.73]
+   rmse difference to the library policy, pred rows + calib + JS shift: +0.83 pp [+0.56, +1.13]
+
+--- ifbench (n_val 300) (17 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.0%   2.40 [ 1.15,  3.67]       +0.08      -1.32  100.0%   0.01         0.14      -       -
+random rows + parent                      46.0%   2.74 [ 1.95,  3.56]       -1.07      -2.36   98.5%   0.07         0.65      -       -
+var rows + parent + audit shift 1.0       46.0%   2.02 [ 1.69,  2.27]       -0.51      -0.93  100.0%   0.10         0.28      -       -
+var rows + parent + audit shift 0.3       46.0%   1.99 [ 1.09,  2.92]       -0.15      -1.20  100.0%   0.01         0.16      -       -
+var rows + parent + JS audit shift        46.0%   1.68 [ 1.25,  2.07]       -0.22      -1.09  100.0%   0.02         0.15      -       -
+var rows + parent + EB audit shift        46.0%   2.24 [ 1.18,  3.34]       -0.06      -1.27  100.0%   0.01         0.20      -       -
+random rows + parent + JS shift           46.0%   1.90 [ 1.61,  2.22]       -0.77      -1.57   98.5%   0.06         0.43      -       -
+var rows + calib + JS shift               46.0%   1.66 [ 1.32,  1.97]       +0.19      -0.48  100.0%   0.03         0.42   1.36   87.2%
+pred rows + calib + JS shift              46.0%   1.73 [ 1.25,  2.07]       +0.27      +0.01   94.1%   0.10         0.40   1.64   84.8%
+var + parent + JS, top 25 %               32.7%   2.23 [ 1.55,  2.89]       -0.34      -1.77   98.5%   0.11         0.50      -       -
+var + parent + JS, top 25 % audit 25 %    43.7%   1.44 [ 1.08,  1.79]       -0.22      -1.03  100.0%   0.00         0.29      -       -
+var + parent + JS, top 30 % audit 20 %    44.0%   1.56 [ 1.13,  1.99]       -0.19      -0.97  100.0%   0.03         0.24      -       -
+var rows + calib                          46.0%   2.42 [ 1.16,  3.75]       +0.25      -1.14  100.0%   0.01         0.33   2.00   90.3%
+var rows + calib + shift 0.3              46.0%   1.91 [ 1.12,  2.76]       +0.16      -0.81   98.5%   0.04         0.35   1.59   91.2%
+pred rows + calib                         46.0%   2.60 [ 1.23,  4.14]       -0.42      -1.64   97.1%   0.07         0.37   2.56   81.1%
+pred rows + calib + shift 0.3             46.0%   1.98 [ 1.07,  3.02]       -0.26      -1.08   97.1%   0.06         0.18   1.96   89.5%
+random rows + calib                       46.0%   2.56 [ 1.60,  3.60]       -0.14      -2.20   97.1%   0.10         0.54   1.78   83.8%
+pred rows + calib, top 25 %               32.7%   3.19 [ 1.78,  4.77]       -0.95      -2.85   92.6%   0.14         0.76   2.31   72.5%
+lib, top 25 %                             32.7%   2.95 [ 1.43,  4.38]       -0.22      -2.23  100.0%   0.04         0.49      -       -
+pred rows + calib, top 15 %               23.7%   3.67 [ 2.18,  5.21]       -1.26      -3.92   92.6%   0.23         0.93   2.18   73.0%
+lib, top 15 %                             23.7%   3.18 [ 1.63,  4.63]       -0.52      -2.73   98.5%   0.04         0.71      -       -
+   rmse difference to the library policy, random rows + parent: +0.34 pp [-0.42, +1.23]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: -0.38 pp [-1.50, +0.71]
+   rmse difference to the library policy, var rows + parent + JS audit shift: -0.72 pp [-1.71, +0.17]
+   rmse difference to the library policy, var rows + parent + EB audit shift: -0.16 pp [-0.32, +0.03]
+   rmse difference to the library policy, var rows + calib + JS shift: -0.74 pp [-1.97, +0.38]
+   rmse difference to the library policy, pred rows + calib + JS shift: -0.67 pp [-1.75, +0.45]
+
+--- livebench (n_val 121) (5 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    45.5%   3.21 [ 2.38,  3.86]       +2.21      -0.39  100.0%   0.03         0.50      -       -
+random rows + parent                      45.5%   3.29 [ 2.68,  3.81]       +0.17      -3.24  100.0%   0.17         0.72      -       -
+var rows + parent + audit shift 1.0       45.5%   4.38 [ 3.66,  4.89]       -0.28      -0.13   95.0%   0.19         0.75      -       -
+var rows + parent + audit shift 0.3       45.5%   2.89 [ 2.25,  3.42]       +1.33      -0.35  100.0%   0.02         0.63      -       -
+var rows + parent + JS audit shift        45.5%   3.22 [ 2.50,  3.90]       +1.93      -0.39  100.0%   0.02         0.50      -       -
+var rows + parent + EB audit shift        45.5%   3.30 [ 2.37,  4.03]       +2.00      -0.39  100.0%   0.03         0.50      -       -
+random rows + parent + JS shift           45.5%   3.21 [ 2.62,  3.71]       -0.24      -2.56  100.0%   0.17         1.05      -       -
+var rows + calib + JS shift               45.5%   4.17 [ 4.10,  4.24]       +1.16      +1.83  100.0%   0.14         1.78   1.73   72.2%
+pred rows + calib + JS shift              45.5%   4.27 [ 3.96,  4.58]       +1.73      +0.07   90.0%   0.40         2.40   1.81   65.6%
+var + parent + JS, top 25 %               32.2%   3.87 [ 2.70,  5.01]       +2.10      -0.02   95.0%   0.29         0.95      -       -
+var + parent + JS, top 25 % audit 25 %    43.8%   3.03 [ 2.67,  3.39]       +1.30      -0.20  100.0%   0.07         0.84      -       -
+var + parent + JS, top 30 % audit 20 %    43.8%   3.26 [ 2.96,  3.71]       +0.88      -1.60  100.0%   0.41         1.57      -       -
+var rows + calib                          45.5%   2.90 [ 2.24,  3.72]       +0.30      -1.62  100.0%   0.00         0.10   1.20   91.7%
+var rows + calib + shift 0.3              45.5%   2.90 [ 2.55,  3.24]       +0.19      -0.17  100.0%   0.00         0.49   1.24   90.6%
+pred rows + calib                         45.5%   2.91 [ 1.96,  3.63]       -0.24      -2.50  100.0%   0.00         0.00   1.28   86.1%
+pred rows + calib + shift 0.3             45.5%   2.89 [ 2.53,  3.21]       -0.14      -2.14  100.0%   0.00         0.05   1.33   86.7%
+random rows + calib                       45.5%   3.11 [ 2.64,  3.75]       -0.24      -3.57  100.0%   0.00         0.68   1.17   91.7%
+pred rows + calib, top 25 %               32.2%   3.71 [ 2.87,  4.46]       +0.62      -2.60  100.0%   0.00         0.54   1.37   81.1%
+lib, top 25 %                             32.2%   3.87 [ 2.89,  4.81]       +2.79      -0.74   95.0%   0.25         0.77      -       -
+pred rows + calib, top 15 %               23.1%   3.90 [ 2.28,  5.30]       -0.30      -4.97  100.0%   0.00         1.79   1.24   93.3%
+lib, top 15 %                             23.1%   4.01 [ 3.19,  4.71]       +2.06      -1.96  100.0%   0.03         1.75      -       -
+   rmse difference to the library policy, random rows + parent: +0.08 pp [-0.34, +0.50]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: +1.17 pp [+0.32, +1.97]
+   rmse difference to the library policy, var rows + parent + JS audit shift: +0.01 pp [-0.20, +0.20]
+   rmse difference to the library policy, var rows + parent + EB audit shift: +0.09 pp [-0.01, +0.21]
+   rmse difference to the library policy, var rows + calib + JS shift: +0.96 pp [+0.28, +1.75]
+   rmse difference to the library policy, pred rows + calib + JS shift: +1.07 pp [+0.54, +1.64]
+
+--- natplan (n_val 50) (2 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.0%   4.59 [ 3.41,  5.46]       +3.29      -0.50  100.0%   0.00         1.00      -       -
+random rows + parent                      46.0%   5.88 [ 5.41,  6.29]       +3.09      -3.00  100.0%   0.00         1.00      -       -
+var rows + parent + audit shift 1.0       46.0%   7.46 [ 7.41,  7.50]       +0.16      -8.39  100.0%   0.25         1.00      -       -
+var rows + parent + audit shift 0.3       46.0%   4.53 [ 4.00,  4.96]       +1.86      -3.63  100.0%   0.50         1.00      -       -
+var rows + parent + JS audit shift        46.0%   4.59 [ 3.41,  5.46]       +3.29      -0.50  100.0%   0.00         1.00      -       -
+var rows + parent + EB audit shift        46.0%   4.59 [ 3.41,  5.46]       +3.29      -0.50  100.0%   0.00         1.00      -       -
+random rows + parent + JS shift           46.0%   5.35 [ 4.98,  5.66]       +1.24      -2.89  100.0%   0.00         1.00      -       -
+var rows + calib + JS shift               46.0%   5.50 [ 5.08,  5.86]       +2.65      -0.75  100.0%   0.25         1.50   1.40   79.0%
+pred rows + calib + JS shift              46.0%   5.60 [ 5.32,  5.85]       +2.90      +2.84  100.0%   0.00         0.25   1.49   84.0%
+var + parent + JS, top 25 %               32.0%   7.59 [ 7.17,  7.95]       +2.85      +2.50  100.0%   0.00         0.25      -       -
+var + parent + JS, top 25 % audit 25 %    42.0%   5.52 [ 4.26,  6.47]       +2.20      +2.00  100.0%   0.00         1.00      -       -
+var + parent + JS, top 30 % audit 20 %    44.0%   5.42 [ 4.12,  6.39]       +2.85      +2.00  100.0%   0.00         0.00      -       -
+var rows + calib                          46.0%   4.73 [ 4.19,  5.17]       -3.53      -5.81  100.0%   0.00         1.00   0.81   89.5%
+var rows + calib + shift 0.3              46.0%   4.36 [ 4.23,  4.48]       -1.91      -5.51  100.0%   0.50         1.00   1.07   89.5%
+pred rows + calib                         46.0%   3.82 [ 3.10,  4.37]       -1.24      -0.81  100.0%   0.00         0.00   1.06   92.5%
+pred rows + calib + shift 0.3             46.0%   4.32 [ 4.18,  4.44]       -0.49      -2.00  100.0%   0.00         0.00   1.30   88.0%
+random rows + calib                       46.0%   4.56 [ 4.31,  4.79]       -1.56      -6.26  100.0%   0.00         0.00   1.09   91.0%
+pred rows + calib, top 25 %               32.0%   4.68 [ 3.90,  5.30]       -2.89      -3.81  100.0%   0.00         0.00   0.87   92.0%
+lib, top 25 %                             32.0%   5.74 [ 4.61,  6.62]       +4.09      +2.50  100.0%   0.00         0.25      -       -
+pred rows + calib, top 15 %               24.0%   6.02 [ 4.57,  7.09]       -4.09      -5.35  100.0%   0.00         0.00   0.94   88.5%
+lib, top 15 %                             24.0%   6.40 [ 4.72,  7.63]       +3.81      -2.50  100.0%   0.00         1.25      -       -
+   rmse difference to the library policy, random rows + parent: +1.29 pp [+0.83, +2.00]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: +2.87 pp [+2.05, +4.00]
+   rmse difference to the library policy, var rows + parent + JS audit shift: +0.00 pp [+0.00, +0.00]
+   rmse difference to the library policy, var rows + parent + EB audit shift: +0.00 pp [+0.00, +0.00]
+   rmse difference to the library policy, var rows + calib + JS shift: +0.91 pp [+0.40, +1.67]
+   rmse difference to the library policy, pred rows + calib + JS shift: +1.01 pp [+0.39, +1.91]
+
+--- pupa (n_val 111) (6 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    45.9%  11.04 [ 2.16, 16.97]       +3.64      -0.65  100.0%   0.17         0.47      -       -
+random rows + parent                      45.9%  10.54 [ 2.46, 16.44]       +2.02      -1.93   87.5%   0.34         1.12      -       -
+var rows + parent + audit shift 1.0       45.9%   3.93 [ 3.05,  4.92]       -0.84      -1.23  100.0%   0.26         0.57      -       -
+var rows + parent + audit shift 0.3       45.9%   7.60 [ 1.87, 11.56]       +2.11      -0.97  100.0%   0.17         0.49      -       -
+var rows + parent + JS audit shift        45.9%   3.50 [ 2.50,  4.58]       +0.32      -0.62  100.0%   0.17         0.47      -       -
+var rows + parent + EB audit shift        45.9%   6.38 [ 2.49,  9.53]       +1.47      -0.86  100.0%   0.24         0.49      -       -
+random rows + parent + JS shift           45.9%   2.41 [ 2.20,  2.65]       -0.69      -1.68   83.3%   0.41         0.94      -       -
+var rows + calib + JS shift               45.9%   3.43 [ 2.50,  4.36]       +0.30      -0.53   91.7%   0.22         0.67   2.36   79.2%
+pred rows + calib + JS shift              45.9%   2.75 [ 2.20,  3.22]       +0.95      +0.25  100.0%   0.03         0.23   1.92   76.5%
+var + parent + JS, top 25 %               32.4%   4.80 [ 2.78,  6.82]       +1.00      -1.21  100.0%   0.15         0.49      -       -
+var + parent + JS, top 25 % audit 25 %    44.1%   2.20 [ 1.82,  2.74]       +0.20      -0.44  100.0%   0.03         0.25      -       -
+var + parent + JS, top 30 % audit 20 %    44.1%   2.61 [ 2.11,  3.18]       +0.27      -0.77  100.0%   0.12         0.41      -       -
+var rows + calib                          45.9%  10.59 [ 2.37, 16.28]       +1.95      -2.74  100.0%   0.22         0.56   6.12   83.7%
+var rows + calib + shift 0.3              45.9%   7.44 [ 2.05, 11.41]       +1.36      -1.81   95.8%   0.31         0.51   4.32   85.6%
+pred rows + calib                         45.9%  10.74 [ 2.36, 16.53]       +2.17      -2.45  100.0%   0.03         0.58   6.62   77.3%
+pred rows + calib + shift 0.3             45.9%   7.48 [ 2.09, 11.52]       +1.69      -1.69  100.0%   0.03         0.49   4.64   84.5%
+random rows + calib                       45.9%  10.07 [ 2.95, 15.46]       +1.55      -3.77   95.8%   0.43         1.13   4.50   78.4%
+pred rows + calib, top 25 %               32.4%  13.41 [ 3.07, 20.76]       +2.74      -3.12   95.8%   0.19         1.11   7.10   76.5%
+lib, top 25 %                             32.4%  14.16 [ 2.75, 22.04]       +4.51      -1.04   95.8%   0.15         0.40      -       -
+pred rows + calib, top 15 %               23.4%  15.06 [ 3.61, 23.32]       +2.63      -4.20  100.0%   0.39         1.63   6.98   70.5%
+lib, top 15 %                             23.4%  15.71 [ 2.70, 24.25]       +4.44      -1.49  100.0%   0.20         0.69      -       -
+   rmse difference to the library policy, random rows + parent: -0.50 pp [-1.26, +0.30]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: -7.11 pp [-12.04, +0.95]
+   rmse difference to the library policy, var rows + parent + JS audit shift: -7.54 pp [-12.49, +0.38]
+   rmse difference to the library policy, var rows + parent + EB audit shift: -4.66 pp [-7.57, +0.37]
+   rmse difference to the library policy, var rows + calib + JS shift: -7.61 pp [-12.72, +0.51]
+   rmse difference to the library policy, pred rows + calib + JS shift: -8.29 pp [-13.77, +0.27]
+
+--- toolhop (n_val 50) (2 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.0%   6.62 [ 6.36,  6.89]       -1.16      -8.00  100.0%   0.50         2.00      -       -
+random rows + parent                      46.0%   6.77 [ 5.89,  7.49]       +0.72      -8.75   87.5%   1.00         4.75      -       -
+var rows + parent + audit shift 1.0       46.0%   8.88 [ 8.68,  9.06]       +1.40      +2.78   75.0%   2.00         4.25      -       -
+var rows + parent + audit shift 0.3       46.0%   6.26 [ 5.87,  6.59]       +0.42      -4.41   87.5%   0.75         4.25      -       -
+var rows + parent + JS audit shift        46.0%   7.46 [ 7.20,  7.68]       -1.11      -3.25  100.0%   0.50         3.00      -       -
+var rows + parent + EB audit shift        46.0%   6.63 [ 6.38,  6.89]       -1.19      -6.29  100.0%   0.50         2.50      -       -
+random rows + parent + JS shift           46.0%   5.87 [ 5.17,  6.45]       +1.63      -5.17   75.0%   1.75         4.00      -       -
+var rows + calib + JS shift               46.0%   8.71 [ 7.27,  9.85]       +0.26      +3.12   75.0%   2.00         3.50   2.21   63.6%
+pred rows + calib + JS shift              46.0%   8.27 [ 7.70,  8.77]       -0.83      -4.33   75.0%   2.00         7.25   2.40   63.6%
+var + parent + JS, top 25 %               32.0%   9.19 [ 8.32, 10.06]       +0.04      -4.86   75.0%   4.50         5.75      -       -
+var + parent + JS, top 25 % audit 25 %    42.0%   7.20 [ 6.63,  7.77]       +0.45      -0.47  100.0%   1.00         3.00      -       -
+var + parent + JS, top 30 % audit 20 %    44.0%   6.18 [ 6.05,  6.29]       -0.24      -3.99  100.0%   0.75         3.00      -       -
+var rows + calib                          46.0%   8.34 [ 3.85, 10.94]       +4.37      -1.08  100.0%   0.00         0.00   1.67   78.3%
+var rows + calib + shift 0.3              46.0%   7.29 [ 4.81,  8.98]       +3.40      +1.67   87.5%   0.75         3.00   1.55   74.5%
+pred rows + calib                         46.0%   6.36 [ 3.53,  8.14]       +2.10      -3.54  100.0%   0.00         1.00   1.61   82.1%
+pred rows + calib + shift 0.3             46.0%   6.32 [ 4.66,  7.53]       +1.59      +1.41  100.0%   0.00         0.50   1.67   77.7%
+random rows + calib                       46.0%   7.31 [ 5.19,  8.81]       +1.17      -9.10   75.0%   2.50         5.25   1.69   78.3%
+pred rows + calib, top 25 %               32.0%   8.72 [ 4.96, 11.10]       +2.95      -7.27   87.5%   1.50         5.00   1.83   76.6%
+lib, top 25 %                             32.0%   8.66 [ 8.25,  9.09]       -2.05     -11.25   87.5%   3.00         4.25      -       -
+pred rows + calib, top 15 %               24.0%  10.29 [ 6.34, 12.88]       +3.09      -9.24   87.5%   2.25         7.25   1.95   72.8%
+lib, top 15 %                             24.0%   9.18 [ 9.04,  9.30]       -1.23     -12.50  100.0%   4.00         5.50      -       -
+   rmse difference to the library policy, random rows + parent: +0.15 pp [-1.01, +1.13]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: +2.26 pp [+1.79, +2.70]
+   rmse difference to the library policy, var rows + parent + JS audit shift: +0.83 pp [+0.31, +1.32]
+   rmse difference to the library policy, var rows + parent + EB audit shift: +0.01 pp [+0.00, +0.02]
+   rmse difference to the library policy, var rows + calib + JS shift: +2.09 pp [+0.37, +3.49]
+   rmse difference to the library policy, pred rows + calib + JS shift: +1.65 pp [+0.80, +2.41]
+
+--- Qwen3-14B task model runs (>= 100 rows) (10 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.0%   6.36 [ 4.37,  7.95]       -4.11      -5.39  100.0%   0.00         0.26      -       -
+random rows + parent                      46.0%   6.06 [ 4.56,  7.35]       -3.69      -4.31  100.0%   0.07         0.98      -       -
+var rows + parent + audit shift 1.0       46.0%   3.09 [ 2.59,  3.48]       -0.59      -0.60  100.0%   0.14         0.78      -       -
+var rows + parent + audit shift 0.3       46.0%   4.15 [ 3.03,  5.18]       -2.32      -2.94  100.0%   0.01         0.37      -       -
+var rows + parent + JS audit shift        46.0%   3.22 [ 2.71,  3.65]       -1.45      -1.72   97.5%   0.12         0.75      -       -
+var rows + parent + EB audit shift        46.0%   3.98 [ 3.05,  4.87]       -1.97      -2.53  100.0%   0.06         0.48      -       -
+random rows + parent + JS shift           46.0%   2.43 [ 2.09,  2.72]       -1.16      -2.05   97.5%   0.16         0.57      -       -
+var rows + calib + JS shift               46.0%   3.51 [ 2.87,  3.97]       -0.08      -0.85   92.5%   0.36         0.89   2.44   63.8%
+pred rows + calib + JS shift              46.0%   2.72 [ 2.25,  3.17]       -0.33      +0.03   95.0%   0.18         0.57   2.41   71.5%
+var + parent + JS, top 25 %               32.7%   3.94 [ 3.44,  4.37]       -1.87      -3.45   95.0%   0.46         1.20      -       -
+var + parent + JS, top 25 % audit 25 %    43.7%   2.47 [ 2.05,  2.85]       -1.01      -1.82  100.0%   0.03         0.58      -       -
+var + parent + JS, top 30 % audit 20 %    44.0%   2.55 [ 2.22,  2.86]       -1.21      -1.82  100.0%   0.11         0.52      -       -
+var rows + calib                          46.0%   5.97 [ 4.66,  6.96]       +0.54      -1.62   87.5%   0.49         1.14   4.40   40.6%
+var rows + calib + shift 0.3              46.0%   4.25 [ 3.39,  4.91]       +0.42      -0.94   95.0%   0.29         0.83   3.11   55.3%
+pred rows + calib                         46.0%   5.47 [ 3.97,  6.71]       -1.42      -1.84  100.0%   0.15         0.49   4.59   61.8%
+pred rows + calib + shift 0.3             46.0%   4.00 [ 3.00,  4.83]       -0.96      -1.08  100.0%   0.11         0.41   3.37   72.4%
+random rows + calib                       46.0%   5.40 [ 4.19,  6.50]       -0.80      -2.67  100.0%   0.10         0.59   3.57   58.9%
+pred rows + calib, top 25 %               32.7%   7.26 [ 5.52,  8.91]       -2.33      -3.38   97.5%   0.08         0.60   4.88   56.5%
+lib, top 25 %                             32.7%   9.14 [ 5.98, 11.53]       -6.16      -8.50  100.0%   0.03         0.76      -       -
+pred rows + calib, top 15 %               23.7%   8.90 [ 6.64, 10.93]       -3.76      -6.78   97.5%   0.27         1.01   4.92   53.7%
+lib, top 15 %                             23.7%  11.35 [ 7.36, 14.37]       -7.71     -10.15  100.0%   0.08         1.08      -       -
+   rmse difference to the library policy, random rows + parent: -0.30 pp [-1.17, +0.86]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: -3.28 pp [-4.56, -1.74]
+   rmse difference to the library policy, var rows + parent + JS audit shift: -3.15 pp [-4.37, -1.55]
+   rmse difference to the library policy, var rows + parent + EB audit shift: -2.39 pp [-3.53, -1.07]
+   rmse difference to the library policy, var rows + calib + JS shift: -2.85 pp [-4.37, -0.99]
+   rmse difference to the library policy, pred rows + calib + JS shift: -3.64 pp [-4.87, -2.04]
+
+--- validation sets under 100 rows (16 runs) ---
+policy                                     rows   rmse pp [95 % over runs]   bias leader bias   top3  regret argmax regret  z sd cover95
+lib: var rows + parent                    46.4%   5.10 [ 4.39,  5.82]       -0.83      -5.34   90.6%   0.43         2.12      -       -
+random rows + parent                      46.4%   6.52 [ 5.77,  7.49]       -0.17      -8.15   84.4%   1.74         3.99      -       -
+var rows + parent + audit shift 1.0       46.4%   8.66 [ 7.91,  9.43]       -0.20      -1.50   81.2%   1.34         3.40      -       -
+var rows + parent + audit shift 0.3       46.4%   5.31 [ 4.68,  5.95]       -0.42      -4.04   87.5%   0.84         2.69      -       -
+var rows + parent + JS audit shift        46.4%   6.09 [ 5.23,  6.94]       -0.42      -3.89   89.1%   0.87         3.00      -       -
+var rows + parent + EB audit shift        46.4%   5.22 [ 4.46,  5.95]       -0.81      -4.95   90.6%   0.40         2.25      -       -
+random rows + parent + JS shift           46.4%   6.23 [ 5.61,  6.91]       -0.06      -5.47   81.2%   1.48         3.55      -       -
+var rows + calib + JS shift               46.4%   7.65 [ 6.69,  8.63]       +0.82      +0.55   87.5%   0.79         4.73   1.79   75.4%
+pred rows + calib + JS shift              46.4%   7.48 [ 6.67,  8.40]       +0.89      -0.80   81.2%   1.17         4.50   1.89   75.5%
+var + parent + JS, top 25 %               31.5%   8.59 [ 7.41,  9.82]       -0.07      -5.07   75.0%   2.21         4.72      -       -
+var + parent + JS, top 25 % audit 25 %    42.2%   6.43 [ 5.75,  7.13]       -0.06      -1.42   92.2%   0.80         2.59      -       -
+var + parent + JS, top 30 % audit 20 %    44.3%   6.26 [ 5.41,  7.04]       +0.26      -3.18   89.1%   1.23         2.67      -       -
+var rows + calib                          46.4%   5.35 [ 4.27,  6.74]       +0.49      -2.57   93.8%   0.13         1.08   1.25   90.8%
+var rows + calib + shift 0.3              46.4%   5.63 [ 4.95,  6.42]       +0.46      -1.17   92.2%   0.60         1.86   1.31   86.1%
+pred rows + calib                         46.4%   4.87 [ 4.13,  5.74]       +0.17      -4.05   89.1%   0.78         1.97   1.22   90.5%
+pred rows + calib + shift 0.3             46.4%   5.62 [ 5.08,  6.20]       +0.36      -1.78   81.2%   0.67         2.35   1.41   84.7%
+random rows + calib                       46.4%   5.45 [ 4.69,  6.34]       +0.46      -5.47   85.9%   1.06         2.92   1.23   90.5%
+pred rows + calib, top 25 %               31.5%   6.60 [ 5.56,  7.81]       +0.79      -6.35   76.6%   1.32         3.40   1.37   88.3%
+lib, top 25 %                             31.5%   6.65 [ 5.61,  7.83]       -0.77      -7.95   82.8%   1.69         3.30      -       -
+pred rows + calib, top 15 %               24.2%   7.29 [ 6.05,  8.71]       +0.60      -7.07   76.6%   2.07         4.49   1.41   85.6%
+lib, top 15 %                             24.2%   7.70 [ 6.55,  9.13]       -1.13      -9.74   76.6%   2.35         4.08      -       -
+   rmse difference to the library policy, random rows + parent: +1.42 pp [+0.78, +2.15]
+   rmse difference to the library policy, var rows + parent + audit shift 1.0: +3.56 pp [+2.93, +4.18]
+   rmse difference to the library policy, var rows + parent + JS audit shift: +0.99 pp [+0.57, +1.42]
+   rmse difference to the library policy, var rows + parent + EB audit shift: +0.12 pp [-0.01, +0.35]
+   rmse difference to the library policy, var rows + calib + JS shift: +2.55 pp [+1.64, +3.40]
+   rmse difference to the library policy, pred rows + calib + JS shift: +2.38 pp [+1.62, +3.17]
+
+E[child | parent, pool solve rate] pooled over all runs (rows: parent failed / parent passed; columns: pool rate 0 | (0,.25] | (.25,.75] | (.75,1) | 1)
+[[0.089 0.208 0.509 0.783   nan]
+ [0.814 0.473 0.736 0.916 0.968]]
+weights: [[ 51778  14469  25467   4404      0]
+ [    22   3960  34937  38258 113376]]
+aime       fail: [0.22 0.23 0.52 0.89 0.  ]  pass: [0.   0.29 0.58 0.86 0.82]
+bfcl       fail: [0.15 0.25 0.49 0.8  0.  ]  pass: [0.   0.5  0.72 0.82 0.87]
+bird       fail: [0.06 0.15 0.47 0.6  0.  ]  pass: [0.   0.33 0.66 0.89 0.9 ]
+fnxl       fail: [0.07 0.2  0.47 0.7  0.  ]  pass: [0.   0.38 0.67 0.88 0.91]
+gpqa       fail: [0.09 0.23 0.48 0.69 0.  ]  pass: [0.   0.24 0.53 0.9  0.97]
+hotpotqa   fail: [0.08 0.22 0.48 0.79 0.  ]  pass: [0.   0.64 0.85 0.95 0.97]
+hover      fail: [0.08 0.18 0.49 0.76 0.  ]  pass: [0.   0.31 0.7  0.91 0.96]
+ifbench    fail: [0.19 0.27 0.55 0.8  0.  ]  pass: [0.   0.51 0.66 0.89 0.98]
+livebench  fail: [0.15 0.26 0.59 0.78 0.  ]  pass: [0.   0.37 0.66 0.82 0.93]
+natplan    fail: [0.38 0.29 0.59 0.82 0.  ]  pass: [0.   0.34 0.65 0.88 0.94]
+pupa       fail: [0.62 0.8  0.7  0.81 0.  ]  pass: [0.81 0.93 0.75 0.86 0.95]
+toolhop    fail: [0.05 0.21 0.41 0.57 0.  ]  pass: [0.   0.31 0.64 0.86 0.69]

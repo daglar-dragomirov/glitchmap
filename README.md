@@ -6,9 +6,9 @@
 </p>
 
 <p align="center">
-A failure map for any method that improves LLM programs and agents: which items a new candidate must be read on, and
-what its full score is. Plus certified failure taxonomies, and a Claude Code plugin that learns your agent's failure
-modes from its own sessions
+A map of where LLM programs fail, item by item, kept across runs of a task: which items a new candidate must be read on,
+which failures are worth a reflection call, what no candidate can solve. Plus certified failure taxonomies, and a
+Claude Code plugin that learns your agent's failure modes from its own sessions
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@ modes from its own sessions
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.1.0-A0000C?labelColor=0A0A0B" alt="version 1.1.0">
   <img src="https://img.shields.io/badge/python-3.13-A0000C?labelColor=0A0A0B&logo=python&logoColor=white" alt="Python 3.13">
-  <img src="https://img.shields.io/badge/tests-73%20passed%20%C2%B7%2091%25-A0000C?labelColor=0A0A0B" alt="tests">
+  <img src="https://img.shields.io/badge/tests-89%20passed%20%C2%B7%2091%25-A0000C?labelColor=0A0A0B" alt="tests">
   <img src="https://img.shields.io/badge/license-MIT-A0000C?labelColor=0A0A0B" alt="License MIT">
 </p>
 
@@ -31,45 +31,50 @@ modes from its own sessions
 
 ## Results
 
-### The failure map: honest candidate scores at a fraction of the reads (2026-12-03/04)
+### The failure map: what holds after an independent audit (2026-12-04)
 
 An optimizer compares candidate programs on a dev set. Reading every candidate on every item is expensive, so it reads
 a sample, and then promotes the candidate whose sample happened to score high: the winner's curse. GLITCHMAP's
-`FailureMap` records how every candidate scored on every item it was read on. It tells the optimizer which items a new
-candidate must be read on (where earlier candidates disagree, plus a random audit) and imputes the unread items from the
-best fully read candidate. The same map, unchanged, was put into two different optimizers through thin adapters.
+`FailureMap` records how every candidate scored on every item it was read on, tells the optimizer which items a new
+candidate must be read on (where earlier candidates disagree, plus a random audit), and imputes the rest. It was put,
+unchanged, into GEPA (G3) and MIPROv2 (G4u, G4u-r). An independent re-analysis of every log
+([docs/GLITCHMAP-FABLE-ANALYSIS-20261204.md](docs/GLITCHMAP-FABLE-ANALYSIS-20261204.md)) changed how both results read.
 
-**MIPROv2** (dspy 3.4.1, `auto="medium"`, minibatches of 35, 57 trials and 13 full evaluations per run; every role on
-GLM 5.3 Flash via OpenRouter `wafer/us`; one seed):
+**MIPROv2** (dspy 3.4.1, `auto="medium"`, minibatches of 35; GLM 5.3 Flash on OpenRouter `wafer/us`; one seed). Error
+of the score MIPROv2 selects on against the full score, pooled over 47 full evaluations:
 
-| | HotpotQA, stock | HotpotQA, **+ map** | HoVer, stock | HoVer, **+ map** |
-|---|---|---|---|---|
-| error of the score MIPROv2 selects on, vs the full score (bias) | 9.5 pp (+9.5) | **2.9 pp (−0.1)** | 7.1 pp (+7.1) | **2.8 pp (+0.5)** |
-| validation rows read | 5,595 | 5,895 | 5,895 | 5,895 |
-| DEV300 of the returned program, % | 76.3 | **78.3** | 71.3 | **72.7** |
-
-Pooled over 47 full evaluations the error falls from **8.2 to 2.9 pp** and the bias from +8.2 to +0.2 pp, at the same
-number of rows read. Stock MIPROv2 overrated every candidate it promoted, because each had been seen on one lucky
-minibatch. Mean DEV300 is +1.7 pp (75.5 vs 73.8), which is inside one-seed noise: the claim is the mechanism. Verdict
-under the rule fixed before the run: **ADOPT**.
-
-**GEPA** (full anchor budgets of 6,871 / 7,051 metric calls, the map arm at half of it; same model and provider; one
-seed):
-
-| | HotpotQA | HoVer |
+| objective | error (MAE) | bias |
 |---|---|---|
-| rows read per new candidate | 46 % | 46 % |
-| error of the map's estimate (rmse, 10 completed candidates) | 1.0 pp | 1.2 pp |
-| DEV300, GEPA + map at 50 % budget | **79.0** | 69.7 |
-| DEV300, GEPA at 50 % budget | 77.0 | 63.3 |
-| DEV300, GEPA at 100 % budget | 77.3 | 71.3 |
+| stock random minibatch | 8.2 pp | +8.2 |
+| failure map | 2.9 pp | +0.2 |
+| **a constant: the current best full score, no rows read** | **3.0-3.9 pp** | — |
 
-On the mean of the two tasks, GEPA + map at half the budget equals GEPA at the full budget (**74.3 = 74.3**) and is
-+4.2 pp over GEPA stopped at the same half budget. Under its fixed rule the run is "mechanism failed" on one of eight
-gates (HotpotQA validated 1.685 candidates per 1,000 calls against a required 1.7).
+The stock objective carries the winner's curse in pure form. But a constant does almost as well as the map, so the
+gain is shrinkage to the incumbent, not the map's choice of rows. The fixed rule (MAE ≤ 0.75 × stock) was passed, and
+is also passed by the constant: the verdict ADOPT stands as written, and does not show what it was meant to show.
+DEV300 of the returned programs (+2.0 and +1.3 pp) is inside one-seed noise.
 
-Limits: one seed, two tasks (HotpotQA, HoVer), GLM only. Cost: $7.23 (GEPA) and $11.82 (MIPROv2). Evidence and fixed
-rules: [docs/SCREENS.md](docs/SCREENS.md) (G3, G4u, G4u-r).
+**GEPA** (map arm at half of the anchor budget; same model and provider; one seed). The estimates were accurate (rmse
+1.0 pp on HotpotQA over 10 completed candidates, 1.2 pp on HoVer over 9) at 46 % of the rows. But the search was not
+the same search: the three candidates read in full at the start owned the per-row Pareto fronts and were chosen as
+parents in 50-54 % of iterations, against 9-17 % in plain GEPA. The fixed rule's verdict was "mechanism failed"
+(HotpotQA throughput 1.685 against 1.7; warm-up arithmetic, not a substantive miss). DEV300 74.3 = 74.3 (map at half
+budget vs plain at full budget) is inside one-seed noise and is not claimed.
+
+**Across 67 saved runs on 12 benchmarks**, the library's estimator as shipped in 2.0 (unread rows equal to the
+parent) erred by 4.3 pp at 46 % of rows, worse than the plain mean of a random subset of the same size (2.8 pp). With
+a James-Stein-shrunk audit shift (now `estimate(..., audit_shift="js")`) it errs by 1.9-2.2 pp, 20-35 % better than
+random.
+
+**What the audit found instead: an item's difficulty belongs to the task, not to the run.** The per-row solve rate
+correlates 0.91-0.95 between independent runs. Rows no GEPA candidate solved are not solved by MIPROv2, SIMBA or
+MORPHEN's forms either (HotpotQA: 0 of 26). A map carried from earlier runs estimates a new run's candidates better
+than one built inside the run (1.30 vs 1.63 pp) and needs no warm-up. In saved GEPA traces a failure on a "dead"
+training row is repaired 5 % of the time, on a hard row 29 % (observational). This is GLITCHMAP 2.1's
+`glitchmap.taskmap`, under test now (P1: randomized repair test; P2: GEPA with a carried map).
+
+Limits: one seed, two tasks (HotpotQA, HoVer) for the closed-loop runs, GLM only. Cost: $7.23 (GEPA) and $11.82
+(MIPROv2). Evidence and fixed rules: [docs/SCREENS.md](docs/SCREENS.md) (G3, G4u, G4u-r, audit).
 
 ### What did not work: failure diagnoses as text for the optimizer
 
@@ -205,10 +210,14 @@ plain callables, with no optimizer import:
 | `FailureMap.plan_rows` | which items a new candidate must be read on |
 | `FailureMap.estimate` | its full score: read items as read, the rest imputed from a reference candidate |
 | `confirm_failures` | is a failure stable, or a re-roll |
+| `TaskMap.observe` / `save` / `load` (`glitchmap.taskmap`) | the same counts, kept across runs and optimizers of one task |
+| `TaskMap.plan` / `paired_estimate` | rows to read from the carried classes; score = parent + shrunk audit shift |
+| `TaskMap.fixability`, `make_fixability_sampler` | which training failures are worth a reflection call (GEPA sampler) |
+| `TaskMap.ceiling`, `crossfit_leader` | rows nobody solves; the leader's score without the winner's curse |
 
-Adapters are thin and live in `integrations/`: GEPA's evaluation policy (`gepa_control.MapEvaluationPolicy`) and
-MIPROv2's candidate evaluation (`mipro_control.MapMinibatchEvaluator`, `patch_mipro`). Design note:
-[docs/GLITCHMAP2.md](docs/GLITCHMAP2.md).
+Adapters are thin and live in `integrations/`: GEPA's evaluation policies (`gepa_control.MapEvaluationPolicy`, and
+`CarriedMapPolicy` for a carried `TaskMap`) and MIPROv2's candidate evaluation (`mipro_control.MapMinibatchEvaluator`,
+`patch_mipro`). Design note: [docs/GLITCHMAP2.md](docs/GLITCHMAP2.md).
 
 The second layer is the 1.x certified failure taxonomy, now a report for the developer. It is built around five rules:
 
@@ -259,15 +268,25 @@ fm = FailureMap(item_ids)
 fm.record_many("seed", seed_scores)                          # {item: score}: every read, from any loop
 plan = fm.plan_rows(top=0.4, audit=0.1, exclude="cand-7")    # {"rows": [...], "strata": {...}}
 fm.record_many("cand-7", read(cand_7, plan["rows"]))
-print(fm.estimate("cand-7", reference="seed", plan=plan)["estimate"])
+print(fm.estimate("cand-7", reference="seed", plan=plan, audit_shift="js")["estimate"])
+```
+
+A map carried across runs of the same task (2.1, under test):
+
+```python
+from glitchmap.taskmap import TaskMap
+
+tm = TaskMap.load("hotpotqa.taskmap.json")                  # built from earlier runs, any optimizer
+rows, audit = tm.plan("val", item_ids, audit=0.15)
+est = tm.paired_estimate(item_ids, read(cand, rows), parent_vector, audit)
 ```
 
 Inside an optimizer:
 
 ```python
 # GEPA (gepa.optimize, or dspy.GEPA(gepa_kwargs=...))
-from glitchmap.integrations.gepa_control import MapEvaluationPolicy
-policy = MapEvaluationPolicy(top=0.4, audit=0.1)
+from glitchmap.integrations.gepa_control import CarriedMapPolicy, MapEvaluationPolicy
+policy = MapEvaluationPolicy(top=0.3, audit=0.23, audit_shift="js")   # or CarriedMapPolicy(tm, run_id="s0")
 gepa_kwargs = {"val_evaluation_policy": policy, "callbacks": [policy]}
 
 # MIPROv2 (dspy 3.x)
@@ -374,7 +393,7 @@ The point-by-point comparison with AdaMAST (both its pip and plugin forms): [doc
 uv sync --extra dspy
 uv run ruff check src tests && uv run ruff format --check src tests
 uv run pyright
-uv run pytest --cov            # 73 tests, 91 % line coverage
+uv run pytest --cov            # 89 tests, 91 % line coverage
 ```
 
 CI runs the same on Linux and Windows (`.github/workflows/ci.yml`).

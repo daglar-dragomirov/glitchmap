@@ -1,0 +1,16 @@
+hotpotqa   glm-5.3-flash    15 runs, 300 rows: contested by the other runs 44 % of rows; rows read per candidate 52.8 %
+     rmse pp: portable map 1.75 (bias -0.65)   in-run map 1.46 (bias +0.05)   raw subset 2.40   | validation rows over the whole run, share of full reading: portable 57.4 %, in-run 66.5 %
+hotpotqa   qwen3-14b         5 runs, 300 rows: contested by the other runs 62 % of rows; rows read per candidate 68.1 %
+     rmse pp: portable map 0.59 (bias -0.17)   in-run map 1.67 (bias -0.65)   raw subset 1.89   | validation rows over the whole run, share of full reading: portable 69.7 %, in-run 72.9 %
+hover      glm-5.3-flash     4 runs, 300 rows: contested by the other runs 58 % of rows; rows read per candidate 64.0 %
+     rmse pp: portable map 1.25 (bias -0.49)   in-run map 1.12 (bias -0.01)   raw subset 2.02   | validation rows over the whole run, share of full reading: portable 66.3 %, in-run 70.8 %
+ifbench    glm-5.3-flash     4 runs, 300 rows: contested by the other runs 32 % of rows; rows read per candidate 41.8 %
+     rmse pp: portable map 0.79 (bias -0.44)   in-run map 0.92 (bias +0.09)   raw subset 1.62   | validation rows over the whole run, share of full reading: portable 47.1 %, in-run 57.7 %
+ifbench    qwen3-14b         5 runs, 300 rows: contested by the other runs 53 % of rows; rows read per candidate 60.4 %
+     rmse pp: portable map 0.88 (bias -0.08)   in-run map 1.90 (bias -0.75)   raw subset 1.89   | validation rows over the whole run, share of full reading: portable 63.9 %, in-run 71.0 %
+livebench  glm-5.3-flash     5 runs, 121 rows: contested by the other runs 56 % of rows; rows read per candidate 62.6 %
+     rmse pp: portable map 1.96 (bias +0.81)   in-run map 2.52 (bias +1.06)   raw subset 3.02   | validation rows over the whole run, share of full reading: portable 65.8 %, in-run 72.0 %
+pupa       glm-5.3-flash     6 runs, 111 rows: contested by the other runs 95 % of rows; rows read per candidate 96.0 %
+     rmse pp: portable map 0.52 (bias +0.08)   in-run map 1.65 (bias +0.50)   raw subset 0.40   | validation rows over the whole run, share of full reading: portable 96.3 %, in-run 96.9 %
+
+pooled rmse pp: portable 1.30, inrun 1.63, raw 2.07

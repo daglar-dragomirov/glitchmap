@@ -1,0 +1,104 @@
+groups (benchmark, training rows): aime 45 x7, hotpotqa 150 x26, hover 150 x10, ifbench 298 x4, ifbench 300 x11, lcb 80 x3, livebench 121 x5, pupa 111 x6
+  aime 45: per-row training solve rate, first half of the runs vs second half: correlation 0.77 over 44 rows
+  hotpotqa 150: per-row training solve rate, first half of the runs vs second half: correlation 0.92 over 150 rows
+  hover 150: per-row training solve rate, first half of the runs vs second half: correlation 0.93 over 142 rows
+  ifbench 298: per-row training solve rate, first half of the runs vs second half: correlation 0.87 over 21 rows
+  ifbench 300: per-row training solve rate, first half of the runs vs second half: correlation 0.83 over 112 rows
+  lcb 80: per-row training solve rate, first half of the runs vs second half: correlation nan over 0 rows
+  livebench 121: per-row training solve rate, first half of the runs vs second half: correlation 0.99 over 56 rows
+  pupa 111: per-row training solve rate, first half of the runs vs second half: correlation 0.63 over 44 rows
+
+proposed iterations 3175 in 72 runs; parent failures per iteration 1.45 of 3.0 rows
+
+=== repair and break rates by training-row class (class from the other runs only) ===
+  dead     share of minibatch rows   9.2 %   parent fails on  98.8 %   repair rate   5.1 % [ 3.4,  7.1] (n 875)   break rate  18.2 % [ 0.0, 41.7] (n 11)
+  hard     share of minibatch rows  31.9 %   parent fails on  77.3 %   repair rate  29.0 % [24.0, 34.6] (n 2367)   break rate  22.3 % [18.1, 27.6] (n 696)
+  easy     share of minibatch rows  50.1 %   parent fails on  22.1 %   repair rate  44.2 % [33.7, 62.6] (n 1060)   break rate   5.7 % [ 4.2,  7.6] (n 3744)
+  unknown  share of minibatch rows   8.8 %   parent fails on  37.1 %   repair rate  34.9 % [27.7, 43.6] (n 312)   break rate   9.1 % [ 5.1, 13.2] (n 530)
+  share of all parent failures shown to the reflection model: dead 19.0 %, hard 51.3 %, easy 23.0 %, unknown 6.8 %
+
+--- all benchmarks: 3175 proposed iterations in 72 runs ---
+  all proposed iterations                              n  3175 (100.0 %)  accepted  32.5 % [29.1, 37.3]  improved  19.4 % [16.7, 22.6]  new best  8.6 % [ 7.5,  9.9]  yield 0.342 pp [0.304, 0.382]
+  every failure on a dead row                          n   469 (14.8 %)  accepted   8.7 % [ 5.5, 12.7]  improved   4.5 % [ 2.5,  6.4]  new best  2.1 % [ 1.0,  3.5]  yield 0.029 pp [0.009, 0.056]
+  every failure on an easy row                         n   374 (11.8 %)  accepted  41.4 % [34.0, 51.2]  improved  24.1 % [18.5, 32.3]  new best 10.4 % [ 7.6, 14.1]  yield 0.272 pp [0.181, 0.388]
+  >= 1 failure on a hard row                           n  1967 (62.0 %)  accepted  34.7 % [30.4, 40.1]  improved  21.1 % [17.7, 25.1]  new best  9.4 % [ 8.1, 11.0]  yield 0.418 pp [0.356, 0.497]
+  >= 1 hard, no dead                                   n  1738 (54.7 %)  accepted  35.2 % [30.5, 40.7]  improved  21.3 % [18.0, 25.4]  new best  9.3 % [ 7.9, 11.0]  yield 0.424 pp [0.356, 0.513]
+  no failure on a hard row                             n   952 (30.0 %)  accepted  25.6 % [22.1, 29.9]  improved  14.7 % [12.8, 17.2]  new best  6.8 % [ 5.4,  8.3]  yield 0.196 pp [0.144, 0.253]
+    contrast (every failure dead) - (some failure not dead), accepted: -27.38 pp [-33.80, -21.79]
+    contrast (every failure dead) - (some failure not dead), improved: -17.32 pp [-22.01, -13.39]
+    contrast (every failure dead) - (some failure not dead), newbest: -7.66 pp [-9.66, -5.78]
+    contrast (every failure dead) - (some failure not dead), yield: -0.38 pp [-0.44, -0.32]
+    stratified by benchmark x number of failures x parent-is-current-best, accepted: -26.73 pp [-31.74, -21.75]
+    stratified by benchmark x number of failures x parent-is-current-best, improved: -17.72 pp [-21.95, -13.79]
+    stratified by benchmark x number of failures x parent-is-current-best, newbest: -8.04 pp [-10.06, -5.78]
+    stratified by benchmark x number of failures x parent-is-current-best, yield: -0.35 pp [-0.42, -0.27]
+    skipping the reflection when every failure is dead: saves 14.8 % of the proposals, loses 1.2 % of the total yield and 4.0 % of the kept children
+
+--- aime: 305 proposed iterations in 7 runs ---
+  all proposed iterations                              n   305 (100.0 %)  accepted  43.6 % [37.8, 50.3]  improved  20.0 % [15.2, 26.1]  new best  6.2 % [ 4.8,  8.1]  yield 0.401 pp [0.228, 0.650]
+  every failure on a dead row                          n     1
+  every failure on an easy row                         n    90 (29.5 %)  accepted  47.8 % [39.2, 57.9]  improved  21.1 % [13.0, 34.0]  new best  5.6 % [ 2.5,  8.1]  yield 0.123 pp [0.056, 0.179]
+  >= 1 failure on a hard row                           n   211 (69.2 %)  accepted  41.2 % [34.6, 50.0]  improved  19.4 % [15.3, 23.8]  new best  6.6 % [ 4.1,  9.6]  yield 0.527 pp [0.271, 0.870]
+  >= 1 hard, no dead                                   n   208 (68.2 %)  accepted  40.9 % [34.5, 49.3]  improved  19.2 % [14.4, 23.9]  new best  6.2 % [ 3.0,  9.8]  yield 0.513 pp [0.241, 0.881]
+  no failure on a hard row                             n    94 (30.8 %)  accepted  48.9 % [39.5, 58.2]  improved  21.3 % [13.0, 33.8]  new best  5.3 % [ 2.4,  7.5]  yield 0.118 pp [0.054, 0.166]
+    contrast (every failure dead) - (some failure not dead), accepted: -43.75 pp [-51.35, -38.60]
+    contrast (every failure dead) - (some failure not dead), improved: -20.07 pp [-26.55, -15.35]
+    contrast (every failure dead) - (some failure not dead), newbest: -6.25 pp [-8.25, -5.03]
+    contrast (every failure dead) - (some failure not dead), yield: -0.40 pp [-0.69, -0.26]
+    stratified by benchmark x number of failures x parent-is-current-best, accepted: -28.46 pp [-38.42, -20.87]
+    stratified by benchmark x number of failures x parent-is-current-best, improved: -13.82 pp [-27.45, -2.60]
+    stratified by benchmark x number of failures x parent-is-current-best, newbest: -1.63 pp [-3.99, +0.00]
+    stratified by benchmark x number of failures x parent-is-current-best, yield: -0.11 pp [-0.27, +0.00]
+    skipping the reflection when every failure is dead: saves 0.3 % of the proposals, loses 0.0 % of the total yield and 0.0 % of the kept children
+
+--- hotpotqa: 1481 proposed iterations in 26 runs ---
+  all proposed iterations                              n  1481 (100.0 %)  accepted  27.1 % [22.1, 34.5]  improved  15.9 % [12.5, 20.3]  new best  8.1 % [ 6.5, 10.4]  yield 0.380 pp [0.327, 0.469]
+  every failure on a dead row                          n   211 (14.2 %)  accepted   3.3 % [ 0.5,  6.5]  improved   0.5 % [ 0.0,  1.6]  new best  0.5 % [ 0.0,  1.6]  yield 0.002 pp [0.000, 0.005]
+  every failure on an easy row                         n   205 (13.8 %)  accepted  35.6 % [27.8, 54.8]  improved  22.0 % [15.4, 36.5]  new best 11.7 % [ 8.0, 19.0]  yield 0.252 pp [0.145, 0.344]
+  >= 1 failure on a hard row                           n   995 (67.2 %)  accepted  30.1 % [23.6, 38.7]  improved  17.6 % [13.5, 23.2]  new best  8.8 % [ 7.1, 11.3]  yield 0.481 pp [0.394, 0.614]
+  >= 1 hard, no dead                                   n   897 (60.6 %)  accepted  30.5 % [24.0, 38.9]  improved  17.9 % [13.6, 23.3]  new best  8.6 % [ 7.0, 10.6]  yield 0.489 pp [0.395, 0.623]
+  no failure on a hard row                             n   486 (32.8 %)  accepted  21.0 % [17.3, 26.3]  improved  12.3 % [ 9.5, 16.2]  new best  6.6 % [ 4.4,  9.2]  yield 0.173 pp [0.094, 0.247]
+    contrast (every failure dead) - (some failure not dead), accepted: -27.71 pp [-36.90, -20.62]
+    contrast (every failure dead) - (some failure not dead), improved: -17.95 pp [-24.29, -13.83]
+    contrast (every failure dead) - (some failure not dead), newbest: -8.90 pp [-12.00, -6.84]
+    contrast (every failure dead) - (some failure not dead), yield: -0.44 pp [-0.56, -0.37]
+    stratified by benchmark x number of failures x parent-is-current-best, accepted: -26.14 pp [-33.31, -20.23]
+    stratified by benchmark x number of failures x parent-is-current-best, improved: -17.37 pp [-22.17, -13.25]
+    stratified by benchmark x number of failures x parent-is-current-best, newbest: -8.46 pp [-11.40, -6.19]
+    stratified by benchmark x number of failures x parent-is-current-best, yield: -0.36 pp [-0.48, -0.27]
+    skipping the reflection when every failure is dead: saves 14.2 % of the proposals, loses 0.1 % of the total yield and 1.7 % of the kept children
+
+--- hover: 603 proposed iterations in 10 runs ---
+  all proposed iterations                              n   603 (100.0 %)  accepted  33.7 % [29.2, 39.1]  improved  25.2 % [20.3, 31.5]  new best  7.6 % [ 6.2,  9.5]  yield 0.254 pp [0.219, 0.292]
+  every failure on a dead row                          n   124 (20.6 %)  accepted   5.6 % [ 0.0, 11.6]  improved   3.2 % [ 0.0,  6.6]  new best  0.0 % [ 0.0,  0.0]  yield 0.000 pp [0.000, 0.000]
+  every failure on an easy row                         n    34 ( 5.6 %)  accepted  55.9 % [46.7, 67.7]  improved  47.1 % [33.3, 58.8]  new best 17.6 % [ 8.3, 30.3]  yield 0.637 pp [0.200, 1.364]
+  >= 1 failure on a hard row                           n   429 (71.1 %)  accepted  39.2 % [33.1, 46.4]  improved  29.1 % [22.7, 37.5]  new best  8.6 % [ 7.0, 10.6]  yield 0.262 pp [0.217, 0.313]
+  >= 1 hard, no dead                                   n   328 (54.4 %)  accepted  42.4 % [35.6, 51.1]  improved  30.8 % [23.6, 40.3]  new best  9.5 % [ 6.8, 12.5]  yield 0.291 pp [0.206, 0.388]
+  no failure on a hard row                             n   173 (28.7 %)  accepted  20.2 % [16.5, 24.5]  improved  15.6 % [11.9, 18.9]  new best  5.2 % [ 2.5,  7.8]  yield 0.235 pp [0.099, 0.380]
+    contrast (every failure dead) - (some failure not dead), accepted: -35.36 pp [-44.37, -26.66]
+    contrast (every failure dead) - (some failure not dead), improved: -27.74 pp [-36.77, -20.36]
+    contrast (every failure dead) - (some failure not dead), newbest: -9.62 pp [-11.97, -7.85]
+    contrast (every failure dead) - (some failure not dead), yield: -0.32 pp [-0.36, -0.28]
+    stratified by benchmark x number of failures x parent-is-current-best, accepted: -33.35 pp [-43.14, -24.81]
+    stratified by benchmark x number of failures x parent-is-current-best, improved: -25.85 pp [-35.91, -17.80]
+    stratified by benchmark x number of failures x parent-is-current-best, newbest: -11.68 pp [-15.71, -8.50]
+    stratified by benchmark x number of failures x parent-is-current-best, yield: -0.40 pp [-0.57, -0.26]
+    skipping the reflection when every failure is dead: saves 20.6 % of the proposals, loses 0.0 % of the total yield and 3.4 % of the kept children
+
+--- ifbench: 447 proposed iterations in 15 runs ---
+  all proposed iterations                              n   447 (100.0 %)  accepted  34.0 % [27.0, 42.7]  improved  23.5 % [18.4, 30.5]  new best 12.5 % [10.0, 15.8]  yield 0.355 pp [0.271, 0.454]
+  every failure on a dead row                          n    67 (15.0 %)  accepted  13.4 % [ 7.5, 19.7]  improved  10.4 % [ 4.6, 17.0]  new best  9.0 % [ 3.6, 13.8]  yield 0.080 pp [0.027, 0.135]
+  every failure on an easy row                         n    30 ( 6.7 %)  accepted  40.0 % [22.6, 63.7]  improved  23.3 % [ 9.4, 50.0]  new best 13.3 % [ 2.9, 30.0]  yield 0.579 pp [0.062, 1.126]
+  >= 1 failure on a hard row                           n   214 (47.9 %)  accepted  32.7 % [24.2, 42.9]  improved  21.5 % [14.7, 29.9]  new best 12.1 % [ 8.0, 17.1]  yield 0.243 pp [0.168, 0.336]
+  >= 1 hard, no dead                                   n   202 (45.2 %)  accepted  31.7 % [22.5, 42.0]  improved  21.3 % [14.4, 29.1]  new best 11.4 % [ 7.4, 16.1]  yield 0.222 pp [0.153, 0.296]
+  no failure on a hard row                             n   107 (23.9 %)  accepted  24.3 % [18.0, 31.4]  improved  17.8 % [11.9, 25.8]  new best 13.1 % [ 7.8, 18.0]  yield 0.402 pp [0.197, 0.650]
+    contrast (every failure dead) - (some failure not dead), accepted: -20.82 pp [-31.42, -10.33]
+    contrast (every failure dead) - (some failure not dead), improved: -12.39 pp [-22.31, -2.00]
+    contrast (every failure dead) - (some failure not dead), newbest: -4.43 pp [-11.51, +2.17]
+    contrast (every failure dead) - (some failure not dead), yield: -0.27 pp [-0.37, -0.19]
+    stratified by benchmark x number of failures x parent-is-current-best, accepted: -17.42 pp [-29.31, -6.92]
+    stratified by benchmark x number of failures x parent-is-current-best, improved: -9.31 pp [-18.72, -0.57]
+    stratified by benchmark x number of failures x parent-is-current-best, newbest: -3.60 pp [-10.72, +3.35]
+    stratified by benchmark x number of failures x parent-is-current-best, yield: -0.31 pp [-0.43, -0.17]
+    skipping the reflection when every failure is dead: saves 15.0 % of the proposals, loses 3.4 % of the total yield and 5.9 % of the kept children
+

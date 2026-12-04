@@ -472,11 +472,14 @@ induction draws, certified once. That would be a new node with its own rule, not
 | | HotpotQA | HoVer |
 |---|---|---|
 | rows read per later candidate (≤ 55 %) | 46 % ✓ | 46 % ✓ |
-| audit rmse, 10 completed candidates (≤ 1.6 pp) | 1.01 pp ✓ (bias −0.30) | 1.24 pp ✓ (bias −0.37) |
+| audit rmse, completed candidates (≤ 1.6 pp) | 1.01 pp over 10 ✓ (bias −0.30) | 1.24 pp over 9 ✓ (bias −0.37) ¹ |
 | returned candidate inside the audited real top 3 | ✓ | ✓ |
 | validated candidates per 1,000 calls, map / plain (ratio ≥ 1.7) | 5.08 / 3.02 = **1.685 ✗** | 5.38 / 3.00 = 1.79 ✓ |
 | DEV300: map@50 % / plain@50 % / plain@100 % | **79.0** / 77.0 / 77.3 | 69.7 / 63.3 / 71.3 |
 | calls including the top-3 completion (map) | 4,029 of 6,871 | 3,855 of 7,051 |
+
+¹ Corrected 2026-12-04: on HoVer candidate 2 had been read in full, so 9 of the 10 audited candidates carried an
+estimate.
 
 Outcome on the mean of the two tasks:
 - map@50 % **74.33** = plain@100 % **74.33**.
@@ -556,7 +559,9 @@ finished runs; the rule is unchanged.
 
 ## G4u-r — result (run 2a84f65e, node 77c13de7, 1.7 h, $2.19; G4u + G4u-r $11.82): **ADOPT**
 
-HotpotQA plain rerun with the error-catching adapter (one minibatch raised and scored 0.0, as stock); the three other
+HotpotQA plain rerun with the error-catching adapter (its last full evaluation, 300 rows, raised and scored 0.0, as
+stock, so plain has 12 valid full evaluations and map 13; corrected 2026-12-04, it was first written as a
+minibatch); the three other
 runs reused from G4u (2d5fdd6e).
 
 | | HotpotQA plain | HotpotQA map | HoVer plain | HoVer map |
@@ -581,3 +586,31 @@ Reading:
   a GEPA device.
 - DEV gains (+2.0, +1.3 pp) are inside one-seed noise; the claim rests on the mechanism.
 - Limits: one seed, two tasks, GLM only, MIPROv2 at `medium`.
+
+## Audit of G3 and G4u (2026-12-04, independent re-analysis of every log)
+
+Full text, replay scripts and outputs: [GLITCHMAP-FABLE-ANALYSIS-20261204.md](GLITCHMAP-FABLE-ANALYSIS-20261204.md),
+`docs/fable-20261204/`. The verdicts above stand as written under their rules; what they show changes.
+
+- **G4u-r (MIPROv2).** The numbers reproduce. A constant predictor, "the current reference's full score, no rows
+  read", has MAE 3.42 / 3.61 / 3.92 pp on the same full evaluations (three ways of choosing the reference), against
+  2.86 for the map and 8.23 for the stock minibatch. The pre-registered rule (MAE ≤ 0.75 × plain) is passed by the
+  constant too, so it did not test the map. About 85-90 % of the improvement is shrinkage to the incumbent. The map
+  objective also jumps by up to ~15 pp when the reference changes.
+- **G3 (GEPA).** The estimates were accurate, but the search changed: the three warm candidates, read in full, owned
+  the per-row Pareto fronts and were parents in 50-54 % of the map runs' iterations, against 9-17 % in plain. The
+  1.685 throughput miss and the 1.79 pass both follow from warm-up arithmetic. The +4.17 pp DEV over plain@50 % is
+  within one-seed noise (5 pp between two plain-equivalent HoVer runs).
+- **Code defects found** (fixed on master the same day unless noted): `GEPAResult.best_idx` was taken over raw means
+  of the rows read, so `dspy.GEPA` would have returned the wrong program (0.848 raw vs 0.783 real; G3 itself picked
+  through the policy and was not affected); imputed scores were clipped to [0, 1]; rows missing from the reference
+  left the denominator; `audit_flips` was computed and never used, while the design note suggested a safeguard.
+- **Population.** Over 67 saved runs on 12 benchmarks, the 2.0 estimator (unread rows equal to the parent) erred by
+  4.31 pp at 46 % of the rows; a random subset of the same size by 2.80; with a James-Stein-shrunk audit shift 1.86-2.23.
+- **What is not claimed:** that the map removes the winner's curse in MIPROv2; that G3 ran "the same search at 46 %
+  of the validation cost"; any DEV gain from G3 or G4u.
+- **The finding that survives:** item difficulty is a property of the task (per-row solve rates correlate 0.91-0.95
+  across runs; rows no GEPA candidate solved are not solved by MIPROv2, SIMBA or MORPHEN forms either). A map carried
+  from earlier runs estimates better than an in-run map (1.30 vs 1.63 pp) with no warm-up, and a failure on a dead
+  training row is repaired 5.1 % of the time against 29 % on a hard row (observational, from saved traces). Tested
+  next by P1 and P2.

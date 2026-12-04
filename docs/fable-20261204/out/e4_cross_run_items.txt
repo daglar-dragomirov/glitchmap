@@ -1,0 +1,82 @@
+===== hotpotqa: 32 runs, 300 validation rows; task models: glm-5.3-flash x27, qwen3-14b x5
+  seed-program row vectors, pairs of runs with the same task model: mean correlation 0.65 (min 0.38); agreement of the pass bit 0.831
+  seed-program row vectors across task models: mean correlation 0.35
+  first  3 candidates (32 runs): dead 28.6 %  unanimous 49.3 %  contested 22.2 %
+  first  5 candidates (32 runs): dead 24.2 %  unanimous 46.5 %  contested 29.3 %
+  first 10 candidates (18 runs): dead 21.9 %  unanimous 35.0 %  contested 43.1 %
+  first 20 candidates (14 runs): dead 18.7 %  unanimous 30.5 %  contested 50.8 %
+  same task model: P(dead in run B | dead in run A) 88 %   P(unanimous | unanimous) 64 %   P(contested | contested) 73 %   pool solve rate in B on A's dead rows 2.7 %  (176 ordered pairs)
+  different task models: P(dead in run B | dead in run A) 75 %   P(unanimous | unanimous) 48 %   P(contested | contested) 65 %   pool solve rate in B on A's dead rows 13.1 %  (130 ordered pairs)
+  correlation of per-item pool solve rates between runs: same task model 0.91; different task models 0.67
+  glm-5.3-flash: 27 runs, 369 candidates: never solved 26 rows (8.7 %), solved by < 2 % of candidates 35, always solved 1 (0.3 %), solved by > 98 % 69
+  qwen3-14b: 5 runs, 101 candidates: never solved 59 rows (19.7 %), solved by < 2 % of candidates 69, always solved 20 (6.7 %), solved by > 98 % 33
+  all models: 470 candidates in 32 runs: never solved 25 rows (8.3 %); ceiling of any program's validation score 91.7 %
+  rows solved by < 2 %: [6, 16, 21, 23, 31, 60, 79, 93, 105, 107, 108, 111, 112, 117, 123, 130, 133, 137, 172, 181, 185, 191, 194, 209, 212, 217, 226, 230, 244, 247, 258, 270, 272, 277, 287, 298]
+  mean best validation score of a GLM run 77.0 %; share of the best programs' failures that fall on the < 2 % rows: 50 %
+
+===== hover: 11 runs, 300 validation rows; task models: glm-5.3-flash x11
+  seed-program row vectors, pairs of runs with the same task model: mean correlation 0.56 (min 0.35); agreement of the pass bit 0.772
+  first  3 candidates (11 runs): dead 26.9 %  unanimous 43.7 %  contested 29.4 %
+  first  5 candidates (11 runs): dead 22.4 %  unanimous 39.3 %  contested 38.2 %
+  first 10 candidates (10 runs): dead 17.1 %  unanimous 31.4 %  contested 51.4 %
+  first 20 candidates (10 runs): dead 12.7 %  unanimous 26.3 %  contested 61.0 %
+  same task model: P(dead in run B | dead in run A) 72 %   P(unanimous | unanimous) 73 %   P(contested | contested) 84 %   pool solve rate in B on A's dead rows 2.5 %  (90 ordered pairs)
+  correlation of per-item pool solve rates between runs: same task model 0.94
+  glm-5.3-flash: 11 runs, 235 candidates: never solved 6 rows (2.0 %), solved by < 2 % of candidates 21, always solved 14 (4.7 %), solved by > 98 % 67
+  all models: 235 candidates in 11 runs: never solved 6 rows (2.0 %); ceiling of any program's validation score 98.0 %
+  rows solved by < 2 %: [29, 50, 70, 72, 76, 81, 105, 140, 145, 157, 164, 165, 174, 198, 211, 220, 234, 239, 241, 246, 249]
+  mean best validation score of a GLM run 70.8 %; share of the best programs' failures that fall on the < 2 % rows: 24 %
+
+===== ifbench: 17 runs, 300 validation rows; task models: glm-5.3-flash x12, qwen3-14b x5
+  seed-program row vectors, pairs of runs with the same task model: mean correlation 0.46 (min -0.01); agreement of the pass bit 0.762
+  seed-program row vectors across task models: mean correlation 0.21
+  first  3 candidates (17 runs): dead 20.5 %  unanimous 61.0 %  contested 18.5 %
+  first  5 candidates (17 runs): dead 16.4 %  unanimous 57.7 %  contested 25.8 %
+  first 10 candidates (17 runs): dead 12.3 %  unanimous 53.4 %  contested 34.3 %
+  first 20 candidates ( 1 runs): dead 36.7 %  unanimous 12.3 %  contested 51.0 %
+  same task model: P(dead in run B | dead in run A) 57 %   P(unanimous | unanimous) 74 %   P(contested | contested) 63 %   pool solve rate in B on A's dead rows 20.8 %  (152 ordered pairs)
+  different task models: P(dead in run B | dead in run A) 44 %   P(unanimous | unanimous) 57 %   P(contested | contested) 48 %   pool solve rate in B on A's dead rows 36.0 %  (120 ordered pairs)
+  correlation of per-item pool solve rates between runs: same task model 0.66; different task models 0.39
+  glm-5.3-flash: 12 runs, 155 candidates: never solved 1 rows (0.3 %), solved by < 2 % of candidates 3, always solved 13 (4.3 %), solved by > 98 % 36
+  qwen3-14b: 5 runs, 56 candidates: never solved 26 rows (8.7 %), solved by < 2 % of candidates 32, always solved 13 (4.3 %), solved by > 98 % 80
+  all models: 211 candidates in 17 runs: never solved 1 rows (0.3 %); ceiling of any program's validation score 99.7 %
+  rows solved by < 2 %: [232, 239, 289]
+  mean best validation score of a GLM run 89.2 %; share of the best programs' failures that fall on the < 2 % rows: 7 %
+
+===== pupa: 6 runs, 111 validation rows; task models: glm-5.3-flash x6
+  seed-program row vectors, pairs of runs with the same task model: mean correlation 0.33 (min 0.08); agreement of the pass bit 0.762
+  first  3 candidates ( 6 runs): dead  5.9 %  unanimous 64.9 %  contested 29.3 %
+  first  5 candidates ( 6 runs): dead  3.0 %  unanimous 51.1 %  contested 45.9 %
+  first 10 candidates ( 5 runs): dead  0.5 %  unanimous 28.1 %  contested 71.4 %
+  first 20 candidates ( 1 runs): dead  0.0 %  unanimous 17.1 %  contested 82.9 %
+  correlation of per-item pool solve rates between runs: same task model 0.64
+  glm-5.3-flash: 6 runs, 84 candidates: never solved 0 rows (0.0 %), solved by < 2 % of candidates 0, always solved 0 (0.0 %), solved by > 98 % 0
+  all models: 84 candidates in 6 runs: never solved 0 rows (0.0 %); ceiling of any program's validation score 100.0 %
+  rows solved by < 2 %: []
+  mean best validation score of a GLM run 96.8 %; share of the best programs' failures that fall on the < 2 % rows: 0 %
+
+===== livebench: 5 runs, 121 validation rows; task models: glm-5.3-flash x5
+  seed-program row vectors, pairs of runs with the same task model: mean correlation 0.61 (min 0.39); agreement of the pass bit 0.848
+  first  3 candidates ( 5 runs): dead 23.0 %  unanimous 49.4 %  contested 27.6 %
+  first  5 candidates ( 5 runs): dead 19.7 %  unanimous 42.5 %  contested 37.9 %
+  first 10 candidates ( 5 runs): dead 15.9 %  unanimous 30.9 %  contested 53.2 %
+  same task model: P(dead in run B | dead in run A) 82 %   P(unanimous | unanimous) 76 %   P(contested | contested) 83 %   pool solve rate in B on A's dead rows 2.5 %  (20 ordered pairs)
+  correlation of per-item pool solve rates between runs: same task model 0.95
+  glm-5.3-flash: 5 runs, 60 candidates: never solved 10 rows (8.3 %), solved by < 2 % of candidates 10, always solved 16 (13.2 %), solved by > 98 % 21
+  all models: 60 candidates in 5 runs: never solved 10 rows (8.3 %); ceiling of any program's validation score 91.7 %
+  rows solved by < 2 %: [38, 41, 50, 61, 73, 76, 82, 91, 94, 97]
+  mean best validation score of a GLM run 78.0 %; share of the best programs' failures that fall on the < 2 % rows: 32 %
+
+===== aime: 7 runs, 45 validation rows; task models: glm-5.3-flash x7
+  seed-program row vectors, pairs of runs with the same task model: mean correlation 0.40 (min 0.03); agreement of the pass bit 0.697
+  first  3 candidates ( 7 runs): dead 20.3 %  unanimous 22.5 %  contested 57.1 %
+  first  5 candidates ( 7 runs): dead 11.4 %  unanimous 16.5 %  contested 72.1 %
+  first 10 candidates ( 5 runs): dead  5.3 %  unanimous  8.4 %  contested 86.2 %
+  first 20 candidates ( 4 runs): dead  4.4 %  unanimous  7.2 %  contested 88.3 %
+  same task model: P(dead in run B | dead in run A) 75 %   P(unanimous | unanimous) 33 %   P(contested | contested) 95 %   pool solve rate in B on A's dead rows 2.7 %  (20 ordered pairs)
+  correlation of per-item pool solve rates between runs: same task model 0.86
+  glm-5.3-flash: 7 runs, 140 candidates: never solved 1 rows (2.2 %), solved by < 2 % of candidates 1, always solved 0 (0.0 %), solved by > 98 % 1
+  all models: 140 candidates in 7 runs: never solved 1 rows (2.2 %); ceiling of any program's validation score 97.8 %
+  rows solved by < 2 %: [0]
+  mean best validation score of a GLM run 68.3 %; share of the best programs' failures that fall on the < 2 % rows: 7 %
+
