@@ -91,6 +91,18 @@ class MapMinibatchEvaluator:
     # -------------------------------------------------------------------------------------------- the hook
 
     def __call__(self, batch_size, trainset, candidate_program, evaluate, rng=None):
+        """As the stock function: an evaluation that raises (e.g. Evaluate's max_errors) scores 0.0 and is logged."""
+        try:
+            return self._call(batch_size, trainset, candidate_program, evaluate, rng)
+        except Exception as e:
+            from types import SimpleNamespace
+
+            full = batch_size >= len(trainset)
+            self.log.append({"key": program_key(candidate_program), "kind": "full" if full else "mb", "rows": 0,
+                             "score": 0.0, "error": f"{type(e).__name__}: {str(e)[:200]}"})  # fmt: skip
+            return SimpleNamespace(score=0.0, results=[])
+
+    def _call(self, batch_size, trainset, candidate_program, evaluate, rng=None):
         from dspy.teleprompt.utils import create_minibatch
 
         key = program_key(candidate_program)
@@ -137,7 +149,7 @@ class MapMinibatchEvaluator:
         for e in self.log:
             if e["kind"] == "mb":
                 seen.setdefault(e["key"], []).append(e["score"])
-            elif e["kind"] == "full" and seen.get(e["key"]):
+            elif e["kind"] == "full" and seen.get(e["key"]) and not e.get("error"):
                 obj = sum(seen[e["key"]]) / len(seen[e["key"]])
                 out.append({"key": e["key"], "objective": obj, "full": e["score"], "error": obj - e["score"],
                             "n_mb": len(seen[e["key"]])})  # fmt: skip

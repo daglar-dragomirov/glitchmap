@@ -438,12 +438,25 @@ def main_loop():
     t0 = time.time()
     root = Path(f"runs/{mode}")
     jobs = [(ds, arm) for ds in CFG["datasets"] for arm in CFG["arms_loop"]]
-    procs = {j: subprocess.Popen([sys.executable, __file__, f"{mode}:{j[0]}:{j[1]}"]) for j in jobs}
+    # a repair child reuses a parent run's finished (dataset, arm) results: "reuse": {"hotpot/map": "<run dir>"}
+    reuse = CFG.get("reuse", {})
+    for ds, arm in jobs:
+        src = reuse.get(f"{ds}/{arm}")
+        if src:
+            import shutil
+
+            dst = root / ds / arm
+            dst.mkdir(parents=True, exist_ok=True)
+            for f in Path(src).glob("*.json"):
+                shutil.copy2(f, dst / f.name)
+            log(f"{ds}/{arm}: reused from {src}")
+    procs = {j: subprocess.Popen([sys.executable, __file__, f"{mode}:{j[0]}:{j[1]}"])
+             for j in jobs if f"{j[0]}/{j[1]}" not in reuse}  # fmt: skip
     codes = {j: p.wait() for j, p in procs.items()}
     results = {}
     for j in jobs:
         f = root / j[0] / j[1] / "result.json"
-        results[j] = json.loads(f.read_text()) if f.exists() else {"error": f"exit {codes[j]}"}
+        results[j] = json.loads(f.read_text()) if f.exists() else {"error": f"exit {codes.get(j, 'reuse missing')}"}
     verdict = loop.analyze(CFG, results)
     by_tag: dict[str, float] = {}
     ledger = Path(CFG["proxy_root"]) / "ledger.jsonl"

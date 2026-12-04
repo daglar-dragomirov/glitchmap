@@ -115,3 +115,17 @@ def test_map_exhausted_rows_costs_nothing():
 def test_bad_mode():
     with pytest.raises(ValueError):
         MapMinibatchEvaluator([], mode="x")
+
+
+def test_failed_evaluation_scores_zero_like_stock():
+    valset, base, near, evaluate, _calls, ev = setup("plain")
+
+    def broken(program, devset, callback_metadata=None):
+        raise RuntimeError("Execution cancelled due to errors or interruption.")
+
+    ev(100, valset, Prog("base", base), evaluate)
+    r = ev(35, valset, Prog("near", near), broken, random.Random(0))
+    assert r.score == 0.0 and r.results == []
+    assert ev.log[-1]["error"].startswith("RuntimeError")
+    f = ev(100, valset, Prog("near", near), broken)
+    assert f.score == 0.0 and ev.objective_errors() == []
