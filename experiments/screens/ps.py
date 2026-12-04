@@ -502,11 +502,35 @@ def main_per_dataset():
     t0 = time.time()
     root = Path(f"runs/{mode}")
     procs = {ds: subprocess.Popen([sys.executable, __file__, f"{mode}:{ds}"]) for ds in CFG["datasets"]}
+    # Refusal guard: DSPy scores a failed model call 0.0 and goes on, so an upstream refusal (no credits, provider
+    # gone) would silently turn the rest of a run into zeros. If the last `refusal_window` calls of this node through
+    # the proxy are all non-200, every subprocess is stopped and the run reports the refusal instead of a result.
+    window = CFG.get("refusal_window", 50)
+    ledger = Path(CFG["proxy_root"]) / "ledger.jsonl"
+    abort = ""
+    while any(p.poll() is None for p in procs.values()):
+        time.sleep(30)
+        if not ledger.exists():
+            continue
+        with open(ledger, "rb") as fh:
+            fh.seek(max(0, ledger.stat().st_size - 400_000))
+            tail = [json.loads(x) for x in fh.read().decode("utf-8", "replace").splitlines()[1:] if x.strip()]
+        mine = [r for r in tail if r["tag"].startswith(TAG + "-") and r["t"] >= t0]
+        if len(mine) >= window and all(r["status"] != 200 for r in mine[-window:]):
+            abort = f"upstream refused the last {window} calls (status {mine[-1]['status']}); run stopped"
+            log(abort)
+            for p in procs.values():
+                if p.poll() is None:
+                    p.terminate()
+            break
     codes = {ds: p.wait() for ds, p in procs.items()}
     results = {}
     for ds in CFG["datasets"]:
         f = root / ds / "result.json"
-        results[ds] = json.loads(f.read_text()) if f.exists() else {"error": f"exit {codes[ds]}"}
+        if abort:
+            results[ds] = {"error": abort}
+        else:
+            results[ds] = json.loads(f.read_text()) if f.exists() else {"error": f"exit {codes[ds]}"}
     verdict = mod.analyze(CFG, results)
     by_tag: dict[str, float] = {}
     ledger = Path(CFG["proxy_root"]) / "ledger.jsonl"
