@@ -6,12 +6,14 @@
 </p>
 
 <p align="center">
-Certified, contrastive failure taxonomies for optimizing LLM programs — and a Claude Code plugin that learns your
-agent's failure modes from its own sessions
+A failure map for any method that improves LLM programs and agents: which items a new candidate must be read on, and
+what its full score is. Plus certified failure taxonomies, and a Claude Code plugin that learns your agent's failure
+modes from its own sessions
 </p>
 
 <p align="center">
   <a href="#results"><b>Results</b></a> &nbsp;|&nbsp;
+  <a href="docs/SCREENS.md"><b>Every experiment</b></a> &nbsp;|&nbsp;
   <a href="docs/ANALYSIS.md"><b>Analysis vs AdaMAST</b></a> &nbsp;|&nbsp;
   <a href="#claude-code-plugin"><b>Plugin</b></a> &nbsp;|&nbsp;
   <a href="docs/RIDER-INTEGRATION.md"><b>RIDER-4D integration</b></a> &nbsp;|&nbsp;
@@ -19,15 +21,66 @@ agent's failure modes from its own sessions
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-A0000C?labelColor=0A0A0B" alt="version 1.0.0">
+  <img src="https://img.shields.io/badge/version-1.1.0-A0000C?labelColor=0A0A0B" alt="version 1.1.0">
   <img src="https://img.shields.io/badge/python-3.13-A0000C?labelColor=0A0A0B&logo=python&logoColor=white" alt="Python 3.13">
-  <img src="https://img.shields.io/badge/tests-43%20passed%20%C2%B7%2091%25-A0000C?labelColor=0A0A0B" alt="tests">
+  <img src="https://img.shields.io/badge/tests-73%20passed%20%C2%B7%2091%25-A0000C?labelColor=0A0A0B" alt="tests">
   <img src="https://img.shields.io/badge/license-MIT-A0000C?labelColor=0A0A0B" alt="License MIT">
 </p>
 
 ---
 
 ## Results
+
+### The failure map: honest candidate scores at a fraction of the reads (2026-12-03/04)
+
+An optimizer compares candidate programs on a dev set. Reading every candidate on every item is expensive, so it reads
+a sample, and then promotes the candidate whose sample happened to score high: the winner's curse. GLITCHMAP's
+`FailureMap` records how every candidate scored on every item it was read on. It tells the optimizer which items a new
+candidate must be read on (where earlier candidates disagree, plus a random audit) and imputes the unread items from the
+best fully read candidate. The same map, unchanged, was put into two different optimizers through thin adapters.
+
+**MIPROv2** (dspy 3.4.1, `auto="medium"`, minibatches of 35, 57 trials and 13 full evaluations per run; every role on
+GLM 5.3 Flash via OpenRouter `wafer/us`; one seed):
+
+| | HotpotQA, stock | HotpotQA, **+ map** | HoVer, stock | HoVer, **+ map** |
+|---|---|---|---|---|
+| error of the score MIPROv2 selects on, vs the full score (bias) | 9.5 pp (+9.5) | **2.9 pp (−0.1)** | 7.1 pp (+7.1) | **2.8 pp (+0.5)** |
+| validation rows read | 5,595 | 5,895 | 5,895 | 5,895 |
+| DEV300 of the returned program, % | 76.3 | **78.3** | 71.3 | **72.7** |
+
+Pooled over 47 full evaluations the error falls from **8.2 to 2.9 pp** and the bias from +8.2 to +0.2 pp, at the same
+number of rows read. Stock MIPROv2 overrated every candidate it promoted, because each had been seen on one lucky
+minibatch. Mean DEV300 is +1.7 pp (75.5 vs 73.8), which is inside one-seed noise: the claim is the mechanism. Verdict
+under the rule fixed before the run: **ADOPT**.
+
+**GEPA** (full anchor budgets of 6,871 / 7,051 metric calls, the map arm at half of it; same model and provider; one
+seed):
+
+| | HotpotQA | HoVer |
+|---|---|---|
+| rows read per new candidate | 46 % | 46 % |
+| error of the map's estimate (rmse, 10 completed candidates) | 1.0 pp | 1.2 pp |
+| DEV300, GEPA + map at 50 % budget | **79.0** | 69.7 |
+| DEV300, GEPA at 50 % budget | 77.0 | 63.3 |
+| DEV300, GEPA at 100 % budget | 77.3 | 71.3 |
+
+On the mean of the two tasks, GEPA + map at half the budget equals GEPA at the full budget (**74.3 = 74.3**) and is
++4.2 pp over GEPA stopped at the same half budget. Under its fixed rule the run is "mechanism failed" on one of eight
+gates (HotpotQA validated 1.685 candidates per 1,000 calls against a required 1.7).
+
+Limits: one seed, two tasks (HotpotQA, HoVer), GLM only. Cost: $7.23 (GEPA) and $11.82 (MIPROv2). Evidence and fixed
+rules: [docs/SCREENS.md](docs/SCREENS.md) (G3, G4u, G4u-r).
+
+### What did not work: failure diagnoses as text for the optimizer
+
+GLITCHMAP 1.x, and AdaMAST, hand named failure modes to the LLM that rewrites the prompt. Measured at the level of
+single GEPA mutations (228 paired mutations, a second plain sample as the null): GLITCHMAP +0.65 pp [−0.25, +1.53]
+where it acted; the GEPA team's AdaMAST enricher −1.28 pp [−2.82, −0.06]. Three follow-ups, each with a rule fixed in
+advance, were rejected: a stable-failure gate (G2), executable failure signatures (G5, G5r) and "do executable modes
+predict what an optimizer can fix" (G6). Whole runs (below) show no measurable effect either way. The taxonomy stays
+in the package as a report for the developer, off the optimization path.
+
+### Earlier: GLITCHMAP 1.x inside GEPA's reflection, whole runs
 
 **GEPA vs GEPA + AdaMAST vs GEPA + GLITCHMAP** on the three benchmarks of the GEPA team's AdaMAST post (HotpotQA,
 IFBench, HoVer), every role on GLM 5.3 Flash (OpenRouter, open-inference), one seed, equal metric-call budgets,
@@ -96,7 +149,7 @@ Stand: [`experiments/xm/`](experiments/xm/); each arm ran from its own branch (`
 `exp/gepa-adamast`, `exp/gepa-glitchmap`; the branch heads are the commits recorded in each result, whose `dirty`
 flag only reflects the untracked dependency overlay built next to the checkout). Total spend including pilots and the restarted arm: $19.24.
 
-### With a strong diagnostic model: GPT-6 Luna (2026-12-02)
+#### With a strong diagnostic model: GPT-6 Luna (2026-12-02)
 
 Same benchmarks, budgets and DEV300; only the diagnostic roles changed: GPT-6 Luna (reasoning effort medium) is
 GEPA's reflection LM, every failure judge, and the builder of both taxonomies (rebuilt from the same base-program
@@ -140,9 +193,24 @@ plain reflection the difference was +3.3 pp [−6.7, +13.3]: no claim. Details a
 
 ## What is GLITCHMAP?
 
-A prompt optimizer (GEPA, MIPROv2, RIDER-4D) learns from *what went wrong* in its program's runs. AdaMAST showed
-that naming recurring failures — a learned failure taxonomy — can make that signal better than raw scores or
-free-text critiques. GLITCHMAP re-designs the idea for optimizer loops and for live agents, around five rules:
+A tool for any method that improves an agentic system: prompt and program optimizers (GEPA, MIPROv2, OPRO), agent
+search (AFlow, ADAS), RIDER-4D, or a person iterating by hand. Every such loop proposes candidates and reads them on
+items, and what it has read already says where its programs fail. GLITCHMAP keeps that knowledge and gives it back as
+plain callables, with no optimizer import:
+
+| service (`glitchmap.failmap`) | question it answers |
+|---|---|
+| `FailureMap.record` / `record_many` | the one call a loop makes: candidate, item, score |
+| `FailureMap.classes` / `order` | which items are dead, contested or unanimous across the candidates seen so far |
+| `FailureMap.plan_rows` | which items a new candidate must be read on |
+| `FailureMap.estimate` | its full score: read items as read, the rest imputed from a reference candidate |
+| `confirm_failures` | is a failure stable, or a re-roll |
+
+Adapters are thin and live in `integrations/`: GEPA's evaluation policy (`gepa_control.MapEvaluationPolicy`) and
+MIPROv2's candidate evaluation (`mipro_control.MapMinibatchEvaluator`, `patch_mipro`). Design note:
+[docs/GLITCHMAP2.md](docs/GLITCHMAP2.md).
+
+The second layer is the 1.x certified failure taxonomy, now a report for the developer. It is built around five rules:
 
 1. **Learn from contrast.** A failure is localized by the nearest correct output on the same input (another
    candidate, another program form, the gold answer, or the evaluator's feedback) and the first step where they diverge.
@@ -181,6 +249,37 @@ Environment: `OPENROUTER_API_KEY` (never logged), `GLITCHMAP_MODEL`, `GLITCHMAP_
 Errors: `ConfigError`, `LLMError`, `BudgetExceeded` (HTTP 402), `TaxonomyError`, all `GlitchmapError`.
 
 ## Quickstart
+
+### Failure map
+
+```python
+from glitchmap.failmap import FailureMap
+
+fm = FailureMap(item_ids)
+fm.record_many("seed", seed_scores)                          # {item: score}: every read, from any loop
+plan = fm.plan_rows(top=0.4, audit=0.1, exclude="cand-7")    # {"rows": [...], "strata": {...}}
+fm.record_many("cand-7", read(cand_7, plan["rows"]))
+print(fm.estimate("cand-7", reference="seed", plan=plan)["estimate"])
+```
+
+Inside an optimizer:
+
+```python
+# GEPA (gepa.optimize, or dspy.GEPA(gepa_kwargs=...))
+from glitchmap.integrations.gepa_control import MapEvaluationPolicy
+policy = MapEvaluationPolicy(top=0.4, audit=0.1)
+gepa_kwargs = {"val_evaluation_policy": policy, "callbacks": [policy]}
+
+# MIPROv2 (dspy 3.x)
+from glitchmap.integrations.mipro_control import MapMinibatchEvaluator, patch_mipro
+restore = patch_mipro(MapMinibatchEvaluator(valset, mode="map", audit_rows=5))
+try:
+    best = dspy.MIPROv2(...).compile(program, trainset=trainset, valset=valset, minibatch=True)
+finally:
+    restore()
+```
+
+### Failure taxonomy
 
 ```python
 from glitchmap import Glitchmap, Trace, Step
@@ -275,7 +374,7 @@ The point-by-point comparison with AdaMAST (both its pip and plugin forms): [doc
 uv sync --extra dspy
 uv run ruff check src tests && uv run ruff format --check src tests
 uv run pyright
-uv run pytest --cov            # 43 tests, 91 % line coverage
+uv run pytest --cov            # 73 tests, 91 % line coverage
 ```
 
 CI runs the same on Linux and Windows (`.github/workflows/ci.yml`).

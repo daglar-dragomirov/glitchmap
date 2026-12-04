@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (GLITCHMAP 2: the failure map)
+
+- **`glitchmap.failmap`**: `FailureMap` (record, classes, order, plan_rows, estimate) and `confirm_failures`, plain
+  callables for any loop that compares candidates on items; no optimizer import.
+- **GEPA adapter** `integrations.gepa_control.MapEvaluationPolicy`: a new candidate is read only on the planned rows
+  (top 40 % by disagreement + 10 % audit), the rest imputed. G3: 46 % of rows read, estimate rmse 1.0-1.2 pp; at half
+  the budget DEV equal to GEPA at the full budget (74.3 = 74.3).
+- **MIPROv2 adapter** `integrations.mipro_control.MapMinibatchEvaluator` + `patch_mipro`: trials read planned rows and
+  report the map estimate. G4u-r: the error of the score MIPROv2 selects on falls from 8.2 to 2.9 pp at the same rows
+  (ADOPT). An evaluation that raises scores 0.0, as the stock function does.
+- Diagnoses as text for the proposer (1.x) are kept as a developer report; screens PS0-PS5, G2, G5, G5r and G6 found
+  no gain from them inside an optimizer.
+
 ## 1.1.0 — 2026-12-01
 
 - **Online mode completed inside GEPA.** `GlitchmapEnricher(certify_every=N, certify_window=W)`: after N new minibatch
