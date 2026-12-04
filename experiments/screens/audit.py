@@ -64,7 +64,15 @@ def lenient(gold: dict, pred: dict) -> int | None:
     if not keys:
         return None
     pairs = [(norm(gold[k]), norm(pred[k])) for k in keys]
-    return int(any(g and p and (g in p or (len(p) >= 3 and p in g)) for g, p in pairs))
+    def match(g: str, p: str) -> bool:
+        if not g or not p:
+            return False
+        if g in p or (len(p) >= 3 and p in g):
+            return True
+        gs, ps = set(g.split()), set(p.split())  # "oswald mosley" vs "oswald ernald mosley"
+        return min(len(gs), len(ps)) >= 2 and (ps <= gs or gs <= ps)
+
+    return int(any(match(g, p) for g, p in pairs))
 
 
 def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
