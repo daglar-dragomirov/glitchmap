@@ -804,3 +804,11 @@ No candidate solves a defect row, so leaving the rows out rescales every candida
 argmax cannot move. The defect list changes what a score means, not which program wins: HotpotQA's best programs
 (about 77 % on PARETO) sit at about 86 % of what is scorable (77 / 90), and half of their remaining failures are rows
 no program can pass. It ships with the reporter consumer (`TaskMap.ceiling` plus the labels), not with the evaluator.
+
+**2026-12-05, P5a run 40725f57: infrastructure failure, no answer.** At 02:18, after 109 min, the refusal guard
+stopped P5a: wafer/us answered 50 calls in a row with HTTP 429 (rate limit) during a burst that lasted about 25
+minutes. No example was scored zero by it (the client retries a 429; the run log has no rate-limit failure); the
+guard, written for HTTP 402 "no credits", treated a transient limit as a refusal. Fixed in the harness before the
+relaunch: the proxy retries a 429 itself (up to six times, backoff 2-60 s, the count kept in the ledger), and the
+guard stops a run only on 401/402/403 streaks or after 20 minutes without a single successful call. P5a is relaunched
+unchanged; P5b (same burst, still running) was not stopped.

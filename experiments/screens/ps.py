@@ -526,7 +526,14 @@ def main_per_dataset():
             fh.seek(max(0, ledger.stat().st_size - 400_000))
             tail = [json.loads(x) for x in fh.read().decode("utf-8", "replace").splitlines()[1:] if x.strip()]
         mine = [r for r in tail if r["tag"].startswith(TAG + "-") and r["t"] >= t0]
-        if len(mine) >= window and all(r["status"] != 200 for r in mine[-window:]):
+        # only a refusal that will not pass by itself stops the run: the last `window` calls all 401/402/403 (no
+        # credits, key gone), or no successful call for `stall_minutes` while calls keep failing. A 429 burst is
+        # retried (by the proxy and by the client) and must not stop a run (P5a's first run, 2026-12-05).
+        hard = len(mine) >= window and all(r["status"] in (401, 402, 403) for r in mine[-window:])
+        ok_t = max((r["t"] for r in mine if r["status"] == 200), default=t0)
+        stalled = (len(mine) >= window and all(r["status"] != 200 for r in mine[-window:])
+                   and time.time() - ok_t > 60 * CFG.get("stall_minutes", 20))  # fmt: skip
+        if hard or stalled:
             abort = f"upstream refused the last {window} calls (status {mine[-1]['status']}); run stopped"
             log(abort)
             for p in procs.values():
