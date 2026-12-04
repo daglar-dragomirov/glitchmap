@@ -710,3 +710,41 @@ not separable here, because P2 ran it together with the evaluator. The reporter 
 Infrastructure note: at about 18:18 the shared proxy's cap was raised from $16 to $24 and the proxy restarted (one
 second), because the DEV300 reads would otherwise have reached the cap before the end. Every call after the restart
 returned 200 and the run log shows no connection error; the clients retry up to eight times.
+
+## Round after P1 and P2 (plan and fixed rules, 2026-12-05)
+
+The carried map has three consumers: the evaluator (P2: stopped), the proposer (P1: supported) and the reporter
+(`ceiling`). This round tests the proposer alone inside whole GEPA runs, descending onto P1, and measures the
+reporter's input, a sibling of P1 and P2 under G4u-r. Every node: GLM 5.3 Flash for every role, wafer/us, one seed,
+proxy port 8798 (root /root/glitchmap6, cap $20), BM25 on 8792.
+
+### P5a / P5b — the fixability sampler in a whole GEPA run (children of P1)
+
+Question: with GEPA's stock evaluator (every child read on all PARETO rows), does keeping dead training rows out of
+reflection minibatches (P5a), or also putting at least one hard row into each (P5b), make GEPA reach a better
+program at the same budget? Design (`ps.py` mode `sampler`, `sampler_loop.py`): HotpotQA and HoVer, the same budget
+and settings as the G3 plain runs (3a31316f), reused as the baseline; the training-role map P2 used
+(`taskmap_<ds>_p2.json`); the only change is the batch sampler (`make_fixability_sampler(max_dead=0, min_hard=0|1)`).
+Measured: best full PARETO score at the budget and its anytime mean over the budget, acceptance rate of proposals,
+minibatch composition, and DEV300 of this run's and the baseline's returned programs, both read in the run, paired.
+
+Decision rule (fixed now), per node, with d = best PARETO score − the baseline's on each task: **ADOPT** iff the mean
+d over the two tasks ≥ +1.0 pp, d ≥ −1.0 pp on each task and the DEV lower 95 % bound ≥ −3 pp on each task;
+**NEUTRAL** iff not ADOPT, mean d ≥ −1.0 pp and the DEV bounds hold; **REJECT** otherwise. Winner of the round: the
+better verdict, then the higher mean d; the winner becomes the parent of the next proposer round. One seed: a
+difference of one or two points between two GEPA runs is within run-to-run noise, so NEUTRAL is the expected outcome
+of a mechanism that is right but small; only ADOPT changes the library's default. Estimated cost ≈ $3-4 per node.
+
+### A1 — solvability audit of the rows nobody solves (sibling of P1 and P2)
+
+Question: are the PARETO rows solved by fewer than 2 % of all GLM candidates (HotpotQA 36, HoVer 21, IFBench 3;
+`docs/fable-20261204/out/e4_never_solved_*.json`) defects of the item or of the programs? Design (`ps.py` mode
+`audit`, `audit.py`): each row run again with the seed program and the best candidate of a saved GLM GEPA run on the
+task (G3 plain for HotpotQA and HoVer, R166 for IFBench), two reads each, predictions kept, plus 10 control rows per
+task solved by 30-70 % of candidates. Every read keeps the item, gold, prediction, strict score, the metric's feedback
+and a lenient match. The rows are then labelled by hand: gold-format artefact, ill-posed or unscorable, genuine model
+failure.
+
+Decision rule for the next step (fixed now): if on HotpotQA at least half of the dead rows are item defects
+(gold-format or ill-posed), the reporter consumer ships a defect list and the next node tests selection on PARETO
+without those rows; otherwise the dead rows are taken as genuine and the ceiling stands. Estimated cost < $0.50.

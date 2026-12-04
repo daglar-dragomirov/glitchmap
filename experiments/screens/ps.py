@@ -493,12 +493,16 @@ def main_loop():
     print("=== END ===")
 
 
+MODULES = {"repair": "repair", "carried": "carried_loop", "sampler": "sampler_loop", "audit": "audit"}
+
+
 def main_per_dataset():
-    """mode "repair" (P1, repair.py) or "carried" (P2, carried_loop.py): one subprocess per dataset."""
+    """modes in MODULES (P1 repair.py, P2 carried_loop.py, P5 sampler_loop.py, A1 audit.py): one subprocess per
+    dataset."""
     import subprocess
 
     mode = CFG["mode"]
-    mod = importlib.import_module("repair" if mode == "repair" else "carried_loop")
+    mod = importlib.import_module(MODULES[mode])
     t0 = time.time()
     root = Path(f"runs/{mode}")
     procs = {ds: subprocess.Popen([sys.executable, __file__, f"{mode}:{ds}"]) for ds in CFG["datasets"]}
@@ -549,6 +553,8 @@ def main_per_dataset():
     for ds, r in results.items():
         if "error" in r:
             print(f"{ds}: {r['error']}")
+        elif hasattr(mod, "report"):
+            print(mod.report(ds, r))
         elif mode == "repair":
             print(f"{ds}: proposals {r['proposals']} completed {r['completed']} skipped {r['skipped']}  repair "
                   f"{json.dumps(r['repair'])}  ratio hard/dead {r['ratio_hard_over_dead']} CI {r['ratio_ci95']}  "
@@ -582,9 +588,9 @@ def main():
         _, ds, arm = sys.argv[1].split(":")
         mipro_loop.run_one(CFG, TAG, ds, arm, Path("runs/mipro"))
         return
-    if len(sys.argv) > 1 and sys.argv[1].split(":")[0] in ("repair", "carried"):
+    if len(sys.argv) > 1 and sys.argv[1].split(":")[0] in MODULES:
         mode, ds = sys.argv[1].split(":")
-        mod = importlib.import_module("repair" if mode == "repair" else "carried_loop")
+        mod = importlib.import_module(MODULES[mode])
         mod.run_one(CFG, TAG, ds, Path(f"runs/{mode}"))
         return
     if len(sys.argv) > 1:  # one dataset per process: dspy settings belong to the thread that configured them
@@ -593,7 +599,7 @@ def main():
     if CFG.get("mode") in ("loop", "mipro"):
         main_loop()
         return
-    if CFG.get("mode") in ("repair", "carried"):
+    if CFG.get("mode") in MODULES:
         main_per_dataset()
         return
     import subprocess
