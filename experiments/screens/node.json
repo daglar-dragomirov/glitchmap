@@ -1,40 +1,20 @@
 {
- "node": "G4u-r",
- "mode": "mipro",
- "question": "G4u repair: GLITCHMAP 2 G4u: is the failure map optimizer-agnostic? Inside MIPROv2 (no change to it), each trial reads 30 rows the map ranks most informative among the program's unread rows + 5 random audit rows and is scored by the map estimate (unread rows imputed from the best fully evaluated program); plain = stock random minibatch. GLM for every role.",
- "datasets": [
-  "hotpot",
-  "hover"
- ],
- "arms_loop": [
-  "plain",
-  "map"
- ],
- "threads": 6,
+ "node": "P1",
+ "mode": "repair",
+ "question": "GLITCHMAP 2.1 P1: with the rows of a GEPA reflection minibatch assigned at random and the parent fixed, is a parent's failure on a hard training row (5-50 % solved in earlier runs) repaired at least twice as often as one on a dead row (<= 5 %)? GLM for task and reflection.",
+ "datasets": ["hotpot", "hover"],
+ "threads": 3,
  "seed": 0,
  "n_dev": 300,
- "mipro": {
-  "auto": "medium",
-  "minibatch_size": 35,
-  "full_eval_steps": 5,
-  "audit_rows": 5,
-  "max_bootstrapped_demos": 4,
-  "max_labeled_demos": 4
- },
- "rule": {
-  "mae_ratio": 0.75,
-  "bias_floor_pp": 1.0,
-  "dev_margin": 0.01,
-  "min_full_evals": 4
+ "repair": {
+  "proposals_per_arm": 200,
+  "parallel_proposals": 4,
+  "parent_states": {"hotpot": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hotpot/plain/gepa/gepa_state.bin", "hover": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hover/plain/gepa/gepa_state.bin"},
+  "rule": {"ratio": 2.0, "dead_max": 0.10, "dead_drop": 0.15}
  },
  "data_root": "/root/glitchmap-xm-luna",
- "proxy": "http://127.0.0.1:8796",
- "proxy_root": "/root/glitchmap4",
+ "proxy": "http://127.0.0.1:8797",
+ "proxy_root": "/root/glitchmap5",
  "diagnostic_model": "z-ai/glm-5.3-flash",
- "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)",
- "reuse": {
-  "hotpot/map": "/root/.local/share/openresearch/local-runs/2d5fdd6e-a4da-4a9e-a929-2dd8b44f1e0b/repo/runs/mipro/hotpot/map",
-  "hover/plain": "/root/.local/share/openresearch/local-runs/2d5fdd6e-a4da-4a9e-a929-2dd8b44f1e0b/repo/runs/mipro/hover/plain",
-  "hover/map": "/root/.local/share/openresearch/local-runs/2d5fdd6e-a4da-4a9e-a929-2dd8b44f1e0b/repo/runs/mipro/hover/map"
- }
+ "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
 }
