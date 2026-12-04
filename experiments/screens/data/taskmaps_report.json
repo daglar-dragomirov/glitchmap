@@ -1,0 +1,113 @@
+{
+ "hotpot": {
+  "val_runs": [
+   "99060e10:fieldsuite-screen-s3/worker/gepa (gmicloud/fp8)",
+   "92c0ff23:fieldsuite-glm-hotpotqa-highprop-s0-r164/worker/gepa (gmicloud/fp8)",
+   "e8ae5818:fieldsuite-gepa-gmh/worker/gepa (open-inference/fp4)",
+   "c7c453ef:fieldsuite-glm-hotpotqa-gepa-s0-r162/worker/gepa (gmicloud/fp8)",
+   "139d8831:fieldsuite-screen-s7b/worker/gepa (gmicloud/fp8)",
+   "ef503d97:fieldsuite-screen-s7/worker/gepa (gmicloud/fp8)",
+   "587000df:fieldsuite-glm-hotpotqa-gepa-s1-r163/worker/gepa (gmicloud/fp8)",
+   "aeea8d58:fieldsuite-screen-s4/worker/gepa (gmicloud/fp8)",
+   "38851569:fieldsuite-glm-hotpotqa-highprop-s1-r165-repair/worker/gepa (gmicloud/fp8)",
+   "98824141:fieldsuite-screen-s4b/worker/gepa (gmicloud/fp8)",
+   "66f029e7:fieldsuite-screen-s5/worker/gepa (gmicloud/fp8)",
+   "293fff2c:fieldsuite-rev9-t2/worker/gepa (gmicloud/fp8)",
+   "2020c425:fieldsuite-screen-s2/worker/gepa (gmicloud/fp8)",
+   "b993984d:fieldsuite-screen-s1/worker/gepa (gmicloud/fp8)",
+   "12456541:fieldsuite-glm-hotpotqa-highprop-s1-r165/worker/gepa (gmicloud/fp8)",
+   "c976363a:fieldsuite-screen-s5b/worker/gepa (gmicloud/fp8)",
+   "3a31316f:loop/hotpot/plain/gepa (wafer/us)",
+   "3a31316f:loop/hotpot/map/gepa (wafer/us)"
+  ],
+  "train_runs": [
+   "99060e10:fieldsuite-screen-s3/worker/gepa",
+   "92c0ff23:fieldsuite-glm-hotpotqa-highprop-s0-r164/worker/gepa",
+   "c7c453ef:fieldsuite-glm-hotpotqa-gepa-s0-r162/worker/gepa",
+   "139d8831:fieldsuite-screen-s7b/worker/gepa",
+   "ef503d97:fieldsuite-screen-s7/worker/gepa",
+   "587000df:fieldsuite-glm-hotpotqa-gepa-s1-r163/worker/gepa",
+   "aeea8d58:fieldsuite-screen-s4/worker/gepa",
+   "38851569:fieldsuite-glm-hotpotqa-highprop-s1-r165-repair/worker/gepa",
+   "98824141:fieldsuite-screen-s4b/worker/gepa",
+   "66f029e7:fieldsuite-screen-s5/worker/gepa",
+   "293fff2c:fieldsuite-rev9-t2/worker/gepa",
+   "b993984d:fieldsuite-screen-s1/worker/gepa",
+   "12456541:fieldsuite-glm-hotpotqa-highprop-s1-r165/worker/gepa",
+   "c976363a:fieldsuite-screen-s5b/worker/gepa",
+   "3a31316f:loop/hotpot/plain/gepa",
+   "3a31316f:loop/hotpot/map/gepa"
+  ],
+  "alignment_val_corr_g3plain_vs_rest": [
+   0.97,
+   300
+  ],
+  "alignment_train_corr_g3plain_vs_rest": [
+   0.851,
+   114
+  ],
+  "p1_train_classes": {
+   "dead": 10,
+   "settled": 56,
+   "contested": 79,
+   "unknown": 5
+  },
+  "p1_train_hard_rows": 31,
+  "p2_val_classes": {
+   "dead": 46,
+   "settled": 131,
+   "contested": 123,
+   "unknown": 0
+  },
+  "p2_train_classes": {
+   "dead": 10,
+   "settled": 53,
+   "contested": 83,
+   "unknown": 4
+  }
+ },
+ "hover": {
+  "val_runs": [
+   "809ae2ad:fieldsuite-gepa-gmv/worker/gepa (open-inference/fp4)",
+   "f88c5ec1:fieldsuite-glm-hover-gepa-s0-r168/worker/gepa (gmicloud/fp8)",
+   "930d0c15:fieldsuite-glm-hover-gepa-s1-r169/worker/gepa (gmicloud/fp8)",
+   "34cfc6fd:fieldsuite-rider-v1-v2v-r/worker/gepa (open-inference/fp4)",
+   "3a31316f:loop/hover/plain/gepa (wafer/us)",
+   "3a31316f:loop/hover/map/gepa (wafer/us)"
+  ],
+  "train_runs": [
+   "f88c5ec1:fieldsuite-glm-hover-gepa-s0-r168/worker/gepa",
+   "930d0c15:fieldsuite-glm-hover-gepa-s1-r169/worker/gepa",
+   "34cfc6fd:fieldsuite-rider-v1-v2v-r/worker/gepa",
+   "3a31316f:loop/hover/plain/gepa",
+   "3a31316f:loop/hover/map/gepa"
+  ],
+  "alignment_val_corr_g3plain_vs_rest": [
+   0.967,
+   300
+  ],
+  "alignment_train_corr_g3plain_vs_rest": [
+   0.856,
+   122
+  ],
+  "p1_train_classes": {
+   "dead": 12,
+   "settled": 45,
+   "contested": 73,
+   "unknown": 20
+  },
+  "p1_train_hard_rows": 49,
+  "p2_val_classes": {
+   "dead": 26,
+   "settled": 98,
+   "contested": 176,
+   "unknown": 0
+  },
+  "p2_train_classes": {
+   "dead": 12,
+   "settled": 48,
+   "contested": 76,
+   "unknown": 14
+  }
+ }
+}

@@ -614,3 +614,46 @@ Full text, replay scripts and outputs: [GLITCHMAP-FABLE-ANALYSIS-20261204.md](GL
   from earlier runs estimates better than an in-run map (1.30 vs 1.63 pp) with no warm-up, and a failure on a dead
   training row is repaired 5.1 % of the time against 29 % on a hard row (observational, from saved traces). Tested
   next by P1 and P2.
+
+## P1 — randomized repair test (plan and fixed rule, 2026-12-04)
+
+Question: is a parent's failure on a hard training row repaired more often than one on a dead row, with the rows
+assigned at random? The observational split (5.1 % vs 29 %, E9 of the audit) could come from the parents.
+
+Design (`ps.py` mode `repair`, `repair.py`): HotpotQA and HoVer, GLM 5.3 Flash as task and reflection model
+(wafer/us), one seed. Classes of the 150 FIT rows from the carried map built without the G3 plain run
+(`experiments/screens/build_taskmaps.py` → `data/taskmap_<ds>_p1.json`; dead = solved in ≤ 5 % of ≥ 6 earlier
+observations, hard = 5-50 %; HotpotQA 10 dead / 31 hard rows, HoVer 12 / 49). 200 proposals per arm per task, the arm
+of each proposal by a balanced coin flip:
+- parent: a candidate of the G3 plain run (3a31316f), drawn uniformly;
+- rows: **dead** arm, 3 dead rows; **hard** arm, 1 hard row + 2 non-dead rows; re-drawn within the arm while the
+  parent passes all three (up to 8 times), as GEPA skips perfect minibatches;
+- GEPA's own step on them: parent traces, reflective dataset for one component (round robin), GEPA's proposer, the
+  child run on the same 3 rows. Repair = the child solves a row the parent failed, by the row's map class.
+
+Decision rule (fixed before the run): **SUPPORTED** iff on both tasks repair(hard) ≥ 2 × repair(dead), the 95 %
+bootstrap interval of the ratio (over proposals) is above 1, and repair(dead) ≤ 10 %. If repair(dead) > 15 % on either
+task: **DROP PROPOSER CONSUMER** (no fixability sampler). Otherwise **NOT SUPPORTED**. Estimated cost ≈ $2.
+
+## P2 — GEPA's second run with the carried map (plan and fixed rule, 2026-12-04)
+
+Question: on a task that has been optimized before, does a map carried from the earlier runs make the next GEPA run
+cheaper without distorting it?
+
+Design (`ps.py` mode `carried`, `carried_loop.py`): HotpotQA and HoVer, one GEPA run each, GLM 5.3 Flash (wafer/us)
+for every role, one seed, the same budget (6,871 / 7,051 metric calls) and settings as the G3 plain runs, which are
+reused as the baseline. `CarriedMapPolicy` with `data/taskmap_<ds>_p2.json` (every earlier GLM run on the task, G3
+included): a new candidate is read on the contested and unknown rows plus a random 15 % audit (at least 8) of the dead
+and settled rows, scored as parent + James-Stein shrunk audit shift; the completed vector enters GEPA's state and the
+Pareto fronts; the fixability sampler keeps dead training rows out of reflection minibatches. The run returns its best
+candidate by estimate. Outside the budget: 8 random sparsely read candidates read in full on PARETO, and every
+candidate of the new and the baseline runs read on DEV300.
+
+Decision rule (fixed before the run), on both tasks: (i) validated candidates per 1,000 metric calls ≥ 1.6 × the
+baseline's; (ii) estimate rmse on the 8 audited candidates ≤ 2.0 pp; (iii) share of iterations whose parent is the seed
+≤ baseline + 10 pp; (iv) paired-by-item DEV300 difference of the returned programs (new − baseline plain@100), lower
+95 % bound ≥ −3 pp. **PASS** iff all four hold on both tasks; (i) or (ii) failing on either task: **STOP EVALUATOR
+CONSUMER**; otherwise **FAIL**. With one seed it cannot show that the final program is better, only that the run was
+cheaper, its estimates accurate and its search undistorted. Estimated cost ≈ $10.
+
+Both nodes share one budget proxy (port 8797, root /root/glitchmap5, cap $16, wafer/us).
