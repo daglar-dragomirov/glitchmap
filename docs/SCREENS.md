@@ -532,3 +532,24 @@ Decision rule (fixed before the run):
 - **Smoke** (HotpotQA, 20 val rows, 6 trials, minibatch 8, $0.09, 7.7 min): both arms ran end to end through the
   patched function, on wafer/us, with the same rows read (128). Objective error on 3 full evaluations: plain MAE
   10.8 pp (bias +10.8, the winner's curse of a small random minibatch), map 3.3 pp (bias −3.3). Not evidence, a check.
+
+## G4u — result (run 2d5fdd6e, node 1acccb18, 2.85 h, $9.63): INCOMPLETE
+
+| | HotpotQA plain | HotpotQA map | HoVer plain | HoVer map |
+|---|---|---|---|---|
+| trials / full evaluations / valset rows read | **crashed at trial 54** | 57 / 13 / 5,895 | 57 / 13 / 5,895 | 57 / 13 / 5,895 |
+| objective MIPROv2 selected on − full score: MAE (bias) | — | 2.92 pp (−0.06) | 7.10 pp (+7.10) | 2.79 pp (+0.49) |
+| DEV300 of the returned program | — | 78.3 | 71.3 | 72.7 |
+
+**Verdict under the fixed rule: INCOMPLETE (missing run).** HotpotQA plain stopped at trial 54: GLM returned
+non-JSON answers on 12 rows of one minibatch, dspy's Evaluate hit `max_errors` and raised. The stock
+`eval_candidate_program` catches that and scores the trial 0.0; the adapter did not. That is an adapter defect, not
+part of either arm's design. Fixed on master (1da5887): an evaluation that raises scores 0.0 and is logged, exactly as
+stock. The three finished runs never raised, so the fix changes nothing in them.
+
+Reading, not a decision (HoVer, the one complete pair): the map objective's error is 2.6× smaller than the random
+minibatch's (2.79 vs 7.10 pp), and the plain objective carries the whole winner's curse (+7.1 pp: the combination with
+the best minibatch mean is always overrated); the map's is +0.5. DEV: map +1.3 pp.
+
+Repair (one, per the repair cap): child node G4u-r reruns only HotpotQA plain with the fix and reuses the three
+finished runs; the rule is unchanged.
