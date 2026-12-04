@@ -679,3 +679,34 @@ parent held fixed and the rows assigned at random, GEPA's proposer repairs a dea
 hard row about one time in three; the observational split of the audit (5.1 % vs 29 %) was not an artefact of the
 parents. A dead row costs the proposer three reflection slots for close to nothing. The proposer consumer (the
 fixability sampler) stays; whether it pays for itself inside a whole run is P2's question, not this one's.
+
+## P2 — result (run f2da5116, node 41f0d5c7, 7.5 h, $14.46): **STOP EVALUATOR CONSUMER**
+
+Relaunch after the credits were restored, unchanged. From the run's own result block:
+
+| | HotpotQA | HoVer |
+|---|---|---|
+| metric calls (budget) | 6,875 (6,871) | 7,165 (7,051) |
+| candidates | 40 | 33 |
+| validated per 1,000 calls (baseline) | 5.673 (3.015): **×1.88** | 4.466 (3.004): **×1.49** |
+| share of PARETO rows read per sparse candidate | 49 % | 65 % |
+| (ii) estimate rmse / bias, 8 candidates read in full | 0.67 / +0.33 pp | 1.66 / −1.41 pp |
+| (iii) seed as parent (baseline) | 2.3 % (2.7 %) | 6.1 % (18.3 %) |
+| (iv) DEV300, returned program − baseline plain@100 | −0.33 pp [−3.33, +2.67] | −3.0 pp [−8.0, +2.0] |
+| checks i / ii / iii / iv | ✓ ✓ ✓ ✗ | ✗ ✓ ✓ ✗ |
+
+Fixed rule: (i) fails on HoVer, so the evaluator consumer of the carried map (`CarriedMapPolicy`) is stopped. On
+HoVer the map calls more rows contested (65 % read against 49 % on HotpotQA), so the saving is smaller, and the
+estimate is biased low by 1.4 pp. The estimates themselves are accurate on both tasks (rmse under 2 pp) and the search
+is not pulled back to the seed; what fails is the throughput on one task and the DEV check on both. (iv) fails by
+0.33 pp on HotpotQA and is wide on HoVer; with one seed this is not evidence that the returned programs are worse,
+only that the run could not show they are not. For scale: the same baseline program read twice on DEV300 gave 78.3 vs
+77.3 % (HotpotQA) and 69.3 vs 71.3 % (HoVer), i.e. one to two points between reads at temperature 0.6.
+
+What stays: the proposer consumer (fixability sampler), on P1's randomized evidence; its effect inside a whole run is
+not separable here, because P2 ran it together with the evaluator. The reporter consumer (`ceiling`,
+`crossfit_leader`) is not touched by either test.
+
+Infrastructure note: at about 18:18 the shared proxy's cap was raised from $16 to $24 and the proxy restarted (one
+second), because the DEV300 reads would otherwise have reached the cap before the end. Every call after the restart
+returned 200 and the run log shows no connection error; the clients retry up to eight times.
