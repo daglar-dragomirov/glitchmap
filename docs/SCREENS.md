@@ -664,3 +664,18 @@ credits, not the key's limit, which still had $138.9). DSPy scores a refused cal
 cancelled by hand. Neither answers its question; both are relaunched unchanged once credits are restored. Added to
 the harness before the relaunch: if the last 50 calls of a node through the proxy are all refused, `ps.py` stops the
 run and reports the refusal instead of a result.
+
+## P1 — result (run 323267fc, node d3fe8209, 42 min, $1.56): **SUPPORTED**
+
+Relaunch after the credits were restored, unchanged. From the run's own result block:
+
+| task | proposals (dead / hard arm, skipped) | repair, dead rows | repair, hard rows | repair, easy rows | ratio hard / dead, 95 % CI | children better than parent (dead / hard arm) |
+|---|---|---|---|---|---|---|
+| HotpotQA | 200 / 200, 0 | 6.62 % of 589 | 35.98 % of 239 | 55.56 % of 54 | 5.43 [3.74, 8.75] | 27 / 90 |
+| HoVer | 200 / 200, 0 | 3.24 % of 587 | 27.36 % of 307 | 57.58 % of 33 | 8.45 [5.58, 14.56] | 18 / 70 |
+
+Every check of the fixed rule holds on both tasks (ratio ≥ 2, interval above 1, repair on dead rows ≤ 10 %). With the
+parent held fixed and the rows assigned at random, GEPA's proposer repairs a dead row about one time in twenty and a
+hard row about one time in three; the observational split of the audit (5.1 % vs 29 %) was not an artefact of the
+parents. A dead row costs the proposer three reflection slots for close to nothing. The proposer consumer (the
+fixability sampler) stays; whether it pays for itself inside a whole run is P2's question, not this one's.
