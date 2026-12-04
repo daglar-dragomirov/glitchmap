@@ -553,3 +553,31 @@ the best minibatch mean is always overrated); the map's is +0.5. DEV: map +1.3 p
 
 Repair (one, per the repair cap): child node G4u-r reruns only HotpotQA plain with the fix and reuses the three
 finished runs; the rule is unchanged.
+
+## G4u-r — result (run 2a84f65e, node 77c13de7, 1.7 h, $2.19; G4u + G4u-r $11.82): **ADOPT**
+
+HotpotQA plain rerun with the error-catching adapter (one minibatch raised and scored 0.0, as stock); the three other
+runs reused from G4u (2d5fdd6e).
+
+| | HotpotQA plain | HotpotQA map | HoVer plain | HoVer map |
+|---|---|---|---|---|
+| trials / full evaluations / valset rows read | 57 / 13 / 5,595 | 57 / 13 / 5,895 | 57 / 13 / 5,895 | 57 / 13 / 5,895 |
+| objective − full score: MAE (bias) | 9.46 pp (+9.46) | 2.92 pp (−0.06) | 7.10 pp (+7.10) | 2.79 pp (+0.49) |
+| best full valset score | 79.0 | 79.0 | 72.0 | 73.3 |
+| DEV300 of the returned program | 76.3 | **78.3** | 71.3 | **72.7** |
+
+Under the fixed rule:
+- **Mechanism.** Pooled over 23 / 24 full evaluations: MAE map **2.86** vs plain 8.23 pp (ratio 0.35 ≤ 0.75 ✓);
+  bias map +0.22 vs plain +8.23 pp ✓.
+- **Outcome.** Mean DEV300 map **75.50** vs plain 73.83 (+1.67 pp; non-inferiority at −1.0 ✓).
+- **Verdict: ADOPT.**
+
+Reading:
+- The stock objective is the winner's curse in pure form. Every combination MIPROv2 fully evaluated had been seen on
+  one minibatch of 35 rows, and was picked because that minibatch scored high: it was overrated by 8 pp on average,
+  every time. The map estimate, at the same row cost, is off by under 3 pp and nearly unbiased.
+- The same `FailureMap` with no change, behind a 150-line adapter of the one function MIPROv2 evaluates through, does
+  for MIPROv2 what `MapEvaluationPolicy` did for GEPA in G3 (rmse 1.0–1.2 pp there, at half the rows). The map is not
+  a GEPA device.
+- DEV gains (+2.0, +1.3 pp) are inside one-seed noise; the claim rests on the mechanism.
+- Limits: one seed, two tasks, GLM only, MIPROv2 at `medium`.
