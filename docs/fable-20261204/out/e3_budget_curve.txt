@@ -1,0 +1,38 @@
+=== A. noise floor of one full read: the seed program re-evaluated in independent runs ===
+  hotpotqa   16 runs x 300 rows: seed mean 57.5 %, sd of the full mean across runs 1.49 pp (pure item-binomial se of one mean 2.85 pp); two evaluations disagree on 12.3 % of rows -> rerun noise sd of a full mean 1.43 pp
+  hover       4 runs x 300 rows: seed mean 54.6 %, sd of the full mean across runs 2.87 pp (pure item-binomial se of one mean 2.87 pp); two evaluations disagree on 20.9 % of rows -> rerun noise sd of a full mean 1.87 pp
+  ifbench     4 runs x 300 rows: seed mean 88.0 %, sd of the full mean across runs 3.08 pp (pure item-binomial se of one mean 1.88 pp); two evaluations disagree on 11.6 % of rows -> rerun noise sd of a full mean 1.39 pp
+  livebench   5 runs x 121 rows: seed mean 71.3 %, sd of the full mean across runs 4.56 pp (pure item-binomial se of one mean 4.11 pp); two evaluations disagree on 15.2 % of rows -> rerun noise sd of a full mean 2.51 pp
+  pupa        5 runs x 111 rows: seed mean 89.6 %, sd of the full mean across runs 2.13 pp (pure item-binomial se of one mean 2.90 pp); two evaluations disagree on 20.2 % of rows -> rerun noise sd of a full mean 3.01 pp
+  aime        6 runs x 45 rows: seed mean 52.2 %, sd of the full mean across runs 2.72 pp (pure item-binomial se of one mean 7.45 pp); two evaluations disagree on 27.1 % of rows -> rerun noise sd of a full mean 5.49 pp
+
+=== B. budget curve: 67 runs with >= 100 validation rows ===
+policy                             rows read   rmse pp [95 % over runs]
+random + diff (shift 1.0)              10.0%   5.24 [ 4.85,  5.69]
+random + JS                            10.0%   5.21 [ 4.71,  5.78]
+random + parent, no shift              10.0%   9.71 [ 7.66, 11.80]
+raw subset mean (analytic)             10.0%   7.76
+random + diff (shift 1.0)              20.0%   3.79 [ 3.54,  4.07]
+random + JS                            20.0%   3.95 [ 3.61,  4.29]
+random + parent, no shift              20.0%   7.97 [ 6.22,  9.70]
+raw subset mean (analytic)             20.0%   5.17
+random + diff (shift 1.0)              30.0%   3.11 [ 2.89,  3.32]
+random + JS                            30.0%   3.22 [ 2.96,  3.47]
+random + parent, no shift              30.0%   6.56 [ 5.02,  8.09]
+raw subset mean (analytic)             30.0%   3.95
+random + diff (shift 1.0)              46.0%   2.27 [ 2.13,  2.44]
+random + JS                            46.0%   2.36 [ 2.20,  2.53]
+random + parent, no shift              46.0%   4.70 [ 3.53,  5.95]
+raw subset mean (analytic)             46.0%   2.80
+random + diff (shift 1.0)              60.1%   1.76 [ 1.65,  1.88]
+random + JS                            60.1%   1.80 [ 1.69,  1.91]
+random + parent, no shift              60.1%   3.36 [ 2.50,  4.31]
+raw subset mean (analytic)             60.0%   2.11
+var top 0.05 audit 0.053 + JS          10.1%   5.30 [ 4.84,  5.82]
+var top 0.10 audit 0.111 + JS          20.0%   3.71 [ 3.31,  4.06]
+var top 0.20 audit 0.125 + JS          30.0%   2.91 [ 2.62,  3.21]
+var top 0.30 audit 0.229 + JS          46.0%   1.86 [ 1.66,  2.06]
+var top 0.40 audit 0.100 + JS          46.0%   2.23 [ 1.98,  2.50]
+library (var 0.40 / 0.10, no shift)     46.0%   4.31 [ 2.78,  5.73]
+var top 0.25 audit 0.250 + JS          43.7%   1.97 [ 1.79,  2.17]
+var top 0.45 audit 0.273 + JS          60.0%   1.36 [ 1.21,  1.52]

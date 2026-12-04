@@ -1,0 +1,156 @@
+runs: 83
+
+--- validation sets under 100 rows (AIME 45, GPQA 45, BFCL 49, BIRD 50, NATURAL PLAN 50, ToolHop 50) (16 runs) ---
+  seed 54.24   argmax: honest 60.92, reported 69.87 (optimism +8.96 pp); runs where the argmax is honestly below the seed: 31 %
+  champion z=0.5     honest  60.03   minus argmax -0.89 [-1.97, +0.16]   below the seed in  31 % of runs   returns the seed in   6 % of folds
+  champion z=1.0     honest  58.07   minus argmax -2.85 [-4.72, -1.00]   below the seed in  44 % of runs   returns the seed in  20 % of folds
+  champion z=1.64    honest  57.77   minus argmax -3.15 [-6.09, -0.07]   below the seed in  50 % of runs   returns the seed in  40 % of folds
+  seed-unless z=1.0  honest  59.69   minus argmax -1.23 [-2.69, +0.21]   below the seed in  38 % of runs   returns the seed in  21 % of folds
+  seed-unless z=1.64 honest  59.12   minus argmax -1.80 [-4.39, +0.89]   below the seed in  50 % of runs   returns the seed in  41 % of folds
+  lineage-JS         honest  58.83   minus argmax -2.08 [-4.52, +0.21]   below the seed in  44 % of runs   returns the seed in  14 % of folds
+  lineage-EB         honest  59.67   minus argmax -1.24 [-3.82, +1.39]   below the seed in  50 % of runs   returns the seed in  29 % of folds
+  oracle             honest  79.35   minus argmax +18.43 [+13.93, +23.31]   below the seed in   0 % of runs   returns the seed in  13 % of folds
+
+--- validation sets of 100+ rows (67 runs) ---
+  seed 63.40   argmax: honest 77.67, reported 79.02 (optimism +1.35 pp); runs where the argmax is honestly below the seed: 4 %
+  champion z=0.5     honest  77.49   minus argmax -0.18 [-0.45, +0.11]   below the seed in   4 % of runs   returns the seed in   3 % of folds
+  champion z=1.0     honest  77.14   minus argmax -0.52 [-0.92, -0.11]   below the seed in   4 % of runs   returns the seed in   4 % of folds
+  champion z=1.64    honest  76.78   minus argmax -0.88 [-1.33, -0.39]   below the seed in   1 % of runs   returns the seed in   5 % of folds
+  seed-unless z=1.0  honest  77.84   minus argmax +0.17 [-0.00, +0.45]   below the seed in   4 % of runs   returns the seed in   4 % of folds
+  seed-unless z=1.64 honest  77.81   minus argmax +0.14 [-0.08, +0.44]   below the seed in   1 % of runs   returns the seed in   5 % of folds
+  lineage-JS         honest  77.30   minus argmax -0.36 [-0.75, +0.01]   below the seed in   3 % of runs   returns the seed in   1 % of folds
+  lineage-EB         honest  77.29   minus argmax -0.37 [-0.71, -0.05]   below the seed in   4 % of runs   returns the seed in   2 % of folds
+  oracle             honest  80.81   minus argmax +3.15 [+2.60, +3.76]   below the seed in   0 % of runs   returns the seed in   1 % of folds
+
+--- aime (7 runs) ---
+  seed 50.79   argmax: honest 58.08, reported 68.25 (optimism +10.17 pp); runs where the argmax is honestly below the seed: 29 %
+  champion z=0.5     honest  57.30   minus argmax -0.78 [-2.49, +1.11]   below the seed in  29 % of runs   returns the seed in   2 % of folds
+  champion z=1.0     honest  54.75   minus argmax -3.33 [-5.67, -0.60]   below the seed in  29 % of runs   returns the seed in  13 % of folds
+  champion z=1.64    honest  54.56   minus argmax -3.52 [-8.14, +1.41]   below the seed in  57 % of runs   returns the seed in  39 % of folds
+  seed-unless z=1.0  honest  55.75   minus argmax -2.33 [-4.24, -0.68]   below the seed in  29 % of runs   returns the seed in  14 % of folds
+  seed-unless z=1.64 honest  54.71   minus argmax -3.37 [-7.37, +0.41]   below the seed in  57 % of runs   returns the seed in  40 % of folds
+  lineage-JS         honest  57.98   minus argmax -0.10 [-3.95, +2.86]   below the seed in  29 % of runs   returns the seed in   9 % of folds
+  lineage-EB         honest  56.52   minus argmax -1.56 [-5.33, +1.90]   below the seed in  43 % of runs   returns the seed in  25 % of folds
+  oracle             honest  79.27   minus argmax +21.19 [+14.02, +29.22]   below the seed in   0 % of runs   returns the seed in   8 % of folds
+
+--- bfcl (1 runs) ---
+  seed 81.63   argmax: honest 87.45, reported 87.76 (optimism +0.31 pp); runs where the argmax is honestly below the seed: 0 %
+  champion z=0.5     honest  87.45   minus argmax +0.00 [+0.00, +0.00]   below the seed in   0 % of runs   returns the seed in   1 % of folds
+  champion z=1.0     honest  81.12   minus argmax -6.33 [-6.33, -6.33]   below the seed in 100 % of runs   returns the seed in  51 % of folds
+  champion z=1.64    honest  80.82   minus argmax -6.63 [-6.63, -6.63]   below the seed in 100 % of runs   returns the seed in  83 % of folds
+  seed-unless z=1.0  honest  81.12   minus argmax -6.33 [-6.33, -6.33]   below the seed in 100 % of runs   returns the seed in  51 % of folds
+  seed-unless z=1.64 honest  80.82   minus argmax -6.63 [-6.63, -6.63]   below the seed in 100 % of runs   returns the seed in  83 % of folds
+  lineage-JS         honest  81.12   minus argmax -6.33 [-6.33, -6.33]   below the seed in 100 % of runs   returns the seed in  51 % of folds
+  lineage-EB         honest  81.12   minus argmax -6.33 [-6.33, -6.33]   below the seed in 100 % of runs   returns the seed in  51 % of folds
+  oracle             honest  89.08   minus argmax +1.63 [+1.63, +1.63]   below the seed in   0 % of runs   returns the seed in  44 % of folds
+
+--- bird (2 runs) ---
+  seed 32.00   argmax: honest 43.05, reported 56.00 (optimism +12.95 pp); runs where the argmax is honestly below the seed: 0 %
+  champion z=0.5     honest  43.20   minus argmax +0.15 [-0.10, +0.40]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.0     honest  42.10   minus argmax -0.95 [-2.70, +0.80]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.64    honest  41.95   minus argmax -1.10 [-1.50, -0.70]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  seed-unless z=1.0  honest  43.05   minus argmax +0.00 [+0.00, +0.00]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  seed-unless z=1.64 honest  43.05   minus argmax +0.00 [+0.00, +0.00]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-JS         honest  41.15   minus argmax -1.90 [-3.70, -0.10]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-EB         honest  43.05   minus argmax +0.00 [-3.10, +3.10]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  oracle             honest  67.70   minus argmax +24.65 [+23.50, +25.80]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+
+--- fnxl (1 runs) ---
+  seed 24.05   argmax: honest 56.42, reported 56.42 (optimism +0.00 pp); runs where the argmax is honestly below the seed: 0 %
+  champion z=0.5     honest  56.14   minus argmax -0.28 [-0.28, -0.28]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.0     honest  54.13   minus argmax -2.29 [-2.29, -2.29]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.64    honest  52.73   minus argmax -3.69 [-3.69, -3.69]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  seed-unless z=1.0  honest  56.42   minus argmax +0.00 [+0.00, +0.00]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  seed-unless z=1.64 honest  56.42   minus argmax +0.00 [+0.00, +0.00]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-JS         honest  55.92   minus argmax -0.49 [-0.49, -0.49]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-EB         honest  56.25   minus argmax -0.16 [-0.16, -0.16]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  oracle             honest  57.40   minus argmax +0.98 [+0.98, +0.98]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+
+--- gpqa (2 runs) ---
+  seed 63.33   argmax: honest 61.44, reported 72.22 (optimism +10.78 pp); runs where the argmax is honestly below the seed: 50 %
+  champion z=0.5     honest  59.78   minus argmax -1.67 [-4.78, +1.44]   below the seed in  50 % of runs   returns the seed in   6 % of folds
+  champion z=1.0     honest  59.39   minus argmax -2.06 [-7.89, +3.78]   below the seed in 100 % of runs   returns the seed in  36 % of folds
+  champion z=1.64    honest  60.78   minus argmax -0.67 [-11.00, +9.67]   below the seed in 100 % of runs   returns the seed in  69 % of folds
+  seed-unless z=1.0  honest  62.11   minus argmax +0.67 [-2.89, +4.22]   below the seed in  50 % of runs   returns the seed in  39 % of folds
+  seed-unless z=1.64 honest  62.11   minus argmax +0.67 [-8.67, +10.00]   below the seed in 100 % of runs   returns the seed in  70 % of folds
+  lineage-JS         honest  59.17   minus argmax -2.28 [-8.67, +4.11]   below the seed in 100 % of runs   returns the seed in   6 % of folds
+  lineage-EB         honest  61.94   minus argmax +0.50 [-10.00, +11.00]   below the seed in 100 % of runs   returns the seed in  83 % of folds
+  oracle             honest  83.33   minus argmax +21.89 [+14.33, +29.44]   below the seed in   0 % of runs   returns the seed in  12 % of folds
+
+--- hotpotqa (27 runs) ---
+  seed 53.28   argmax: honest 73.94, reported 74.90 (optimism +0.96 pp); runs where the argmax is honestly below the seed: 0 %
+  champion z=0.5     honest  73.60   minus argmax -0.35 [-0.53, -0.17]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.0     honest  73.11   minus argmax -0.84 [-1.17, -0.50]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.64    honest  72.75   minus argmax -1.19 [-1.61, -0.76]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  seed-unless z=1.0  honest  73.94   minus argmax +0.00 [+0.00, +0.00]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  seed-unless z=1.64 honest  73.94   minus argmax +0.00 [+0.00, +0.00]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-JS         honest  73.49   minus argmax -0.45 [-0.90, -0.03]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-EB         honest  73.34   minus argmax -0.60 [-1.14, -0.13]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  oracle             honest  76.37   minus argmax +2.43 [+1.91, +2.97]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+
+--- hover (11 runs) ---
+  seed 55.30   argmax: honest 69.23, reported 70.79 (optimism +1.56 pp); runs where the argmax is honestly below the seed: 9 %
+  champion z=0.5     honest  69.12   minus argmax -0.11 [-0.75, +0.46]   below the seed in   9 % of runs   returns the seed in   4 % of folds
+  champion z=1.0     honest  68.55   minus argmax -0.68 [-1.54, +0.15]   below the seed in   9 % of runs   returns the seed in   7 % of folds
+  champion z=1.64    honest  68.04   minus argmax -1.19 [-2.22, -0.22]   below the seed in   9 % of runs   returns the seed in   9 % of folds
+  seed-unless z=1.0  honest  69.22   minus argmax -0.01 [-0.04, +0.00]   below the seed in   9 % of runs   returns the seed in   7 % of folds
+  seed-unless z=1.64 honest  69.31   minus argmax +0.08 [+0.00, +0.24]   below the seed in   9 % of runs   returns the seed in   9 % of folds
+  lineage-JS         honest  69.15   minus argmax -0.08 [-1.14, +0.95]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-EB         honest  69.03   minus argmax -0.20 [-0.85, +0.41]   below the seed in   9 % of runs   returns the seed in   2 % of folds
+  oracle             honest  73.11   minus argmax +3.88 [+2.96, +4.85]   below the seed in   0 % of runs   returns the seed in   2 % of folds
+
+--- ifbench (17 runs) ---
+  seed 75.99   argmax: honest 85.04, reported 86.21 (optimism +1.18 pp); runs where the argmax is honestly below the seed: 0 %
+  champion z=0.5     honest  84.97   minus argmax -0.07 [-0.38, +0.25]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.0     honest  84.82   minus argmax -0.21 [-0.63, +0.23]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.64    honest  84.42   minus argmax -0.62 [-1.06, -0.15]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  seed-unless z=1.0  honest  85.04   minus argmax +0.00 [+0.00, +0.00]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  seed-unless z=1.64 honest  85.02   minus argmax -0.02 [-0.04, +0.00]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-JS         honest  84.79   minus argmax -0.25 [-0.84, +0.30]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-EB         honest  84.63   minus argmax -0.41 [-1.09, +0.11]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  oracle             honest  87.66   minus argmax +2.63 [+2.04, +3.25]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+
+--- livebench (5 runs) ---
+  seed 71.25   argmax: honest 74.81, reported 78.00 (optimism +3.20 pp); runs where the argmax is honestly below the seed: 40 %
+  champion z=0.5     honest  75.23   minus argmax +0.42 [-2.60, +3.45]   below the seed in  40 % of runs   returns the seed in  36 % of folds
+  champion z=1.0     honest  75.25   minus argmax +0.45 [-3.68, +4.58]   below the seed in  40 % of runs   returns the seed in  39 % of folds
+  champion z=1.64    honest  75.56   minus argmax +0.75 [-3.41, +4.84]   below the seed in   0 % of runs   returns the seed in  41 % of folds
+  seed-unless z=1.0  honest  77.12   minus argmax +2.32 [+0.00, +5.06]   below the seed in  40 % of runs   returns the seed in  39 % of folds
+  seed-unless z=1.64 honest  77.17   minus argmax +2.36 [-0.30, +5.19]   below the seed in   0 % of runs   returns the seed in  41 % of folds
+  lineage-JS         honest  73.69   minus argmax -1.11 [-4.04, +1.94]   below the seed in  40 % of runs   returns the seed in  13 % of folds
+  lineage-EB         honest  75.69   minus argmax +0.88 [-0.89, +2.96]   below the seed in  40 % of runs   returns the seed in  25 % of folds
+  oracle             honest  82.11   minus argmax +7.31 [+4.04, +11.14]   below the seed in   0 % of runs   returns the seed in  11 % of folds
+
+--- natplan (2 runs) ---
+  seed 88.00   argmax: honest 85.55, reported 93.00 (optimism +7.45 pp); runs where the argmax is honestly below the seed: 100 %
+  champion z=0.5     honest  85.35   minus argmax -0.20 [-0.40, +0.00]   below the seed in 100 % of runs   returns the seed in  34 % of folds
+  champion z=1.0     honest  86.30   minus argmax +0.75 [-2.40, +3.90]   below the seed in 100 % of runs   returns the seed in  53 % of folds
+  champion z=1.64    honest  85.25   minus argmax -0.30 [-5.10, +4.50]   below the seed in  50 % of runs   returns the seed in  71 % of folds
+  seed-unless z=1.0  honest  86.35   minus argmax +0.80 [-2.30, +3.90]   below the seed in 100 % of runs   returns the seed in  55 % of folds
+  seed-unless z=1.64 honest  85.80   minus argmax +0.25 [-4.00, +4.50]   below the seed in  50 % of runs   returns the seed in  74 % of folds
+  lineage-JS         honest  84.35   minus argmax -1.20 [-4.50, +2.10]   below the seed in 100 % of runs   returns the seed in  55 % of folds
+  lineage-EB         honest  84.70   minus argmax -0.85 [-1.80, +0.10]   below the seed in 100 % of runs   returns the seed in  33 % of folds
+  oracle             honest  98.95   minus argmax +13.40 [+9.00, +17.80]   below the seed in   0 % of runs   returns the seed in  38 % of folds
+
+--- pupa (6 runs) ---
+  seed 88.11   argmax: honest 94.93, reported 96.84 (optimism +1.90 pp); runs where the argmax is honestly below the seed: 0 %
+  champion z=0.5     honest  94.62   minus argmax -0.31 [-0.59, -0.04]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.0     honest  94.71   minus argmax -0.22 [-1.13, +0.56]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.64    honest  94.36   minus argmax -0.57 [-2.26, +1.16]   below the seed in   0 % of runs   returns the seed in   2 % of folds
+  seed-unless z=1.0  honest  94.93   minus argmax +0.00 [+0.00, +0.00]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  seed-unless z=1.64 honest  94.45   minus argmax -0.48 [-1.17, +0.00]   below the seed in   0 % of runs   returns the seed in   8 % of folds
+  lineage-JS         honest  94.79   minus argmax -0.14 [-0.74, +0.43]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-EB         honest  94.27   minus argmax -0.66 [-2.09, +0.30]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  oracle             honest  98.36   minus argmax +3.43 [+1.02, +6.03]   below the seed in   0 % of runs   returns the seed in   2 % of folds
+
+--- toolhop (2 runs) ---
+  seed 32.00   argmax: honest 50.30, reported 55.00 (optimism +4.70 pp); runs where the argmax is honestly below the seed: 0 %
+  champion z=0.5     honest  47.60   minus argmax -2.70 [-3.90, -1.50]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.0     honest  44.60   minus argmax -5.70 [-7.00, -4.40]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  champion z=1.64    honest  42.80   minus argmax -7.50 [-8.90, -6.10]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  seed-unless z=1.0  honest  50.30   minus argmax +0.00 [+0.00, +0.00]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  seed-unless z=1.64 honest  50.10   minus argmax -0.20 [-0.40, +0.00]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-JS         honest  42.50   minus argmax -7.80 [-10.20, -5.40]   below the seed in   0 % of runs   returns the seed in   0 % of folds
+  lineage-EB         honest  49.30   minus argmax -1.00 [-1.70, -0.30]   below the seed in   0 % of runs   returns the seed in   2 % of folds
+  oracle             honest  62.80   minus argmax +12.50 [+11.80, +13.20]   below the seed in   0 % of runs   returns the seed in   2 % of folds
+

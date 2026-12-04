@@ -1,0 +1,97 @@
+reused hotpot/map identical result.json: True identical log: True
+reused hover/plain identical result.json: True identical log: True
+reused hover/map identical result.json: True identical log: True
+
+== hotpot plain: trials 57 full 13 rows_read(result) 5595 logged errors [('full', 0)]
+   full scores in order: [57.3, 74.3, 77.7, 76.3, 77.7, 78.3, 76.3, 76.3, 75.7, 79.0, 74.7, 75.3, 0.0]
+   pairs 11  MAE 9.46 (result.json 9.457)  bias +9.46 (result.json 9.457)  dev 0.7633 val_best 0.79 default 0.5733
+   distinct programs tried on minibatches 57; trials per program: max 1, programs with >1 trial 0
+   baseline 'predict the current reference score': MAE 3.42 bias -0.52 (n 11)
+   baseline 'raw minibatch mean shrunk to the reference by rows read/300' (random rows, same imputation, expectation): MAE 3.44 bias +0.65
+   ranking of the 11 fully evaluated programs: Pearson(obj, full) -0.27  Spearman -0.31;  Pearson(raw mb mean, full) -0.27 Spearman -0.31
+     t  6 obj  85.71 raw  85.71 full  74.33 err +11.38 n_mb 1 ref@trial [57.33] 
+     t 12 obj  88.57 raw  88.57 full  77.67 err +10.90 n_mb 1 ref@trial [74.33] 
+     t 18 obj  82.86 raw  82.86 full  76.33 err  +6.53 n_mb 1 ref@trial [77.67] 
+     t 24 obj  82.86 raw  82.86 full  77.67 err  +5.19 n_mb 1 ref@trial [77.67] 
+     t 30 obj  85.71 raw  85.71 full  78.33 err  +7.38 n_mb 1 ref@trial [77.67] 
+     t 36 obj  85.71 raw  85.71 full  76.33 err  +9.38 n_mb 1 ref@trial [78.33] 
+     t 42 obj  85.71 raw  85.71 full  76.33 err  +9.38 n_mb 1 ref@trial [78.33] 
+     t 48 obj  85.71 raw  85.71 full  75.67 err +10.04 n_mb 1 ref@trial [78.33] 
+     t 54 obj  85.71 raw  85.71 full  79.00 err  +6.71 n_mb 1 ref@trial [78.33] 
+     t 60 obj  88.57 raw  88.57 full  74.67 err +13.90 n_mb 1 ref@trial [79.0] 
+     t 66 obj  88.57 raw  88.57 full  75.33 err +13.24 n_mb 1 ref@trial [79.0] 
+   plain trials: n 57 objective mean 77.99 sd 6.53 range [62.9, 88.6]
+
+== hotpot map: trials 57 full 13 rows_read(result) 5895 logged errors []
+   full scores in order: [59.3, 79.0, 77.7, 74.7, 77.0, 77.0, 75.3, 78.7, 75.7, 76.7, 76.7, 78.7, 77.3]
+   pairs 12  MAE 2.92 (result.json 2.916)  bias -0.06 (result.json -0.057)  dev 0.7833 val_best 0.79 default 0.5933
+   distinct programs tried on minibatches 57; trials per program: max 1, programs with >1 trial 0
+   baseline 'predict the current reference score': MAE 3.61 bias +0.33 (n 12)
+   baseline 'raw minibatch mean shrunk to the reference by rows read/300' (random rows, same imputation, expectation): MAE 3.37 bias +0.20
+   ranking of the 12 fully evaluated programs: Pearson(obj, full) -0.47  Spearman -0.36;  Pearson(raw mb mean, full) +0.04 Spearman +0.04
+     t  6 obj  62.33 raw  74.29 full  79.00 err -16.67 n_mb 1 ref@trial [59.33] 
+     t 12 obj  78.83 raw  94.29 full  77.67 err  +1.16 n_mb 1 ref@trial [79.0] 
+     t 18 obj  78.83 raw  82.86 full  74.67 err  +4.16 n_mb 1 ref@trial [79.0] 
+     t 24 obj  78.83 raw  82.86 full  77.00 err  +1.83 n_mb 1 ref@trial [79.0] 
+     t 30 obj  78.17 raw  77.14 full  77.00 err  +1.17 n_mb 1 ref@trial [79.0] 
+     t 36 obj  78.00 raw  65.71 full  75.33 err  +2.67 n_mb 1 ref@trial [79.0] 
+     t 42 obj  77.83 raw  68.57 full  78.67 err  -0.84 n_mb 1 ref@trial [79.0] 
+     t 48 obj  78.00 raw  65.71 full  75.67 err  +2.33 n_mb 1 ref@trial [79.0] 
+     t 54 obj  79.00 raw  82.86 full  76.67 err  +2.33 n_mb 1 ref@trial [79.0] 
+     t 60 obj  77.83 raw  74.29 full  76.67 err  +1.16 n_mb 1 ref@trial [79.0] 
+     t 66 obj  78.33 raw  74.29 full  78.67 err  -0.34 n_mb 1 ref@trial [79.0] 
+     t 69 obj  77.67 raw  71.43 full  77.33 err  +0.34 n_mb 1 ref@trial [79.0] 
+   trials under reference  59.33: n  5  objective mean  61.67 sd  0.37 range [61.3, 62.3]   raw mean  76.57
+   trials under reference  79.00: n 52  objective mean  76.72 sd  1.10 range [74.7, 79.0]   raw mean  63.30
+
+== hover plain: trials 57 full 13 rows_read(result) 5895 logged errors []
+   full scores in order: [53.7, 69.3, 67.0, 69.0, 70.0, 69.0, 72.0, 65.7, 69.7, 69.3, 70.7, 66.3, 65.3]
+   pairs 12  MAE 7.10 (result.json 7.104)  bias +7.10 (result.json 7.104)  dev 0.7133 val_best 0.72 default 0.5367
+   distinct programs tried on minibatches 57; trials per program: max 1, programs with >1 trial 0
+   baseline 'predict the current reference score': MAE 3.92 bias +0.86 (n 12)
+   baseline 'raw minibatch mean shrunk to the reference by rows read/300' (random rows, same imputation, expectation): MAE 3.82 bias +1.34
+   ranking of the 12 fully evaluated programs: Pearson(obj, full) -0.13  Spearman +0.07;  Pearson(raw mb mean, full) -0.13 Spearman +0.07
+     t  6 obj  71.43 raw  71.43 full  69.33 err  +2.10 n_mb 1 ref@trial [53.67] 
+     t 12 obj  74.29 raw  74.29 full  67.00 err  +7.29 n_mb 1 ref@trial [69.33] 
+     t 18 obj  74.29 raw  74.29 full  69.00 err  +5.29 n_mb 1 ref@trial [69.33] 
+     t 24 obj  74.29 raw  74.29 full  70.00 err  +4.29 n_mb 1 ref@trial [69.33] 
+     t 30 obj  71.43 raw  71.43 full  69.00 err  +2.43 n_mb 1 ref@trial [69.33] 
+     t 36 obj  77.14 raw  77.14 full  72.00 err  +5.14 n_mb 1 ref@trial [70.0] 
+     t 42 obj  71.43 raw  71.43 full  65.67 err  +5.76 n_mb 1 ref@trial [69.33] 
+     t 48 obj  80.00 raw  80.00 full  69.67 err +10.33 n_mb 1 ref@trial [72.0] 
+     t 54 obj  77.14 raw  77.14 full  69.33 err  +7.81 n_mb 1 ref@trial [72.0] 
+     t 60 obj  74.29 raw  74.29 full  70.67 err  +3.62 n_mb 1 ref@trial [72.0] 
+     t 66 obj  85.71 raw  85.71 full  66.33 err +19.38 n_mb 1 ref@trial [72.0] 
+     t 69 obj  77.14 raw  77.14 full  65.33 err +11.81 n_mb 1 ref@trial [72.0] 
+   plain trials: n 57 objective mean 66.02 sd 7.64 range [51.4, 85.7]
+
+== hover map: trials 57 full 13 rows_read(result) 5895 logged errors []
+   full scores in order: [54.0, 68.7, 71.0, 64.7, 70.3, 71.3, 70.0, 71.3, 70.3, 72.3, 67.0, 70.0, 73.3]
+   pairs 12  MAE 2.79 (result.json 2.793)  bias +0.49 (result.json 0.487)  dev 0.7267 val_best 0.7333 default 0.54
+   distinct programs tried on minibatches 57; trials per program: max 1, programs with >1 trial 0
+   baseline 'predict the current reference score': MAE 3.03 bias -0.20 (n 12)
+   baseline 'raw minibatch mean shrunk to the reference by rows read/300' (random rows, same imputation, expectation): MAE 2.46 bias -0.31
+   ranking of the 12 fully evaluated programs: Pearson(obj, full) +0.25  Spearman +0.32;  Pearson(raw mb mean, full) +0.62 Spearman +0.59
+     t  6 obj  57.00 raw  71.43 full  68.67 err -11.67 n_mb 1 ref@trial [54.0] 
+     t 12 obj  69.67 raw  77.14 full  71.00 err  -1.33 n_mb 1 ref@trial [68.67] 
+     t 18 obj  70.67 raw  60.00 full  64.67 err  +6.00 n_mb 1 ref@trial [71.0] 
+     t 24 obj  70.50 raw  62.86 full  70.33 err  +0.17 n_mb 1 ref@trial [71.0] 
+     t 30 obj  70.50 raw  71.43 full  71.33 err  -0.83 n_mb 1 ref@trial [71.0] 
+     t 36 obj  71.67 raw  60.00 full  70.00 err  +1.67 n_mb 1 ref@trial [71.33] 
+     t 42 obj  72.17 raw  65.71 full  71.33 err  +0.84 n_mb 1 ref@trial [71.33] 
+     t 48 obj  72.17 raw  71.43 full  70.33 err  +1.84 n_mb 1 ref@trial [71.33] 
+     t 54 obj  72.67 raw  74.29 full  72.33 err  +0.34 n_mb 1 ref@trial [71.33] 
+     t 60 obj  72.00 raw  62.86 full  67.00 err  +5.00 n_mb 1 ref@trial [72.33] 
+     t 66 obj  73.83 raw  74.29 full  70.00 err  +3.83 n_mb 1 ref@trial [72.33] 
+     t 69 obj  73.33 raw  74.29 full  73.33 err  +0.00 n_mb 1 ref@trial [72.33] 
+   trials under reference  54.00: n  5  objective mean  56.13 sd  0.50 range [55.7, 57.0]   raw mean  71.43
+   trials under reference  68.67: n  5  objective mean  68.47 sd  0.96 range [67.0, 69.7]   raw mean  67.43
+   trials under reference  71.00: n 15  objective mean  69.08 sd  1.00 range [67.3, 70.7]   raw mean  58.86
+   trials under reference  71.33: n 20  objective mean  70.54 sd  1.29 range [68.0, 72.7]   raw mean  55.00
+   trials under reference  72.33: n 12  objective mean  72.07 sd  0.87 range [70.8, 73.8]   raw mean  59.52
+
+POOLED plain: n 23  MAE 8.23  bias +8.23
+POOLED map: n 24  MAE 2.85  bias +0.22
+DEV mean plain 73.83 map 75.5
+hotpot map: selected while the reference was the default program: n 1 MAE 16.67 bias -16.67;  later: n 11 MAE 1.67 bias +1.45
+hover map: selected while the reference was the default program: n 1 MAE 11.67 bias -11.67;  later: n 11 MAE 1.99 bias +1.59

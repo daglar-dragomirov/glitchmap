@@ -1,0 +1,101 @@
+score ranges of graded benchmarks:
+  aime       min 0.000 max 1.000 mean 0.560 share of values not in {0,1}: 0.0 %
+  bfcl       min 0.000 max 1.000 mean 0.735 share of values not in {0,1}: 0.0 %
+  bird       min 0.000 max 1.000 mean 0.442 share of values not in {0,1}: 0.0 %
+  fnxl       min 0.000 max 1.000 mean 0.414 share of values not in {0,1}: 10.0 %
+  gpqa       min 0.000 max 1.000 mean 0.642 share of values not in {0,1}: 0.0 %
+  hotpotqa   min 0.000 max 1.000 mean 0.665 share of values not in {0,1}: 0.0 %
+  hover      min 0.000 max 1.000 mean 0.623 share of values not in {0,1}: 0.0 %
+  ifbench    min 0.000 max 1.000 mean 0.803 share of values not in {0,1}: 17.6 %
+  livebench  min 0.000 max 1.000 mean 0.712 share of values not in {0,1}: 10.7 %
+  natplan    min 0.000 max 1.000 mean 0.830 share of values not in {0,1}: 0.0 %
+  pupa       min -2.500 max 1.000 mean 0.873 share of values not in {0,1}: 18.2 %
+  toolhop    min 0.000 max 1.000 mean 0.350 share of values not in {0,1}: 0.0 %
+
+the 20 local whole runs (the rethink's R7 / G1u base): library policy vs random rows
+  glm/hotpot/adamast                 cands 22 lib rmse  1.31 bias -0.10 | random rmse  2.97 bias -0.17
+  glm/hotpot/glitchmap               cands 22 lib rmse  1.17 bias -0.49 | random rmse  3.75 bias -1.71
+  glm/hover/adamast                  cands 22 lib rmse  3.01 bias -2.37 | random rmse  4.41 bias -3.72
+  glm/hover/glitchmap                cands 23 lib rmse  1.40 bias -0.49 | random rmse  3.65 bias -2.69
+  glm/ifbench/adamast                cands 12 lib rmse  0.44 bias +0.05 | random rmse  1.79 bias -1.31
+  glm/ifbench/glitchmap              cands 11 lib rmse  0.50 bias -0.07 | random rmse  1.73 bias -1.36
+  luna/hotpot/adamast                cands 22 lib rmse  1.42 bias +0.15 | random rmse  2.36 bias -1.18
+  luna/hotpot/gepa                   cands 22 lib rmse  2.15 bias +1.40 | random rmse  2.68 bias -0.34
+  luna/hotpot/glitchmap-online       cands 22 lib rmse  1.35 bias -0.61 | random rmse  3.25 bias -1.86
+  luna/hotpot/glitchmap              cands 22 lib rmse  1.56 bias +0.34 | random rmse  2.62 bias -1.48
+  luna/hover/adamast                 cands 23 lib rmse  1.66 bias -1.19 | random rmse  4.83 bias -4.21
+  luna/hover/gepa                    cands 23 lib rmse  1.78 bias -1.06 | random rmse  3.74 bias -2.99
+  luna/hover/glitchmap-online        cands 23 lib rmse  1.83 bias -0.90 | random rmse  2.70 bias -1.68
+  luna/hover/glitchmap               cands 23 lib rmse  1.69 bias -1.30 | random rmse  2.82 bias -2.08
+  luna/ifbench/adamast               cands 12 lib rmse  0.93 bias +0.64 | random rmse  1.81 bias -1.05
+  luna/ifbench/gepa                  cands 12 lib rmse  0.59 bias -0.06 | random rmse  1.42 bias -0.82
+  luna/ifbench/glitchmap-online      cands 12 lib rmse  0.70 bias +0.13 | random rmse  2.27 bias -1.93
+  luna/ifbench/glitchmap             cands 12 lib rmse  1.17 bias +0.92 | random rmse  1.53 bias -0.24
+  replica/ifbench/gepa-seed1         cands 21 lib rmse  1.62 bias +1.37 | random rmse  1.23 bias +0.27
+  replica/ifbench/adamast-seed1      cands 19 lib rmse  1.21 bias +0.85 | random rmse  1.33 bias -0.04
+  pooled: lib 1.60 pp, random 3.02 pp   (G1u: 1.36 and 2.65)
+
+every server run: library policy; the largest single errors
+  fieldsuite-glm-pupa-gepa-s1-r173-stock/worker/gepa   pupa      cands 11 n 111 rmse  21.84 bias +12.69 max|err|  47.9  sd(child-parent)  29.7  best-seed  +4.3
+  fieldsuite-glm-pupa-gepa-s0-r172-stock/worker/gepa   pupa      cands 14 n 111 rmse  19.06 bias  +7.60 max|err|  48.6  sd(child-parent)  30.9  best-seed  +6.4
+  fieldsuite-r152/worker/gepa                          hotpotqa  cands 20 n 300 rmse   9.45 bias  -7.89 max|err|  17.0  sd(child-parent)   8.1  best-seed +42.3
+  fieldsuite-r153/worker/gepa_ics                      hotpotqa  cands 17 n 300 rmse   9.43 bias  -7.36 max|err|  19.0  sd(child-parent)  12.1  best-seed +39.0
+  fieldsuite-r154/worker/gepa                          hotpotqa  cands 20 n 300 rmse   7.97 bias  -6.96 max|err|  16.7  sd(child-parent)   6.2  best-seed +38.3
+  fieldsuite-r151/worker/gepa                          ifbench   cands 12 n 300 rmse   7.95 bias  +0.35 max|err|  22.1  sd(child-parent)  10.2  best-seed +22.1
+  fieldsuite-gepa-gmb/worker/gepa                      bfcl      cands  8 n  49 rmse   7.35 bias  +5.22 max|err|  14.3  sd(child-parent)  10.1  best-seed  +6.1
+  fieldsuite-glm-toolhop-gepa-s0/worker/gepa           toolhop   cands 25 n  50 rmse   7.07 bias  -5.64 max|err|  14.0  sd(child-parent)   9.0  best-seed +24.0
+  fieldsuite-glm-aime-gepa-s1-rl/worker/gepa           aime      cands 25 n  45 rmse   6.77 bias  -4.61 max|err|  13.3  sd(child-parent)  10.6  best-seed +31.1
+  fieldsuite-gepa-gmth/worker/gepa                     toolhop   cands 27 n  50 rmse   6.36 bias  +2.42 max|err|  16.0  sd(child-parent)  11.7  best-seed +22.0
+  fieldsuite-gepa-gma/worker/gepa                      aime      cands 29 n  45 rmse   5.89 bias  -3.44 max|err|  13.3  sd(child-parent)   7.3  best-seed +13.3
+  fieldsuite-glm-aime-gepa-s0-rl/worker/gepa           aime      cands 11 n  45 rmse   5.34 bias  -2.17 max|err|   8.9  sd(child-parent)  15.7  best-seed +20.0
+  fieldsuite-glm-aime-gepa-s0-oi/worker/gepa           aime      cands 31 n  45 rmse   5.31 bias  -0.71 max|err|  11.1  sd(child-parent)   7.7  best-seed  +8.9
+  fieldsuite-glm-natplan-gepa-s0/worker/gepa           natplan   cands 29 n  50 rmse   5.28 bias  +4.23 max|err|  12.0  sd(child-parent)   6.7  best-seed  +0.0
+  fieldsuite-gepa-gmbr/worker/gepa                     bird      cands 30 n  50 rmse   5.18 bias  -2.56 max|err|  10.0  sd(child-parent)  11.0  best-seed +22.0
+  fieldsuite-glm-aime-gepa-s1/worker/gepa              aime      cands  8 n  45 rmse   5.13 bias  +0.27 max|err|   6.7  sd(child-parent)   6.7  best-seed +15.6
+  fieldsuite-glm-hotpotqa-agent-a1-rc-w/worker/gepa    hotpotqa  cands 19 n 300 rmse   5.05 bias  +3.40 max|err|  14.0  sd(child-parent)   8.5  best-seed  +7.3
+  fieldsuite-glm-aime-gepa-s0-rl-o/worker/gepa         aime      cands 28 n  45 rmse   4.87 bias  -1.58 max|err|   8.9  sd(child-parent)  13.3  best-seed +20.0
+  fieldsuite-glm-fnxl-gepa-s0/worker/gepa              fnxl      cands 20 n 300 rmse   4.66 bias  -3.56 max|err|   9.6  sd(child-parent)   5.8  best-seed +32.4
+  fieldsuite-gepa-gml/worker/gepa                      livebench cands 13 n 121 rmse   4.25 bias  +3.64 max|err|   9.1  sd(child-parent)   5.6  best-seed  +0.0
+  fieldsuite-glm-aime-gepa-s0/worker/gepa              aime      cands  8 n  45 rmse   4.19 bias  -0.27 max|err|   4.4  sd(child-parent)  12.2  best-seed +13.3
+  fieldsuite-ifbench-hetreflect-s1-r160/worker/gepa    ifbench   cands 11 n 300 rmse   3.68 bias  -2.46 max|err|   5.9  sd(child-parent)   6.2  best-seed +22.6
+  fieldsuite-r158-s1/worker/gepa                       hotpotqa  cands 22 n 300 rmse   3.65 bias  -3.40 max|err|   6.3  sd(child-parent)  10.7  best-seed +43.0
+  fieldsuite-glm-livebench-gepa-s1-rl/worker/gepa      livebench cands 12 n 121 rmse   3.56 bias  +1.08 max|err|   8.5  sd(child-parent)   6.1  best-seed  +9.7
+  fieldsuite-gepa-gmnp/worker/gepa                     natplan   cands 27 n  50 rmse   3.53 bias  +2.22 max|err|   8.0  sd(child-parent)   6.8  best-seed +10.0
+  fieldsuite-r158-s0/worker/gepa                       hotpotqa  cands 22 n 300 rmse   3.49 bias  -2.71 max|err|   6.0  sd(child-parent)   7.8  best-seed +46.0
+  fieldsuite-glm-livebench-gepa-s1/worker/gepa         livebench cands 10 n 121 rmse   3.38 bias  +2.53 max|err|   8.5  sd(child-parent)   4.8  best-seed  +0.0
+  fieldsuite-glm-hotpotqa-agent-a1-rc/worker/gepa      hotpotqa  cands 12 n 300 rmse   3.36 bias  +2.78 max|err|   7.3  sd(child-parent)   6.6  best-seed  +7.3
+  fieldsuite-glm-pupa-gepa-s0-r170-repair-r3/worker/ge pupa      cands 11 n 111 rmse   3.22 bias  +2.29 max|err|   7.2  sd(child-parent)   4.6  best-seed +10.0
+  fieldsuite-glm-bird-gepa-s0/worker/gepa              bird      cands 32 n  50 rmse   3.02 bias  -1.49 max|err|   6.0  sd(child-parent)   7.9  best-seed +26.0
+  fieldsuite-glm-gpqa-gepa-s0/worker/gepa              gpqa      cands 33 n  45 rmse   3.00 bias  -1.26 max|err|   6.7  sd(child-parent)   5.1  best-seed  +4.4
+  fieldsuite-glm-hotpotqa-gepa-s1-r163/worker/gepa     hotpotqa  cands 22 n 300 rmse   2.96 bias  -1.95 max|err|   6.0  sd(child-parent)   6.8  best-seed +21.0
+  fieldsuite-gepa-gmg/worker/gepa                      gpqa      cands 23 n  45 rmse   2.70 bias  +1.47 max|err|   6.7  sd(child-parent)   5.9  best-seed +13.3
+  fieldsuite-glm-livebench-gepa-s0/worker/gepa         livebench cands 12 n 121 rmse   2.31 bias  +2.00 max|err|   3.3  sd(child-parent)   4.3  best-seed +12.0
+  fieldsuite-ifbench-hetreflect-s0-r160/worker/gepa    ifbench   cands 11 n 300 rmse   2.31 bias  -1.33 max|err|   4.3  sd(child-parent)   7.2  best-seed +20.0
+  fieldsuite-r156/worker/gepa                          ifbench   cands 11 n 300 rmse   2.28 bias  -1.32 max|err|   4.4  sd(child-parent)   3.9  best-seed +13.9
+  fieldsuite-gepa-gmp2/worker/gepa                     pupa      cands 20 n 111 rmse   2.23 bias  +0.66 max|err|   5.0  sd(child-parent)   3.1  best-seed +11.9
+  fieldsuite-glm-livebench-gepa-s0-rl/worker/gepa      livebench cands 13 n 121 rmse   2.23 bias  +1.93 max|err|   3.3  sd(child-parent)   4.3  best-seed +12.0
+  fieldsuite-gepa-gmv/worker/gepa                      hover     cands 22 n 300 rmse   2.10 bias  -1.62 max|err|   3.7  sd(child-parent)   4.6  best-seed +17.3
+  fieldsuite-glm-hover-gepa-s0-r168/worker/gepa        hover     cands 22 n 300 rmse   2.00 bias  -0.21 max|err|   4.0  sd(child-parent)   3.5  best-seed +16.3
+  fieldsuite-screen-s5b/worker/gepa                    hotpotqa  cands  8 n 300 rmse   1.96 bias  +1.29 max|err|   4.0  sd(child-parent)   6.5  best-seed +13.0
+  fieldsuite-glm-pupa-gepa-s1-r171-repair-r3/worker/ge pupa      cands  9 n 111 rmse   1.88 bias  +1.37 max|err|   2.7  sd(child-parent)   4.3  best-seed  +9.0
+  loop/hover/plain/gepa                                hover     cands 23 n 300 rmse   1.82 bias  -0.36 max|err|   3.0  sd(child-parent)   3.1  best-seed +14.0
+  fieldsuite-glm-pupa-gepa-s0-r172-stock-rc-bd/worker/ pupa      cands 19 n 111 rmse   1.79 bias  +1.06 max|err|   4.2  sd(child-parent)   3.3  best-seed +10.7
+  fieldsuite-ifbench-gepa-seed1-r161/worker/gepa       ifbench   cands 11 n 300 rmse   1.77 bias  -1.44 max|err|   3.3  sd(child-parent)   5.0  best-seed +13.3
+  fieldsuite-screen-s4/worker/gepa                     hotpotqa  cands  8 n 300 rmse   1.74 bias  -0.75 max|err|   2.7  sd(child-parent)   6.7  best-seed +21.7
+  fieldsuite-screen-s5/worker/gepa                     hotpotqa  cands  8 n 300 rmse   1.72 bias  -1.49 max|err|   3.0  sd(child-parent)   6.6  best-seed +17.0
+  fieldsuite-screen-s1/worker/gepa                     hotpotqa  cands  8 n 300 rmse   1.51 bias  -1.00 max|err|   2.3  sd(child-parent)   6.5  best-seed +23.7
+  loop/hotpot/plain/gepa                               hotpotqa  cands 22 n 300 rmse   1.49 bias  +0.53 max|err|   3.3  sd(child-parent)   7.0  best-seed +18.0
+  fieldsuite-rider-v1-v2i-r/worker/gepa                ifbench   cands 11 n 300 rmse   1.44 bias  +1.01 max|err|   2.8  sd(child-parent)   1.5  best-seed  +3.6
+  fieldsuite-gepa-gmh/worker/gepa                      hotpotqa  cands  8 n 300 rmse   1.30 bias  -0.97 max|err|   1.3  sd(child-parent)   3.4  best-seed +13.7
+  fieldsuite-glm-hover-gepa-s1-r169/worker/gepa        hover     cands 22 n 300 rmse   1.13 bias  +0.40 max|err|   2.3  sd(child-parent)   4.5  best-seed +14.7
+  fieldsuite-glm-hotpotqa-gepa-s0-r162/worker/gepa     hotpotqa  cands 22 n 300 rmse   1.04 bias  -0.10 max|err|   2.7  sd(child-parent)   3.2  best-seed +17.0
+  fieldsuite-screen-s3/worker/gepa                     hotpotqa  cands  8 n 300 rmse   0.94 bias  -0.69 max|err|   0.7  sd(child-parent)   9.3  best-seed +22.7
+  fieldsuite-glm-ifbench-gepa-s1-r167/worker/gepa      ifbench   cands 11 n 300 rmse   0.61 bias  -0.31 max|err|   1.2  sd(child-parent)   2.8  best-seed  +9.3
+  fieldsuite-glm-hotpotqa-highprop-s1-r165/worker/gepa hotpotqa  cands 12 n 300 rmse   0.60 bias  +0.25 max|err|   1.7  sd(child-parent)   5.0  best-seed +19.0
+  fieldsuite-glm-hotpotqa-highprop-s0-r164/worker/gepa hotpotqa  cands 22 n 300 rmse   0.60 bias  -0.08 max|err|   2.3  sd(child-parent)   3.2  best-seed +19.0
+  fieldsuite-glm-hotpotqa-agent-ra1-rc/worker/gepa     hotpotqa  cands  9 n 300 rmse   0.59 bias  -0.41 max|err|   0.7  sd(child-parent)   3.6  best-seed +12.0
+  fieldsuite-glm-hotpotqa-agent-ra1-rc-w2/worker/gepa  hotpotqa  cands  9 n 300 rmse   0.59 bias  -0.41 max|err|   0.7  sd(child-parent)   3.6  best-seed +12.0
+  fieldsuite-rider-v1-v2v-r/worker/gepa                hover     cands  9 n 300 rmse   0.53 bias  +0.32 max|err|   1.0  sd(child-parent)   1.9  best-seed  +1.0
+  fieldsuite-gepa-gmi/worker/gepa                      ifbench   cands 11 n 300 rmse   0.50 bias  +0.17 max|err|   0.7  sd(child-parent)   1.7  best-seed  +5.3
+  fieldsuite-glm-ifbench-gepa-s0-r166/worker/gepa      ifbench   cands 11 n 300 rmse   0.46 bias  -0.10 max|err|   0.7  sd(child-parent)   1.5  best-seed  +6.0
+  fieldsuite-screen-s2/worker/gepa                     hotpotqa  cands  8 n 300 rmse   0.43 bias  +0.19 max|err|   0.7  sd(child-parent)   5.5  best-seed +19.7
