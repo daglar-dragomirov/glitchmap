@@ -493,7 +493,13 @@ def main_loop():
     print("=== END ===")
 
 
-MODULES = {"repair": "repair", "carried": "carried_loop", "sampler": "sampler_loop", "audit": "audit"}
+MODULES = {
+    "repair": "repair",
+    "carried": "carried_loop",
+    "sampler": "sampler_loop",
+    "audit": "audit",
+    "cleansel": "cleansel",
+}
 
 
 def main_per_dataset():
