@@ -7,6 +7,10 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
 INFRA=/root/glitchmap-xm
 V=/root/projects/rider-4d/.external/fieldsuite-venv-v2/bin/python
+# MIPROv2 needs optuna, which only RIDER's MIPRO venv has (same dspy 3.4.1)
+if grep -q '"mode": *"mipro"' "$HERE/node.json"; then
+  V=/root/projects/rider-4d/.external/fieldsuite-venv-v2-mipro-v1/bin/python
+fi
 OV="$REPO/.overlay"
 rm -rf "$OV" && mkdir -p "$OV"
 cp -r "$INFRA/overlay/gepa" "$OV/"

@@ -240,3 +240,295 @@ Decision rule (fixed before the run, from the rethink section 6):
 - **Repair and stop.** If the mechanism fails on rmse: one repair with top 50 % + 15 % audit, then stop.
 - **Limits.** It is a non-inferiority check inside one-run noise (two plain-equivalent HoVer runs differed by 5 pp),
   so the decision rests on the mechanism gates. Estimated cost $7.9, of which $4.4 are the plain anchors.
+
+## G2 — result (run 41127738, node 0b2b14b2, 78 min, $2.74)
+
+| | HotpotQA | HoVer | pooled |
+|---|---|---|---|
+| minibatches whose failure reproduced on a re-run | 78 % (93 of 133 failed items stable) | 81 % (102 of 138) | — |
+| null pass rate (parent re-run vs itself), plain gate | 36.5 % | 29.2 % | 32.8 % |
+| null pass rate with confirmation | 21.9 % | 17.7 % | 19.8 % (−40 %, rule: −50 %) |
+| real pass rate, plain / with confirmation | 45.8 % / 35.4 % | 37.5 % / 26.0 % | 41.7 % / 30.7 % (26 % of validations removed) |
+| passer gain on 60 PARETO rows, confirmed / unconfirmed | −1.67 pp (n 34) / +0.17 (n 10) | +1.47 (n 25) / +5.30 (n 11) | **confirmed − unconfirmed −3.20 pp [−6.35, −0.02]** |
+
+**Verdict under the fixed rule: REJECT.** Confirmation does not halve the null rate, and the proposals it keeps are
+worse rather than better. The difference is pooled over 59 against 21 passers, so its upper bound only just
+excludes zero.
+
+What it teaches, for any failure-driven proposer:
+- **The minibatch gate is mostly noise.** A re-run of the parent passes it 33 % of the time; real proposals pass
+  42 %. About four in five passes are what a re-roll would also produce. This holds for any method that accepts
+  "better on 3 items".
+- **Stable failures are not better teaching material.** Proposals written from reproducible failures did not carry
+  more real gain; if anything less. One reading: a stable failure is a hard item, and a rewrite aimed at it changes
+  more of the program. A flaky failure leads to a conservative rewrite.
+- **Post hoc, not a decision:** a child that passes the minibatch twice (c1 and c2) gained +1.69 pp [−1.14, +4.52]
+  more than a single passer (49 against 31). A double-pass gate is a candidate for a later node, not a finding.
+
+## G5 — executable failure signatures, any agent system (plan and fixed rule, 2026-12-03)
+
+Question. Can the diagnostic LM write failure modes as **executable predicates** over a universal record view
+(input, output, gold, the metric's own feedback, steps) that certify on held-out runs? If so, the report layer
+needs no annotators and no κ: a predicate either fires or not, and certification is counting.
+
+Why it is universal. The record view is what any agent, pipeline or program run can produce; the prompt and the
+code are the same for every task (only the task name is passed); nothing depends on GEPA. Module
+`src/glitchmap/signatures.py`: `record_view`, an AST-whitelisted evaluator (no attributes except string methods,
+no dunders, no imports, no builtins), `induce_predicates`, `certify`, `select_cover`.
+
+Design (`ps.py` mode `signatures`, `sigscreen.py`). Base-program runs of HotpotQA, HoVer and IFBench (200 each, the
+same saved traces as the rethink report). Split into halves, stratified by failed/passed, by a hash of the input key
+(seed 0). The LM (GLM 5.3 Flash, wafer/us) sees only half A: 3 rounds of 12 failed + 6 passed runs, up to 8
+predicates per round. Certification and selection on half B only:
+- support ≥ 4 failures;
+- Newcombe lower bound of (fire rate on failures − fire rate on passes) > 0;
+- false fire on passes ≤ 10 %;
+- coverage ≤ 85 % of failures (above that it restates the failure);
+- errors on ≤ 20 % of records.
+
+Then a greedy cover keeps each predicate that adds ≥ 3 % of B failures.
+
+Reference. The hand signatures of the rethink report (1.5), re-expressed in the same predicate language. Their shares
+reproduce the report: HotpotQA 44 / 22 / 24 %, HoVer 75 / 22 %, IFBench 61 / 18 / 9 %. The 7 with share ≥ 10 % are
+"major".
+
+Decision rule (fixed before the run):
+- **ACCEPT** iff all three hold:
+  - on every dataset the selected set covers ≥ 70 % of half-B failures with ≥ 2 predicates;
+  - at least 5 of the 7 major hand signatures are recovered (Jaccard ≥ 0.5 on half-B failures with one selected
+    predicate);
+  - the run costs ≤ $1.
+- Otherwise **REJECT**, naming the failing clause.
+
+Calibration. With the hand signatures fed in as an oracle "LM" (offline, $0), the rule gives ACCEPT: coverage
+88.6 / 98.1 / 81.8 %, recovery 7/7. So the rule is reachable, with margin. A first oracle run with an unstratified
+split failed IFBench, because half B held only 13 of 44 failures; that is why the split is stratified.
+
+Next if ACCEPT: predicates replace the LLM-annotated modes in the report; fixability per predicate from the pool
+matrix (free replay on saved GEPA states). Next if REJECT on recovery: one repair child that adds the rethink
+helpers' idioms as worked examples in the prompt, then stop.
+
+## G5 — result (run d39e6c7f, node e168cc2b, 1.3 min, $0.012)
+
+| | HotpotQA | HoVer | IFBench |
+|---|---|---|---|
+| proposed / executable / certified / selected | 16 / 12 / 3 / 2 | 16 / 13 / 3 / 2 | 17 / 16 / 2 / 1 |
+| coverage of half-B failures (hand set) | 97.7 % (95.5 %) | 84.6 % (100 %) | 81.8 % (95.5 %) |
+| union false fire on half-B passes | 1.8 % | 0.0 % | 0.0 % |
+| major hand signatures recovered (Jaccard ≥ 0.5) | 1 / 3 (verbose 0.87) | 1 / 2 (missed-1 0.63) | 1 / 2 (verbatim 0.61) |
+
+**Verdict under the fixed rule: REJECT (coverage, recovery).**
+- **Coverage.** It failed only on IFBench, and only on "≥ 2 predicates": one predicate covers 82 %.
+- **Recovery.** 3 of 7.
+
+What it teaches:
+- **Executable modes work as a format.** The LM wrote 49 predicates for $0.012; 41 ran. Counting certified 8, with
+  almost no false fire, and it rejected restatements by itself: "feedback says missed" covers 100 % and was rejected.
+- **The modes are coarse.** The LM separates "verbose answer" from "wrong answer", but does not split "wrong answer"
+  by where it went wrong (never retrieved / retrieved and lost). That split is exactly what decides fixability:
+  62 % against 14–20 % solved by GEPA's best program. IFBench: one "repeat the request" mode merges compliance
+  failures with refusals (25 % against 62 % fixable).
+- **A third of the failures are execution errors** (fields indexed past the end, `.get`). The LM never saw the error.
+
+## G5r — repair child (plan and fixed rule, 2026-12-03)
+
+The one repair allowed by the G5 plan. Three general mechanisms, none specific to these tasks:
+1. **Error feedback.** A predicate that raises is sent back once with its first exception.
+2. **Provenance helpers** in the predicate language: `trail`, `first_seen`, `lost_at`, `components`. They say where
+   along the steps a piece of text (the gold, an entity) was obtained and where it disappeared; that works for any
+   multi-step agent.
+3. **Refinement.** A predicate that covers > 35 % of the induction half's failures with ≤ 10 % false fire is sent
+   back with the failed runs it covers, to be split into 2–4 mechanisms. A certified parent is dropped from
+   selection when its certified children cover ≥ 80 % of its failures.
+
+Guard against designing for the reference: the hand signatures are never shown to the LM, and **the split seed
+changes to 1**, so half B is new to the designer. Oracle calibration on seed 1: ACCEPT, 95.5 / 98.1 / 77.3 %, 7/7.
+
+The rule is unchanged from G5 (≥ 70 % with ≥ 2 predicates per dataset, ≥ 5/7 recovered, ≤ $1). If G5r is also a
+REJECT, the line stops (repair cap). Executable predicates then go into the report only as a deterministic layer,
+with hand signatures where a metric's feedback allows them.
+
+### G5 — post hoc: do the LM's modes predict fixability? (free replay `experiments/replays/g5_fixability.py`)
+
+The rule measured agreement with the hand modes. The question that matters for a report is a different one: does a
+mode say what an optimizer can fix? The test: the base program's failures in six saved GEPA runs, on the same
+validation rows. This is descriptive, not a decision.
+
+| mode (all 200 runs) | share | best program solves | nobody solves |
+|---|---|---|---|
+| HotpotQA, LM: verbose answer wrapping the gold | 52 % | 67 % | 23 % |
+| HotpotQA, LM: wrong entity named | 44 % | 19 % | 64 % |
+| HotpotQA, hand: verbose / lost / never retrieved | 44 / 22 / 24 % | 62 / 14 / 20 % | 27 / 61 / 71 % |
+| HoVer, LM: premature "supported" on partial retrieval | 26 % | **57 %** | **10 %** |
+| HoVer, LM: missed evidence never queried | 55 % | 34 % | 36 % |
+| HoVer, hand: missed 1 / missed 2+ | 75 / 22 % | 44 / 32 % | 25 / 40 % |
+| IFBench, LM: verbatim repeat violated | 80 % | 32 % | 43 % |
+| IFBench, hand: repeat / refused | 61 / 18 % | 25 / 62 % | 46 / 29 % |
+
+- **HotpotQA.** The LM's two modes separate "fixable by instructions" from "not" as sharply as the hand modes do.
+- **HoVer.** The LM found a mode that the hand signatures do not have, and it is more discriminative: 57 % fixable
+  against 44 / 32 %.
+- **IFBench.** The LM merged refusals into one mode and lost the most fixable sub-mode.
+
+So "recovery of the hand modes" undervalues the LM, and a fixability-based criterion is the better target for the
+next design. It is not applied to G5 or G5r: their rule is fixed.
+
+## G5r — result (run f011c72d, node 6dc00a6b, 3.6 min, $0.029)
+
+| | HotpotQA | HoVer | IFBench |
+|---|---|---|---|
+| proposed / executable / certified / selected | 28 / 20 / 8 / 4 | 28 / 18 / 5 / 3 | 31 / 25 / 10 / 3 |
+| where the selected ones came from | 2 repaired, 2 refined | 3 refined | 1 induced, 2 refined and repaired |
+| coverage of half-B failures (hand set) | 84.1 % (95.5 %) | 82.7 % (100 %) | 100 % (86.4 %) |
+| union false fire on half-B passes | 0 % | 0 % | 0 % |
+| major hand signatures recovered | 2 / 3 (verbose 0.75, never retrieved 1.00) | 0 / 2 | 1 / 2 (verbatim 0.80) |
+
+**Verdict under the fixed rule: REJECT (recovery 3/7).** Coverage now passes on every task.
+- **All three repair mechanisms were used.** Every task's selected set has refined children, two have repaired
+  predicates, and the LM now uses `first_seen` ("gold never surfaced in any step" matches the hand mode exactly).
+- **Why recovery fails on HoVer.** The LM splits failures by what the pipeline *did* (declared support after hop 1;
+  flagged the missing evidence itself; re-verified after declaring support). The hand modes split by *how many*
+  documents were missed. Both partitions are valid; they are different axes.
+- **The line stops here, by the repair cap.** "Agreement with the hand modes" is the wrong target. Next is a new
+  question, not a repair.
+
+Post hoc, the same replay (all 200 runs, six saved GEPA runs):
+
+| mode | share | best solves | nobody solves |
+|---|---|---|---|
+| HotpotQA: formatting feedback ignored | 49 % | **73 %** | 17 % |
+| HotpotQA: parenthetical gloss | 19 % | 45 % | 44 % |
+| HotpotQA: gold never surfaced in any step | 23 % | 18 % | 73 % |
+| HotpotQA: answer shorter than gold, lacks qualifier | 13 % | **3 %** | 89 % |
+| HoVer: premature support in hop 1 | 34 % | 55 % | 14 % |
+| HoVer: pipeline itself flags missing evidence | 28 % | 29 % | 41 % |
+| IFBench: answered but skipped the repeat | 75 % | 31 % | 43 % |
+| IFBench: quantity constraint underfilled | 16 % | 48 % | 23 % |
+
+## G6 — do executable LM modes predict what an optimizer can fix? (plan and fixed rule, 2026-12-03)
+
+Question. A report mode is useful when it tells the user which failures an optimizer will fix. Is the LM's partition
+of failures into executable modes as predictive of that as the hand signatures?
+
+Design:
+- **Pipeline.** The G5r pipeline unchanged: induction, error repair, refinement, certification, selection. The split
+  seed is new (2).
+- **Unit.** (row, saved GEPA run) pairs where the run's seed program failed the row, on half B; six saved runs.
+- **Outcome.** The run's best program solves the row.
+- **Partition.** Each half-B failure goes to the first mode that fires: selected order for the LM, listed order for
+  the hand set. A failure no mode fires on goes to "other".
+- **Statistic.** ε² (η² corrected for the number of modes) of the outcome on the mode. The bootstrap is over rows.
+- **Data.** `experiments/screens/data/gepa_fates.json` holds the seed, best and any-candidate scores per run, built
+  from the rethink data.
+
+Decision rule (fixed before the run):
+- **ACCEPT** iff the mean over the three tasks of ε²(LM) − ε²(hand) ≥ −0.02, and the run costs ≤ $1.
+- **Superiority** (a bootstrap lower bound > 0) is reported, not required.
+
+Calibration:
+- With the hand signatures as an oracle "LM" on seed 2: ACCEPT, diff ≈ 0.
+- The hand partition carries almost all its information on HotpotQA (ε² 0.35). On HoVer and IFBench it carries
+  little: 0.02 and −0.02. A floor on every task was planned and dropped before the run, because the hand set
+  itself fails it.
+
+Limits:
+- The outcome comes from the same six saved runs the designer saw in the G5 post hoc table. The modes are new
+  (seed 2), the runs are not.
+- The pairs inside a row are correlated; the bootstrap resamples rows to account for that.
+
+## G6 — result (run 921e2d43, node d6e87b7e, 4.8 min, $0.024)
+
+| | HotpotQA | HoVer | IFBench |
+|---|---|---|---|
+| executable / certified / selected | 9 / 2 / 2 | 19 / 1 / 1 | 27 / 8 / 3 |
+| coverage of half-B failures | **43.2 %** | **9.6 %** | 95.5 % |
+| ε² LM / hand | 0.123 / 0.352 | 0.004 / 0.017 | −0.025 / −0.018 |
+| LM − hand [95 % bootstrap over rows] | −0.229 [−0.398, −0.035] | −0.013 [−0.086, +0.066] | −0.007 [−0.065, +0.031] |
+
+**Verdict under the fixed rule: REJECT.** The mean difference is −0.083; the rule required ≥ −0.02.
+
+The finding is instability, not a different axis:
+- **The same pipeline on a third split lost most of its coverage.**
+
+  | | HotpotQA | HoVer | IFBench |
+  |---|---|---|---|
+  | split seeds 0 / 1 | 97.7 / 84.1 % | 84.6 / 82.7 % | 81.8 / 100 % |
+  | split seed 2 | 43.2 % | 9.6 % | 95.5 % |
+
+  HotpotQA's verbose-answer mode, the most fixable one, was not certified this time and fell into "other".
+- **The post hoc fixability table of G5 and G5r did not replicate** as a property of the pipeline. One induction
+  run is a sample, not a report.
+- **What does hold across all three runs.** Every certified predicate fired on ≤ 2 % of passes. The provenance
+  helpers produce the exact "gold never obtained" mode each time (Jaccard 1.00 with the hand mode in G5r and G6).
+  So counting certification is reliable; induction is the noisy part.
+
+Status of the line: three nodes, three REJECTs. Executable signatures stay in the package as a deterministic layer
+(`signatures.py`, safe evaluator, counting certification), usable with hand-written or metric-derived predicates.
+LM induction of them is not claimed. If it is taken up again, the next question is stability: a union over several
+induction draws, certified once. That would be a new node with its own rule, not a repair.
+
+## G3 — result (run 3a31316f, node fab64a0a, 4.1 h, $7.23)
+
+| | HotpotQA | HoVer |
+|---|---|---|
+| rows read per later candidate (≤ 55 %) | 46 % ✓ | 46 % ✓ |
+| audit rmse, 10 completed candidates (≤ 1.6 pp) | 1.01 pp ✓ (bias −0.30) | 1.24 pp ✓ (bias −0.37) |
+| returned candidate inside the audited real top 3 | ✓ | ✓ |
+| validated candidates per 1,000 calls, map / plain (ratio ≥ 1.7) | 5.08 / 3.02 = **1.685 ✗** | 5.38 / 3.00 = 1.79 ✓ |
+| DEV300: map@50 % / plain@50 % / plain@100 % | **79.0** / 77.0 / 77.3 | 69.7 / 63.3 / 71.3 |
+| calls including the top-3 completion (map) | 4,029 of 6,871 | 3,855 of 7,051 |
+
+Outcome on the mean of the two tasks:
+- map@50 % **74.33** = plain@100 % **74.33**.
+- map@50 % is **+4.17 pp** over plain@50 % (70.17).
+- Both outcome gates pass (≥ plain@50 − 1.0 and ≥ plain@100 − 2.0).
+
+**Verdict under the fixed rule: MECHANISM FAILED.** Seven of eight mechanism checks pass. The failure is the HotpotQA
+throughput ratio, 1.685 against 1.7. The pre-registered repair covers an rmse failure only, so none applies; the
+verdict stands as written.
+
+Reading, not a decision:
+- The estimate is accurate (rmse 1.0–1.2 pp, as the G1u replay predicted: 1.36). It picks a real top-3
+  candidate, and reads 46 % of rows.
+- On one seed, with the noise of whole runs (5 pp between two plain-equivalent HoVer runs), the map run at half the
+  budget matched the plain run at the full budget on DEV. It also beat the plain run's own half-budget point.
+- The throughput miss comes from HotpotQA's map run spending its rows on 19 candidates where the plain run reached 22.
+  The ratio counts candidates, not progress.
+- The plain runs are also RIDER-4D's S4 anchors: HotpotQA DEV 77.3, HoVer DEV 71.3, GLM 5.3 Flash on wafer/us,
+  seed 0.
+
+Next:
+- **G4u.** The same map policy (`MapEvaluationPolicy`, no GEPA-specific logic beyond the adapter) on a second
+  optimizer, as the universality question. This is a new node with its own rule.
+- A second seed of G3 would only be run on the user's request (one-seed policy).
+
+## G4u — the same map inside a second optimizer, MIPROv2 (plan and fixed rule, 2026-12-04)
+
+Question: is the failure map an optimizer-agnostic service, or a GEPA device? MIPROv2 searches differently from
+GEPA: Optuna proposes combinations of instructions and few-shot demos, scores each trial on a random minibatch of 35
+validation rows, and every few trials fully evaluates the combination with the best mean trial score. The map enters
+through the one function both kinds of evaluation go through (`eval_candidate_program`), with no change to MIPROv2:
+`integrations/mipro_control.MapMinibatchEvaluator`.
+
+Design (`ps.py` mode `mipro`, `mipro_loop.py`): HotpotQA and HoVer, GLM 5.3 Flash as task and prompt model
+(wafer/us), one seed, two whole MIPROv2 runs per dataset with identical settings (auto `medium`, 4 bootstrapped +
+4 labeled demos, minibatch 35, full evaluation every 5 trials; train = FIT, valset = PARETO 300):
+- **plain**: the stock minibatch (same rng draw), its raw mean is the trial score.
+- **map**: 30 rows the map ranks most informative among the program's unread rows plus 5 random audit rows; the trial
+  score is the map estimate (read rows as read, the rest imputed from the best fully evaluated program).
+- Full evaluations are stock in both arms, so both arms read the same number of rows: the map changes only what
+  Optuna learns from and which combinations get a full evaluation.
+- MIPROv2 returns its best fully evaluated program; DEV300 of it.
+
+Decision rule (fixed before the run):
+- **Mechanism.** For every full evaluation after the default program's, the objective MIPROv2 selected it on (the
+  mean of its trial scores) against its full score. Pooled over both tasks: MAE(map) ≤ 0.75 × MAE(plain), and
+  |bias(map)| ≤ max(|bias(plain)|, 1.0 pp). At least 4 such pairs per arm, else INCOMPLETE.
+- **Outcome.** Mean DEV300 over the two tasks: map ≥ plain − 1.0 pp.
+- **ADOPT** iff both hold; "MECHANISM OK, OUTCOME NOT" or "MECHANISM FAILED" otherwise.
+- **Limits.** One seed, whole-run noise of several pp on DEV, so the decision rests on the mechanism. The plain arm is
+  stock MIPROv2 at `medium`, not RIDER's earlier `heavy` contracts (open-inference, another provider). Own budget
+  proxy (port 8796, cap $12).
+- **Smoke** (HotpotQA, 20 val rows, 6 trials, minibatch 8, $0.09, 7.7 min): both arms ran end to end through the
+  patched function, on wafer/us, with the same rows read (128). Objective error on 3 full evaluations: plain MAE
+  10.8 pp (bias +10.8, the winner's curse of a small random minibatch), map 3.3 pp (bias −3.3). Not evidence, a check.
