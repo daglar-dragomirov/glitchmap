@@ -1,18 +1,40 @@
 {
- "node": "G4u",
+ "node": "G4u-r",
  "mode": "mipro",
- "question": "GLITCHMAP 2 G4u: is the failure map optimizer-agnostic? Inside MIPROv2 (no change to it), each trial reads 30 rows the map ranks most informative among the program's unread rows + 5 random audit rows and is scored by the map estimate (unread rows imputed from the best fully evaluated program); plain = stock random minibatch. GLM for every role.",
- "datasets": ["hotpot", "hover"],
- "arms_loop": ["plain", "map"],
+ "question": "G4u repair: GLITCHMAP 2 G4u: is the failure map optimizer-agnostic? Inside MIPROv2 (no change to it), each trial reads 30 rows the map ranks most informative among the program's unread rows + 5 random audit rows and is scored by the map estimate (unread rows imputed from the best fully evaluated program); plain = stock random minibatch. GLM for every role.",
+ "datasets": [
+  "hotpot",
+  "hover"
+ ],
+ "arms_loop": [
+  "plain",
+  "map"
+ ],
  "threads": 6,
  "seed": 0,
  "n_dev": 300,
- "mipro": {"auto": "medium", "minibatch_size": 35, "full_eval_steps": 5, "audit_rows": 5,
-           "max_bootstrapped_demos": 4, "max_labeled_demos": 4},
- "rule": {"mae_ratio": 0.75, "bias_floor_pp": 1.0, "dev_margin": 0.01, "min_full_evals": 4},
+ "mipro": {
+  "auto": "medium",
+  "minibatch_size": 35,
+  "full_eval_steps": 5,
+  "audit_rows": 5,
+  "max_bootstrapped_demos": 4,
+  "max_labeled_demos": 4
+ },
+ "rule": {
+  "mae_ratio": 0.75,
+  "bias_floor_pp": 1.0,
+  "dev_margin": 0.01,
+  "min_full_evals": 4
+ },
  "data_root": "/root/glitchmap-xm-luna",
  "proxy": "http://127.0.0.1:8796",
  "proxy_root": "/root/glitchmap4",
  "diagnostic_model": "z-ai/glm-5.3-flash",
- "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
+ "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)",
+ "reuse": {
+  "hotpot/map": "/root/.local/share/openresearch/local-runs/2d5fdd6e-a4da-4a9e-a929-2dd8b44f1e0b/repo/runs/mipro/hotpot/map",
+  "hover/plain": "/root/.local/share/openresearch/local-runs/2d5fdd6e-a4da-4a9e-a929-2dd8b44f1e0b/repo/runs/mipro/hover/plain",
+  "hover/map": "/root/.local/share/openresearch/local-runs/2d5fdd6e-a4da-4a9e-a929-2dd8b44f1e0b/repo/runs/mipro/hover/map"
+ }
 }
