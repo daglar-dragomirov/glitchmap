@@ -466,3 +466,38 @@ Status of the line: three nodes, three REJECTs. Executable signatures stay in th
 (`signatures.py`, safe evaluator, counting certification), usable with hand-written or metric-derived predicates.
 LM induction of them is not claimed. If it is taken up again, the next question is stability: a union over several
 induction draws, certified once. That would be a new node with its own rule, not a repair.
+
+## G3 — result (run 3a31316f, node fab64a0a, 4.1 h, $7.23)
+
+| | HotpotQA | HoVer |
+|---|---|---|
+| rows read per later candidate (≤ 55 %) | 46 % ✓ | 46 % ✓ |
+| audit rmse, 10 completed candidates (≤ 1.6 pp) | 1.01 pp ✓ (bias −0.30) | 1.24 pp ✓ (bias −0.37) |
+| returned candidate inside the audited real top 3 | ✓ | ✓ |
+| validated candidates per 1,000 calls, map / plain (ratio ≥ 1.7) | 5.08 / 3.02 = **1.685 ✗** | 5.38 / 3.00 = 1.79 ✓ |
+| DEV300: map@50 % / plain@50 % / plain@100 % | **79.0** / 77.0 / 77.3 | 69.7 / 63.3 / 71.3 |
+| calls including the top-3 completion (map) | 4,029 of 6,871 | 3,855 of 7,051 |
+
+Outcome on the mean of the two tasks:
+- map@50 % **74.33** = plain@100 % **74.33**.
+- map@50 % is **+4.17 pp** over plain@50 % (70.17).
+- Both outcome gates pass (≥ plain@50 − 1.0 and ≥ plain@100 − 2.0).
+
+**Verdict under the fixed rule: MECHANISM FAILED.** Seven of eight mechanism checks pass. The failure is the HotpotQA
+throughput ratio, 1.685 against 1.7. The pre-registered repair covers an rmse failure only, so none applies; the
+verdict stands as written.
+
+Reading, not a decision:
+- The estimate is accurate (rmse 1.0–1.2 pp, as the G1u replay predicted: 1.36). It picks a real top-3
+  candidate, and reads 46 % of rows.
+- On one seed, with the noise of whole runs (5 pp between two plain-equivalent HoVer runs), the map run at half the
+  budget matched the plain run at the full budget on DEV. It also beat the plain run's own half-budget point.
+- The throughput miss comes from HotpotQA's map run spending its rows on 19 candidates where the plain run reached 22.
+  The ratio counts candidates, not progress.
+- The plain runs are also RIDER-4D's S4 anchors: HotpotQA DEV 77.3, HoVer DEV 71.3, GLM 5.3 Flash on wafer/us,
+  seed 0.
+
+Next:
+- **G4u.** The same map policy (`MapEvaluationPolicy`, no GEPA-specific logic beyond the adapter) on a second
+  optimizer, as the universality question. This is a new node with its own rule.
+- A second seed of G3 would only be run on the user's request (one-seed policy).
