@@ -57,9 +57,11 @@ def boot_mean(diffs: list[float], n: int = 4000, seed: int = 0) -> tuple[float, 
     return m, bs[int(0.025 * n)], bs[int(0.975 * n) - 1]
 
 
-def trace_stats(st: dict, tm, n_val: int, budget: int) -> dict:
+def trace_stats(st: dict, tm, budget: int) -> dict:
     """Acceptance, minibatch composition and the anytime curve of one GEPA state (stock evaluator: full reads)."""
     from glitchmap.taskmap import is_hard
+
+    n_val = max(len(s) for s in st["prog_candidate_val_subscores"])  # the state's own validation size
 
     props = [t for t in st.get("full_program_trace") or [] if t.get("new_subsample_scores") is not None]
     acc = sum(1 for t in props if sum(t["new_subsample_scores"]) > sum(t["subsample_scores"]))
@@ -151,8 +153,8 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
         "opt_wall_s": round(opt_s),
         "min_hard": c["min_hard"],
         "pick": pick,
-        "new": trace_stats(st, tm, n_val, budget),
-        "baseline": trace_stats(base_st, tm, n_val, base_budget),
+        "new": trace_stats(st, tm, budget),
+        "baseline": trace_stats(base_st, tm, base_budget),
         "baseline_val_best_recorded": base_res.get("val_best", {}).get("plain@100"),
     }
     res["d_val_best_pp"] = round(100 * (res["new"]["val_best"] - res["baseline"]["val_best"]), 2)
