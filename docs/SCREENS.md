@@ -657,3 +657,10 @@ CONSUMER**; otherwise **FAIL**. With one seed it cannot show that the final prog
 cheaper, its estimates accurate and its search undistorted. Estimated cost ≈ $10.
 
 Both nodes share one budget proxy (port 8797, root /root/glitchmap5, cap $16, wafer/us).
+
+**2026-12-04, launch of P1 (run bf1d2433) and P2 (run 9d181794): infrastructure failure, no answer.** About two
+minutes after P1 started, OpenRouter began refusing every call with HTTP 402 "Insufficient credits" (the account's
+credits, not the key's limit, which still had $138.9). DSPy scores a refused call 0.0 and continues, so both runs were
+cancelled by hand. Neither answers its question; both are relaunched unchanged once credits are restored. Added to
+the harness before the relaunch: if the last 50 calls of a node through the proxy are all refused, `ps.py` stops the
+run and reports the refusal instead of a result.
