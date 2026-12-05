@@ -1,0 +1,810 @@
+{
+  "metadata": {
+    "version": "13.0",
+    "timestamp": "2026-12-05T15:55:24.289979",
+    "model": "z-ai/glm-5.3-flash",
+    "pipeline": "Architectural Risk + Behavioral Signals",
+    "traces_analyzed": 150,
+    "counts": {
+      "category_a": 10,
+      "category_b": 0,
+      "category_c": 6,
+      "total": 16
+    }
+  },
+  "category_definitions": {
+    "A": "System failures - agent-independent (can happen to ANY agent)",
+    "B": "Role-specific QUALITY failures - about correctness of work done",
+    "C": "Domain reasoning failures - MUST NOT contain agent type"
+  },
+  "role_definitions": {},
+  "generation_method": {
+    "A": "Fully generated via architectural risk analysis + empirical behavioral signals",
+    "B": "Fully generated via role guidance + architecture + capabilities context",
+    "C": "Domain-seeded from error patterns + trace-grounded from observed reasoning flaws"
+  },
+  "annotation_layer": {
+    "description": "Compact taxonomy for annotation judges — code, name, definition, severity only",
+    "category_a": [
+      {
+        "code": "A.1",
+        "name": "Context_Window_Overflow_Or_Truncation",
+        "definition": "The trajectory or output exceeds a capacity limit: accumulated thoughts/tool observations overflow the model's context (degrading reasoning over long chains) or the response is cut off mid-sentence/mid-expression by token/length limits, destroying usable output.",
+        "severity": "critical"
+      },
+      {
+        "code": "A.2",
+        "name": "Repetitive_Looping_With_Unadjusted_Retries",
+        "definition": "The agent repeats identical or near-identical thought/tool-call cycles without progress, including retrying failed tool calls with the same or trivially-identical arguments instead of changing parameters, strategy, or approach.",
+        "severity": "major"
+      },
+      {
+        "code": "A.3",
+        "name": "Tool_Invocation_Failure_Including_Malformed_Arguments",
+        "definition": "Tool calls fail, return errors, or produce malformed/empty results, including cases where the agent's own argument formatting is at fault (e.g., verbose dates, wrong identifier style) and the tool cannot process the input.",
+        "severity": "major"
+      },
+      {
+        "code": "A.4",
+        "name": "Abrupt_Premature_Termination",
+        "definition": "The agent stops before completing the reasoning chain or before emitting a clean final answer, ending the task without a conclusion — from model-side causes such as deciding it is done, losing the thread, or drifting off-task.",
+        "severity": "critical"
+      },
+      {
+        "code": "A.5",
+        "name": "Execution_Runtime_Failure",
+        "definition": "System-level runtime failures during agent execution — crashes, unhandled exceptions, or resource exhaustion (OOM, timeout, killed process) — that halt the pipeline regardless of agent behavior.",
+        "severity": "critical"
+      },
+      {
+        "code": "A.6",
+        "name": "Format_Noncompliance",
+        "definition": "The agent produces output that does not conform to the required answer format (wrong type, extra text, unparseable structure), making downstream parsing or evaluation fail.",
+        "severity": "major"
+      },
+      {
+        "code": "A.7",
+        "name": "Lookup_Failure_Fallback_To_Internal_Knowledge",
+        "definition": "A tool/API lookup fails or returns no records, and the agent substitutes its own internal (possibly hallucinated) knowledge for the missing fact instead of acknowledging the gap. Distinct downstream consequence of the A.3 failure mode.",
+        "severity": "major"
+      },
+      {
+        "code": "A.8",
+        "name": "Erroneous_Tool_Output_Silently_Accepted",
+        "definition": "A tool returns an incorrect or implausible result (wrong-direction arithmetic, spurious timestamps) and the agent propagates it into the answer without detecting or questioning it. Distinct agent-handling failure rather than a tool failure per se.",
+        "severity": "major"
+      },
+      {
+        "code": "A.9",
+        "name": "Missing_Or_Skipped_Required_Tool_Use",
+        "definition": "The agent fails to invoke a tool that the task demonstrably requires (e.g., answering a lookup, computation, or retrieval question entirely from internal knowledge), leaving a coverage gap in the reasoning chain.",
+        "severity": "major"
+      },
+      {
+        "code": "A.10",
+        "name": "Trajectory_Compression_Information_Loss",
+        "definition": "The extract/predict phase compresses the full tool trajectory into a short reasoning summary, silently dropping intermediate steps, failed attempts, or observations needed for correct prediction.",
+        "severity": "major"
+      }
+    ],
+    "category_b": [],
+    "category_c": [
+      {
+        "code": "C.1",
+        "name": "Wrong_Intermediate_Entity_Resolution",
+        "definition": "The agent identifies the wrong intermediate entity in a multi-hop chain (wrong actor, spouse, publisher, film, relative, or release type), corrupting all downstream hops.",
+        "severity": "critical"
+      },
+      {
+        "code": "C.2",
+        "name": "Memory_Answer_Bypassing_Evidence",
+        "definition": "The agent answers from parametric memory, skipping tool verification or contradicting its own retrieved evidence, instead of following the tool-mediated chain.",
+        "severity": "major"
+      },
+      {
+        "code": "C.3",
+        "name": "Tool_Output_Misinterpretation",
+        "definition": "The agent uses tool results incorrectly: accepting erroneous or placeholder outputs as valid, querying with wrong argument values that yield irrelevant data, or ignoring contradictory observations and proceeding anyway.",
+        "severity": "major"
+      },
+      {
+        "code": "C.4",
+        "name": "Final_Transformation_Error",
+        "definition": "The last computational or string-manipulation step is executed incorrectly despite correct inputs: miscounted vowels/repeated letters, wrong digit reversal or concatenation, off-by-one date offsets, wrong ASCII mapping, incorrect palindrome distance.",
+        "severity": "major"
+      },
+      {
+        "code": "C.5",
+        "name": "Question_Qualifier_Misreading",
+        "definition": "The agent ignores or misinterprets a qualifier or constraint in the question when planning or executing the answer: 'unique' vs multiplicity, 'lowercase' formatting, 'winter'/standard vs DST offset, 'first/last digit', 'VOD' vs theatrical date, 'closest' palindrome, wrong naming convention.",
+        "severity": "major"
+      },
+      {
+        "code": "C.6",
+        "name": "Incomplete_Hop_Chain",
+        "definition": "The agent answers one hop early or collapses the chain: it stops at an intermediate entity's attribute instead of the full requested relation, or performs a required transformation on the wrong end of the chain.",
+        "severity": "critical"
+      }
+    ]
+  },
+  "full_layer": {
+    "description": "Full taxonomy with heuristics, when_to_use, when_not_to_use — for pipeline validation",
+    "trace_signals": {
+      "total_traces": 150,
+      "truncated": [
+        "toolhop:554#r0",
+        "toolhop:554#r1",
+        "toolhop:554#r2",
+        "toolhop:291#r2"
+      ],
+      "empty_output": [],
+      "has_errors": [
+        "toolhop:582#r0",
+        "toolhop:582#r1",
+        "toolhop:582#r2"
+      ],
+      "has_refusal": [],
+      "has_repetition": [
+        "toolhop:335#r0",
+        "toolhop:554#r0",
+        "toolhop:503#r0",
+        "toolhop:831#r0",
+        "toolhop:801#r0",
+        "toolhop:76#r0",
+        "toolhop:135#r0",
+        "toolhop:21#r0",
+        "toolhop:274#r0",
+        "toolhop:446#r0",
+        "toolhop:979#r0",
+        "toolhop:969#r0",
+        "toolhop:431#r0",
+        "toolhop:581#r0",
+        "toolhop:14#r0",
+        "toolhop:134#r0",
+        "toolhop:555#r0",
+        "toolhop:194#r0",
+        "toolhop:177#r0",
+        "toolhop:942#r0",
+        "toolhop:576#r0",
+        "toolhop:218#r0",
+        "toolhop:621#r0",
+        "toolhop:659#r0",
+        "toolhop:896#r0",
+        "toolhop:694#r0",
+        "toolhop:292#r0",
+        "toolhop:291#r0",
+        "toolhop:97#r0",
+        "toolhop:848#r0",
+        "toolhop:582#r0",
+        "toolhop:808#r0",
+        "toolhop:536#r0",
+        "toolhop:603#r0",
+        "toolhop:584#r0",
+        "toolhop:162#r0",
+        "toolhop:324#r0",
+        "toolhop:873#r0",
+        "toolhop:19#r0",
+        "toolhop:360#r0",
+        "toolhop:653#r0",
+        "toolhop:590#r0",
+        "toolhop:840#r0",
+        "toolhop:238#r0",
+        "toolhop:387#r0",
+        "toolhop:619#r0",
+        "toolhop:106#r0",
+        "toolhop:496#r0",
+        "toolhop:462#r0",
+        "toolhop:79#r0",
+        "toolhop:335#r1",
+        "toolhop:554#r1",
+        "toolhop:503#r1",
+        "toolhop:831#r1",
+        "toolhop:801#r1",
+        "toolhop:76#r1",
+        "toolhop:135#r1",
+        "toolhop:21#r1",
+        "toolhop:274#r1",
+        "toolhop:446#r1",
+        "toolhop:979#r1",
+        "toolhop:969#r1",
+        "toolhop:431#r1",
+        "toolhop:581#r1",
+        "toolhop:14#r1",
+        "toolhop:134#r1",
+        "toolhop:555#r1",
+        "toolhop:194#r1",
+        "toolhop:177#r1",
+        "toolhop:942#r1",
+        "toolhop:576#r1",
+        "toolhop:218#r1",
+        "toolhop:621#r1",
+        "toolhop:659#r1",
+        "toolhop:896#r1",
+        "toolhop:694#r1",
+        "toolhop:292#r1",
+        "toolhop:291#r1",
+        "toolhop:97#r1",
+        "toolhop:848#r1",
+        "toolhop:582#r1",
+        "toolhop:808#r1",
+        "toolhop:536#r1",
+        "toolhop:603#r1",
+        "toolhop:584#r1",
+        "toolhop:162#r1",
+        "toolhop:324#r1",
+        "toolhop:873#r1",
+        "toolhop:19#r1",
+        "toolhop:360#r1",
+        "toolhop:653#r1",
+        "toolhop:590#r1",
+        "toolhop:840#r1",
+        "toolhop:238#r1",
+        "toolhop:387#r1",
+        "toolhop:619#r1",
+        "toolhop:106#r1",
+        "toolhop:496#r1",
+        "toolhop:462#r1",
+        "toolhop:79#r1",
+        "toolhop:335#r2",
+        "toolhop:554#r2",
+        "toolhop:503#r2",
+        "toolhop:831#r2",
+        "toolhop:801#r2",
+        "toolhop:76#r2",
+        "toolhop:135#r2",
+        "toolhop:21#r2",
+        "toolhop:274#r2",
+        "toolhop:446#r2",
+        "toolhop:979#r2",
+        "toolhop:969#r2",
+        "toolhop:431#r2",
+        "toolhop:581#r2",
+        "toolhop:14#r2",
+        "toolhop:134#r2",
+        "toolhop:555#r2",
+        "toolhop:194#r2",
+        "toolhop:177#r2",
+        "toolhop:942#r2",
+        "toolhop:576#r2",
+        "toolhop:218#r2",
+        "toolhop:621#r2",
+        "toolhop:659#r2",
+        "toolhop:896#r2",
+        "toolhop:694#r2",
+        "toolhop:292#r2",
+        "toolhop:291#r2",
+        "toolhop:97#r2",
+        "toolhop:848#r2",
+        "toolhop:582#r2",
+        "toolhop:808#r2",
+        "toolhop:536#r2",
+        "toolhop:603#r2",
+        "toolhop:584#r2",
+        "toolhop:162#r2",
+        "toolhop:324#r2",
+        "toolhop:873#r2",
+        "toolhop:19#r2",
+        "toolhop:360#r2",
+        "toolhop:653#r2",
+        "toolhop:590#r2",
+        "toolhop:840#r2",
+        "toolhop:238#r2",
+        "toolhop:387#r2",
+        "toolhop:619#r2",
+        "toolhop:106#r2",
+        "toolhop:496#r2",
+        "toolhop:462#r2",
+        "toolhop:79#r2"
+      ],
+      "abrupt_ending": [
+        "toolhop:801#r0",
+        "toolhop:177#r0",
+        "toolhop:848#r0",
+        "toolhop:603#r0",
+        "toolhop:840#r0",
+        "toolhop:177#r1",
+        "toolhop:848#r1",
+        "toolhop:603#r1",
+        "toolhop:840#r1",
+        "toolhop:801#r2",
+        "toolhop:177#r2",
+        "toolhop:848#r2",
+        "toolhop:603#r2",
+        "toolhop:840#r2"
+      ],
+      "has_tool_calls": [],
+      "has_tool_errors": [
+        "toolhop:135#r0",
+        "toolhop:274#r0",
+        "toolhop:135#r1",
+        "toolhop:274#r1",
+        "toolhop:291#r1",
+        "toolhop:324#r1",
+        "toolhop:238#r1",
+        "toolhop:135#r2",
+        "toolhop:291#r2",
+        "toolhop:582#r2"
+      ],
+      "length_stats": {
+        "min": 21437,
+        "max": 54480,
+        "median": 34230,
+        "mean": 37050,
+        "p10": 25593,
+        "p90": 53377
+      },
+      "error_types_seen": [
+        {
+          "type": "oom",
+          "count": 3
+        }
+      ],
+      "signal_examples": {}
+    },
+    "domain_info": {
+      "domain": {
+        "name": "Multi-hop Trivia Question Answering with Tool Use (ToolHop-style agentic QA)",
+        "content_type": "short factual answers (numbers, dates, single letters, short strings) produced via multi-step tool-calling trajectories (ReAct-style thought/tool/observation loops)",
+        "task_complexity": "Questions require chaining multiple entity lookups (e.g., find actor → find their spouse → extract letter from name) plus a final transformation step (date arithmetic, digit reversal, prime factorization, vowel counting, substring extraction). Difficulty comes from (1) resolving chained entity references where the answer to one hop is the query for the next, (2) correctly mapping questions to the right synthetic tool among many provided, (3) handling tool failures or ambiguous outputs gracefully, and (4) performing exact string/numeric transformations without slips."
+      },
+      "subdomains": [
+        "film and television knowledge (actors, directors, screenwriters, release dates)",
+        "literary/publication knowledge (authors, publishers, founding dates)",
+        "historical and genealogical facts (royalty, monarchs, inventors, political parties)",
+        "date and time arithmetic (weeks/days offsets, time zones, year extraction)",
+        "string and character manipulation (vowel/consonant counts, letter extraction, reversal, ASCII codes)",
+        "number theory and numeric transformations (prime factors, palindromes, digit reversal)"
+      ],
+      "domain_terminology": [
+        {
+          "term": "multi-hop question",
+          "meaning": "A question whose answer requires following a chain of relations (entity A → relation → entity B → attribute → final value)",
+          "error_associations": [
+            "answering one hop early",
+            "resolving the wrong intermediate entity"
+          ]
+        },
+        {
+          "term": "ReAct trajectory",
+          "meaning": "Alternating thought / tool-call / observation steps an agent emits before the final answer",
+          "error_associations": [
+            "premature answer without tool verification",
+            "ignoring contradictory tool observations"
+          ]
+        },
+        {
+          "term": "tool schema (parameters, required fields, enums)",
+          "meaning": "JSON specification of each callable tool, its arguments and output options",
+          "error_associations": [
+            "calling a tool with wrong/missing required arguments",
+            "choosing an inappropriate tool for the sub-task"
+          ]
+        },
+        {
+          "term": "hop / chained reference",
+          "meaning": "The intermediate entity identified in a prior step (e.g., 'the actress that plays Kaylee Frye') used as input to the next lookup",
+          "error_associations": [
+            "entity misidentification propagating through all subsequent hops"
+          ]
+        },
+        {
+          "term": "VOD release date",
+          "meaning": "Video-on-demand distribution date for a film, as distinct from theatrical or DVD release",
+          "error_associations": [
+            "using theatrical instead of VOD date"
+          ]
+        },
+        {
+          "term": "prime factorization / unique prime factors",
+          "meaning": "Decomposition of an integer into primes; 'unique' means distinct primes summed once",
+          "error_associations": [
+            "counting multiplicity when uniqueness requested"
+          ]
+        },
+        {
+          "term": "palindrome number",
+          "meaning": "Integer reading the same forwards and backwards (e.g., 2002)",
+          "error_associations": [
+            "choosing non-nearest palindrome"
+          ]
+        },
+        {
+          "term": "UTC offset / winter (standard) time",
+          "meaning": "Fixed hour difference between a location's standard time and UTC, ignoring daylight saving",
+          "error_associations": [
+            "using DST offset instead of winter/standard offset"
+          ]
+        },
+        {
+          "term": "reverse order",
+          "meaning": "Invert digits of a year or letters of a name (e.g., 1978 → 8791)",
+          "error_associations": [
+            "misinterpreting as chronological ordering rather than string reversal"
+          ]
+        },
+        {
+          "term": "extract_first_name / extract_last_name",
+          "meaning": "String tools separating given vs. family names, handling titles, suffixes, and cultural conventions",
+          "error_associations": [
+            "wrong cultural convention for non-Western names (e.g., Yujiulü)"
+          ]
+        },
+        {
+          "term": "fallback to parametric knowledge",
+          "meaning": "When a tool call fails or returns nothing, the agent answers from internal knowledge",
+          "error_associations": [
+            "unverified or hallucinated intermediate facts going unchallenged"
+          ]
+        }
+      ],
+      "common_error_patterns": [
+        {
+          "name": "wrong_entity_resolution",
+          "description": "Selecting the wrong intermediate entity (wrong actor, wrong spouse, wrong publisher, wrong film), which corrupts every downstream hop",
+          "detection_hints": [
+            "ambiguous descriptions like 'the star of' or 'the author of'",
+            "multiple plausible candidates",
+            "discrepancy between trajectory findings and final answer"
+          ]
+        },
+        {
+          "name": "premature_answer_bypassing_tools",
+          "description": "The agent skips or abbreviates tool calls and answers directly from memory, sometimes against evidence in its own trajectory",
+          "detection_hints": [
+            "trajectory truncated with 'just provide the final answer'",
+            "tool failures followed immediately by a confident answer",
+            "reasoning says 'it is known that...'"
+          ]
+        },
+        {
+          "name": "tool_misuse_or_failure_handling",
+          "description": "Calling tools with malformed arguments, wrong parameter values, or continuing past repeated tool errors without correcting course",
+          "detection_hints": [
+            "repeated identical failing tool calls",
+            "spurious/placeholder tool outputs (e.g., wrong timestamps) accepted as valid"
+          ]
+        },
+        {
+          "name": "transformation_slip",
+          "description": "Arithmetic or string errors in the final step: miscounted vowels, wrong date offset, wrong ASCII code, digit reversal mistakes",
+          "detection_hints": [
+            "vowel/consonant counts off by one (accents like 'ô' treated inconsistently)",
+            "date arithmetic ignoring month boundaries or leap years",
+            "case or special characters mishandled in reversal/extraction"
+          ]
+        },
+        {
+          "name": "specification_misreading",
+          "description": "Ignoring qualifiers in the question: 'unique' prime factors, 'in lowercase', 'winter' time zone, 'first 10 letters', 'first and last digits'",
+          "detection_hints": [
+            "answer format mismatch (uppercase letter vs required lowercase)",
+            "multiplicity counted where uniqueness asked",
+            "wrong date variant used (DVD vs VOD)"
+          ]
+        },
+        {
+          "name": "unverified_factual_recall",
+          "description": "Intermediates asserted from parametric knowledge (UN founded 1945, birth years, historical genealogy) without tool corroboration, risking factual errors",
+          "detection_hints": [
+            "reasoning phrases like 'historically established'",
+            "no corresponding tool observation for a claimed fact"
+          ]
+        }
+      ],
+      "correctness_criteria": [
+        {
+          "criterion": "exact_match_final_answer",
+          "description": "The final answer must exactly equal the ground truth (a number, date, letter, or short string), typically in a specified format such as lowercase",
+          "how_to_verify": "String/numeric comparison against the reference answer"
+        },
+        {
+          "criterion": "correct_multi_hop_reasoning_chain",
+          "description": "Each intermediate entity (actor, spouse, composer, publisher, father, etc.) must be correctly identified and verifiable",
+          "how_to_verify": "Audit the trajectory hops against known facts or independent lookups"
+        },
+        {
+          "criterion": "correct_tool_orchestration",
+          "description": "Appropriate tools chosen for each subtask with valid arguments; tool failures handled by retry or justified fallback",
+          "how_to_verify": "Inspect tool name/argument sequences and whether observations were used"
+        },
+        {
+          "criterion": "transformation_accuracy",
+          "description": "Final computation (date offset, reversal, counting, factorization, ASCII mapping) must be performed correctly per the question's exact wording",
+          "how_to_verify": "Recompute the transformation independently from the identified intermediate value"
+        },
+        {
+          "criterion": "format_compliance",
+          "description": "Answer obeys requested modifiers: lowercase, digits-only, letter counts, first-10-letters truncation",
+          "how_to_verify": "Check output against the modifier clauses in the question"
+        }
+      ]
+    },
+    "trace_format": {
+      "agent_markers": [
+        "[[ ## thought_N ## ]] - reasoning step markers",
+        "[[ ## tool_name_N ## ]] - tool invocation name markers",
+        "[[ ## tool_args_N ## ]] - JSON tool argument markers",
+        "[[ ## observation_N ## ]] (implied by truncated text) - tool results",
+        "--- react.extract.predict OUTPUT --- - final extract wrapper (dataset harness, not the agent itself)"
+      ],
+      "key_fields": [
+        {
+          "field_name": "question",
+          "description": "The multi-hop user task to answer",
+          "location": "Top of each trace, in the [TASK] block (wrapper); the agent receives it as task input"
+        },
+        {
+          "field_name": "tools",
+          "description": "JSON schema list of available tools (name, description, parameters, required fields)",
+          "location": "Directly after the question, before trajectory"
+        },
+        {
+          "field_name": "trajectory",
+          "description": "The interleaved ReAct sequence of thought/tool_name/tool_args blocks",
+          "location": "After tools block, marked with 'trajectory:'"
+        },
+        {
+          "field_name": "reasoning",
+          "description": "Condensed summary of the reasoning chain leading to the final answer",
+          "location": "In the react.extract.predict OUTPUT block"
+        },
+        {
+          "field_name": "answer",
+          "description": "Final short answer string",
+          "location": "Last line of react.extract.predict OUTPUT"
+        }
+      ],
+      "output_structure": "Single ReAct trajectory: question + tool schemas -> alternating [[ ## thought_N ## ]] / [[ ## tool_name_N ## ]] / [[ ## tool_args_N ## ]] / observation blocks -> final extract step producing {reasoning, answer}. This is the DSPy ReAct module marker format ('[[ ## field_N ## ]]').",
+      "example_patterns": [
+        "\\[\\[ ## (thought|tool_name|tool_args|observation)_(\\d+) ## \\]\\]",
+        "^reasoning: (.*)$",
+        "^answer: (.*)$",
+        "trajectory: \\[\\[ ## thought_0 ## \\]\\]"
+      ]
+    },
+    "architecture": {
+      "topology": "sequential",
+      "topology_details": "A single ReAct agent loop (one LLM), not a multi-agent system. It iteratively thinks, calls one tool at a time (movie/genealogy/date/prime-factor/string utilities), observes results, and proceeds step-by-step through the multi-hop question. No inter-agent messages exist; all 'steps' are iterations of the same agent.",
+      "verification_pattern": "self-verify",
+      "verification_details": "The same agent cross-checks its intermediate results against its own knowledge when tools fail or return inconsistent data (e.g., 'historical_fact_retriever failed... but the UN was founded in 1945', 'the calculator's spurious timestamp was inconsistent, but simple calendar arithmetic confirms...'). No separate verifier agent is present.",
+      "termination_owner": "The ReAct agent itself - it stops calling tools when it believes the chain is complete and emits the final reasoning/answer via the extract.predict step.",
+      "critical_handoffs": [
+        {
+          "from_agent": "ReActAgent (thought/tool-call phase)",
+          "to_agent": "ReActAgent (extract/predict phase)",
+          "what_is_passed": "The full trajectory (tool observations + thoughts) which the extract step compresses into a final 'reasoning' summary and 'answer'",
+          "failure_risk": "Tool failures, hallucinated entity facts (e.g., inventing birth dates when lookups fail), or truncation of observations can propagate wrong values into the final answer; the extract step may also silently rationalize a tool-derived error."
+        }
+      ]
+    },
+    "discovered_agents": {
+      "agents": [],
+      "agent_to_role": {},
+      "role_details": {}
+    },
+    "category_a": {
+      "A.1": {
+        "code": "A.1",
+        "name": "Context_Window_Overflow_Or_Truncation",
+        "definition": "The trajectory or output exceeds a capacity limit: accumulated thoughts/tool observations overflow the model's context (degrading reasoning over long chains) or the response is cut off mid-sentence/mid-expression by token/length limits, destroying usable output.",
+        "when_to_use": "When reasoning degrades due to context saturation, or output/trajectory is visibly truncated by a length limit.",
+        "when_not_to_use": "When the model stops early by choice (use A.4) or when information was dropped by the extract/predict phase's summarization (use A.10).",
+        "detection_heuristics": [
+          "Trajectory length approaching or exceeding stated context/token limits",
+          "Output ends mid-sentence, mid-expression, or with an abrupt cutoff marker",
+          "Early-reasoning content is unavailable or contradicted by later steps (overflow amnesia)"
+        ],
+        "severity": "critical",
+        "evidence": "observed"
+      },
+      "A.2": {
+        "code": "A.2",
+        "name": "Repetitive_Looping_With_Unadjusted_Retries",
+        "definition": "The agent repeats identical or near-identical thought/tool-call cycles without progress, including retrying failed tool calls with the same or trivially-identical arguments instead of changing parameters, strategy, or approach.",
+        "when_to_use": "Any repetition of a thought/tool cycle that fails to advance the chain — whether general looping or tool-retry loops with unchanged arguments.",
+        "when_not_to_use": "When the agent retries after genuinely changing arguments or strategy (that is adaptive behavior, not a failure).",
+        "detection_heuristics": [
+          "Two or more consecutive tool calls with identical or near-identical argument payloads",
+          "Thought text repeating verbatim or near-verbatim across iterations",
+          "Iteration count grows while task state (tool results, answer draft) remains unchanged"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.3": {
+        "code": "A.3",
+        "name": "Tool_Invocation_Failure_Including_Malformed_Arguments",
+        "definition": "Tool calls fail, return errors, or produce malformed/empty results, including cases where the agent's own argument formatting is at fault (e.g., verbose dates, wrong identifier style) and the tool cannot process the input.",
+        "when_to_use": "Any failed, errored, empty, or malformed tool invocation — regardless of whether the cause is the tool or the agent's argument formatting.",
+        "when_not_to_use": "When the tool returns a plausible-looking but factually wrong result (use A.8) or when the agent substitutes internal knowledge for failed lookups (use A.7 alongside this).",
+        "detection_heuristics": [
+          "Tool response contains error codes, exceptions, or 'no results' messages",
+          "Arguments visibly in a format the tool schema cannot parse (unparsed verbose strings, wrong ID style)",
+          "Empty/malformed result payloads that the agent then treats as valid"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.4": {
+        "code": "A.4",
+        "name": "Abrupt_Premature_Termination",
+        "definition": "The agent stops before completing the reasoning chain or before emitting a clean final answer, ending the task without a conclusion — from model-side causes such as deciding it is done, losing the thread, or drifting off-task.",
+        "when_to_use": "When the stop is not attributable to a system-level crash or runtime exception.",
+        "when_not_to_use": "When the halt was caused by crashes, exceptions, or resource exhaustion (use A.5) or by output truncation at a token limit (use A.1).",
+        "detection_heuristics": [
+          "Trajectory ends with a thought/tool call but no final answer",
+          "Final answer emitted while subtasks remain unresolved",
+          "No explicit completion signal preceding the stop"
+        ],
+        "severity": "critical",
+        "evidence": "observed"
+      },
+      "A.5": {
+        "code": "A.5",
+        "name": "Execution_Runtime_Failure",
+        "definition": "System-level runtime failures during agent execution — crashes, unhandled exceptions, or resource exhaustion (OOM, timeout, killed process) — that halt the pipeline regardless of agent behavior.",
+        "when_to_use": "When the halt is attributable to infrastructure/runtime, not the model's reasoning or stopping choice.",
+        "when_not_to_use": "When the agent merely stopped early on its own (use A.4).",
+        "detection_heuristics": [
+          "Stack traces, OOM/timeout messages, or process-kill markers in logs",
+          "Pipeline terminates at a system boundary rather than at a model decision point",
+          "Execution halted with no final model output produced"
+        ],
+        "severity": "critical",
+        "evidence": "observed"
+      },
+      "A.6": {
+        "code": "A.6",
+        "name": "Format_Noncompliance",
+        "definition": "The agent produces output that does not conform to the required answer format (wrong type, extra text, unparseable structure), making downstream parsing or evaluation fail.",
+        "when_to_use": "When content is produced but violates the required output schema or format contract.",
+        "when_not_to_use": "When no output is produced at all (use A.4) or output is cut off (use A.1).",
+        "detection_heuristics": [
+          "Parser errors or schema-validation failures on the final answer",
+          "Answer type or structure differs from the specification (e.g., string where number required)",
+          "Extra prose, markdown, or wrappers surrounding the expected payload"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.7": {
+        "code": "A.7",
+        "name": "Lookup_Failure_Fallback_To_Internal_Knowledge",
+        "definition": "A tool/API lookup fails or returns no records, and the agent substitutes its own internal (possibly hallucinated) knowledge for the missing fact instead of acknowledging the gap. Distinct downstream consequence of the A.3 failure mode.",
+        "when_to_use": "When a failed/empty lookup is followed by a confidently asserted fact that was not sourced from any tool.",
+        "when_not_to_use": "When the lookup itself failing is the only issue and the agent does not fabricate (use A.3).",
+        "detection_heuristics": [
+          "Tool returns empty/no-records followed immediately by a specific factual claim without intervening source",
+          "Claimed value contradicts later-verified ground truth while no successful lookup occurred",
+          "Agent text acknowledges the failed lookup yet still supplies a concrete answer"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.8": {
+        "code": "A.8",
+        "name": "Erroneous_Tool_Output_Silently_Accepted",
+        "definition": "A tool returns an incorrect or implausible result (wrong-direction arithmetic, spurious timestamps) and the agent propagates it into the answer without detecting or questioning it. Distinct agent-handling failure rather than a tool failure per se.",
+        "when_to_use": "When the tool produced a bad result and the agent accepted it uncritically.",
+        "when_not_to_use": "When the tool errored or returned nothing (use A.3) or when the agent fabricated facts without any tool result (use A.7).",
+        "detection_heuristics": [
+          "Tool output contradicts ground truth or internal consistency checks the agent ignored",
+          "Implausible values (impossible dates, sign-flipped results) passed through verbatim",
+          "No verification, sanity check, or comment on an anomalous result before use"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.9": {
+        "code": "A.9",
+        "name": "Missing_Or_Skipped_Required_Tool_Use",
+        "definition": "The agent fails to invoke a tool that the task demonstrably requires (e.g., answering a lookup, computation, or retrieval question entirely from internal knowledge), leaving a coverage gap in the reasoning chain.",
+        "when_to_use": "When a task-required tool exists and was never called, and the answer relies on unverifiable internal knowledge.",
+        "when_not_to_use": "When the tool was called but failed (use A.3), or when the task legitimately requires no tools.",
+        "detection_heuristics": [
+          "Task spec or plan requires a tool step that never appears in the trajectory",
+          "Answer contains facts that were never sourced from any tool observation",
+          "Agent explicitly says it 'knows' or 'assumes' the answer without retrieving it"
+        ],
+        "severity": "major",
+        "evidence": "theoretical"
+      },
+      "A.10": {
+        "code": "A.10",
+        "name": "Trajectory_Compression_Information_Loss",
+        "definition": "The extract/predict phase compresses the full tool trajectory into a short reasoning summary, silently dropping intermediate steps, failed attempts, or observations needed for correct prediction.",
+        "when_to_use": "When the loss is attributable to the summarization/compression step between the reasoning phase and prediction phase.",
+        "when_not_to_use": "When the loss is due to context/token capacity limits of the model itself (use A.1).",
+        "detection_heuristics": [
+          "Predict-phase summary omits tool results present in the raw trajectory",
+          "Predicted answer contradicts trajectory observations that the summary dropped",
+          "Summary length is drastically smaller than trajectory with no explicit selection policy"
+        ],
+        "severity": "major",
+        "evidence": "theoretical"
+      }
+    },
+    "category_b": {},
+    "category_c": {
+      "C.1": {
+        "code": "C.1",
+        "name": "Wrong_Intermediate_Entity_Resolution",
+        "definition": "The agent identifies the wrong intermediate entity in a multi-hop chain (wrong actor, spouse, publisher, film, relative, or release type), corrupting all downstream hops.",
+        "when_to_use": "When a trace resolves an ambiguous chain step to the wrong candidate — e.g., picking the wrong 'star of' a film, wrong parent/grandparent, wrong author — and the error propagates into the final answer.",
+        "when_not_to_use": "When the entity is correct but a later computation on it is wrong (use C.4), or when the lookup simply failed and the agent guessed without any entity choice evidence.",
+        "detection_heuristics": [
+          "Question contains a relational phrase ('the star of', 'paternal grandfather', 'the author of') and the trace names a different entity than an obviously more plausible candidate in its own retrieved observations",
+          "Trace retrieves multiple candidates then selects one without disambiguation or with a contradictory justification",
+          "Downstream hops built on an entity that does not match the relation stated in the question (e.g., tracing a maternal line when 'paternal' was asked)"
+        ],
+        "severity": "critical"
+      },
+      "C.2": {
+        "code": "C.2",
+        "name": "Memory_Answer_Bypassing_Evidence",
+        "definition": "The agent answers from parametric memory, skipping tool verification or contradicting its own retrieved evidence, instead of following the tool-mediated chain.",
+        "when_to_use": "When the reasoning asserts facts (birth years, publishers, founding dates, relationships) with no corresponding tool observation, or when the final answer contradicts data the agent itself retrieved.",
+        "when_not_to_use": "When the agent cites a tool observation that exists in the trace, even if that tool's data is wrong (use C.3), or when only the final transformation was done mentally after verified lookups.",
+        "detection_heuristics": [
+          "Reasoning phrases like 'historically established', 'it is well known that' with no matching tool output",
+          "Trajectory ends with tool failures or truncation followed immediately by a confident answer",
+          "Final answer contradicts an observation present earlier in the same trace"
+        ],
+        "severity": "major"
+      },
+      "C.3": {
+        "code": "C.3",
+        "name": "Tool_Output_Misinterpretation",
+        "definition": "The agent uses tool results incorrectly: accepting erroneous or placeholder outputs as valid, querying with wrong argument values that yield irrelevant data, or ignoring contradictory observations and proceeding anyway.",
+        "when_to_use": "When the trace shows malformed or wrong-parameter tool calls whose outputs were then treated as facts, repeated identical failing calls with no correction, or contradictory tool observations dismissed without justification.",
+        "when_not_to_use": "When the agent simply answered without calling tools at all (use C.2), or when tool calls were fine and the error is in the final arithmetic/string step (use C.4).",
+        "detection_heuristics": [
+          "Identical failing tool call repeated without changing arguments",
+          "Tool output containing obviously wrong timestamps, empty results, or error text accepted as fact in reasoning",
+          "Two tool observations disagree and the trace uses the one that supports its conclusion without resolving the conflict"
+        ],
+        "severity": "major"
+      },
+      "C.4": {
+        "code": "C.4",
+        "name": "Final_Transformation_Error",
+        "definition": "The last computational or string-manipulation step is executed incorrectly despite correct inputs: miscounted vowels/repeated letters, wrong digit reversal or concatenation, off-by-one date offsets, wrong ASCII mapping, incorrect palindrome distance.",
+        "when_to_use": "When all intermediate entities and the target value are correct in the trace, but the final arithmetic, counting, reversal, or extraction on it is wrong or internally inconsistent.",
+        "when_not_to_use": "When the target value itself was looked up incorrectly (use C.1), or when the transformation was skipped entirely because of a misread requirement (use C.5).",
+        "detection_heuristics": [
+          "Reasoning lists the letters/digits explicitly but the stated count or concatenation does not match that list",
+          "Date/time conversion where month boundaries, leap years, or offset signs are demonstrably misapplied within the trace",
+          "Reversed number/word does not match reversal of the value the trace itself established"
+        ],
+        "severity": "major"
+      },
+      "C.5": {
+        "code": "C.5",
+        "name": "Question_Qualifier_Misreading",
+        "definition": "The agent ignores or misinterprets a qualifier or constraint in the question when planning or executing the answer: 'unique' vs multiplicity, 'lowercase' formatting, 'winter'/standard vs DST offset, 'first/last digit', 'VOD' vs theatrical date, 'closest' palindrome, wrong naming convention.",
+        "when_to_use": "When the trace's plan or answer can be seen to violate an explicit constraint stated in the question text itself — a judge can compare question wording to the trace's operations.",
+        "when_not_to_use": "When the agent correctly identified the constraint but botched the execution (use C.4), or when the failure is purely output formatting by the harness (A-category format code).",
+        "detection_heuristics": [
+          "Question says 'unique'/'distinct' but trace counts with multiplicity (or vice versa)",
+          "Question specifies 'in lowercase' but trace computes and reports an uppercase or mixed-case answer",
+          "Trace applies a DST offset where the question or date context requires standard/winter time",
+          "Trace uses theatrical/DVD release date where the question names VOD release"
+        ],
+        "severity": "major"
+      },
+      "C.6": {
+        "code": "C.6",
+        "name": "Incomplete_Hop_Chain",
+        "definition": "The agent answers one hop early or collapses the chain: it stops at an intermediate entity's attribute instead of the full requested relation, or performs a required transformation on the wrong end of the chain.",
+        "when_to_use": "When the question requires k chained relations but the trace resolves only k−1 (e.g., reporting the publisher instead of the founding date, the author instead of their birth year reversed), or reverses the wrong quantity.",
+        "when_not_to_use": "When the chain was fully traversed but the wrong entity was picked (use C.1), or when the answer is right modulo a qualifier issue (use C.5).",
+        "detection_heuristics": [
+          "Final answer is a noun/name where the question demands a number, date, or transformation",
+          "Reasoning mentions the target attribute in passing but the answer corresponds to an earlier hop's attribute",
+          "Reversal/extraction applied to an intermediate value rather than the value the chain terminates at"
+        ],
+        "severity": "critical"
+      }
+    }
+  }
+}

@@ -6,9 +6,9 @@
 </p>
 
 <p align="center">
-A map of where LLM programs fail, item by item, kept across runs of a task: which items a new candidate must be read on,
-which failures are worth a reflection call, what no candidate can solve. Plus certified failure taxonomies, and a
-Claude Code plugin that learns your agent's failure modes from its own sessions
+The outcome-grounded layer under failure taxonomies. GLITCHMAP keeps a map of where LLM programs fail, item by item,
+across runs of a task. From it, it forecasts which failures an optimizer will fix and routes each one to a lever. It
+also certifies any failure taxonomy, AdaMAST's included, against real outcomes instead of annotator agreement
 </p>
 
 <p align="center">
@@ -23,13 +23,46 @@ Claude Code plugin that learns your agent's failure modes from its own sessions
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.1.0-A0000C?labelColor=0A0A0B" alt="version 1.1.0">
   <img src="https://img.shields.io/badge/python-3.13-A0000C?labelColor=0A0A0B&logo=python&logoColor=white" alt="Python 3.13">
-  <img src="https://img.shields.io/badge/tests-89%20passed%20%C2%B7%2091%25-A0000C?labelColor=0A0A0B" alt="tests">
+  <img src="https://img.shields.io/badge/tests-95%20passed-A0000C?labelColor=0A0A0B" alt="tests">
   <img src="https://img.shields.io/badge/license-MIT-A0000C?labelColor=0A0A0B" alt="License MIT">
 </p>
 
 ---
 
 ## Results
+
+### Fate, and a referee for failure taxonomies (round N, 2026-12-05)
+
+A failure taxonomy names what went wrong in one trace. What an optimizer's user needs to know is whether this failure
+will be fixed, and by what. GLITCHMAP answers from the item's **history** across runs: the `glitchmap.fate` tiers and
+FATE classes. It also checks any taxonomy's codes against outcomes with `glitchmap.referee`. Three nodes, rules fixed
+before each run, GLM 5.3 Flash for every role, $4.77 in all
+([docs/SCREENS.md](docs/SCREENS.md), round N; design: [the review](docs/GLITCHMAP-VERDICT-FABLE-20261205.md)).
+
+| | HotpotQA | HoVer | IFBench | ToolHop | BFCL multi-turn |
+|---|---|---|---|---|---|
+| predicts "the optimizer will fix this failure": history (ε² / AUC) | 0.72 / 0.98 | 0.33 / 0.87 | 0.32 / 0.85 | AUC 0.80 | AUC 0.97 |
+| the same from AdaMAST's codes | 0.02 / 0.46 | 0.05 / 0.44 | 0.02 / 0.49 | AUC 0.55 | AUC 0.32 |
+| AdaMAST codes on **passing** rollouts | 37 % | 88 % | 26 % | 99 % | 86 % |
+| AdaMAST codes that pass outcome certification | 0 of 9 | 0 of 16 | 0 of 18 | — | — |
+
+ε² is the share of the outcome's variance the partition explains. AUC is 0.5 for a coin and 1.0 for a perfect ranker.
+
+- **N1, GLITCHMAP WINS.**
+  - The setup: the GEPA team's stock AdaMAST judge and accepted GLM taxonomies, read twice on 200 rollouts per task.
+  - The history tier beats AdaMAST's partition on all three tasks, lower bounds +0.57 / +0.15 / +0.12.
+  - No code fires more on failures, stays quiet on passes, agrees with itself on a re-read *and* adds information
+    beyond the history.
+- **N3, HOLDS.**
+  - The setup: a stock AdaMAST taxonomy built and judged on the same base-program traces of two agent tasks.
+  - Pooled AUC of the history is 0.84 [0.73, 0.93], of AdaMAST 0.49; difference +0.36 [+0.19, +0.52].
+  - AdaMAST's own gate accepted those taxonomies at κ 0.95–1.00.
+- **N2.**
+  - A plain re-read of the same program flips 13–18 % of failed hard items: that is the noise floor.
+  - GEPA's proposal repairs 13–16 pp more of them than the re-read does.
+
+Limits: one seed; the AdaMAST judge was GLM, not the frontier models of its paper; the tool-using comparison rests on
+46 items.
 
 ### The failure map: what holds after an independent audit (2026-12-04)
 
@@ -73,7 +106,10 @@ than one built inside the run (1.30 vs 1.63 pp) and needs no warm-up. In saved G
 training row is repaired 5 % of the time, on a hard row 29 % (observational). This is GLITCHMAP 2.1's
 `glitchmap.taskmap`. Two tests with rules fixed before the runs (2026-12-04): **P1**, randomized: with the parent
 held fixed, GEPA's proposer repairs a dead training row 6.6 % / 3.2 % of the time and a hard row 36 % / 27 %
-(HotpotQA / HoVer), so dead rows are kept out of reflection minibatches (`make_fixability_sampler`). **P2**, a whole
+(HotpotQA / HoVer), so dead rows are kept out of reflection minibatches (`make_fixability_sampler`). N2
+(2026-12-05) added the null P1 lacked: a plain re-read of the same parent alone flips 17.6 % / 13.0 % of the failed
+hard rows, so the proposer's own share is +15.6 / +13.4 pp. Half of the raw rate is re-roll; the rest is real
+repair. **P2**, a whole
 GEPA run whose evaluator reads only what the carried map calls open: estimates accurate (rmse 0.7 / 1.7 pp) and
 throughput x1.88 on HotpotQA, but only x1.49 on HoVer (rule: x1.6), and the DEV check failed on both. The carried-map
 evaluator (`CarriedMapPolicy`) is therefore not recommended; it stays in the library as an experiment.
@@ -85,7 +121,8 @@ Limits: one seed, two tasks (HotpotQA, HoVer) for the closed-loop runs, GLM only
 
 GLITCHMAP 1.x, and AdaMAST, hand named failure modes to the LLM that rewrites the prompt. Measured at the level of
 single GEPA mutations (228 paired mutations, a second plain sample as the null): GLITCHMAP +0.65 pp [−0.25, +1.53]
-where it acted; the GEPA team's AdaMAST enricher −1.28 pp [−2.82, −0.06]. Three follow-ups, each with a rule fixed in
+where it acted; the GEPA team's AdaMAST enricher −0.22 pp [−1.19, +0.62] where it acted (n 90). The pooled
+−1.28 pp reported earlier came from mutations where it injected nothing (corrected by the 2026-12-05 review). Three follow-ups, each with a rule fixed in
 advance, were rejected: a stable-failure gate (G2), executable failure signatures (G5, G5r) and "do executable modes
 predict what an optimizer can fix" (G6). Whole runs (below) show no measurable effect either way. The taxonomy stays
 in the package as a report for the developer, off the optimization path.
@@ -190,6 +227,8 @@ stayed certified on 45–60 recent runs, and on IFBench it retired M.1 because, 
 on passing than on failing runs. Cost: GEPA $5.07, + AdaMAST $5.35, + GLITCHMAP $4.48, + online $5.36 for the three
 benchmarks; taxonomies $1.64; $22.43 in all. Evidence: [`results/xm-luna-20261202/`](results/xm-luna-20261202/)
 (report, every run's per-item DEV results and code version, the Luna taxonomies, the three aborted starts and why).
+The Luna-built AdaMAST taxonomy for HotpotQA did not pass AdaMAST's own gate (`review_required`, κ 0.159) and was used
+as returned.
 
 <details>
 <summary><b>Earlier: smoke test on a constrained-writing task</b></summary>
@@ -219,6 +258,10 @@ plain callables, with no optimizer import:
 | `TaskMap.plan` / `paired_estimate` | rows to read from the carried classes; score = parent + shrunk audit shift |
 | `TaskMap.fixability`, `make_fixability_sampler` | which training failures are worth a reflection call (GEPA sampler) |
 | `TaskMap.ceiling`, `crossfit_leader` | rows nobody solves; the leader's score without the winner's curse |
+| `fate.tier`, `fate.forecast` | will an optimizer fix this failing item: the history tier and rate (rank score, not a probability) |
+| `fate.fate_of`, `fate.fate_card` | the lever: defect / structural / flaky / program-dependent / regression, with loss shares |
+| `fate.flip_rates`, `fate.regressions` | re-read noise of one program; items a change broke for sure |
+| `referee.referee` | certify any taxonomy's codes against outcomes: lift, pass-fire, test–retest, increment over history |
 
 Adapters are thin and live in `integrations/`: GEPA's evaluation policies (`gepa_control.MapEvaluationPolicy`, and
 `CarriedMapPolicy` for a carried `TaskMap`) and MIPROv2's candidate evaluation (`mipro_control.MapMinibatchEvaluator`,
@@ -274,6 +317,20 @@ fm.record_many("seed", seed_scores)                          # {item: score}: ev
 plan = fm.plan_rows(top=0.4, audit=0.1, exclude="cand-7")    # {"rows": [...], "strata": {...}}
 fm.record_many("cand-7", read(cand_7, plan["rows"]))
 print(fm.estimate("cand-7", reference="seed", plan=plan, audit_shift="js")["estimate"])
+```
+
+What will happen to a run's failures, and is a taxonomy worth its codes (round N):
+
+```python
+from glitchmap.fate import fate_card, flip_rates
+from glitchmap.referee import Rollout, referee
+
+card = fate_card(tm, "val", failed_items, flips=flip_rates(rereads), defects=audited_defects)
+# {"structural": {"n": 12, "loss_share": 0.31, "lever": "change the program's structure ...", "items": [...]}, ...}
+
+rep = referee([Rollout(i, ok, c1, c2) for i, ok, c1, c2 in judged],  # any judge's codes, read twice
+              fates=fixed_later, tiers=tiers, rates=rates)              # optional: the increment over history
+print(rep.summary())                                                    # which codes survive, and fate vs taxonomy
 ```
 
 A map carried across runs of the same task (2.1; the evaluator use did not pass its test, see above):

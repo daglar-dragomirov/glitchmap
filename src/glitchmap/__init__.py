@@ -5,10 +5,12 @@ from .certify import CertConfig, Certifier, CertReport
 from .contrast import build_pairs
 from .engine import Config, Glitchmap
 from .errors import BudgetExceeded, ConfigError, GlitchmapError, LLMError, TaxonomyError
+from .fate import Fate, fate_card, fate_of, flip_rates, forecast, regressions, tier
 from .judge import Judge, Triage
 from .llm import LLM, CostMeter, OpenRouterLLM, ScriptedLLM, load_env_file
 from .models import GLM_OPEN_INFERENCE, ModelConfig, default_llm
 from .planner import Planner
+from .referee import RefereeReport, Rollout, referee
 from .taxonomy import Taxonomy
 from .types import (
     CausalVerdict,
@@ -39,6 +41,7 @@ __all__ = [
     "CostMeter",
     "Diagnosis",
     "FailureMode",
+    "Fate",
     "Finding",
     "Glitchmap",
     "GlitchmapError",
@@ -49,6 +52,8 @@ __all__ = [
     "MutationPlan",
     "OpenRouterLLM",
     "Planner",
+    "RefereeReport",
+    "Rollout",
     "ScriptedLLM",
     "Step",
     "Taxonomy",
@@ -58,5 +63,12 @@ __all__ = [
     "build_pairs",
     "causal_check",
     "default_llm",
+    "fate_card",
+    "fate_of",
+    "flip_rates",
+    "forecast",
     "load_env_file",
+    "referee",
+    "regressions",
+    "tier",
 ]

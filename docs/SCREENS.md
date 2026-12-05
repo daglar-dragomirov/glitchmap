@@ -1057,3 +1057,17 @@ The kill criterion of the review (§5.4) is not met. The next work is building t
 - FATE classes from a TaskMap, with the re-read noise floor from N2;
 - a taxonomy referee that certifies any external code list against outcomes (lift, pass-fire, test–retest,
   incremental validity), as N1 did for AdaMAST.
+
+## Corrections to earlier entries (from the review of 2026-12-05, §5.5)
+
+Earlier entries are left as written. These readings replace them:
+- **PS0–PS4, AdaMAST enricher.** −1.28 pp [−2.82, −0.06] should be read as no effect where it acted: −0.22 pp
+  [−1.19, +0.62] (n 90). The pooled deficit comes from mutations where it injected nothing.
+- **Luna arms.** The Luna-built AdaMAST taxonomy for HotpotQA was `review_required` (κ 0.159) by AdaMAST's own gate,
+  and was used as returned.
+- **P1.** "GEPA's proposer repairs a hard row one time in three" means a failed hard row's outcome flips one time in
+  three. N2 measured the re-read share (13–18 %); the proposer's own share is +13–16 pp.
+- **P5, "better or equal every time, +1.67 pp".** These are four dependent comparisons against two baseline draws,
+  each under one run-to-run standard deviation.
+- **P5, "three consecutive nodes failed".** The P5 rule could not pass at one seed: an A/A test passes it 10.9 % of
+  the time. The line stops because the sampler's expected effect is +0.01 to +0.04 pp.

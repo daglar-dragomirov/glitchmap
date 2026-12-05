@@ -1,0 +1,147 @@
+{"read": 0, "row": 0, "uid": "bfcl:multi_turn_base_20", "trace_id": "bfcl:multi_turn_base_20#r0", "score": 1.0, "codes": [["A.6"], ["A.6"]]}
+{"read": 0, "row": 1, "uid": "bfcl:multi_turn_base_153", "trace_id": "bfcl:multi_turn_base_153#r0", "score": 1.0, "codes": [["A.2", "C.9"], ["B.2", "B.3", "C.4"]]}
+{"read": 0, "row": 2, "uid": "bfcl:multi_turn_base_0", "trace_id": "bfcl:multi_turn_base_0#r0", "score": 0.0, "codes": [["A.6", "C.8", "C.8"], ["A.6", "A.6", "C.8"]]}
+{"read": 0, "row": 3, "uid": "bfcl:multi_turn_base_136", "trace_id": "bfcl:multi_turn_base_136#r0", "score": 1.0, "codes": [["A.2", "A.2", "B.6"], ["A.2"]]}
+{"read": 0, "row": 4, "uid": "bfcl:multi_turn_base_21", "trace_id": "bfcl:multi_turn_base_21#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 5, "uid": "bfcl:multi_turn_base_119", "trace_id": "bfcl:multi_turn_base_119#r0", "score": 1.0, "codes": [["A.2", "B.6"], ["A.4", "A.4", "A.4", "A.8"]]}
+{"read": 0, "row": 6, "uid": "bfcl:multi_turn_base_138", "trace_id": "bfcl:multi_turn_base_138#r0", "score": 1.0, "codes": [["A.6"], ["A.6"]]}
+{"read": 0, "row": 7, "uid": "bfcl:multi_turn_base_188", "trace_id": "bfcl:multi_turn_base_188#r0", "score": 0.0, "codes": [["C.4", "C.4"], ["C.4", "C.4"]]}
+{"read": 0, "row": 8, "uid": "bfcl:multi_turn_base_90", "trace_id": "bfcl:multi_turn_base_90#r0", "score": 0.0, "codes": [["A.6", "A.6", "C.9", "C.4"], ["A.6", "A.6"]]}
+{"read": 0, "row": 9, "uid": "bfcl:multi_turn_base_68", "trace_id": "bfcl:multi_turn_base_68#r0", "score": 0.0, "codes": [["A.6", "C.9", "C.4"], ["B.4", "B.3"]]}
+{"read": 0, "row": 10, "uid": "bfcl:multi_turn_base_48", "trace_id": "bfcl:multi_turn_base_48#r0", "score": 1.0, "codes": [["B.4"], ["B.4", "B.6", "C.4", "A.8"]]}
+{"read": 0, "row": 11, "uid": "bfcl:multi_turn_base_33", "trace_id": "bfcl:multi_turn_base_33#r0", "score": 1.0, "codes": [["A.2", "C.4", "A.8"], ["B.6", "B.6", "B.6", "C.4"]]}
+{"read": 0, "row": 12, "uid": "bfcl:multi_turn_base_125", "trace_id": "bfcl:multi_turn_base_125#r0", "score": 0.0, "codes": [["B.1"], ["B.6", "B.6", "B.6"]]}
+{"read": 0, "row": 13, "uid": "bfcl:multi_turn_base_185", "trace_id": "bfcl:multi_turn_base_185#r0", "score": 0.0, "codes": [["A.5"], ["C.3", "C.4", "B.6"]]}
+{"read": 0, "row": 14, "uid": "bfcl:multi_turn_base_149", "trace_id": "bfcl:multi_turn_base_149#r0", "score": 1.0, "codes": [["B.1", "B.2"], []]}
+{"read": 0, "row": 15, "uid": "bfcl:multi_turn_base_171", "trace_id": "bfcl:multi_turn_base_171#r0", "score": 0.0, "codes": [["C.4", "B.1"], []]}
+{"read": 0, "row": 16, "uid": "bfcl:multi_turn_base_34", "trace_id": "bfcl:multi_turn_base_34#r0", "score": 1.0, "codes": [["B.4"], ["A.6", "A.8"]]}
+{"read": 0, "row": 17, "uid": "bfcl:multi_turn_base_165", "trace_id": "bfcl:multi_turn_base_165#r0", "score": 1.0, "codes": [["B.1", "B.3"], ["C.2"]]}
+{"read": 0, "row": 18, "uid": "bfcl:multi_turn_base_167", "trace_id": "bfcl:multi_turn_base_167#r0", "score": 1.0, "codes": [["B.4"], ["B.4", "C.4", "B.1"]]}
+{"read": 0, "row": 19, "uid": "bfcl:multi_turn_base_160", "trace_id": "bfcl:multi_turn_base_160#r0", "score": 0.0, "codes": [["C.3", "C.4"], ["B.5", "C.4"]]}
+{"read": 0, "row": 20, "uid": "bfcl:multi_turn_base_193", "trace_id": "bfcl:multi_turn_base_193#r0", "score": 1.0, "codes": [["A.3", "A.3"], ["C.2", "C.4"]]}
+{"read": 0, "row": 21, "uid": "bfcl:multi_turn_base_159", "trace_id": "bfcl:multi_turn_base_159#r0", "score": 1.0, "codes": [["C.3", "B.6"], ["B.2", "B.6"]]}
+{"read": 0, "row": 22, "uid": "bfcl:multi_turn_base_61", "trace_id": "bfcl:multi_turn_base_61#r0", "score": 0.0, "codes": [["A.6", "C.9", "C.10"], ["B.6", "B.6", "A.8", "C.10", "C.9", "A.6"]]}
+{"read": 0, "row": 23, "uid": "bfcl:multi_turn_base_163", "trace_id": "bfcl:multi_turn_base_163#r0", "score": 1.0, "codes": [["A.4", "B.2"], null]}
+{"read": 0, "row": 24, "uid": "bfcl:multi_turn_base_32", "trace_id": "bfcl:multi_turn_base_32#r0", "score": 1.0, "codes": [["C.3"], ["B.6", "C.3"]]}
+{"read": 0, "row": 25, "uid": "bfcl:multi_turn_base_155", "trace_id": "bfcl:multi_turn_base_155#r0", "score": 0.0, "codes": [["B.4", "C.4"], ["C.4"]]}
+{"read": 0, "row": 26, "uid": "bfcl:multi_turn_base_106", "trace_id": "bfcl:multi_turn_base_106#r0", "score": 0.0, "codes": [[], []]}
+{"read": 0, "row": 27, "uid": "bfcl:multi_turn_base_129", "trace_id": "bfcl:multi_turn_base_129#r0", "score": 1.0, "codes": [["C.4"], ["C.4"]]}
+{"read": 0, "row": 28, "uid": "bfcl:multi_turn_base_152", "trace_id": "bfcl:multi_turn_base_152#r0", "score": 1.0, "codes": [["C.4", "C.2", "C.7"], ["C.4", "B.1"]]}
+{"read": 0, "row": 29, "uid": "bfcl:multi_turn_base_113", "trace_id": "bfcl:multi_turn_base_113#r0", "score": 1.0, "codes": [["B.2", "B.2"], ["A.8", "B.6"]]}
+{"read": 0, "row": 30, "uid": "bfcl:multi_turn_base_166", "trace_id": "bfcl:multi_turn_base_166#r0", "score": 1.0, "codes": [["C.3"], ["C.3"]]}
+{"read": 0, "row": 31, "uid": "bfcl:multi_turn_base_134", "trace_id": "bfcl:multi_turn_base_134#r0", "score": 1.0, "codes": [["A.8", "A.8", "B.6"], ["A.4", "A.4", "A.4", "A.4"]]}
+{"read": 0, "row": 32, "uid": "bfcl:multi_turn_base_181", "trace_id": "bfcl:multi_turn_base_181#r0", "score": 1.0, "codes": [[], ["B.1"]]}
+{"read": 0, "row": 33, "uid": "bfcl:multi_turn_base_67", "trace_id": "bfcl:multi_turn_base_67#r0", "score": 1.0, "codes": [["A.6", "A.6", "A.6", "C.9"], ["A.6", "A.6", "C.9"]]}
+{"read": 0, "row": 34, "uid": "bfcl:multi_turn_base_27", "trace_id": "bfcl:multi_turn_base_27#r0", "score": 1.0, "codes": [["B.8"], ["B.8"]]}
+{"read": 0, "row": 35, "uid": "bfcl:multi_turn_base_178", "trace_id": "bfcl:multi_turn_base_178#r0", "score": 0.0, "codes": [["B.2"], ["B.3", "B.3"]]}
+{"read": 0, "row": 36, "uid": "bfcl:multi_turn_base_55", "trace_id": "bfcl:multi_turn_base_55#r0", "score": 1.0, "codes": [["A.2", "A.6"], ["A.6", "C.9", "A.4"]]}
+{"read": 0, "row": 37, "uid": "bfcl:multi_turn_base_98", "trace_id": "bfcl:multi_turn_base_98#r0", "score": 1.0, "codes": [["A.6"], []]}
+{"read": 0, "row": 38, "uid": "bfcl:multi_turn_base_43", "trace_id": "bfcl:multi_turn_base_43#r0", "score": 1.0, "codes": [["B.8", "B.2"], ["B.8"]]}
+{"read": 0, "row": 39, "uid": "bfcl:multi_turn_base_60", "trace_id": "bfcl:multi_turn_base_60#r0", "score": 1.0, "codes": [["A.6", "A.8", "A.8", "A.8", "C.9", "C.9"], ["A.6", "A.6", "A.6"]]}
+{"read": 0, "row": 40, "uid": "bfcl:multi_turn_base_143", "trace_id": "bfcl:multi_turn_base_143#r0", "score": 1.0, "codes": [["B.6", "B.6"], ["B.6"]]}
+{"read": 0, "row": 41, "uid": "bfcl:multi_turn_base_15", "trace_id": "bfcl:multi_turn_base_15#r0", "score": 1.0, "codes": [["A.6", "B.7"], ["A.6", "B.7"]]}
+{"read": 0, "row": 42, "uid": "bfcl:multi_turn_base_95", "trace_id": "bfcl:multi_turn_base_95#r0", "score": 1.0, "codes": [["C.4", "C.3"], ["A.2", "C.4"]]}
+{"read": 0, "row": 43, "uid": "bfcl:multi_turn_base_180", "trace_id": "bfcl:multi_turn_base_180#r0", "score": 1.0, "codes": [["C.2", "C.2", "C.2"], ["C.3", "C.4", "B.1", "B.1", "B.1"]]}
+{"read": 0, "row": 44, "uid": "bfcl:multi_turn_base_7", "trace_id": "bfcl:multi_turn_base_7#r0", "score": 1.0, "codes": [["B.1", "B.6", "A.8"], ["B.1", "A.8", "B.6"]]}
+{"read": 0, "row": 45, "uid": "bfcl:multi_turn_base_111", "trace_id": "bfcl:multi_turn_base_111#r0", "score": 1.0, "codes": [["C.4", "C.4"], ["C.1", "C.1", "C.1", "C.1", "C.3", "B.3", "C.4"]]}
+{"read": 0, "row": 46, "uid": "bfcl:multi_turn_base_77", "trace_id": "bfcl:multi_turn_base_77#r0", "score": 1.0, "codes": [["C.2", "C.4", "C.4"], ["C.4", "B.2", "B.1"]]}
+{"read": 0, "row": 47, "uid": "bfcl:multi_turn_base_41", "trace_id": "bfcl:multi_turn_base_41#r0", "score": 1.0, "codes": [["C.1", "C.4", "A.6", "B.8"], ["C.1", "C.4", "C.10", "C.11", "A.6", "C.13"]]}
+{"read": 0, "row": 48, "uid": "bfcl:multi_turn_base_124", "trace_id": "bfcl:multi_turn_base_124#r0", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 0, "uid": "bfcl:multi_turn_base_20", "trace_id": "bfcl:multi_turn_base_20#r1", "score": 1.0, "codes": [["A.6", "B.6"], ["C.10", "A.6"]]}
+{"read": 1, "row": 1, "uid": "bfcl:multi_turn_base_153", "trace_id": "bfcl:multi_turn_base_153#r1", "score": 1.0, "codes": [["C.4"], ["B.1"]]}
+{"read": 1, "row": 2, "uid": "bfcl:multi_turn_base_0", "trace_id": "bfcl:multi_turn_base_0#r1", "score": 0.0, "codes": [["C.8", "A.6", "C.10", "A.8"], ["C.3", "A.6", "A.6"]]}
+{"read": 1, "row": 3, "uid": "bfcl:multi_turn_base_136", "trace_id": "bfcl:multi_turn_base_136#r1", "score": 1.0, "codes": [["C.4"], ["A.4", "C.2", "A.8"]]}
+{"read": 1, "row": 4, "uid": "bfcl:multi_turn_base_21", "trace_id": "bfcl:multi_turn_base_21#r1", "score": 1.0, "codes": [[], ["B.2", "B.2"]]}
+{"read": 1, "row": 5, "uid": "bfcl:multi_turn_base_119", "trace_id": "bfcl:multi_turn_base_119#r1", "score": 1.0, "codes": [["A.2"], ["A.4", "A.4", "A.8"]]}
+{"read": 1, "row": 6, "uid": "bfcl:multi_turn_base_138", "trace_id": "bfcl:multi_turn_base_138#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 7, "uid": "bfcl:multi_turn_base_188", "trace_id": "bfcl:multi_turn_base_188#r1", "score": 0.0, "codes": [["C.3", "C.4", "C.4"], ["C.3", "C.4"]]}
+{"read": 1, "row": 8, "uid": "bfcl:multi_turn_base_90", "trace_id": "bfcl:multi_turn_base_90#r1", "score": 1.0, "codes": [["C.4", "B.4", "C.9"], ["A.6", "C.9", "C.4", "C.2"]]}
+{"read": 1, "row": 9, "uid": "bfcl:multi_turn_base_68", "trace_id": "bfcl:multi_turn_base_68#r1", "score": 1.0, "codes": [["A.6", "C.9", "C.4"], ["A.6", "C.4", "C.9"]]}
+{"read": 1, "row": 10, "uid": "bfcl:multi_turn_base_48", "trace_id": "bfcl:multi_turn_base_48#r1", "score": 1.0, "codes": [["B.6", "C.4"], ["B.2", "B.4", "C.5"]]}
+{"read": 1, "row": 11, "uid": "bfcl:multi_turn_base_33", "trace_id": "bfcl:multi_turn_base_33#r1", "score": 1.0, "codes": [["C.4"], ["C.4"]]}
+{"read": 1, "row": 12, "uid": "bfcl:multi_turn_base_125", "trace_id": "bfcl:multi_turn_base_125#r1", "score": 0.0, "codes": [[], []]}
+{"read": 1, "row": 13, "uid": "bfcl:multi_turn_base_185", "trace_id": "bfcl:multi_turn_base_185#r1", "score": 0.0, "codes": [["B.1", "A.8", "B.3"], ["A.2", "A.2", "A.5", "A.8"]]}
+{"read": 1, "row": 14, "uid": "bfcl:multi_turn_base_149", "trace_id": "bfcl:multi_turn_base_149#r1", "score": 1.0, "codes": [["B.1", "B.6", "B.6"], []]}
+{"read": 1, "row": 15, "uid": "bfcl:multi_turn_base_171", "trace_id": "bfcl:multi_turn_base_171#r1", "score": 0.0, "codes": [["B.6", "A.8"], ["B.6", "A.8"]]}
+{"read": 1, "row": 16, "uid": "bfcl:multi_turn_base_34", "trace_id": "bfcl:multi_turn_base_34#r1", "score": 1.0, "codes": [[], ["A.6", "C.10"]]}
+{"read": 1, "row": 17, "uid": "bfcl:multi_turn_base_165", "trace_id": "bfcl:multi_turn_base_165#r1", "score": 1.0, "codes": [[], ["C.3"]]}
+{"read": 1, "row": 18, "uid": "bfcl:multi_turn_base_167", "trace_id": "bfcl:multi_turn_base_167#r1", "score": 1.0, "codes": [["C.3"], ["B.6", "B.2", "B.2", "B.2"]]}
+{"read": 1, "row": 19, "uid": "bfcl:multi_turn_base_160", "trace_id": "bfcl:multi_turn_base_160#r1", "score": 1.0, "codes": [["B.5", "C.4"], ["C.4"]]}
+{"read": 1, "row": 20, "uid": "bfcl:multi_turn_base_193", "trace_id": "bfcl:multi_turn_base_193#r1", "score": 1.0, "codes": [["C.4"], ["C.2", "C.2"]]}
+{"read": 1, "row": 21, "uid": "bfcl:multi_turn_base_159", "trace_id": "bfcl:multi_turn_base_159#r1", "score": 1.0, "codes": [["B.3", "B.2", "B.6"], ["B.4", "C.4", "B.2", "B.3", "B.6"]]}
+{"read": 1, "row": 22, "uid": "bfcl:multi_turn_base_61", "trace_id": "bfcl:multi_turn_base_61#r1", "score": 0.0, "codes": [["B.5", "A.6", "C.9", "C.9"], ["C.4", "C.4", "A.6", "C.9"]]}
+{"read": 1, "row": 23, "uid": "bfcl:multi_turn_base_163", "trace_id": "bfcl:multi_turn_base_163#r1", "score": 1.0, "codes": [["B.3"], ["A.2", "C.4", "C.2"]]}
+{"read": 1, "row": 24, "uid": "bfcl:multi_turn_base_32", "trace_id": "bfcl:multi_turn_base_32#r1", "score": 0.0, "codes": [["C.3"], ["B.3", "B.7"]]}
+{"read": 1, "row": 25, "uid": "bfcl:multi_turn_base_155", "trace_id": "bfcl:multi_turn_base_155#r1", "score": 0.0, "codes": [["C.4", "C.4", "B.2"], ["C.4", "B.2"]]}
+{"read": 1, "row": 26, "uid": "bfcl:multi_turn_base_106", "trace_id": "bfcl:multi_turn_base_106#r1", "score": 0.0, "codes": [[], ["B.1", "B.1"]]}
+{"read": 1, "row": 27, "uid": "bfcl:multi_turn_base_129", "trace_id": "bfcl:multi_turn_base_129#r1", "score": 1.0, "codes": [["B.6", "B.6", "B.2"], ["B.3"]]}
+{"read": 1, "row": 28, "uid": "bfcl:multi_turn_base_152", "trace_id": "bfcl:multi_turn_base_152#r1", "score": 1.0, "codes": [["C.4"], ["C.4"]]}
+{"read": 1, "row": 29, "uid": "bfcl:multi_turn_base_113", "trace_id": "bfcl:multi_turn_base_113#r1", "score": 1.0, "codes": [["C.1", "A.8", "B.6"], ["A.7"]]}
+{"read": 1, "row": 30, "uid": "bfcl:multi_turn_base_166", "trace_id": "bfcl:multi_turn_base_166#r1", "score": 1.0, "codes": [["C.3"], ["C.4"]]}
+{"read": 1, "row": 31, "uid": "bfcl:multi_turn_base_134", "trace_id": "bfcl:multi_turn_base_134#r1", "score": 1.0, "codes": [["B.3"], ["A.4", "A.4", "A.5"]]}
+{"read": 1, "row": 32, "uid": "bfcl:multi_turn_base_181", "trace_id": "bfcl:multi_turn_base_181#r1", "score": 1.0, "codes": [["B.1"], ["C.2"]]}
+{"read": 1, "row": 33, "uid": "bfcl:multi_turn_base_67", "trace_id": "bfcl:multi_turn_base_67#r1", "score": 0.0, "codes": [["B.4"], ["A.6", "C.9", "C.9", "C.9", "B.6"]]}
+{"read": 1, "row": 34, "uid": "bfcl:multi_turn_base_27", "trace_id": "bfcl:multi_turn_base_27#r1", "score": 1.0, "codes": [null, ["C.8", "B.8"]]}
+{"read": 1, "row": 35, "uid": "bfcl:multi_turn_base_178", "trace_id": "bfcl:multi_turn_base_178#r1", "score": 0.0, "codes": [["C.4"], ["B.2"]]}
+{"read": 1, "row": 36, "uid": "bfcl:multi_turn_base_55", "trace_id": "bfcl:multi_turn_base_55#r1", "score": 1.0, "codes": [["A.4", "A.6"], ["A.4"]]}
+{"read": 1, "row": 37, "uid": "bfcl:multi_turn_base_98", "trace_id": "bfcl:multi_turn_base_98#r1", "score": 1.0, "codes": [[], ["C.10", "A.6"]]}
+{"read": 1, "row": 38, "uid": "bfcl:multi_turn_base_43", "trace_id": "bfcl:multi_turn_base_43#r1", "score": 1.0, "codes": [["B.8"], ["B.8"]]}
+{"read": 1, "row": 39, "uid": "bfcl:multi_turn_base_60", "trace_id": "bfcl:multi_turn_base_60#r1", "score": 1.0, "codes": [["C.9", "A.6", "A.6"], ["B.2"]]}
+{"read": 1, "row": 40, "uid": "bfcl:multi_turn_base_143", "trace_id": "bfcl:multi_turn_base_143#r1", "score": 1.0, "codes": [["B.6", "B.2"], ["B.6"]]}
+{"read": 1, "row": 41, "uid": "bfcl:multi_turn_base_15", "trace_id": "bfcl:multi_turn_base_15#r1", "score": 1.0, "codes": [["C.3"], ["B.3"]]}
+{"read": 1, "row": 42, "uid": "bfcl:multi_turn_base_95", "trace_id": "bfcl:multi_turn_base_95#r1", "score": 0.0, "codes": [["A.6", "C.10"], ["C.10", "C.3", "C.4"]]}
+{"read": 1, "row": 43, "uid": "bfcl:multi_turn_base_180", "trace_id": "bfcl:multi_turn_base_180#r1", "score": 1.0, "codes": [["B.3", "B.7"], ["B.3", "C.2"]]}
+{"read": 1, "row": 44, "uid": "bfcl:multi_turn_base_7", "trace_id": "bfcl:multi_turn_base_7#r1", "score": 1.0, "codes": [["A.8", "B.2"], ["A.8"]]}
+{"read": 1, "row": 45, "uid": "bfcl:multi_turn_base_111", "trace_id": "bfcl:multi_turn_base_111#r1", "score": 1.0, "codes": [["C.4"], ["A.2", "A.2", "A.2", "A.2", "A.2", "A.2"]]}
+{"read": 1, "row": 46, "uid": "bfcl:multi_turn_base_77", "trace_id": "bfcl:multi_turn_base_77#r1", "score": 1.0, "codes": [["A.2", "A.2", "A.2", "A.2", "C.4", "B.1", "A.8"], ["A.4", "A.4", "C.4", "C.2", "C.4"]]}
+{"read": 1, "row": 47, "uid": "bfcl:multi_turn_base_41", "trace_id": "bfcl:multi_turn_base_41#r1", "score": 1.0, "codes": [null, ["B.8", "C.4", "A.6", "C.10", "B.2"]]}
+{"read": 1, "row": 48, "uid": "bfcl:multi_turn_base_124", "trace_id": "bfcl:multi_turn_base_124#r1", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 0, "uid": "bfcl:multi_turn_base_20", "trace_id": "bfcl:multi_turn_base_20#r2", "score": 1.0, "codes": [["C.4", "A.6"], ["A.6"]]}
+{"read": 2, "row": 1, "uid": "bfcl:multi_turn_base_153", "trace_id": "bfcl:multi_turn_base_153#r2", "score": 1.0, "codes": [["B.4"], ["B.1"]]}
+{"read": 2, "row": 2, "uid": "bfcl:multi_turn_base_0", "trace_id": "bfcl:multi_turn_base_0#r2", "score": 1.0, "codes": [["C.8"], ["C.8"]]}
+{"read": 2, "row": 3, "uid": "bfcl:multi_turn_base_136", "trace_id": "bfcl:multi_turn_base_136#r2", "score": 1.0, "codes": [["B.2"], ["B.1", "B.2"]]}
+{"read": 2, "row": 4, "uid": "bfcl:multi_turn_base_21", "trace_id": "bfcl:multi_turn_base_21#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 5, "uid": "bfcl:multi_turn_base_119", "trace_id": "bfcl:multi_turn_base_119#r2", "score": 1.0, "codes": [[], ["A.2", "A.2"]]}
+{"read": 2, "row": 6, "uid": "bfcl:multi_turn_base_138", "trace_id": "bfcl:multi_turn_base_138#r2", "score": 1.0, "codes": [["C.4", "B.2"], ["C.4"]]}
+{"read": 2, "row": 7, "uid": "bfcl:multi_turn_base_188", "trace_id": "bfcl:multi_turn_base_188#r2", "score": 0.0, "codes": [["C.4", "C.4"], ["C.4", "C.4"]]}
+{"read": 2, "row": 8, "uid": "bfcl:multi_turn_base_90", "trace_id": "bfcl:multi_turn_base_90#r2", "score": 1.0, "codes": [null, ["A.6", "C.9"]]}
+{"read": 2, "row": 9, "uid": "bfcl:multi_turn_base_68", "trace_id": "bfcl:multi_turn_base_68#r2", "score": 0.0, "codes": [["A.6", "A.6", "A.6", "C.4", "C.4", "C.5", "C.5"], ["A.6"]]}
+{"read": 2, "row": 10, "uid": "bfcl:multi_turn_base_48", "trace_id": "bfcl:multi_turn_base_48#r2", "score": 1.0, "codes": [["C.4"], ["C.4", "B.6"]]}
+{"read": 2, "row": 11, "uid": "bfcl:multi_turn_base_33", "trace_id": "bfcl:multi_turn_base_33#r2", "score": 1.0, "codes": [["C.4", "B.4"], ["C.4", "A.8"]]}
+{"read": 2, "row": 12, "uid": "bfcl:multi_turn_base_125", "trace_id": "bfcl:multi_turn_base_125#r2", "score": 0.0, "codes": [[], []]}
+{"read": 2, "row": 13, "uid": "bfcl:multi_turn_base_185", "trace_id": "bfcl:multi_turn_base_185#r2", "score": 0.0, "codes": [[], []]}
+{"read": 2, "row": 14, "uid": "bfcl:multi_turn_base_149", "trace_id": "bfcl:multi_turn_base_149#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 15, "uid": "bfcl:multi_turn_base_171", "trace_id": "bfcl:multi_turn_base_171#r2", "score": 0.0, "codes": [["C.3", "B.3", "C.3"], ["C.3", "C.10"]]}
+{"read": 2, "row": 16, "uid": "bfcl:multi_turn_base_34", "trace_id": "bfcl:multi_turn_base_34#r2", "score": 0.0, "codes": [["A.8", "A.6"], ["A.7", "B.4"]]}
+{"read": 2, "row": 17, "uid": "bfcl:multi_turn_base_165", "trace_id": "bfcl:multi_turn_base_165#r2", "score": 1.0, "codes": [["B.1", "B.2", "B.1"], ["C.3"]]}
+{"read": 2, "row": 18, "uid": "bfcl:multi_turn_base_167", "trace_id": "bfcl:multi_turn_base_167#r2", "score": 1.0, "codes": [[], ["B.3"]]}
+{"read": 2, "row": 19, "uid": "bfcl:multi_turn_base_160", "trace_id": "bfcl:multi_turn_base_160#r2", "score": 1.0, "codes": [["C.4"], ["A.9", "B.2"]]}
+{"read": 2, "row": 20, "uid": "bfcl:multi_turn_base_193", "trace_id": "bfcl:multi_turn_base_193#r2", "score": 1.0, "codes": [["A.3", "A.3"], []]}
+{"read": 2, "row": 21, "uid": "bfcl:multi_turn_base_159", "trace_id": "bfcl:multi_turn_base_159#r2", "score": 1.0, "codes": [["C.4", "C.7", "C.3", "B.6"], ["A.4", "A.4", "C.4", "C.4", "B.3"]]}
+{"read": 2, "row": 22, "uid": "bfcl:multi_turn_base_61", "trace_id": "bfcl:multi_turn_base_61#r2", "score": 1.0, "codes": [["A.6", "A.6", "C.9"], ["C.4", "C.4", "C.10", "A.6"]]}
+{"read": 2, "row": 23, "uid": "bfcl:multi_turn_base_163", "trace_id": "bfcl:multi_turn_base_163#r2", "score": 1.0, "codes": [["A.4", "B.2", "B.1", "B.2"], ["A.4", "B.2", "B.3"]]}
+{"read": 2, "row": 24, "uid": "bfcl:multi_turn_base_32", "trace_id": "bfcl:multi_turn_base_32#r2", "score": 1.0, "codes": [["B.2", "C.3"], ["C.3"]]}
+{"read": 2, "row": 25, "uid": "bfcl:multi_turn_base_155", "trace_id": "bfcl:multi_turn_base_155#r2", "score": 1.0, "codes": [["A.4", "C.4", "C.2", "B.2"], ["A.4", "C.4"]]}
+{"read": 2, "row": 26, "uid": "bfcl:multi_turn_base_106", "trace_id": "bfcl:multi_turn_base_106#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 27, "uid": "bfcl:multi_turn_base_129", "trace_id": "bfcl:multi_turn_base_129#r2", "score": 1.0, "codes": [[], ["A.8", "A.8"]]}
+{"read": 2, "row": 28, "uid": "bfcl:multi_turn_base_152", "trace_id": "bfcl:multi_turn_base_152#r2", "score": 1.0, "codes": [["C.4", "C.2"], ["C.4", "B.3", "C.7"]]}
+{"read": 2, "row": 29, "uid": "bfcl:multi_turn_base_113", "trace_id": "bfcl:multi_turn_base_113#r2", "score": 1.0, "codes": [["A.8"], ["A.8"]]}
+{"read": 2, "row": 30, "uid": "bfcl:multi_turn_base_166", "trace_id": "bfcl:multi_turn_base_166#r2", "score": 1.0, "codes": [["C.4"], ["C.4", "B.2"]]}
+{"read": 2, "row": 31, "uid": "bfcl:multi_turn_base_134", "trace_id": "bfcl:multi_turn_base_134#r2", "score": 1.0, "codes": [["A.2", "A.2"], ["A.4", "A.4", "A.4", "A.4"]]}
+{"read": 2, "row": 32, "uid": "bfcl:multi_turn_base_181", "trace_id": "bfcl:multi_turn_base_181#r2", "score": 1.0, "codes": [["B.1", "B.2", "C.10"], ["B.1", "B.2"]]}
+{"read": 2, "row": 33, "uid": "bfcl:multi_turn_base_67", "trace_id": "bfcl:multi_turn_base_67#r2", "score": 1.0, "codes": [["C.4", "A.6", "C.9", "B.3"], ["A.6", "A.6", "A.6", "C.9"]]}
+{"read": 2, "row": 34, "uid": "bfcl:multi_turn_base_27", "trace_id": "bfcl:multi_turn_base_27#r2", "score": 1.0, "codes": [["B.8"], ["B.8"]]}
+{"read": 2, "row": 35, "uid": "bfcl:multi_turn_base_178", "trace_id": "bfcl:multi_turn_base_178#r2", "score": 0.0, "codes": [["A.6", "B.5", "A.5", "A.5"], null]}
+{"read": 2, "row": 36, "uid": "bfcl:multi_turn_base_55", "trace_id": "bfcl:multi_turn_base_55#r2", "score": 1.0, "codes": [["A.6", "A.6", "A.4"], ["A.6", "A.6", "A.2", "C.9"]]}
+{"read": 2, "row": 37, "uid": "bfcl:multi_turn_base_98", "trace_id": "bfcl:multi_turn_base_98#r2", "score": 1.0, "codes": [["A.5"], ["A.6"]]}
+{"read": 2, "row": 38, "uid": "bfcl:multi_turn_base_43", "trace_id": "bfcl:multi_turn_base_43#r2", "score": 1.0, "codes": [["B.8"], ["B.8"]]}
+{"read": 2, "row": 39, "uid": "bfcl:multi_turn_base_60", "trace_id": "bfcl:multi_turn_base_60#r2", "score": 1.0, "codes": [["A.6", "A.6"], ["C.2", "C.2"]]}
+{"read": 2, "row": 40, "uid": "bfcl:multi_turn_base_143", "trace_id": "bfcl:multi_turn_base_143#r2", "score": 1.0, "codes": [["B.1"], ["B.6"]]}
+{"read": 2, "row": 41, "uid": "bfcl:multi_turn_base_15", "trace_id": "bfcl:multi_turn_base_15#r2", "score": 1.0, "codes": [["C.3"], ["C.3", "A.8"]]}
+{"read": 2, "row": 42, "uid": "bfcl:multi_turn_base_95", "trace_id": "bfcl:multi_turn_base_95#r2", "score": 0.0, "codes": [["C.4", "C.10", "C.4"], ["A.6", "C.10", "C.4"]]}
+{"read": 2, "row": 43, "uid": "bfcl:multi_turn_base_180", "trace_id": "bfcl:multi_turn_base_180#r2", "score": 1.0, "codes": [["C.4", "C.4"], ["B.3", "B.3", "B.1", "B.6"]]}
+{"read": 2, "row": 44, "uid": "bfcl:multi_turn_base_7", "trace_id": "bfcl:multi_turn_base_7#r2", "score": 1.0, "codes": [["A.8", "B.2", "C.3", "B.6"], ["B.1", "B.2"]]}
+{"read": 2, "row": 45, "uid": "bfcl:multi_turn_base_111", "trace_id": "bfcl:multi_turn_base_111#r2", "score": 1.0, "codes": [["C.4", "C.3"], ["C.2", "C.4"]]}
+{"read": 2, "row": 46, "uid": "bfcl:multi_turn_base_77", "trace_id": "bfcl:multi_turn_base_77#r2", "score": 1.0, "codes": [["C.1", "C.1", "C.4", "C.4", "B.3", "B.2"], ["A.4", "A.4", "C.4", "B.3", "B.6", "A.8", "A.1"]]}
+{"read": 2, "row": 47, "uid": "bfcl:multi_turn_base_41", "trace_id": "bfcl:multi_turn_base_41#r2", "score": 1.0, "codes": [["C.1", "C.1", "B.8", "C.4"], ["C.1", "C.1", "C.4", "B.8", "C.10", "A.6"]]}
+{"read": 2, "row": 48, "uid": "bfcl:multi_turn_base_124", "trace_id": "bfcl:multi_turn_base_124#r2", "score": 1.0, "codes": [[], []]}

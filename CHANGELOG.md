@@ -2,6 +2,15 @@
 
 ## Unreleased (GLITCHMAP 2: the failure map; 2.1: the task map)
 
+- **`glitchmap.fate`** (round N, 2026-12-05): `tier`, `forecast` (history rate as a rank score for "will an optimizer
+  fix this failure"), `fate_of` / `fate_card` (defect, structural, flaky, program-dependent, regression, with the lever
+  and loss share), `flip_rates`, `regressions`. Evidence: N1 / N3 in docs/SCREENS.md.
+- **`glitchmap.referee`**: certifies any failure taxonomy's codes against outcomes (lift, pass-fire, test-retest kappa,
+  incremental validity over the item's history) and compares the taxonomy with the history on the fate outcome.
+  Reproduces N1's numbers from its saved judge reads (`docs/round-n-data/reproduce_with_referee.py`).
+- `glitchmap.stats`: `epsilon_squared`, `auc`, `cohen_kappa_binary`, `quantile`.
+- Corrections from the 2026-12-05 review: the AdaMAST enricher's step-level effect where it acted is −0.22 pp
+  [−1.19, +0.62], not −1.28; P1's repair rate is half re-roll (N2).
 - **`glitchmap.failmap`**: `FailureMap` (record, classes, order, plan_rows, estimate) and `confirm_failures`, plain
   callables for any loop that compares candidates on items; no optimizer import.
 - **`glitchmap.taskmap`** (2.1, opt-in): `TaskMap`, per-item counts kept across runs and optimizers of one task;
