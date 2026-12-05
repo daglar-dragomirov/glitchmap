@@ -500,6 +500,10 @@ MODULES = {
     "audit": "audit",
     "cleansel": "cleansel",
     "fatejudge": "fatejudge",
+    "fatetools": "fatetools",
+    "refctl": "refctl",
+    "reread": "rereadpanel",
+    "judgestr": "judgestrength",
 }
 
 
@@ -512,7 +516,9 @@ def main_per_dataset():
     mod = importlib.import_module(MODULES[mode])
     t0 = time.time()
     root = Path(f"runs/{mode}")
-    procs = {ds: subprocess.Popen([sys.executable, __file__, f"{mode}:{ds}"]) for ds in CFG["datasets"]}
+    # a task may need its own venv (BFCL: bfcl_eval); node.json "python": {ds: interpreter}
+    py = CFG.get("python", {})
+    procs = {ds: subprocess.Popen([py.get(ds, sys.executable), __file__, f"{mode}:{ds}"]) for ds in CFG["datasets"]}
     # Refusal guard: DSPy scores a failed model call 0.0 and goes on, so an upstream refusal (no credits, provider
     # gone) would silently turn the rest of a run into zeros. If the last `refusal_window` calls of this node through
     # the proxy are all non-200, every subprocess is stopped and the run reports the refusal instead of a result.

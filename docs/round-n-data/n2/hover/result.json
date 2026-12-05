@@ -1,0 +1,75 @@
+{
+ "null": {
+  "dead": {
+   "failed_rows": 873,
+   "child_repair_pct": 3.44,
+   "rerun_flip_pct": 2.52,
+   "d_pp": 0.92,
+   "d_ci95": [
+    -0.59,
+    2.48
+   ]
+  },
+  "hard": {
+   "failed_rows": 440,
+   "child_repair_pct": 26.36,
+   "rerun_flip_pct": 12.95,
+   "d_pp": 13.41,
+   "d_ci95": [
+    9.0,
+    18.2
+   ]
+  },
+  "easy": {
+   "failed_rows": 46,
+   "child_repair_pct": 60.87,
+   "rerun_flip_pct": 47.83,
+   "d_pp": 13.04,
+   "d_ci95": [
+    -3.45,
+    30.0
+   ]
+  },
+  "proposals_paired": 600
+ },
+ "proposals": 600,
+ "completed": {
+  "dead": 300,
+  "hard": 300
+ },
+ "skipped": 0,
+ "repair": {
+  "dead": {
+   "rate_pct": 3.44,
+   "failed_rows": 873
+  },
+  "hard": {
+   "rate_pct": 26.36,
+   "failed_rows": 440
+  },
+  "easy": {
+   "rate_pct": 60.87,
+   "failed_rows": 46
+  },
+  "unknown": {
+   "rate_pct": NaN,
+   "failed_rows": 0
+  }
+ },
+ "ratio_hard_over_dead": 7.672,
+ "ratio_ci95": [
+  5.306,
+  12.321
+ ],
+ "accepted": {
+  "dead": 25,
+  "hard": 105
+ },
+ "ds": "hover",
+ "pools": {
+  "dead": 12,
+  "hard": 49,
+  "live": 118
+ },
+ "parents": 23
+}

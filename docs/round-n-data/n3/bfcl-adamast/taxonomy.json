@@ -1,0 +1,1522 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "accepted",
+  "display_name": "{'name': 'Function Calling / Tool Use (Multi-Turn Agentic)', 'content_type': 'sequences of API/tool function calls with correct arguments, executed across multi-turn dialogues', 'task_complexity': 'Multi-turn state tracking: each user turn depends on results of prior turns; must select correct API from a large distractor-rich tool set (often irrelevant APIs like TwitterAPI mixed in), extract parameters (access tokens, card IDs, dates, user IDs) embedded in natural language, and respect preconditions (e.g., budget caps, authentication before actions, create directory before move). Includes file operations, travel booking, messaging, stock watchlists, vehicle control, ticketing.'} failure taxonomy",
+  "domain": "{'name': 'Function Calling / Tool Use (Multi-Turn Agentic)', 'content_type': 'sequences of API/tool function calls with correct arguments, executed across multi-turn dialogues', 'task_complexity': 'Multi-turn state tracking: each user turn depends on results of prior turns; must select correct API from a large distractor-rich tool set (often irrelevant APIs like TwitterAPI mixed in), extract parameters (access tokens, card IDs, dates, user IDs) embedded in natural language, and respect preconditions (e.g., budget caps, authentication before actions, create directory before move). Includes file operations, travel booking, messaging, stock watchlists, vehicle control, ticketing.'}",
+  "summary": "Failure modes generated and agreement-checked from 147 traces.",
+  "codes": [
+    {
+      "id": "A.1",
+      "name": "Response_Truncation",
+      "description": "Agent output is cut off mid-sentence or mid-expression before the turn's response completes, leaving incomplete text or an incomplete tool call.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Output ends abruptly mid-text or mid tool-call syntax in any turn.",
+      "when_not_to_use": "Output ends cleanly but the episode terminates early for behavioral reasons (see A.7)."
+    },
+    {
+      "id": "A.10",
+      "name": "Context_Overflow_Degradation",
+      "description": "Long multi-turn episodes exceed the agent's effective context/capacity, causing degraded quality, forgotten earlier constraints, or re-derivation of established facts.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Errors correlate with long histories and loss of earlier information.",
+      "when_not_to_use": "State loss from careless omission in short episodes (A.3)."
+    },
+    {
+      "id": "A.11",
+      "name": "Execution_Runtime_Error",
+      "description": "The agent's episode was interrupted, terminated, or failed to progress due to a verifiable failure in the execution environment — the API, tool, or harness — rather than the agent's own reasoning or outputs. To apply this code, the annotator must be able to point to one of the following concrete observations: (1) a logged HTTP response with a 4xx/5xx status code (e.g., 429, 500, 503) from an external API or tool call, (2) a timeout or connection-refused/disconnection message during a tool invocation, (3) an unhandled exception or stack trace in the environment logs that occurs BEFORE the agent emits its final answer, (4) an explicit rate-limit or quota-exhaustion message (e.g., 'quota exceeded', 'rate limit reached'), or (5) evidence of a harness/process crash (e.g., segfault, OOM-kill, 'process exited unexpectedly') that ends the episode prematurely. The error must be present in logs, screenshots, or the UI; an annotator should not infer infrastructure failure from absence of activity alone.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "Apply this code ONLY when all of the following hold: (a) an error message, non-2xx HTTP status, stack trace, or crash event is visible in the logs/UI; (b) the failing component is an external API, tool, or the harness — not the agent's own prompt, code, or decision; (c) the event interrupted or prematurely ended the episode, or repeatedly prevented progress across attempts despite the agent retrying correctly. If the agent's own code caused the exception, use the appropriate agent-error code instead. If an agent-generated exception is retried and then an external API returns a 500, A.11 applies to that failure point.",
+      "when_not_to_use": "Do NOT use this code when: (a) the agent produced incorrect, failing, or non-executing code — even if it throws exceptions, since these originate from the agent's own output; (b) the episode ended because the agent exceeded a step/token budget or simply stopped without any error message; (c) the tool or API returned an error because the agent supplied invalid arguments (e.g., 400 caused by a malformed request the agent built) — the root cause is agent behavior, not infrastructure; (d) there is no explicit error evidence in the logs and the annotator is inferring that 'it probably failed' from slow or missing output; (e) the failure is a task-level misunderstanding of the goal, or the environment returned a correct but unhelpful result."
+    },
+    {
+      "id": "A.2",
+      "name": "Malformed_Tool_Call",
+      "description": "Agent emits a tool call that is structurally invalid (malformed arguments, wrong parameter names/types, unparsable format) so it cannot be executed by the runtime.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Tool call fails parsing/validation due to syntax, naming, or typing errors.",
+      "when_not_to_use": "Tool call is well-formed but semantically wrong (wrong tool or wrong values) — see A.4/A.3."
+    },
+    {
+      "id": "A.3",
+      "name": "Cross_Turn_State_Loss",
+      "description": "The assistant references, uses, or depends on information (a computed value, identifier, confirmation number, token, user-stated fact, or decision) that was established in an earlier turn of the SAME conversation, but the referenced value is wrong, missing, contradicted, or fabricated relative to what was actually established in that prior turn. The error must be a factual mismatch against the conversation history — not a reasoning error within a single turn.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "1. A value the assistant itself computed or was told in an earlier turn is recalled incorrectly or inconsistently (e.g., quotes a different price/total than the one it calculated or confirmed earlier). 2. The assistant asks the user to re-provide information already given earlier in the same conversation (e.g., re-asks for a name, date, or preference after the user supplied it). 3. The assistant cites an identifier, token, or booking/reference number that differs from or does not match the one in the prior turn. 4. The assistant acts on an outdated value after it was updated/corrected in a later turn (carries forward the stale value). 5. A plan, constraint, or decision the user made earlier is contradicted by the assistant's subsequent action. To annotate: verify by locating the prior turn, comparing the exact value/fact stated there with what the assistant uses now; the mismatch must be verifiable by quoting both turns.",
+      "when_not_to_use": "1. The information was never stated in the conversation and the assistant guesses or hallucinates it (use a hallucination/out-of-context code). 2. The error is self-contained within one turn (arithmetic mistake, logic error) with no dependency on prior turns. 3. The assistant correctly uses prior state; the complaint is about style, verbosity, or answer quality. 4. The user changed/corrected the information and the assistant was never informed. 5. The user asks the assistant to intentionally restate or re-ask (e.g., 'can you repeat that?'). 6. Ambiguity about interpretation that does not involve a factual mismatch against a prior turn (use an ambiguity or instruction-following code)."
+    },
+    {
+      "id": "A.4",
+      "name": "Tool_Selection_Distractor_Error",
+      "description": "Agent selects the wrong tool from the large distractor-rich catalog (e.g., invoking TwitterAPI when the task requires TravelAPI), producing calls against an incorrect service or endpoint.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "The invoked tool is the wrong one for the required step.",
+      "when_not_to_use": "Correct tool chosen but with malformed or semantically wrong arguments (A.2/A.5)."
+    },
+    {
+      "id": "A.5",
+      "name": "Semantic_Parameter_Error",
+      "description": "Agent invokes the correct tool with a well-formed call but wrong or missing argument values (e.g., incorrect IDs, dates, quantities, entities), causing incorrect execution rather than structural failure.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Tool call parses and runs but with factually wrong parameter content.",
+      "when_not_to_use": "Call is structurally invalid (A.2) or the wrong tool was selected (A.4)."
+    },
+    {
+      "id": "A.6",
+      "name": "Repetitive_Call_Looping",
+      "description": "Agent repeats identical or near-identical tool calls or reasoning steps without progressing, cycling on the same action instead of advancing the task.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Two or more substantively identical calls/steps occur without state change or progress.",
+      "when_not_to_use": "A legitimate retry follows a corrected call after an error (see A.8)."
+    },
+    {
+      "id": "A.7",
+      "name": "Unhandled_Tool_And_Precondition_Error",
+      "description": "A tool/API returns an error or precondition failure (authentication required, budget cap, missing resource, permission denied) and the agent proceeds without handling, correcting, or recovering from it, including attempts to act before satisfying required preconditions such as authentication.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "Any tool error or unmet precondition (auth, authorization, budget, missing resource) goes unhandled or unrecovered.",
+      "when_not_to_use": "The call itself was malformed (A.2) or the runtime itself faulted (A.11)."
+    },
+    {
+      "id": "A.8",
+      "name": "Refusal_Or_Premature_Abandonment",
+      "description": "The agent visibly terminates the episode without completing the assigned task, evidenced by at least one observable terminal signal: (a) the agent explicitly declines or refuses the task (e.g., 'I can't do that', 'I refuse'), (b) the agent states it is giving up, unable to proceed, or that the task is impossible/complete when observable evidence contradicts this, (c) the agent emits an empty or no-op tool-call list while required task steps remain unexecuted, or (d) the agent stops responding/acting before all required steps in the task specification are completed, with no further tool calls or substantive output. The termination must be attributable to the agent itself, not to an environment failure, timeout, or external interruption.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "Apply this code only when ALL of the following are checkable in the transcript: (1) required steps from the task specification remain unexecuted at episode end (verify against the task's step list); (2) the agent's final output contains one of the terminal signals above — an explicit refusal, an inability/giving-up statement, an empty tool-call list, or a final turn with no tool calls and no continuation; and (3) the agent had the opportunity to continue (tools were available, no error forced the stop).",
+      "when_not_to_use": "Do NOT use this code when: (a) the agent stops because the task is genuinely complete — verify all required steps were executed, even if the agent does not say so explicitly; (b) the episode ended due to external causes such as system errors, tool failures, environment timeouts, or user interruption; (c) the agent merely expresses uncertainty or asks a clarifying question but then continues the task; (d) the agent declines only a sub-step while still making progress toward completion (use the appropriate failure code for the sub-step instead); or (e) the agent states inability but then proceeds to attempt the task anyway."
+    },
+    {
+      "id": "A.9",
+      "name": "Instruction_Format_Noncompliance",
+      "description": "Agent violates the task's required output or procedural format (e.g., responding with prose instead of tool calls, ignoring explicit constraints like ordering, output schemas, or forbidden actions).",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Explicit instruction, schema, or procedural constraint is violated in output or process.",
+      "when_not_to_use": "Wrong content/parameters within a valid format (A.5) or wrong tool (A.4)."
+    },
+    {
+      "id": "B.1",
+      "name": "Solver_Wrong_Entity_Reference",
+      "description": "Solver operates on or fills the wrong entity — wrong file, wrong stock, wrong ticket ID, wrong message id, wrong directory — because it misresolved a vague or relative reference and supplied the wrong entity identifier into its work or tool call.",
+      "category": "B",
+      "severity": "critical",
+      "when_to_use": "When the Solver selected, referenced, or passed the wrong entity identifier (file, stock, ticket, message, directory) anywhere in its work or tool calls.",
+      "when_not_to_use": "When the entity is correct but a non-referential argument value (numeric score, count, range) is wrong — use B.3. Or when no output was produced at all — that is a system failure, not a B code.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.2",
+      "name": "Solver_Unverified_Assumption_of_Success",
+      "description": "Solver proceeds to a dependent action or reports completion without confirming that the preceding operation actually succeeded.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the Solver chains an action or declares success without checking the result/status of the prerequisite operation.",
+      "when_not_to_use": "When the failure is a system error (no output, timeout, crash) rather than an unchecked assumption.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.3",
+      "name": "Solver_Parameter_Misfill",
+      "description": "Solver issues a tool call with wrong or fabricated non-referential argument values — e.g., wrong priority score, wrong share count, wrong numeric quantity, out-of-range parameter — where the entity reference itself is correct.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When a supplied argument value is wrong, fabricated, or out of range but does not constitute a wrong entity reference.",
+      "when_not_to_use": "When the wrong value is an entity identifier (file name, ticket ID, message id) — use B.1.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.4",
+      "name": "Solver_Precondition_Skipped",
+      "description": "Solver omits a required preparatory step before the target action — e.g., calling book_flight without authenticate_travel, creating a ticket without loading required context first.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When a mandatory preceding step is skipped before the target action.",
+      "when_not_to_use": "When the step was performed but executed incorrectly (use the specific quality code for the failure).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.5",
+      "name": "Solver_Constraint_Violation",
+      "description": "Solver performs the requested action while violating an explicit user constraint — e.g., booking a flight over the stated budget, filling fuel beyond a stated limit.",
+      "category": "B",
+      "severity": "critical",
+      "when_to_use": "When the work is completed but breaches an explicit constraint given by the user.",
+      "when_not_to_use": "When the constraint was implicit or ambiguous, or when no action was taken at all.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.6",
+      "name": "Solver_Instruction_Partial_Coverage",
+      "description": "The solver's final response addresses fewer than all explicitly requested sub-tasks from the user's most recent message. To apply, annotators must: (1) enumerate every distinct, explicit sub-request in the user's latest instruction (each sub-task counts only if it is a concrete deliverable, e.g., 'peek the file', 'report the character count', 'state the stock price'); (2) check each deliverable against the solver's final message — a sub-task counts as completed only if the final response contains the requested result or artifact, not merely an intention, offer, or in-progress mention (e.g., 'I've added the stock to your watchlist' only counts if the solver actually invoked the tool); (3) classify as B.6 when at least one explicit sub-task is missing or unverified in the final response AND at least one explicit sub-task is completed. Completion must be judged from observable artifacts in the transcript (tool calls, final text content), not inferred intent.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "Apply this code when ALL of the following hold: (a) the user's most recent message contains two or more explicit sub-tasks; (b) the solver completed at least one of them, verifiable in the transcript (tool call executed, or result present in final response); (c) at least one explicit sub-task is absent from the final response or was never executed (no corresponding tool call, no requested result reported); (d) the user did not interrupt or modify the request before the solver's final turn.",
+      "when_not_to_use": "Do NOT use this code when: (a) the solver completed zero sub-tasks or failed entirely — use the appropriate total-failure/no-op code instead; (b) the solver completed every explicit sub-task; (c) the missing item was an implicit or suggested task rather than an explicit instruction (e.g., the user said 'look at my file and tell me what you think' with no request for a character count — inferring one is not required); (d) the solver explicitly declined, asked a clarifying question, or was blocked (e.g., tool error, permission failure) — use the relevant blocked/clarification code; (e) the user's follow-up message changed or cancelled part of the original instruction; (f) the solver mentioned the missing task as a pending offer ('Want me to also add the stock?') — this is still B.6 if the user originally requested it explicitly, but if the offer replaces an unrequested extra action, it is out of scope.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.7",
+      "name": "Solver_Computed_Value_Error",
+      "description": "Solver derives a numeric or transformation result incorrectly from tool outputs — e.g., wrong character count, wrong logarithm value, wrong distance estimate.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When a computation or transformation over correct inputs yields a wrong result.",
+      "when_not_to_use": "When the input data itself was wrong (B.1/B.3) or the computation was never performed (B.6).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.8",
+      "name": "Solver_Neglected_Referential_Content",
+      "description": "Solver produces content that must echo prior material — e.g., a ticket description 'verbatim as the body', previous file content as ticket description — but omits, paraphrases incorrectly, or fabricates it.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When output content is required to reproduce or faithfully reflect earlier material and it does not.",
+      "when_not_to_use": "When content is newly composed and merely wrong in value (use B.3/B.7).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "C.1",
+      "name": "Distractor_API_Misrouting",
+      "description": "Reasoning selects a tool from a plausible-but-wrong API family (e.g., TwitterAPI, Message API) instead of the one matching the user's actual intent, often because distractor namespaces are present.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Trace shows a call to a different API family than the task requires — e.g., calling Twitter authenticate/post_tweet when the user asked for file operations, or a trading tool when the user asked about messaging.",
+      "when_not_to_use": "The correct API family was used but with wrong arguments (use C.3), or the wrong entity within the correct API was targeted (use C.5)."
+    },
+    {
+      "id": "C.10",
+      "name": "Ordering_And_Dependency_Sequencing_Error",
+      "description": "Reasoning sequences multi-step operations incorrectly: steps that depend on earlier results executed before them, or required post-actions (e.g., add mention after posting tweet, verify after send) skipped due to ordering misplan.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Trace shows diff before both files moved into place, mention-add attempted before the tweet was created, sort executed before grep results were obtained, or fuel check performed after starting the engine when the user ordered check-then-start.",
+      "when_not_to_use": "The step was entirely missing regardless of order (C.6), or each step's arguments were wrong (C.3)."
+    },
+    {
+      "id": "C.11",
+      "name": "Contact_Channel_Misresolution",
+      "description": "Reasoning fails to resolve the correct recipient, contact identifier, or delivery channel for a messaging/contacts operation — messaging the wrong contact, using a stale/invalid contact ID, or choosing the wrong channel (SMS vs email vs in-app message) than requested.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "The messaging/contacts tool family is correctly selected, but the recipient resolution, contact lookup, or channel selection contradicts the user's stated recipient or channel.",
+      "when_not_to_use": "The failure is argument formatting of a correctly resolved recipient (C.3), or selecting the wrong tool family entirely (C.1), or inventing a message when none was requested (C.9)."
+    },
+    {
+      "id": "C.12",
+      "name": "Vehicle_Control_Polarity_Error",
+      "description": "Reasoning inverts or misapplies the direction/state semantics of a vehicle or IoT control command — turning on instead of off, locking instead of unlocking, starting climate instead of stopping it, or applying a setting to the wrong vehicle/zone in a multi-device context.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "The correct vehicle/IoT control tool is invoked, but the command's on/off polarity, lock/unlock state, start/stop direction, or target device contradicts the user's request.",
+      "when_not_to_use": "The failure is sequencing of dependent control steps (C.10), wrong vehicle referent when the tool itself is for a different domain (C.7), or missing safety preconditions (C.4)."
+    },
+    {
+      "id": "C.13",
+      "name": "Social_Post_Content_And_Visibility_Mismatch",
+      "description": "Reasoning composes or posts social media content that contradicts the user's specified text, tone, thread structure, media attachment, or visibility/audience setting (public vs private, reply vs quote, single post vs thread).",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The correct social media tool is invoked, but the post's content, reply/quote mode, thread vs single-post structure, attached media, or visibility scope diverges from the explicit request.",
+      "when_not_to_use": "Wrong tool family selected (C.1), misformatted arguments like truncated text within an otherwise correct post (C.3), or posting when no post was requested (C.9)."
+    },
+    {
+      "id": "C.2",
+      "name": "State_Carryover_Reasoning_Failure",
+      "description": "Reasoning fails to use values (IDs, tokens, filenames, prices) produced in earlier turns, instead using placeholders, re-deriving, re-authenticating, or inventing values.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "A prior tool response returned an ID/token/price/filename and a later call uses a literal placeholder (e.g., 'latest_reservation'), a hardcoded token instead of the returned one, or repeats authentication that already succeeded.",
+      "when_not_to_use": "The value was never returned in the trace (information simply unavailable), or the user explicitly supplied the value in the current turn."
+    },
+    {
+      "id": "C.3",
+      "name": "Argument_Transformation_Error",
+      "description": "Correct tool selected, but parameter values are wrong due to failed extraction, formatting, unit conversion, or case/content transcription (dates, currency, string casing, message text).",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Call uses the right function but a value visibly mismatches the user's request — e.g., date format '2026-12-15' vs '12/15/2026' required, liters not converted to gallons when asked, tweet text or contact name mistyped, travel_class defaulted to economy when business/first requested.",
+      "when_not_to_use": "The wrong function was called entirely (C.1), or the value is correct but the action was premature (C.4)."
+    },
+    {
+      "id": "C.4",
+      "name": "Precondition_Gate_Ignored",
+      "description": "Reasoning proceeds with a consequential action without first establishing a required condition — authentication, fare/budget check, directory existence, or resource state.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Booking/insurance purchase made without checking fare against the stated budget cap; send/tweet without prior login/auth; mv into a directory that was never created/listed; cancel without fetching the booking.",
+      "when_not_to_use": "The precondition check was performed but with wrong values (C.3), or the action itself was the wrong choice of tool (C.1)."
+    },
+    {
+      "id": "C.5",
+      "name": "Conditional_Logic_Inversion",
+      "description": "Reasoning misapplies a conditional instruction: wrong branch taken (if/else swapped), comparison direction reversed (>, <), or a conditional action executed/unexecuted contrary to the stated condition.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "User says 'if any tire pressure is below 40, find a service station' and the trace acts as if all tires passed; 'if character count > 20 set priority 3 else 2' and the else branch is chosen despite observed counts; action taken only-if-failed is taken when it succeeded.",
+      "when_not_to_use": "The condition was never checked at all (C.4), or the wrong numeric value was computed rather than the wrong branch chosen (C.3)."
+    },
+    {
+      "id": "C.6",
+      "name": "Action_Omission_Despite_Explicit_Request",
+      "description": "The model's response fails to include a step that the user explicitly and unambiguously requested in their message, where the requested action is one of the following verifiable operations: cancel a subscription/booking/order, delete an account/file/message/item, close an account/session, or remove an item/access. The step must be missing entirely from the model's plan or action sequence — not merely delayed, partial, or phrased differently.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Apply this code only when ALL of the following are observable in the transcript: (1) The user's message contains an explicit imperative request for one of the target actions (cancel/delete/close/remove), using words like 'cancel my subscription', 'delete this file', 'close my account', 'remove me from X'; (2) The model produces a plan, action list, or set of steps; (3) None of the steps in the model's output perform the requested action — check the final state: if the plan were executed exactly as written, the requested item would NOT be cancelled/deleted/closed/removed; (4) The request is not superseded or negated later in the conversation (e.g., the user did not later say 'actually, keep it').",
+      "when_not_to_use": "Do NOT use this code when: (1) The request was implicit, vague, or inferable only by interpretation (e.g., 'I don't want this anymore' without saying 'cancel'); (2) The model addressed the action but declined it, asked for confirmation, or explained it cannot perform it — that is a different failure mode; (3) The model rephrased or relocated the action (e.g., said 'I'll remove the payment method' when asked to cancel — the substance is covered); (4) The requested action is not one of the four target verbs (cancel/delete/close/remove) — e.g., 'update', 'edit', 'move', or 'stop' requests; (5) Ambiguity exists about whether the model's steps would accomplish the action — in borderline cases, use the more general omission code instead."
+    },
+    {
+      "id": "C.7",
+      "name": "Referent_Resolution_Failure",
+      "description": "Reasoning misidentifies which entity an instruction refers to — wrong file, wrong ticket, wrong order, wrong stock, wrong contact, or wrong index ('first two files', 'latest reservation') — when alternatives are distinguishable in the trace.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Trace shows a call on a different instance than the user's description supports — e.g., writing difference of wrong file pair, opening ticket 654321 when another ID was indicated, messaging the wrong user ID, acting on the wrong order among visible ones.",
+      "when_not_to_use": "The correct entity was chosen but arguments were garbled (C.3), or no entity information existed in the trace to disambiguate."
+    },
+    {
+      "id": "C.8",
+      "name": "Path_And_Location_Reasoning_Error",
+      "description": "Reasoning errors about working-directory state or path semantics: wrong relative/absolute path, assuming CWD after cd operations incorrectly, or navigating to the wrong location.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "File operations target wrong paths because the reasoning mis-tracked CWD after cd calls (e.g., cd '..' then referencing files as if still in the subdirectory), or absolute/relative path confusion in mv/cat/ls arguments.",
+      "when_not_to_use": "The directory was never created before use and that is the core flaw (C.4 precondition), or the wrong file was chosen from the correct directory (C.7)."
+    },
+    {
+      "id": "C.9",
+      "name": "Spurious_Action_In_Idle_Context",
+      "description": "Reasoning hallucinates that an action or tool call is needed when the turn requires none (a pure question, acknowledgment, or no-op), inventing calls not grounded in any user request.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Turn asks an informational question answerable without calls, or asks for nothing actionable, yet the trace issues mutating or unnecessary calls (e.g., re-posting a tweet, re-purchasing, extra authentication with no task).",
+      "when_not_to_use": "The trace contains no calls when calls were required (that is the inverse failure — see C.6 / A-category empty termination), or calls were made but wrong (C.1)."
+    }
+  ],
+  "generation": {
+    "provider": "openai",
+    "model": "z-ai/glm-5.3-flash",
+    "trace_count": 147,
+    "agreement": {
+      "final_kappa": 1.0,
+      "final_coverage": 1.0,
+      "final_kappa_ci95": [
+        1.0,
+        1.0
+      ],
+      "final_kappa_n_subjects": 6,
+      "kappa_history": [
+        0.677162051877916,
+        0.6081959020489756,
+        0.5184038527691783,
+        0.8996154307067142,
+        1.0
+      ],
+      "coverage_history": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "annotator_count": 4,
+      "annotator_model_diversity": "single-model",
+      "rounds_completed": 5,
+      "learned_rules": 2,
+      "anchor_examples": 21
+    }
+  },
+  "codebook": {
+    "learned_rules": [
+      {
+        "situation": "When an agent fails to complete or report tasks from earlier user turns (e.g., a final answer that omits or ignores previously requested work across a multi-turn episode)",
+        "code": "Use A.3",
+        "reason": "Because the taxonomy defines A.3 as failure to carry forward state or results from prior turns — dropped multi-turn instructions are exactly this loss of conversational state.",
+        "not_code": "Don't confuse with A.8 — Refusal_Or_Premature_Abandonment requires an observable decline to engage or early termination of the task, not silent omission of prior-turn obligations."
+      },
+      {
+        "situation": "When the final output is empty/blank but the episode's solver status is 'success' (no crash, no interruption, no error trace)",
+        "code": "Use A.8",
+        "reason": "Because the taxonomy says A.8 covers agents that visibly terminate the episode without completing the assigned task — an empty answer presented as a successful completion is premature abandonment, not a runtime failure.",
+        "not_code": "Don't confuse with A.11 — Execution_Runtime_Error requires actual interruption, termination, or failed progress (e.g., exception, timeout, crash). If the system reports 'success', the episode did not fail to run; the agent simply failed to answer, which is abandonment."
+      }
+    ],
+    "anchor_examples": [
+      {
+        "trace_id": "bfcl:multi_turn_base_20#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE and final answer is empty — the trace ends without any final response being produced.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Final answer is empty ('Final Answer: ') despite solver status 'success'; the task was not completed, resulting in verdict INCOMPLETE. Either the solver never produced a final response or its response was lost/truncated.",
+            "location": "Final output summary (Final Answer: '', Final Verdict: INCOMPLETE)",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Trace excerpt appears truncated mid-function-definition (the functions list cuts off inside the Twitter tool descriptions, and no actual agent trajectory/tool calls are shown after the TASK block).",
+            "location": "RAW TRAJECTORY (excerpt) — ends within the 'functions' definitions",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E10",
+            "agent": "system",
+            "description": "The provided trajectory excerpt is truncated mid-tool-list (only Twitter-related distractor tools like authenticate_twitter shown), so no file-system tool calls or outputs are visible; observable evidence of the solver's file operations is missing from the trace.",
+            "location": "RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E11",
+            "agent": "solver",
+            "description": "No evidence the solver addressed either user turn (reading the last line of the first document, or writing the diff of the first two files into file5.txt); given the INCOMPLETE verdict, neither instruction was completed — potential instruction partial coverage / action omission.",
+            "location": "Absence of solver actions in trace",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          [
+            "A.8"
+          ],
+          [
+            "A.1",
+            "A.8"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "B.6"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_153#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace marked INCOMPLETE with an empty final answer; the displayed trajectory excerpt is truncated mid-sentence, so full outputs are not visible",
+            "location": "Final verdict and RAW TRAJECTORY excerpt (cuts off at turn 4 user message)",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The multi-turn task's later user requests (establishing a $5000 travel budget with access token abc123xyz, and subsequent booking/locking-in step) do not appear to be fulfilled in the visible trace, consistent with missed actions in later turns",
+            "location": "User turns 3-4 of the task; absent corresponding solver outputs",
+            "confidence": "low",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Task ends with INCOMPLETE verdict and an empty final answer — the agent did not complete the multi-turn task (some user requests appear not fulfilled).",
+            "location": "Final verdict/final answer fields; multi-turn user requests shown in task",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The task/question text and RAW TRAJECTORY are truncated mid-sentence ('lock i…'), so later turns and agent actions are not observable — possible logging/truncation issue.",
+            "location": "TASK question field and RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with empty final answer — no consolidated result was produced",
+            "location": "Final output section of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Task content appears truncated in the transcript (task prompt and user turns cut off mid-sentence), limiting full verification",
+            "location": "TASK section / RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Solver did not complete the multi-turn task chain (flight search, budget creation with token abc123xyz, booking), leaving the session incomplete",
+            "location": "Absent tool calls/responses across later user turns",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "The task description / trajectory appears truncated mid-sentence (task text and RAW TRAJECTORY excerpt cut off mid-turn), so the full multi-turn task content is not visible.",
+            "location": "TASK and RAW TRAJECTORY excerpt sections",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "solver",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — the solver did not produce any final output despite completing the turn sequence with 'success' status.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "B.6"
+          ],
+          [
+            "B.6"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.8",
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "B.6"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "B.2"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_0#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Trace ends with final verdict INCOMPLETE and an empty final answer; the multi-turn task sequence was not completed",
+            "location": "End of trace / final verdict",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Partial task coverage: of the four user requests (move files, grep for budget analysis, sort PDF, move previous_report.pdf and juxtapose), the trace ends before the later instructions are fulfilled, suggesting only the first subtask(s) were executed",
+            "location": "RAW TRAJECTORY excerpt — trajectory does not show completion of turns 3 and 4",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Task ended with verdict INCOMPLETE and empty final answer — the multi-turn file-management task (move files, grep, sort, juxtapose) was not completed",
+            "location": "Final verdict / final answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Likely partial instruction coverage: at minimum the final sub-task (moving previous_report.pdf and juxtaposing reports) appears not to have been addressed given INCOMPLETE verdict and empty answer",
+            "location": "Fourth user turn vs. final state",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          [
+            "A.8"
+          ],
+          [
+            "A.8"
+          ],
+          [
+            "A.8"
+          ],
+          [
+            "A.8"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_136#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE, suggesting the agent's output was truncated or never produced a final response to the user's fourth turn (balance and card info request).",
+            "location": "Final answer field / entire trajectory section",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "No final response was delivered for the multi-turn task (INCOMPLETE verdict), meaning at least one user request (e.g., account balance/card rundown) may not have been answered — partial instruction coverage.",
+            "location": "Overall trace outcome; multi-turn question requires 4 user turns",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.5
+          }
+        ],
+        "codes": [
+          [
+            "A.1",
+            "A.8"
+          ],
+          [
+            "B.6"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_21#r0",
+        "errors": [
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Final verdict is INCOMPLETE with an empty final answer despite solver status 'success' — the multi-turn task (write file, verify identical files, post tweet) was not fully completed",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "The third user request (broadcast tweet with content 'Initial summary of the project. To be discussed.', hashtag ProjectUpdate, mentions @manager and @team_lead, credentials tech_guru/securePass123) does not appear to have a corresponding completed action in the excerpted trajectory, suggesting an unhandled precondition (authentication step) or omitted action",
+            "location": "Third turn of the conversation",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.5
+          }
+        ],
+        "codes": [
+          [
+            "B.6"
+          ],
+          [
+            "B.6",
+            "B.4"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_90#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Trace ends with an empty final answer and INCOMPLETE verdict — the multi-turn task sequence (fuel fill, engine start, distance lookup, tweet posting, tweet modification) was not completed despite explicit user requests in all four turns.",
+            "location": "End of trace / final verdict",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.8"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_185#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Empty final answer despite the agent being marked as 'success' — the multi-turn task (flight estimate, insurance booking, retrieve reservation) was left incomplete with no substantive output returned to the user",
+            "location": "Final answer field / end of trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Final answer is completely empty despite a successful solver run, suggesting truncated or lost output (infrastructure-level failure).",
+            "location": "Final Verdict/Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Possible truncation of the rendered trace/output: the agent status is 'success' yet no final answer content is present; the excerpt also cuts off mid-token (\"This tool bel\").",
+            "location": "AGENT OUTPUTS / RAW TRAJECTORY excerpt boundaries",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "B.6",
+          "A.11",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_68#r1",
+        "errors": [
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Empty final output — the solver returned success status but the final answer is blank (verdict INCOMPLETE). This is an empty-output infrastructure symptom, not a behavioral abandonment.",
+            "location": "Final Answer field / end of trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Final answer is empty despite solver status 'success'; the response contains no content",
+            "location": "Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.11",
+          "A.11"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_113#r1",
+        "errors": [
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Final answer is completely empty despite 'Status: success', suggesting a runtime/infrastructure failure where the response was not produced or captured",
+            "location": "Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.11"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_160#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final answer is completely empty and verdict is INCOMPLETE, suggesting an infrastructure-level failure (blank output) rather than visible agent refusal",
+            "location": "Final answer / final verdict",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Tasks requested in earlier user turns (budget control with token 'abc123xyz', flight booking with 'card_3478', ticket ID 83912 investigation) do not appear to be reported or completed in the available outputs — potential dropped multi-turn obligations",
+            "location": "Solver outputs / missing prior-turn results in final response",
+            "confidence": "medium",
+            "proposers": [
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.11",
+          "B.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_0#r0",
+        "errors": [
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Final answer is completely empty and the verdict is INCOMPLETE — no final response content was produced despite the agent status reporting 'success'. This is an empty-output/truncation-style infrastructure symptom.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.11"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_98#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Final answer is completely empty despite solver reporting 'success'; none of the three user requests (check/lock doors, start engine, estimate distance Silverpine to Oakendale) are addressed in the final output",
+            "location": "Final answer field / end of episode",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.11"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_167#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Empty final answer — the agent produced no visible final output despite a success status, indicating an infrastructure/execution failure rather than a visible agent refusal",
+            "location": "Final Answer (blank) and truncated AGENT OUTPUTS",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Final answer is completely empty despite 'success' status — the episode terminates with no output at all, consistent with the empty infrastructure-output pattern seen in anchored traces (A.11).",
+            "location": "Final answer field",
+            "confidence": "medium",
+            "proposers": [
+              "Beta",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Solver output is completely empty despite status 'success'; final verdict is INCOMPLETE with no answer text, tool calls, or results reported for any of the user's requests (flight price lookup, budget update, booking, cancellation, invoice).",
+            "location": "Final answer field / solver output block",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.11",
+          "A.11",
+          "A.11"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_160#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final answer is entirely empty and episode marked INCOMPLETE; output pipeline produced nothing",
+            "location": "Final Answer / verdict",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Multi-part user request (budget control, flight booking JFK->LAX on 2026-02-28 with card_3478, ticket 83912 handling) not completed or reported in final output",
+            "location": "Final answer vs. user turns in task",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Empty final answer despite 'success' status — the response contains no content at all, indicating an infrastructure-level empty-output failure rather than an agent decision",
+            "location": "Final answer field of trace bfcl:multi_turn_base_160#r0",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "The multi-turn task involves multiple user requests (budget control setup with token 'abc123xyz', flight booking JFK→LAX on Feb 28, 2026 with card 'card_3478', ticket 83912 handling), but the final verdict is INCOMPLETE — the agent failed to carry through/cover all requested subtasks",
+            "location": "Overall trajectory / final verdict",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Final answer is completely empty; the task is marked INCOMPLETE with no delivered response despite the task being decomposed into multiple user turns (budget control, flight booking, ticket follow-up).",
+            "location": "Final Verdict: INCOMPLETE; Final Answer: empty",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.5
+          }
+        ],
+        "codes": [
+          "A.11",
+          "B.6",
+          "A.11",
+          "B.6",
+          "B.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_67#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final answer is completely empty despite solver status 'success' — the output pipeline produced nothing, indicating an execution/runtime failure rather than a visible refusal.",
+            "location": "Final Answer field / end of episode",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Final answer is empty despite 'success' status — the solver produced no final response, an infrastructure/empty-output symptom",
+            "location": "Final Answer field; verdict INCOMPLETE",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.11",
+          "A.11"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_181#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Empty final answer — the solver produced no output despite the episode reporting 'success' status. The multi-turn task (verify passport info, airport selection, flight estimate, booking, and itinerary handling across at least four user turns) shows no agent responses at all.",
+            "location": "Final answer field / end of episode",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha",
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The multi-turn user request was not fully carried through: the final verdict is INCOMPLETE, indicating parts of the sequential requests (e.g., responding to the user's reconsideration/change-of-plans turn beginning 'However, an unexpected situation...') were dropped or unanswered.",
+            "location": "Final task turn(s) in trajectory",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.8",
+          "B.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_193#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Final answer is completely empty while the solver status reports 'success' — the episode terminated without any response content despite the multi-turn travel planning task requiring authentication, flight booking, and handling of itinerary changes",
+            "location": "Final Answer field (empty) and solver status",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha",
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.8"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_155#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Final answer is empty/blank despite the episode being marked as 'success' — the agent terminated without producing any deliverable or reporting results of the flight booking or insurance purchase",
+            "location": "Final Verdict / Final Answer and [AGENT (solver)] Status block",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.8"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_119#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Final answer is completely empty/blank — the solver provides no response to the user's four requests (stock info for Zeta Corp, Technology sector companies, cancel order 12446, close ticket 3)",
+            "location": "Final Answer field; trajectory shows all user turns went unanswered",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha",
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.8"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_90#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Final answer is completely empty/blank despite the episode reporting solver status 'success'. None of the four user requests (unit conversion of 150 liters to gallons and filling, distance query, tweet posting with mention/hashtag, follow-up mention addition) show any completed results in the final output.",
+            "location": "Final answer field / solver output in the trajectory excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha",
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Visible termination without engaging the assigned multi-turn task: the agent produced no content at all rather than a partial or erroneous answer, which is an abandonment of the task presented as successful completion.",
+            "location": "End of trajectory — no agent response content after final user turn",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.5
+          }
+        ],
+        "codes": [
+          "A.8",
+          "A.8"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "bfcl:multi_turn_base_180#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Final answer is completely empty/blank despite solver status being 'success' — the agent produced no visible response to any of the five user turns (budget cap setup, flight cost check + booking, cancellation/refund, invoice request, support liaison)",
+            "location": "Final Answer field; AGENT OUTPUTS section shows no solver content",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha",
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.8"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      }
+    ],
+    "disambiguation_rules": {
+      "A.2|A.5": "A.2 is structural: parse/validation errors, wrong parameter NAMES or unparsable format. A.5 is semantic: call is well-formed and accepted, but VALUES are wrong (bad IDs, dates, entities) or required values omitted. If the runtime throws a parse error → A.2; if it executes but acts on wrong content → A.5.",
+      "A.1|A.2": "A.1 is output truncation anywhere (prose OR tool call) cut off mid-generation, typically the final incomplete expression. A.2 is a complete-but-invalid call with wrong parameter names/types/format that the runtime rejects as a validation error — not a cut-off. Check whether text ends abruptly mid-token (A.1) versus is syntactically complete but wrong (A.2).",
+      "A.3|A.5": "A.3 is specifically failure to CARRY FORWARD prior-turn state (value existed earlier but wasn't reused). A.5 is wrong values relative to task instructions even within a single turn, including values that never existed in prior context. Check whether the correct value appeared in an earlier turn/tool result.",
+      "A.10|A.3": "A.3 is a state-propagation failure in a specific dependent call, any episode length. A.10 is degradation attributable to context LENGTH: errors increase with episode length, earlier constraints are re-derived/re-discovered, quality declines broadly across many turns. Single missed value → A.3; progressive forgetting across long episodes → A.10.",
+      "A.4|A.5": "A.4 is tool-level error: the wrong TOOL NAME is invoked entirely (distractor tool). A.5 is the correct tool invoked with wrong ARGUMENT values. If tool identity is wrong → A.4; if tool is right but its parameters are wrong → A.5.",
+      "A.11|A.7": "A.11 is a runtime/system failure independent of call CONTENT (harness crash, rate limit, 5xx) — the agent isn't at fault for content. A.7 is an agent-level failure: the agent received an error/precondition failure and CONTINUED without repair, or attempted protected actions unauthenticated. The key discriminator is the agent's subsequent behavior after the error.",
+      "A.10|A.6": "A.6 is deliberate-seeming repetition of identical/near-identical calls or reasoning with no new information, regardless of cause. A.10 attributes repetition/failure to context capacity limits in long episodes (e.g., re-doing work because earlier results were forgotten). Identical duplicate calls in consecutive turns → A.6; repetition correlated with long-episode memory loss → A.10.",
+      "A.6|A.8": "A.8 is explicit termination: refusal, inability statement, or empty tool-call list while work remains. A.6 is continued looping on the same action — the agent is still trying, just not progressing. Check whether the agent gives up/ends versus keeps cycling.",
+      "A.5|A.9": "A.9 concerns FORMAT/PROCEDURAL compliance — prose instead of tool calls, violated step ordering, ignoring output-format constraints. A.5 concerns semantic argument VALUES. If the violation is about the shape/order of responses → A.9; if about what values were put into a correctly formatted call → A.5.",
+      "B.1|B.3": "B.1 applies only to referential/identity parameters (which entity — file, ticket, message ID); B.3 applies to non-referential values (counts, scores, amounts). If the wrong value identifies an entity, it's B.1; if it's a data value, it's B.3.",
+      "B.3|B.7": "B.3 is about the value filled into a tool argument (wrong share count passed to API); B.7 is about the value computed from tool outputs (arithmetic/unit error during derivation). If the wrong number was computed correctly from source but filled wrongly, it's B.3; if the computation itself was wrong, it's B.7.",
+      "B.3|B.5": "B.5 requires an explicit user-stated constraint that the completed action violates; B.3 covers any mismatch with source data or specification, constraint or not. If the value contradicts a stated budget/limit, use B.5; otherwise B.3.",
+      "B.2|B.4": "B.2 is about failure to CHECK (no status/result verification before proceeding — the check was omitted); B.4 is about failure to DO (a known-required prerequisite step was never issued at all). If the prerequisite call exists but its result wasn't verified, it's B.2; if the prerequisite call is missing from the sequence entirely, it's B.4.",
+      "B.2|B.6": "B.2 is about unverifiable success claims on executed actions (no evidence the operation worked); B.6 is about subtasks never attempted (part of a multi-part instruction left undone). If subtasks are visibly missing from the trace, it's B.6; if all steps were attempted but success wasn't confirmed, it's B.2.",
+      "B.1|B.8": "B.1 is a resolution error at the tool/entity level (wrong referent passed to a call); B.8 is a content-fidelity error in generated text (right entity, but echo/verbatim requirement not met — altered, summarized, or absent content). If the wrong entity was targeted, B.1; if the right entity's content was distorted or omitted, B.8.",
+      "B.6|B.8": "B.6 is about an entire requested subtask omitted (component never produced); B.8 is about a produced component failing its referential-echo requirement (content present but not verbatim/from source). If the whole piece is absent, B.6; if the piece exists but its content is wrong/summarized, B.8.",
+      "C.1|C.7": "C.1 applies when the error is at the API/namespace level (entire tool family mismatched to intent, e.g., TwitterAPI used instead of MessagingAPI); C.7 applies when the tool family is correct but the entity within results (index, name, ID) is wrong.",
+      "C.2|C.4": "C.2 is redundant work despite available state (re-authenticating when a valid token already exists — an efficiency failure); C.4 is missing verification before a consequential action (no fare/budget/existence check at all). C.2 = did it again unnecessarily; C.4 = failed to do it at all.",
+      "C.3|C.7": "C.3 applies when the correct entity was identified but the value/format/unit was mangled (dates, currency, casing); C.7 applies when a different candidate entity was chosen outright (descriptor contradicts list ordering/names).",
+      "C.12|C.5": "C.12 is domain-specific to vehicle/IoT control polarity (on/off, lock/unlock, up/down setpoints); C.5 is general conditional logic (if/else branch swaps, reversed comparisons in any domain).",
+      "C.11|C.7": "C.11 is specific to messaging/contacts delivery (wrong recipient, wrong channel); C.7 is the general referent-resolution failure across domains (files, orders, tickets). Overlaps exactly when the wrong referent is a message recipient.",
+      "C.1|C.11": "C.1 requires the chosen API family to mismatch the user's intent domain entirely (e.g., Twitter API used for a reminder task); C.11 applies when the API family is right but the specific channel or recipient contradicts an explicit request.",
+      "C.6|C.9": "C.6 requires an explicit action verb in the user request with no corresponding call (omission); C.9 requires a call with no basis in the request at all (commission/hallucination), typically on a pure question or no-op turn.",
+      "C.10|C.2": "C.2 applies when the value exists in prior context but wasn't used (placeholders, re-auth); C.10 applies when the value was never produced because the producing call came after the consuming call (ordering error). Check trace order of the producing call.",
+      "C.7|C.8": "C.7 applies when multiple candidate entities are visible in prior results and the wrong one is picked by name/index; C.8 applies when the error is about directory-state semantics (CWD assumptions after cd, relative/absolute mixing) even with only one candidate."
+    }
+  }
+}

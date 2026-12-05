@@ -116,3 +116,50 @@ def bootstrap_did_ci(
         vals.append(mt - mc)
     vals.sort()
     return (vals[int(0.025 * (n_boot - 1))], vals[(math.ceil(0.975 * (n_boot - 1)))])
+
+
+def epsilon_squared(groups: Sequence, ys: Sequence[float]) -> float:
+    """Share of the variance of ``ys`` explained by ``groups``, corrected for the number of groups (epsilon squared):
+    a partition with more groups does not score higher by chance. 0 when there is one group or no variance."""
+    n = len(ys)
+    if n < 2:
+        return 0.0
+    m = sum(ys) / n
+    tot = sum((y - m) ** 2 for y in ys)
+    if tot == 0:
+        return 0.0
+    by: dict = {}
+    for g, y in zip(groups, ys, strict=True):
+        by.setdefault(g, []).append(y)
+    k = len(by)
+    if k < 2 or n <= k:
+        return 0.0
+    ssb = sum(len(v) * (sum(v) / len(v) - m) ** 2 for v in by.values())
+    msw = (tot - ssb) / (n - k)
+    return (ssb - (k - 1) * msw) / tot
+
+
+def auc(scores: Sequence[float], labels: Sequence[int]) -> float:
+    """Probability that a positive outranks a negative (ties count half); nan without both classes."""
+    pos = [s for s, t in zip(scores, labels, strict=True) if t]
+    neg = [s for s, t in zip(scores, labels, strict=True) if not t]
+    if not pos or not neg:
+        return float("nan")
+    return sum((p > q) + 0.5 * (p == q) for p in pos for q in neg) / (len(pos) * len(neg))
+
+
+def cohen_kappa_binary(a: Sequence[int], b: Sequence[int]) -> float:
+    """Cohen's kappa of two binary ratings of the same items (test-retest of one judge)."""
+    n = len(a)
+    if n == 0:
+        return float("nan")
+    po = sum(x == y for x, y in zip(a, b, strict=True)) / n
+    pa, pb = sum(a) / n, sum(b) / n
+    pe = pa * pb + (1 - pa) * (1 - pb)
+    return 1.0 if pe == 1 else (po - pe) / (1 - pe)
+
+
+def quantile(xs: Sequence[float], p: float) -> float:
+    """Empirical quantile of the non-nan values (nan when there are none)."""
+    v = sorted(x for x in xs if not math.isnan(x))
+    return v[min(len(v) - 1, max(0, int(p * len(v))))] if v else float("nan")
