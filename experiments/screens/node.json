@@ -1,19 +1,22 @@
 {
- "node": "N1",
- "mode": "fatejudge",
- "question": "GLITCHMAP N1: on the same base-program failures, do AdaMAST's codes (stock judge, accepted GLM taxonomy) tell failures from passes, and do they predict a failure's fate (the optimizer's best program solves it) as well as the row's history (fate class from other saved runs)?",
- "datasets": ["hotpot", "hover", "ifbench"],
+ "node": "N3",
+ "mode": "fatetools",
+ "question": "GLITCHMAP N3: on tool-using tasks (ToolHop, BFCL multi-turn), does the row's history predict whether the optimizer fixes a failure (AUC >= 0.75) better than a stock AdaMAST taxonomy and judge built on the same base-program traces?",
+ "datasets": ["toolhop", "bfcl"],
+ "python": {"bfcl": "/root/projects/rider-4d/.external/fieldsuite-venv-bfcl-v1/bin/python"},
  "seed": 0,
- "fatejudge": {
-  "tax_root": "results/xm-20261130/tax",
-  "reads": 2,
+ "fatetools": {
+  "contracts": {"toolhop": "fieldsuite-v2-glm-toolhop-gepa-s0-tha0-v1.json", "bfcl": "fieldsuite-v2-glm-bfcl-gepa-s0-bb0-repair-v1.json"},
+  "reads": 3,
+  "judge_reads": 2,
   "threads": 8,
   "n_boot": 2000,
-  "rule": {"max_pass_fire": 0.05, "min_kappa": 0.6, "holds_margin": 0.02, "min_false_fire": 0.15}
+  "adamast_python": "/root/glitchmap-xm/adamast-venv/bin/python",
+  "rule": {"min_alignment": 0.3, "min_auc": 0.75, "min_auc_lb": 0.65, "kill_auc": 0.70}
  },
  "data_root": "/root/glitchmap-xm-luna",
  "proxy": "http://127.0.0.1:8799",
  "proxy_root": "/root/glitchmap7",
  "diagnostic_model": "z-ai/glm-5.3-flash",
- "task_model": "none (reads saved base-program traces); judge z-ai/glm-5.3-flash via wafer/us (proxy)"
+ "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
 }
