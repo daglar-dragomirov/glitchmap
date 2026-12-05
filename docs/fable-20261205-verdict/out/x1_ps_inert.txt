@@ -1,0 +1,69 @@
+mutations: 252
+
+=== A. pooled paired difference to plain, by arm (all / acted / inert) ===
+  plain_b all                        n 252  arm-plain -0.15 [-0.82, +0.52]     arm-plain_b +0.00 [+0.00, +0.00]     plain_b-plain on the same mutations -0.15 [-0.82, +0.52]
+  adamast all                        n 156  arm-plain -1.07 [-2.39, -0.03]     arm-plain_b -1.05 [-2.56, +0.29]     plain_b-plain on the same mutations -0.02 [-0.87, +0.87]
+  adamast acted                      n  90  arm-plain -0.22 [-1.19, +0.62]     arm-plain_b -0.70 [-2.57, +0.74]     plain_b-plain on the same mutations +0.48 [-0.56, +1.67]
+  adamast inert                      n  66  arm-plain -2.22 [-5.01, -0.08]     arm-plain_b -1.53 [-4.34, +0.86]     plain_b-plain on the same mutations -0.69 [-2.05, +0.61]
+  glitchmap all                      n 252  arm-plain -0.51 [-1.30, +0.23]     arm-plain_b -0.36 [-1.11, +0.37]     plain_b-plain on the same mutations -0.15 [-0.82, +0.52]
+  glitchmap acted                    n  87  arm-plain +0.64 [-0.21, +1.43]     arm-plain_b +0.35 [-0.47, +1.21]     plain_b-plain on the same mutations +0.29 [-0.57, +1.13]
+  glitchmap inert                    n 165  arm-plain -1.12 [-2.26, -0.10]     arm-plain_b -0.74 [-1.80, +0.24]     plain_b-plain on the same mutations -0.38 [-1.25, +0.52]
+  glitchmap_wide all                 n  48  arm-plain -0.38 [-2.19, +1.81]     arm-plain_b -1.15 [-2.88, +0.66]     plain_b-plain on the same mutations +0.76 [-1.04, +2.95]
+  glitchmap_wide acted               n  47  arm-plain -0.53 [-2.34, +1.74]     arm-plain_b -1.13 [-2.91, +0.78]     plain_b-plain on the same mutations +0.60 [-1.21, +2.73]
+  glitchmap_wide inert               n   1  arm-plain +6.67 [+nan, +nan]       arm-plain_b -1.67 [+nan, +nan]       plain_b-plain on the same mutations +8.33 [+nan, +nan]
+  glitchmap_bank all                 n  48  arm-plain +0.80 [-0.36, +1.94]     arm-plain_b +0.57 [-0.85, +2.08]     plain_b-plain on the same mutations +0.23 [-1.18, +1.55]
+  glitchmap_bank acted               n  22  arm-plain +0.61 [-0.64, +1.78]     arm-plain_b -0.27 [-2.12, +1.86]     plain_b-plain on the same mutations +0.87 [-1.06, +2.58]
+  glitchmap_bank inert               n  26  arm-plain +0.96 [-0.90, +2.85]     arm-plain_b +1.28 [-0.67, +3.33]     plain_b-plain on the same mutations -0.32 [-2.31, +1.57]
+  plain_bank all                     n  48  arm-plain +0.56 [-0.76, +1.81]     arm-plain_b +0.33 [-0.90, +1.56]     plain_b-plain on the same mutations +0.23 [-1.18, +1.55]
+  plain_bank acted                   n  42  arm-plain +0.63 [-0.77, +1.96]     arm-plain_b +0.22 [-0.91, +1.35]     plain_b-plain on the same mutations +0.42 [-0.91, +1.65]
+  plain_bank inert                   n   6  arm-plain +0.00 [-3.06, +3.61]     arm-plain_b +1.11 [-4.72, +7.50]     plain_b-plain on the same mutations -1.11 [-7.50, +4.44]
+  glitchmap_target all               n  48  arm-plain -0.52 [-2.34, +1.30]     arm-plain_b +0.43 [-0.76, +1.53]     plain_b-plain on the same mutations -0.95 [-2.34, +0.57]
+  glitchmap_target acted             n  28  arm-plain +1.40 [-0.51, +3.63]     arm-plain_b +1.22 [+0.09, +2.38]     plain_b-plain on the same mutations +0.18 [-1.70, +2.38]
+  glitchmap_target inert             n  20  arm-plain -3.21 [-6.33, -0.83]     arm-plain_b -0.67 [-2.96, +1.33]     plain_b-plain on the same mutations -2.54 [-4.42, -0.79]
+  target_only all                    n  48  arm-plain -1.15 [-2.62, +0.68]     arm-plain_b -0.19 [-1.53, +1.11]     plain_b-plain on the same mutations -0.95 [-2.34, +0.57]
+  target_only acted                  n  14  arm-plain -1.96 [-4.52, +0.18]     arm-plain_b +0.00 [-2.44, +2.44]     plain_b-plain on the same mutations -1.96 [-4.29, +0.18]
+  target_only inert                  n  34  arm-plain -0.81 [-2.77, +1.69]     arm-plain_b -0.27 [-1.81, +1.23]     plain_b-plain on the same mutations -0.54 [-2.25, +1.45]
+
+=== B. every inert enricher-arm child (any arm that is not plain / plain_b and left the dataset unchanged) ===
+  all inert children                 n 318  arm-plain -1.23 [-2.10, -0.45]     arm-plain_b -0.65 [-1.48, +0.12]     plain_b-plain on the same mutations -0.58 [-1.19, +0.04]
+    reflection luna                  n 181  arm-plain -1.34 [-2.43, -0.35]     arm-plain_b -0.34 [-1.45, +0.70]     plain_b-plain on the same mutations -1.00 [-1.82, -0.18]
+    reflection glm                   n 111  arm-plain -1.46 [-3.29, +0.21]     arm-plain_b -1.70 [-3.31, -0.29]     plain_b-plain on the same mutations +0.23 [-0.77, +1.41]
+    reflection sonnet                n  26  arm-plain +0.51 [-0.10, +1.09]     arm-plain_b +1.60 [+0.38, +3.08]     plain_b-plain on the same mutations -1.09 [-2.88, +0.35]
+    hotpot                           n 214  arm-plain -1.71 [-2.98, -0.53]     arm-plain_b -1.27 [-2.48, -0.12]     plain_b-plain on the same mutations -0.44 [-1.29, +0.41]
+    ifbench                          n 104  arm-plain -0.24 [-0.80, +0.34]     arm-plain_b +0.62 [-0.06, +1.31]     plain_b-plain on the same mutations -0.86 [-1.63, -0.14]
+    arm position 2                   n 137  arm-plain -1.73 [-3.47, -0.23]     arm-plain_b -1.20 [-2.85, +0.25]     plain_b-plain on the same mutations -0.52 [-1.51, +0.52]
+    arm position 3                   n 115  arm-plain -0.76 [-1.80, +0.22]     arm-plain_b +0.12 [-0.89, +1.13]     plain_b-plain on the same mutations -0.88 [-1.78, +0.01]
+    arm position 4                   n  66  arm-plain -1.02 [-2.32, +0.42]     arm-plain_b -0.85 [-2.20, +0.52]     plain_b-plain on the same mutations -0.18 [-1.53, +1.21]
+  by node x dataset (arm-plain_b, pp):
+    PS0 hotpot   n  28  vs plain_b -1.01   vs plain -2.86
+    PS0 ifbench  n   8  vs plain_b -2.19   vs plain -1.15
+    PS1 hotpot   n  36  vs plain_b -0.60   vs plain -0.74
+    PS1 ifbench  n  24  vs plain_b +0.94   vs plain +0.24
+    PS2 hotpot   n  50  vs plain_b -0.57   vs plain -1.80
+    PS2 ifbench  n  35  vs plain_b +0.36   vs plain -1.21
+    PS3 hotpot   n  35  vs plain_b -1.52   vs plain -2.67
+    PS3 ifbench  n  11  vs plain_b +0.45   vs plain +0.68
+    PS4 hotpot   n  65  vs plain_b -2.15   vs plain -1.18
+    PS5 ifbench  n  26  vs plain_b +1.60   vs plain +0.51
+  cluster by mutation (mean of the inert arms of one mutation minus the mean of its two plain samples):
+    194 mutations: -0.95 [-1.86, -0.15]
+    mean -0.95 pp, sd 5.99, se 0.43, t = -2.22
+
+=== C. proposals that failed or reproduced the parent/plain text ===
+  adamast            n 156  proposal_failed  1  child == parent score exactly  17
+  glitchmap          n 252  proposal_failed  1  child == parent score exactly  32
+  glitchmap_bank     n  48  proposal_failed  0  child == parent score exactly   6
+  glitchmap_target   n  48  proposal_failed  0  child == parent score exactly   6
+  glitchmap_wide     n  48  proposal_failed  0  child == parent score exactly   9
+  plain              n 252  proposal_failed  1  child == parent score exactly  31
+  plain_b            n 252  proposal_failed  1  child == parent score exactly  28
+  plain_bank         n  48  proposal_failed  0  child == parent score exactly   7
+  target_only        n  48  proposal_failed  0  child == parent score exactly   4
+
+=== D. corrected reading: acted minus the same arm's inert level (difference of two paired means; bootstrap over mutations) ===
+  adamast    acted -0.22 (n 90)  inert -2.22 (n 66)  acted-inert +2.00 [-0.28, +5.00]
+  glitchmap  acted +0.64 (n 87)  inert -1.12 (n 165)  acted-inert +1.76 [+0.46, +3.18]
+
+=== E. noise of one child's 60-row score: sd of plain_b - plain over all mutations, by dataset ===
+  hotpot   n 138  sd 6.48 pp  -> se of a paired mean over n mutations = 6.48/sqrt(n); 80 % power at 5 % two-sided for +1.0 pp needs n = 330
+  ifbench  n 114  sd 3.42 pp  -> se of a paired mean over n mutations = 3.42/sqrt(n); 80 % power at 5 % two-sided for +1.0 pp needs n = 92

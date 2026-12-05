@@ -1,0 +1,261 @@
+{
+ "node": "A2",
+ "question": "GLITCHMAP 2.1 A2: does leaving A1's item-defect rows out of the PARETO mean change which program GEPA returns (all saved GLM GEPA runs), or the DEV300 of the G3 plain pick? Replay, no model call.",
+ "results": {
+  "hotpot": {
+   "ds": "hotpot",
+   "defect_rows": 30,
+   "clean_ceiling": 0.9,
+   "saved_runs": 18,
+   "changed_runs": 0,
+   "changed_share": 0.0,
+   "g3_plain": {
+    "pick_all": 21,
+    "pick_clean": 21,
+    "changed": false,
+    "val_all": 0.7633,
+    "val_clean": 0.8481,
+    "dev_all": 0.7833,
+    "dev_clean": 0.7833,
+    "d_dev_pp": 0.0
+   },
+   "runs": [
+    {
+     "run": "99060e10:fieldsuite-screen-s3/worker/gepa",
+     "pick_all": 3,
+     "pick_clean": 3,
+     "changed": false,
+     "val_all": 0.7833,
+     "val_clean": 0.8667
+    },
+    {
+     "run": "92c0ff23:fieldsuite-glm-hotpotqa-highprop-s0-r164/worker/gepa",
+     "pick_all": 14,
+     "pick_clean": 14,
+     "changed": false,
+     "val_all": 0.7833,
+     "val_clean": 0.8704
+    },
+    {
+     "run": "e8ae5818:fieldsuite-gepa-gmh/worker/gepa",
+     "pick_all": 7,
+     "pick_clean": 7,
+     "changed": false,
+     "val_all": 0.7,
+     "val_clean": 0.7778
+    },
+    {
+     "run": "c7c453ef:fieldsuite-glm-hotpotqa-gepa-s0-r162/worker/gepa",
+     "pick_all": 11,
+     "pick_clean": 11,
+     "changed": false,
+     "val_all": 0.7733,
+     "val_clean": 0.8593
+    },
+    {
+     "run": "139d8831:fieldsuite-screen-s7b/worker/gepa",
+     "pick_all": 5,
+     "pick_clean": 5,
+     "changed": false,
+     "val_all": 0.76,
+     "val_clean": 0.8444
+    },
+    {
+     "run": "ef503d97:fieldsuite-screen-s7/worker/gepa",
+     "pick_all": 5,
+     "pick_clean": 5,
+     "changed": false,
+     "val_all": 0.7567,
+     "val_clean": 0.8407
+    },
+    {
+     "run": "587000df:fieldsuite-glm-hotpotqa-gepa-s1-r163/worker/gepa",
+     "pick_all": 19,
+     "pick_clean": 19,
+     "changed": false,
+     "val_all": 0.7967,
+     "val_clean": 0.8852
+    },
+    {
+     "run": "aeea8d58:fieldsuite-screen-s4/worker/gepa",
+     "pick_all": 7,
+     "pick_clean": 7,
+     "changed": false,
+     "val_all": 0.7867,
+     "val_clean": 0.8704
+    },
+    {
+     "run": "38851569:fieldsuite-glm-hotpotqa-highprop-s1-r165-repair/worker/gepa",
+     "pick_all": 4,
+     "pick_clean": 4,
+     "changed": false,
+     "val_all": 0.7233,
+     "val_clean": 0.8037
+    },
+    {
+     "run": "98824141:fieldsuite-screen-s4b/worker/gepa",
+     "pick_all": 2,
+     "pick_clean": 2,
+     "changed": false,
+     "val_all": 0.7767,
+     "val_clean": 0.863
+    },
+    {
+     "run": "66f029e7:fieldsuite-screen-s5/worker/gepa",
+     "pick_all": 7,
+     "pick_clean": 7,
+     "changed": false,
+     "val_all": 0.7333,
+     "val_clean": 0.8148
+    },
+    {
+     "run": "293fff2c:fieldsuite-rev9-t2/worker/gepa",
+     "pick_all": 5,
+     "pick_clean": 5,
+     "changed": false,
+     "val_all": 0.8,
+     "val_clean": 0.8889
+    },
+    {
+     "run": "2020c425:fieldsuite-screen-s2/worker/gepa",
+     "pick_all": 2,
+     "pick_clean": 2,
+     "changed": false,
+     "val_all": 0.78,
+     "val_clean": 0.8667
+    },
+    {
+     "run": "b993984d:fieldsuite-screen-s1/worker/gepa",
+     "pick_all": 3,
+     "pick_clean": 3,
+     "changed": false,
+     "val_all": 0.7833,
+     "val_clean": 0.8704
+    },
+    {
+     "run": "12456541:fieldsuite-glm-hotpotqa-highprop-s1-r165/worker/gepa",
+     "pick_all": 2,
+     "pick_clean": 2,
+     "changed": false,
+     "val_all": 0.7667,
+     "val_clean": 0.8519
+    },
+    {
+     "run": "c976363a:fieldsuite-screen-s5b/worker/gepa",
+     "pick_all": 1,
+     "pick_clean": 1,
+     "changed": false,
+     "val_all": 0.7033,
+     "val_clean": 0.7815
+    },
+    {
+     "run": "3a31316f:loop/hotpot/plain/gepa",
+     "pick_all": 21,
+     "pick_clean": 21,
+     "changed": false,
+     "val_all": 0.7633,
+     "val_clean": 0.8481
+    },
+    {
+     "run": "3a31316f:loop/hotpot/map/gepa",
+     "pick_all": 2,
+     "pick_clean": 2,
+     "changed": false,
+     "val_all": 0.7367,
+     "val_clean": 0.8148
+    }
+   ]
+  },
+  "hover": {
+   "ds": "hover",
+   "defect_rows": 2,
+   "clean_ceiling": 0.9933,
+   "saved_runs": 6,
+   "changed_runs": 0,
+   "changed_share": 0.0,
+   "g3_plain": {
+    "pick_all": 22,
+    "pick_clean": 22,
+    "changed": false,
+    "val_all": 0.6933,
+    "val_clean": 0.698,
+    "dev_all": 0.6933,
+    "dev_clean": 0.6933,
+    "d_dev_pp": 0.0
+   },
+   "runs": [
+    {
+     "run": "809ae2ad:fieldsuite-gepa-gmv/worker/gepa",
+     "pick_all": 8,
+     "pick_clean": 8,
+     "changed": false,
+     "val_all": 0.6767,
+     "val_clean": 0.6812
+    },
+    {
+     "run": "f88c5ec1:fieldsuite-glm-hover-gepa-s0-r168/worker/gepa",
+     "pick_all": 21,
+     "pick_clean": 21,
+     "changed": false,
+     "val_all": 0.7267,
+     "val_clean": 0.7315
+    },
+    {
+     "run": "930d0c15:fieldsuite-glm-hover-gepa-s1-r169/worker/gepa",
+     "pick_all": 17,
+     "pick_clean": 17,
+     "changed": false,
+     "val_all": 0.71,
+     "val_clean": 0.7148
+    },
+    {
+     "run": "34cfc6fd:fieldsuite-rider-v1-v2v-r/worker/gepa",
+     "pick_all": 5,
+     "pick_clean": 5,
+     "changed": false,
+     "val_all": 0.8467,
+     "val_clean": 0.8523
+    },
+    {
+     "run": "3a31316f:loop/hover/plain/gepa",
+     "pick_all": 22,
+     "pick_clean": 22,
+     "changed": false,
+     "val_all": 0.6933,
+     "val_clean": 0.698
+    },
+    {
+     "run": "3a31316f:loop/hover/map/gepa",
+     "pick_all": 2,
+     "pick_clean": 2,
+     "changed": false,
+     "val_all": 0.67,
+     "val_clean": 0.6745
+    }
+   ]
+  }
+ },
+ "analysis": {
+  "per_dataset": {
+   "hotpot": {
+    "changed_share": 0.0,
+    "d_dev_pp": 0.0,
+    "hit": false
+   },
+   "hover": {
+    "changed_share": 0.0,
+    "d_dev_pp": 0.0,
+    "hit": false
+   }
+  },
+  "verdict": "REPORTING ONLY"
+ },
+ "cost_usd": 0,
+ "cost_by_tag": {},
+ "wall_s": 30,
+ "code": {
+  "orx_run": "dba8e2f3-82ca-4f86-900f-30117b61adbd",
+  "node": "A2"
+ },
+ "config_sha256": "d714bcce9368244da21634ed07228d88800a4f2862eb8d78b078a5c0a94934d7"
+}

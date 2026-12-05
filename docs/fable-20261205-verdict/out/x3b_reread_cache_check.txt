@@ -1,0 +1,19 @@
+benchmark task model      provider             re-reads  changed  first failed then passed
+aime      glm-5.3-flash   open-inference/fp4        131       51            71          30
+bfcl      glm-5.3-flash   open-inference/fp4         39        6            23           1
+bird      glm-5.3-flash   open-inference/fp4         42        8            24           3
+gpqa      glm-5.3-flash   open-inference/fp4         60        8            27           3
+hotpotqa  glm(wafer)      wafer/us                    6        1             2           0
+hotpotqa  glm-5.3-flash   gmicloud/fp8               21        0            16           0
+hotpotqa  glm-5.3-flash   open-inference/fp4          2        0             1           0
+hotpotqa  qwen3-14b       deepinfra/fp8              83        0            53           0
+hover     glm(wafer)      wafer/us                   10        1             6           0
+hover     glm-5.3-flash   gmicloud/fp8               20        0            15           0
+hover     glm-5.3-flash   open-inference/fp4          7        0             5           0
+lcb       glm-5.3-flash   open-inference/fp4          2        0             1           0
+livebench glm-5.3-flash   open-inference/fp4         20        6             6           0
+natplan   glm-5.3-flash   open-inference/fp4         61       22            31          11
+pupa      glm-5.3-flash   coreweave/fp8               3        2             1           1
+pupa      glm-5.3-flash   deepinfra/fp8               1        0             1           0
+pupa      glm-5.3-flash   open-inference/fp4          1        0             0           0
+toolhop   glm-5.3-flash   open-inference/fp4        115       20            74           7

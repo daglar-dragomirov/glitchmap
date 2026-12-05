@@ -1,0 +1,32 @@
+groups: aime x7, hotpotqa x21, hover x10, ifbench x3, ifbench x7, livebench x5, pupa x6
+same-parent re-reads of a training row (all outcomes): aime 131, hotpotqa 39, hover 52, livebench 20, pupa 5
+
+=== hotpotqa: parent failed the row at this read ===
+  class   re-roll: same parent passes at its next read        repair: the child passes (E9/P1 definition)       repair - re-roll
+  dead      0.0 % [ 0.0,  0.0] (n 10)                           5.0 % [ 3.0,  7.1] (n 279)                      +5.0 pp
+  hard      7.1 % [ 0.0, 23.1] (n 14)                          36.7 % [31.2, 42.6] (n 561)                      +29.6 pp
+  easy      0.0 % [ 0.0,  0.0] (n 1)                           59.6 % [50.8, 68.8] (n 312)                      +59.6 pp
+  ratio hard / dead, repair: 7.32
+
+=== hover: parent failed the row at this read ===
+  class   re-roll: same parent passes at its next read        repair: the child passes (E9/P1 definition)       repair - re-roll
+  dead      0.0 % [ 0.0,  0.0] (n 12)                           4.6 % [ 1.4,  8.6] (n 260)                      +4.6 pp
+  hard      0.0 % [ 0.0,  0.0] (n 15)                          31.5 % [27.1, 37.1] (n 543)                      +31.5 pp
+  easy     16.7 % [ 0.0, 60.0] (n 6)                           65.1 % [55.6, 75.0] (n 106)                      +48.4 pp
+  ratio hard / dead, repair: 6.82
+
+=== ifbench: parent failed the row at this read ===
+  class   re-roll: same parent passes at its next read        repair: the child passes (E9/P1 definition)       repair - re-roll
+  ratio hard / dead, repair: 3.04
+
+=== ALL: parent failed the row at this read ===
+  class   re-roll: same parent passes at its next read        repair: the child passes (E9/P1 definition)       repair - re-roll
+  dead      3.6 % [ 0.0, 13.0] (n 28)                           5.4 % [ 3.6,  7.5] (n 706)                      +1.8 pp
+  hard     21.4 % [ 5.0, 33.3] (n 70)                          34.5 % [31.3, 37.9] (n 1562)                     +13.1 pp
+  easy     43.6 % [28.6, 55.6] (n 39)                          64.9 % [59.0, 70.6] (n 680)                      +21.3 pp
+  ratio hard / dead, reroll: 6.00
+  ratio hard / dead, repair: 6.41
+
+P1 (randomized, run 323267fc) for comparison: repair dead 6.62 % / 3.24 %, hard 35.98 % / 27.36 %, easy 55.56 % / 57.58 % (HotpotQA / HoVer)
+G2 (run 41127738): a failed minibatch item fails again when the SAME parent is re-run in 93/133 = 69.9 % (HotpotQA) and 102/138 = 73.9 % (HoVer)
+   -> re-roll rate over all training rows 30.1 % / 26.1 %, with no proposal at all.

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import subprocess
 import sys
 import threading
@@ -53,6 +54,7 @@ def anthropic_compatible(body: dict) -> None:
 KEY_FLOOR_USD = 3.0
 LEDGER = ROOT / "ledger.jsonl"
 STATE = ROOT / "proxy-state.json"
+RETRY_429 = 6  # attempts after the first, backoff 2, 4, 8, 16, 32, 60 s (x 0.5-1.5)
 STOP = ROOT / "STOP"
 
 
@@ -160,11 +162,18 @@ class Handler(BaseHTTPRequestHandler):
         body["usage"] = {"include": True}
         body.pop("stream", None)
         t0 = time.time()
-        try:
-            r = client.post(f"{UPSTREAM}/chat/completions", json=body,
-                            headers={"Authorization": f"Bearer {KEY}", "X-Title": "glitchmap-xm"})
-        except httpx.HTTPError as e:
-            return self._send(504, json.dumps({"error": {"message": f"upstream: {type(e).__name__}"}}).encode())
+        retries = 0
+        while True:  # a 429 (provider rate limit) is transient: retried here with backoff, so a burst of them neither
+            # reaches the client as a refusal nor trips a run's refusal guard; the ledger keeps the retry count
+            try:
+                r = client.post(f"{UPSTREAM}/chat/completions", json=body,
+                                headers={"Authorization": f"Bearer {KEY}", "X-Title": "glitchmap-xm"})
+            except httpx.HTTPError as e:
+                return self._send(504, json.dumps({"error": {"message": f"upstream: {type(e).__name__}"}}).encode())
+            if r.status_code != 429 or retries >= RETRY_429:
+                break
+            retries += 1
+            time.sleep(min(60.0, 2.0 ** retries) * (0.5 + random.random()))
         cost, pin, pout = 0.0, 0, 0
         try:
             data = r.json()
@@ -177,6 +186,8 @@ class Handler(BaseHTTPRequestHandler):
                "provider": (data or {}).get("provider")}
         if req_model != body["model"]:
             row["requested_model"] = req_model
+        if retries:
+            row["retries_429"] = retries
         with lock:
             spent += cost
             calls += 1

@@ -1,0 +1,20 @@
+=== hotpot: G3 plain, 22 candidates, 6966 metric calls recorded ===
+  minibatch rows 144: dead 9.0 %, hard 27.8 %  (P5 result blocks: dead 5.9 % / 8.5 %, hard 22 % / 34 %)
+  iterations with a proposal 48, accepted 21 (44 %); skipped (perfect minibatch) 0
+  proposals whose every shown failure is on a dead row: 6 (12.5 %), accepted 0
+  calls spent by those proposals: 36 of 6588 reconstructed = 0.5 % of the budget
+  calls spent on full validation of accepted children: 6300 = 95.6 % of the budget
+  this run: best PARETO at 50 % of the calls 75.33, at 100 % 76.33  -> +1.00 pp per doubling (selection-optimistic)
+  second-half gain in 5 full-budget GLM runs of the task: mean +1.20 pp (min 0.00, max 2.00)
+  => upper bound of the sampler's effect on the best PARETO score: 1.20 x log2(1 + 0.005) = +0.01 pp
+     (P5 ADOPT required a mean of +1.0 pp; run-to-run sd of a difference is 2.4-3.0 pp, see X4)
+=== hover: G3 plain, 23 candidates, 7323 metric calls recorded ===
+  minibatch rows 177: dead 11.9 %, hard 39.0 %  (P5 result blocks: dead 5.9 % / 8.5 %, hard 22 % / 34 %)
+  iterations with a proposal 59, accepted 22 (37 %); skipped (perfect minibatch) 0
+  proposals whose every shown failure is on a dead row: 8 (13.6 %), accepted 0
+  calls spent by those proposals: 48 of 6954 reconstructed = 0.7 % of the budget
+  calls spent on full validation of accepted children: 6600 = 94.9 % of the budget
+  this run: best PARETO at 50 % of the calls 66.33, at 100 % 69.33  -> +3.00 pp per doubling (selection-optimistic)
+  second-half gain in 4 full-budget GLM runs of the task: mean +3.83 pp (min 0.00, max 9.00)
+  => upper bound of the sampler's effect on the best PARETO score: 3.83 x log2(1 + 0.007) = +0.04 pp
+     (P5 ADOPT required a mean of +1.0 pp; run-to-run sd of a difference is 2.4-3.0 pp, see X4)
