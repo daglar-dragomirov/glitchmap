@@ -1404,3 +1404,22 @@ missing reads are taken hours after the rest; each read is an independent judge 
 so this does not change what κ measures. Rule: R6's (`verdict_one`, lift floor 0.10), on all traces with both reads.
 From R6's full read 1, DEPENDENT is already ruled out; R6b decides INDEPENDENT (B.3 and C.5 fail κ or another
 criterion) vs MIXED (either is certified).
+
+### R6b — result (run 0efef2bd, node c33b2f60, 2 min, $2.91): **MIXED** (R6 with both reads complete)
+
+- Both reads now cover 198 of 200 traces (43 fail / 155 pass; judge failures [2, 2]).
+- Pass-fire **33.5 %** (lower bound 25.8 %), fail-fire 79 %, any-code AUC 0.73. The frequent codes fail pass-fire:
+  C.7 29 / 34 (21.9 %), B.1 19 / 25 (16.1 %), A.11 10 / 8 (5.2 %, κ 0.39).
+- **One code is certified: C.5** "Refusal_Reasoning_Ignores_Residual_Format_Obligations" (a refusal that drops the
+  task's other format obligations): 7 failures / 1 pass, lift +0.156 [+0.053, +0.277], pass-fire 0.6 %, κ 1.00. Its
+  lift lower bound is below the 0.10 floor, so by the rule the verdict is **MIXED**, not DEPENDENT. B.3 fails κ
+  (0.55 [0.29, 0.75]).
+- A0 (GLM / GLM) on the same traces: no code certified, pass-fire 26 %.
+- **Reading.** A Sonnet 5.5 judge with its own taxonomy, on the task most favourable to it, produces one narrow,
+  stable code that tracks outcomes: it covers 7 of 43 failures (16 %), a specific refusal pattern. Everything
+  frequent still fires on passing runs as often as with GLM or Luna. The rule's simulation gives MIXED to a
+  Luna-like judge 24.5 % of the time and to a borderline good judge 44 %, so MIXED does not separate the two; it is
+  a "partly". The chapter's claim narrows to: agreement-style taxonomies yield no frequent outcome-tracking code with
+  any of the three judges; a frontier-family judge yields at most a narrow one. (The Sonnet taxonomy itself did not
+  pass AdaMAST's agreement gate, κ 0.52; this is not leaned on.)
+- R6 + R6b: $18.05. proxy10 stopped.

@@ -12,8 +12,9 @@ Two findings, each with a pre-registered rule and a simulated rule-power check m
 1. **Agreement is not validity.** AdaMAST accepts a failure taxonomy when independent LLM annotators agree on it. On
    five tasks — three question-answering, two tool-using — no code of such a taxonomy passes a simple outcome
    certification: it must fire more on failures than on passes, rarely on passes, and the same way on a re-read.
-   This holds when the judge is GLM 5.3 Flash and when both the taxonomy builder and the judge are GPT-6 Luna; on
-   IFBench, Sonnet 5.5 as builder and judge does not change it (no code with a clear lift). The certification itself is not the obstacle: it passes codes that do track outcomes (a positive control).
+   This holds when the judge is GLM 5.3 Flash and when both the taxonomy builder and the judge are GPT-6 Luna. On
+   IFBench, Sonnet 5.5 as builder and judge yields one narrow certified code (a refusal pattern, 16 % of failures,
+   lift lower bound +0.05); every frequent code still fires on passing runs. The certification itself is not the obstacle: it passes codes that do track outcomes (a positive control).
 2. **Most of a reflective prompt optimizer's gain is stabilization.** On eight further tasks, about two thirds of a
    GEPA gain sits on items the seed program already solves sometimes. A plain re-read of the seed makes about three
    quarters of the optimized program's apparent fixes. The same holds for MORPHEN, a selection layer over agent forms
@@ -118,20 +119,20 @@ Rule power (simulated, `docs/round-r-data/r1_rule_power.py`):
 - a good judge is labelled DEPENDENT 100 % of the time;
 - agreement without validity is labelled INDEPENDENT 98 % of the time.
 
-### 4.5 A frontier-family judge (R6, run 29af36f6) [M]
+### 4.5 A frontier-family judge (R6 / R6b, runs 29af36f6 and 0efef2bd) [M]
 
 IFBench only, the task most favourable to an LLM judge (R2's positive control certified codes there). Sonnet 5.5
-built its own AdaMAST taxonomy on the same 200 traces and judged them score-blind. Its taxonomy did not pass AdaMAST's
-agreement gate (Fleiss κ 0.52 against 0.75) and was used as returned. The budget cap cut the second read to 98
-traces, so the verdict rests on the full first read, which carries the referee's lift, pass-fire and fire-count
-criteria:
-- codes fire on **33.5 %** of passing runs (lower bound 25.8 %);
-- the frequent codes fail pass-fire (C.7 21.9 %, B.1 16.1 %);
-- two rare codes (B.3, C.5) pass the first-read criteria, with lift lower bounds +0.04 and +0.05, below the
-  pre-registered 0.10 floor for a judge-dependence verdict.
+built its own AdaMAST taxonomy on the same 200 traces (28 codes; it did not pass AdaMAST's agreement gate, Fleiss κ
+0.52 against 0.75, and was used as returned) and judged them score-blind, two reads (R6b completed the second read,
+which R6's budget cap had cut at 98 traces).
+- Codes fire on **33.5 %** of passing runs (lower bound 25.8 %); the frequent codes fail pass-fire (C.7 21.9 %,
+  B.1 16.1 %).
+- One code is certified: C.5, a refusal that drops the task's other format obligations — 7 failures / 1 pass, κ 1.00,
+  lift +0.16 with lower bound +0.05, below the pre-registered 0.10 floor for a judge-dependence verdict.
 
-Judge dependence is ruled out on this task; whether the two weak codes are also stable on a re-read (INDEPENDENT vs
-MIXED) is open.
+Verdict **MIXED**. The rule's simulation labels a Luna-like judge MIXED 24.5 % of the time and a borderline good judge
+44 %, so the verdict means "partly": a frontier-family judge finds one narrow outcome-tracking code, and nothing
+frequent.
 
 ### 4.6 Reading
 
@@ -199,8 +200,8 @@ comparison table should carry a dollar-matched self-consistency control.
 - **One seed per node.** GLM 5.3 Flash is the task model everywhere; one provider (wafer/us) is used throughout a round.
   The saved runs used other providers, so drift is measured (BFCL −12 pp, ToolHop +26 pp) and both arms are always
   read fresh.
-- **Judges.** GLM and GPT-6 Luna on five tasks; Sonnet 5.5 on IFBench only, with its second read cut to 98 traces
-  by the budget cap and its taxonomy `review_required`. Opus- or Fable-class judges are untested. HotpotQA's Luna
+- **Judges.** GLM and GPT-6 Luna on five tasks; Sonnet 5.5 on IFBench only, with its taxonomy `review_required`
+  and its second read taken in two sessions (R6, R6b). Opus- or Fable-class judges are untested. HotpotQA's Luna
   taxonomy was also `review_required` and used as returned.
 - **In-sample rows.** S1's best programs were selected on the rows it re-reads. The anatomy describes where their gain
   sits, not its out-of-sample size.
@@ -210,7 +211,7 @@ comparison table should carry a dollar-matched self-consistency control.
 
 ## 7. What would change the claims
 
-- **A stronger judge on more tasks.** R6 ruled out judge dependence for Sonnet 5.5 on IFBench. If an Opus- or
+- **A stronger judge on more tasks.** R6 / R6b gave MIXED for Sonnet 5.5 on IFBench (one narrow code). If an Opus- or
   Fable-class judge certifies codes with a clear lift (lower bound ≥ 0.10) on ≥ 2 of 5 tasks, §4 becomes "agreement is
   not validity for judges below that class".
 - **S1 on fresh items.** If a pre-registered fresh-item version of S1 puts the flaky share's upper bound below 40 %,
@@ -222,5 +223,5 @@ comparison table should carry a dollar-matched self-consistency control.
 |---|---|---|
 | Round N | N1, N2, N3 | $4.75 |
 | Round R | R2, R1, S1, smokes | $9.05 (cap $12) |
-| R6 (frontier-family judge, IFBench) | R6 | $15.14 (cap $15) |
+| R6 (frontier-family judge, IFBench) | R6, R6b | $18.05 ($15.14 + $2.91) |
 | D3.2 and the rule-power checks | — | $0 |
