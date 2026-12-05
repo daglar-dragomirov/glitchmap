@@ -1364,3 +1364,33 @@ What follows:
 
 Cost: one Sonnet AdaMAST generation on 200 traces ($5.23 in PS5) + 400 judge calls at about 5–6k input / 300–600
 output tokens ≈ $0.016 each ≈ $6.5. **≈ $12, cap $15.**
+
+### R6 — result (run 29af36f6, node 29f04547, 65 min, $15.14): **DEPENDENT ruled out; INDEPENDENT vs MIXED open**
+
+- **The cap cut the second read short.** Sonnet's AdaMAST generation cost $6.90 (553 calls); judge calls cost $0.027
+  each, not the $0.016 estimated. The proxy's $15 cap stopped read 2 after 98 of 200 traces (judge failures
+  [2, 102]). The node's result block therefore has 98 rollouts with both reads (13 fail / 85 pass), not 44 / 156,
+  and its rule output (FRONTIER-INDEPENDENT on 98 rollouts) is below the power the rule was simulated at. It is not
+  taken as the answer.
+- **The Sonnet taxonomy did not pass AdaMAST's own agreement gate**: status `review_required`, final Fleiss κ 0.52
+  [0.41, 0.64] against the 0.75 target (κ history 0.85, 0.97, 0.42, 0.72, 0.52). 28 codes. Used as returned, as R1
+  used Luna's HotpotQA taxonomy.
+- **The full read 1 settles most of it** (`docs/round-r-data/r6_read1_complete.py`, log beside it; $0). The referee
+  computes lift, pass-fire and the fire count on read 1 only; read 2 enters only through κ. On all 198 traces with a
+  read 1 (43 fail / 155 pass):
+  - pass-fire **33.5 %** (lower bound 25.8 %), fail-fire 79.1 %;
+  - the frequent codes fail pass-fire: C.7 29 / 34 (pass-fire 21.9 %), B.1 19 / 25 (16.1 %), C.4 10 / 17 (11.0 %),
+    A.11 10 / 8 (5.2 %);
+  - only two codes pass lift, pass-fire and the fire count, so only κ on a full read 2 could certify them:
+    **B.3** (9 / 7, lift +0.164 [+0.044, +0.297], pass-fire 4.5 %) and **C.5** (7 / 1, lift +0.156 [+0.053, +0.277],
+    pass-fire 0.6 %).
+  - Both lift lower bounds are below the rule's 0.10 floor. **So FRONTIER-DEPENDENT is ruled out on the full
+    data**: even with κ passing, either code gives MIXED. Without it the verdict is FRONTIER-INDEPENDENT.
+- A0 (GLM taxonomy + GLM judge) on the same traces: pass-fire 26 %, no code certified (A.9 and A.8 fail pass-fire and
+  κ), as in N1.
+- **Reading.** A Sonnet 5.5 judge with its own taxonomy, score-blind, on the task most favourable to it, behaves
+  like GLM and Luna: its codes fire on a third of passing runs, and no code tracks outcomes strongly enough to count
+  as DEPENDENT. The remaining question is whether two rare, weakly separating codes (B.3, C.5) are also stable on a
+  re-read. Finishing read 2 on the 102 traces it missed would settle INDEPENDENT vs MIXED for about $2.8 more, over
+  the approved $15; it is the owner's call.
+- proxy9 stopped.
