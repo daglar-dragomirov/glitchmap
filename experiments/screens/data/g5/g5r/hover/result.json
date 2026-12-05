@@ -1,0 +1,608 @@
+{
+ "n": 200,
+ "fail_a": 53,
+ "pass_a": 48,
+ "fail_b": 52,
+ "pass_b": 47,
+ "proposed": 28,
+ "executable": 18,
+ "certified": 5,
+ "selected": [
+  "premature support in first hop",
+  "pipeline itself flags missing evidence",
+  "final hop still re-verifies despite declared support"
+ ],
+ "coverage_b": 0.8269,
+ "selected_false_fire_b": 0.0,
+ "hand_coverage_b": 1.0,
+ "hand_share_all": {
+  "missed 1 gold document": 0.7524,
+  "missed 2+ gold documents": 0.219,
+  "a hop query is not a query": 0.0286
+ },
+ "recovery": {
+  "missed 1 gold document": {
+   "major": true,
+   "best": "final hop still re-verifies despite declared support",
+   "jaccard": 0.385
+  },
+  "missed 2+ gold documents": {
+   "major": true,
+   "best": "premature support in first hop",
+   "jaccard": 0.269
+  },
+  "a hop query is not a query": {
+   "major": false,
+   "best": "premature support in first hop",
+   "jaccard": 0.056
+  }
+ },
+ "signatures": [
+  {
+   "name": "retrieval_missed_evidence",
+   "expr": "rx(r'missed the following relevant evidence documents: \\{[^}]+\\}', r['feedback']) is not None",
+   "description": "The feedback explicitly lists relevant evidence documents that the system's queries failed to retrieve.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 1.0,
+   "coverage_ci": [
+    0.9312077638761376,
+    1.0
+   ],
+   "false_fire": 1.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.06879223612386243,
+    0.07555760416399626
+   ],
+   "support": 52,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift",
+    "false-fire",
+    "restates failure"
+   ]
+  },
+  {
+   "name": "zero_relevant_docs_retrieved",
+   "expr": "rx(r'correctly retrieved the following relevant evidence documents: set\\(\\)', r['feedback']) is not None",
+   "description": "The queries failed to retrieve any of the relevant evidence documents at all, leaving the pipeline to reason with irrelevant passages.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 1.0,
+   "coverage_ci": [
+    0.9312077638761376,
+    1.0
+   ],
+   "false_fire": 1.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.06879223612386243,
+    0.07555760416399626
+   ],
+   "support": 52,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift",
+    "false-fire",
+    "restates failure"
+   ]
+  },
+  {
+   "name": "duplicate_final_query",
+   "expr": "len(step_outputs(r, 'create_query_hop2')) > 0 and len(step_outputs(r, 'create_query_hop3')) > 0 and norm(step_outputs(r, 'create_query_hop3')[0].split('query:')[-1]) == norm(step_outputs(r, 'create_query_hop2')[0].split('query:')[-1])",
+   "description": "The third-hop query is identical to the second-hop query, so the last retrieval round adds no new information for the missing evidence.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.06879223612386234
+   ],
+   "false_fire": 0.0851,
+   "lift": -0.0851,
+   "lift_ci": [
+    -0.19931537786964587,
+    0.0008347866192013331
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "premature_true_verdict",
+   "expr": "rx(r'missed the following relevant evidence documents: \\{[^}]+\\}', r['feedback']) is not None and has(step_outputs(r, 'summarize1')[0], 'true')",
+   "description": "The first summary declares the claim True before all relevant evidence has been retrieved, and the feedback still shows missed documents.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0385,
+   "coverage_ci": [
+    0.010611711001315298,
+    0.12981189157455764
+   ],
+   "false_fire": 0.1064,
+   "lift": -0.0679,
+   "lift_ci": [
+    -0.19068193175669615,
+    0.04141417476659255
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift",
+    "false-fire"
+   ]
+  },
+  {
+   "name": "evidence_gap_unresolved",
+   "expr": "has(step_outputs(r, 'summarize2')[0], 'passage') and (has(step_outputs(r, 'summarize2')[0], 'not appear') or has(step_outputs(r, 'summarize2')[0], 'none of the provided passages') or has(step_outputs(r, 'summarize2')[0], 'not confirmed') or has(step_outputs(r, 'summarize2')[0], 'no information'))",
+   "description": "The second summary reports that the retrieved passages do not contain the information needed (e.g. 'does not appear in the passages', 'no information'), i.e. the retrieval gap was never closed.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0577,
+   "coverage_ci": [
+    0.019814172112270614,
+    0.1564251136896076
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0577,
+   "lift_ci": [
+    -0.026828131859452944,
+    0.1564251136896076
+   ],
+   "support": 3,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "final hop repeats earlier query verbatim",
+   "expr": "len([o for o in step_outputs(r,'create_query_hop2')+step_outputs(r,'create_query_hop3') if field_of(o,'query')])==2 and len(set(norm(field_of(o,'query') or '') for o in step_outputs(r,'create_query_hop2')+step_outputs(r,'create_query_hop3') if field_of(o,'query')))==1",
+   "description": "The second and third retrieval hops emit the same query, so the final hop gathers no new evidence and the missing document is never fetched.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.06879223612386234
+   ],
+   "false_fire": 0.0851,
+   "lift": -0.0851,
+   "lift_ci": [
+    -0.19931537786964587,
+    0.0008347866192013331
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "degenerate final query echoes summary",
+   "expr": "any(has(o,'summary') for o in step_outputs(r,'create_query_hop3'))",
+   "description": "The last hop's query is just a reference to a summary label instead of a real search query, so no new retrieval can occur at the final hop.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.1923,
+   "coverage_ci": [
+    0.10796046024733509,
+    0.3189886081365802
+   ],
+   "false_fire": 0.3191,
+   "lift": -0.1268,
+   "lift_ci": [
+    -0.2924543085391167,
+    0.044383686311895154
+   ],
+   "support": 10,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift",
+    "false-fire"
+   ]
+  },
+  {
+   "name": "pipeline flags missing info twice and never recovers",
+   "expr": "sum(has(o,'no information about') for o in step_outputs(r,'summarize'))>=2",
+   "description": "Both summaries state the passages contain no information about the key entity, and the repeated follow-up retrieval still fails to supply it.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0385,
+   "coverage_ci": [
+    0.010611711001315298,
+    0.12981189157455764
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0385,
+   "lift_ci": [
+    -0.04206525482223357,
+    0.12981189157455764
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "second retrieval seeded with verdict not documents",
+   "expr": "('missed the following relevant evidence documents: {' in r['feedback']) and any(0 < words(si[si.find('context:')+8:].split('\\n')[0]) < 8 for si in step_inputs(r,'summarize2') if si.find('context:')>=0)",
+   "description": "The second summarize step receives only a short verdict or bare answer name as context, so its retrieval round is seeded away from the claim's evidence and drifts to irrelevant passages.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0769,
+   "coverage_ci": [
+    0.030319345184930124,
+    0.1817356238429534
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0769,
+   "lift_ci": [
+    -0.011851127432266656,
+    0.1817356238429534
+   ],
+   "support": 4,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift"
+   ]
+  },
+  {
+   "name": "final query degrades from question to keyword list",
+   "expr": "('missed the following relevant evidence documents: {' in r['feedback']) and any('?' in o for o in step_outputs(r,'create_query_hop2')) and not any('?' in o for o in step_outputs(r,'create_query_hop3'))",
+   "description": "Earlier hops asked natural-language questions but the final hop's query is not a question, indicating the query-forming step collapsed into entity listing at the last retrieval.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.1538,
+   "coverage_ci": [
+    0.08007685016780322,
+    0.2752408517641015
+   ],
+   "false_fire": 0.0,
+   "lift": 0.1538,
+   "lift_ci": [
+    0.04824851318978375,
+    0.2752408517641015
+   ],
+   "support": 8,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "support asserted without the needed evidence",
+   "expr": "('missed the following relevant evidence documents: {' in r['feedback']) and sum(has(o,'supported') for o in step_outputs(r,'summarize'))>=2",
+   "description": "Summaries repeatedly declare the claim supported while the feedback shows the document substantiating that support was never retrieved, i.e. the verdict rests on incomplete evidence.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.4808,
+   "coverage_ci": [
+    0.35104114445455514,
+    0.6131431723194395
+   ],
+   "false_fire": 0.0,
+   "lift": 0.4808,
+   "lift_ci": [
+    0.33064152537854985,
+    0.6131431723194395
+   ],
+   "support": 25,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "Hop3 query repeats hop2 query verbatim",
+   "expr": "len(step_outputs(r, \"create_query\")) >= 3 and norm(field_of(step_outputs(r, \"create_query\")[1], \"query\")) != \"\" and norm(field_of(step_outputs(r, \"create_query\")[1], \"query\")) == norm(field_of(step_outputs(r, \"create_query\")[-1], \"query\"))",
+   "description": "The second and third query hops emit the identical query, so the final hop spends the last retrieval opportunity re-asking an already-answered question instead of pursuing the missing evidence.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.06879223612386234
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.07555760416399632,
+    0.06879223612386234
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "Degenerate boolean query from self-answer loop",
+   "expr": "any(norm(field_of(o, \"query\")) in (\"yes\", \"no\") for o in step_outputs(r, \"create_query\"))",
+   "description": "A query step emits a bare yes/no as the query, meaning the pipeline treated its own prior summary as evidence rather than formulating a retrieval request for missing documents.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.06879223612386234
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.07555760416399632,
+    0.06879223612386234
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "Pivot after contradiction re-verifies retrieved fact",
+   "expr": "any(\"contradic\" in o.lower() for o in step_outputs(r, \"summarize\"))",
+   "description": "A summary step flags that the evidence contradicts an intermediate conclusion, and the pipeline responds by re-querying the already-retrieved fact rather than the still-missing evidence document.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.06879223612386234
+   ],
+   "false_fire": 0.0213,
+   "lift": -0.0213,
+   "lift_ci": [
+    -0.11112981041629329,
+    0.04970932425269181
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "Hop2 wasted on closed yes/no verification",
+   "expr": "rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r[\"feedback\"]) is not None and len(step_outputs(r, \"create_query\")) > 1 and norm(field_of(step_outputs(r, \"create_query\")[1], \"query\")).startswith((\"is \", \"did \", \"was \", \"are \", \"does \"))",
+   "description": "While relevant documents are still missing, the second hop issues a closed Is/Did/Was question that re-verifies what the first summary already concluded, instead of an open query that could surface the missing document.",
+   "source": "llm+fix",
+   "parent": "",
+   "coverage": 0.1731,
+   "coverage_ci": [
+    0.09382474391310205,
+    0.29730864124480794
+   ],
+   "false_fire": 0.2979,
+   "lift": -0.1248,
+   "lift_ci": [
+    -0.28733084822769533,
+    0.042041427307151935
+   ],
+   "support": 9,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift",
+    "false-fire"
+   ]
+  },
+  {
+   "name": "premature support in first hop",
+   "expr": "('missed the following relevant evidence documents: {' in r['feedback']) and ('set()' not in r['feedback']) and any(rx(r'(claim is supported|claim holds|summary:\\s*supported)', o) or o.strip().lower().startswith(('supported', 'yes', 'true')) for o in step_outputs(r, 'summarize1'))",
+   "description": "The first summarize step already asserts the claim is supported (Supported/Yes/True/claim holds) even though the feedback shows a relevant evidence document was never retrieved, so later steps build on an unsupported verdict.",
+   "source": "refine",
+   "parent": "support asserted without the needed evidence",
+   "coverage": 0.3462,
+   "coverage_ci": [
+    0.2315100766646591,
+    0.48196445752729855
+   ],
+   "false_fire": 0.0,
+   "lift": 0.3462,
+   "lift_ci": [
+    0.20885073100457865,
+    0.48196445752729855
+   ],
+   "support": 18,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "pipeline itself flags missing evidence",
+   "expr": "('missed the following relevant evidence documents: {' in r['feedback']) and ('set()' not in r['feedback']) and any(rx(r'not supported|not verifiable|cannot be (made|verified)|no information about', o) for o in step_outputs(r, 'summarize'))",
+   "description": "A summarize step explicitly reports the claim as not supported / not verifiable because the needed passage is absent, yet the run still fails \u2014 the verdict of insufficiency is produced but the missing document is never fetched.",
+   "source": "refine",
+   "parent": "support asserted without the needed evidence",
+   "coverage": 0.3077,
+   "coverage_ci": [
+    0.1991472794928904,
+    0.4426958882470567
+   ],
+   "false_fire": 0.0,
+   "lift": 0.3077,
+   "lift_ci": [
+    0.17543885898938938,
+    0.4426958882470567
+   ],
+   "support": 16,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "final hop still re-verifies despite declared support",
+   "expr": "('missed the following relevant evidence documents: {' in r['feedback']) and ('set()' not in r['feedback']) and (not any(rx(r'not supported|not verifiable|cannot be (made|verified)', o) for o in step_outputs(r, 'summarize'))) and any(rx(r'query: (is |does |did |was |are |who |when |which |in which )', o) for o in step_outputs(r, 'create_query_hop3'))",
+   "description": "Every summary asserts the claim is supported, but the last query-generation step still asks a verification question about the core fact, showing the pipeline never treated the missing-evidence gap as resolved.",
+   "source": "refine",
+   "parent": "support asserted without the needed evidence",
+   "coverage": 0.3462,
+   "coverage_ci": [
+    0.2315100766646591,
+    0.48196445752729855
+   ],
+   "false_fire": 0.0,
+   "lift": 0.3462,
+   "lift_ci": [
+    0.20885073100457865,
+    0.48196445752729855
+   ],
+   "support": 18,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  }
+ ],
+ "rejected": [
+  {
+   "name": "missed_doc_never_seen",
+   "expr": "has(r['feedback'], 'missed the following') and any(first_seen(r, d.strip()) == '' for d in items(r['feedback'].split('missed the following', 1)[1]))",
+   "why": "raises on 18 of 18 records, e.g. NameError: name 'r' is not defined"
+  },
+  {
+   "name": "missed_doc_never_seen",
+   "expr": "'missed the following' in r['feedback'] and any(first_seen(r, d.strip()) == '' for d in r['feedback'].split('documents: {')[1].split('}')[0].split(','))",
+   "why": "raises on 18 of 18 records, e.g. NameError: name 'r' is not defined"
+  },
+  {
+   "name": "missing evidence document never queried",
+   "expr": "rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r.get('feedback', '')) and any(all(not has(q, n.strip()) for q in step_outputs(r, 'create_query')) for n in items(rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r.get('feedback', '')).group(1)))",
+   "why": "attribute not allowed: group"
+  },
+  {
+   "name": "correct answer only named in final query",
+   "expr": "(m := rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r.get('feedback', ''))) and any(has(' '.join(step_outputs(r, 'hop3')), n.strip()) and not has(' '.join(step_outputs(r, 'hop2')), n.strip()) for n in items(m.group(1)))",
+   "why": "not allowed: NamedExpr"
+  },
+  {
+   "name": "missing evidence document never queried",
+   "expr": "('missed the following relevant evidence documents: {' in r['feedback']) and any(not any(has(q, n.strip()) for q in step_outputs(r,'create_query')) for n in items(r['feedback'].split('missed the following relevant evidence documents: {')[1].split('}')[0]))",
+   "why": "raises on 12 of 18 records, e.g. NameError: name 'r' is not defined"
+  },
+  {
+   "name": "correct answer only named in final query",
+   "expr": "('missed the following relevant evidence documents: {' in r['feedback']) and any(has(' '.join(step_outputs(r,'create_query_hop3')), n.strip()) and not has(' '.join(step_outputs(r,'create_query_hop2')), n.strip()) for n in items(r['feedback'].split('missed the following relevant evidence documents: {')[1].split('}')[0]))",
+   "why": "raises on 12 of 18 records, e.g. NameError: name 'r' is not defined"
+  },
+  {
+   "name": "Missed evidence doc never targeted by any query",
+   "expr": "rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r[\"feedback\"]) is not None and any(not has(\" \".join([field_of(o, \"query\") for o in step_outputs(r, \"create_query\") if \"query:\" in o]), max(n.replace(\"'\", \"\").split(), key=len)) for n in [t.replace(\"'\", \"\").strip() for t in rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r[\"feedback\"]).group(1).split(\",\") if t.replace(\"'\", \"\").strip()])",
+   "why": "attribute not allowed: group"
+  },
+  {
+   "name": "Entity identified internally but its doc never queried",
+   "expr": "rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r[\"feedback\"]) is not None and any((has(r[\"input\"], n) or any(has(o, n) for o in step_outputs(r))) and not has(\" \".join([field_of(o, \"query\") for o in step_outputs(r, \"create_query\") if \"query:\" in o]), n) for n in [t.replace(\"'\", \"\").strip() for t in rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r[\"feedback\"]).group(1).split(\",\") if t.replace(\"'\", \"\").strip()])",
+   "why": "attribute not allowed: group"
+  },
+  {
+   "name": "Missed evidence doc never targeted by any query",
+   "expr": "bool(rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r[\"feedback\"])) and any(not has(\" \".join([field_of(o, \"query\") for o in step_outputs(r, \"create_query\") if \"query:\" in o]), max(n.replace(\"'\", \"\").split(), key=len)) for n in [t.replace(\"'\", \"\").strip() for t in rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r[\"feedback\"]).group(1).split(\",\")])",
+   "why": "unknown name: bool"
+  },
+  {
+   "name": "Entity identified internally but its doc never queried",
+   "expr": "bool(rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r[\"feedback\"])) and any((has(r[\"input\"], n) or any(has(o, n) for o in step_outputs(r))) and not has(\" \".join([field_of(o, \"query\") for o in step_outputs(r, \"create_query\") if \"query:\" in o]), n) for n in [t.replace(\"'\", \"\").strip() for t in rx(r\"missed the following relevant evidence documents: \\{([^}]*)\\}\", r[\"feedback\"]).group(1).split(\",\")])",
+   "why": "unknown name: bool"
+  }
+ ],
+ "hand": [
+  {
+   "name": "missed 1 gold document",
+   "coverage": 0.6923,
+   "coverage_ci": [
+    0.5573041117529434,
+    0.8008527205071096
+   ],
+   "false_fire": 0.0,
+   "lift": 0.6923,
+   "lift_ci": [
+    0.5375985513055985,
+    0.8008527205071096
+   ],
+   "support": 36,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "missed 2+ gold documents",
+   "coverage": 0.2885,
+   "coverage_ci": [
+    0.18329960414709912,
+    0.4227278803668426
+   ],
+   "false_fire": 0.0,
+   "lift": 0.2885,
+   "lift_ci": [
+    0.15897028788545664,
+    0.4227278803668426
+   ],
+   "support": 15,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "a hop query is not a query",
+   "coverage": 0.0192,
+   "coverage_ci": [
+    0.0034028080709451597,
+    0.10120511127892247
+   ],
+   "false_fire": 0.0213,
+   "lift": -0.002,
+   "lift_ci": [
+    -0.09328246685812731,
+    0.0817779281215125
+   ],
+   "support": 1,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  }
+ ],
+ "cost_usd": 0.0087,
+ "llm": {
+  "calls": 7,
+  "prompt_tokens": 82603,
+  "completion_tokens": 28423,
+  "usd": 0.008696,
+  "failures": 0,
+  "usd_by_stage": {
+   "ps-G5r-hover-r0": 0.001562,
+   "ps-G5r-hover-r0-fix": 9.9e-05,
+   "ps-G5r-hover-r1": 0.002501,
+   "ps-G5r-hover-r1-fix": 0.000227,
+   "ps-G5r-hover-r2": 0.002809,
+   "ps-G5r-hover-r2-fix": 0.000306,
+   "ps-G5r-hover-refine-0": 0.001192
+  }
+ },
+ "wall_s": 181
+}

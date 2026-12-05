@@ -501,6 +501,7 @@ MODULES = {
     "cleansel": "cleansel",
     "fatejudge": "fatejudge",
     "fatetools": "fatetools",
+    "refctl": "refctl",
 }
 
 

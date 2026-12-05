@@ -1,0 +1,434 @@
+{
+ "n": 200,
+ "fail_a": 53,
+ "pass_a": 48,
+ "fail_b": 52,
+ "pass_b": 47,
+ "proposed": 16,
+ "executable": 13,
+ "certified": 3,
+ "selected": [
+  "missed_evidence_never_queried",
+  "premature_support_on_partial_retrieval"
+ ],
+ "coverage_b": 0.8462,
+ "selected_false_fire_b": 0.0,
+ "hand_coverage_b": 1.0,
+ "hand_share_all": {
+  "missed 1 gold document": 0.7524,
+  "missed 2+ gold documents": 0.219,
+  "a hop query is not a query": 0.0286
+ },
+ "recovery": {
+  "missed 1 gold document": {
+   "major": true,
+   "best": "missed_evidence_never_queried",
+   "jaccard": 0.628
+  },
+  "missed 2+ gold documents": {
+   "major": true,
+   "best": "premature_support_on_partial_retrieval",
+   "jaccard": 0.136
+  },
+  "a hop query is not a query": {
+   "major": false,
+   "best": "premature_support_on_partial_retrieval",
+   "jaccard": 0.077
+  }
+ },
+ "signatures": [
+  {
+   "name": "retrieval-missed-relevant-evidence-document",
+   "expr": "rx(\"missed the following relevant evidence documents: \\\\{'[^']+'\", r[\"feedback\"]) is not None",
+   "description": "The multi-hop queries failed to retrieve at least one evidence document the feedback marks as relevant, so the verification chain lacked needed facts.",
+   "source": "llm",
+   "coverage": 1.0,
+   "coverage_ci": [
+    0.9312077638761376,
+    1.0
+   ],
+   "false_fire": 1.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.06879223612386243,
+    0.07555760416399626
+   ],
+   "support": 52,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift",
+    "false-fire",
+    "restates failure"
+   ]
+  },
+  {
+   "name": "hop1-verdict-blocked-by-passage-gap",
+   "expr": "any([has(o, \"cannot be verified\") or has(o, \"not supported\") or has(o, \"no passage\") or has(o, \"none of the passages\") or has(o, \"do not mention the\") for o in step_outputs(r, \"summarize1\")])",
+   "description": "After the first retrieval hop the summary concludes the passages contain none of the needed information, so the claim is left unverified rather than resolved.",
+   "source": "llm",
+   "coverage": 0.25,
+   "coverage_ci": [
+    0.15233153863595772,
+    0.3820645794259735
+   ],
+   "false_fire": 0.1915,
+   "lift": 0.0585,
+   "lift_ci": [
+    -0.10726606125487326,
+    0.21683810939047893
+   ],
+   "support": 13,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift",
+    "false-fire"
+   ]
+  },
+  {
+   "name": "degenerate-yes-no-hop2-query",
+   "expr": "any([field_of(o, \"query\").strip().lower() in (\"yes\", \"no\") for o in step_outputs(r, \"create_query_hop2\")])",
+   "description": "A query-generation step emitted a bare yes/no answer instead of an information-seeking query, so the subsequent hop retrieves nothing useful.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.06879223612386234
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.07555760416399632,
+    0.06879223612386234
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "terse-hop2-query-drops-claim-context",
+   "expr": "any([0 < len(field_of(o, \"query\").strip()) < 90 for o in step_outputs(r, \"create_query_hop2\")])",
+   "description": "The second-hop query is a terse keyword-style lookup covering only one sub-fact of the claim, unlike the full-context queries of successful runs, and fails to surface the missing evidence.",
+   "source": "llm",
+   "coverage": 0.2885,
+   "coverage_ci": [
+    0.18329960414709912,
+    0.4227278803668426
+   ],
+   "false_fire": 0.3404,
+   "lift": -0.052,
+   "lift_ci": [
+    -0.22936045401253508,
+    0.1272824089391542
+   ],
+   "support": 15,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift",
+    "false-fire"
+   ]
+  },
+  {
+   "name": "degenerate_final_query",
+   "expr": "r[\"feedback\"].split(\"evidence documents:\")[1].strip().startswith(\"{\") and (step_outputs(r, \"create_query_hop3\")[-1].strip().lower() in (\"none\", \"summary_2\", \"supported\", \"summary_1\") or len(step_outputs(r, \"create_query_hop3\")[-1].split()) < 5)",
+   "description": "With required documents still missing, the final query degrades to a placeholder token or a fragment of a few words instead of a real retrieval query.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.06879223612386234
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.07555760416399632,
+    0.06879223612386234
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "identical_query_no_progress",
+   "expr": "r[\"feedback\"].split(\"evidence documents:\")[1].strip().startswith(\"{\") and step_outputs(r, \"create_query_hop2\")[-1] == step_outputs(r, \"create_query_hop3\")[-1]",
+   "description": "The hop-2 and hop-3 queries are textually identical, so the second hop cannot retrieve anything new.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.06879223612386234
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.07555760416399632,
+    0.06879223612386234
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "closed_question_after_agreement",
+   "expr": "r[\"feedback\"].split(\"evidence documents:\")[1].strip().startswith(\"{\") and step_outputs(r, \"create_query_hop3\")[-1].strip().startswith((\"Did \", \"Was \", \"Does \", \"Is \")) and has(step_outputs(r, \"summarize2\")[0], \"Yes\")",
+   "description": "Both summaries already agree the claim holds, but the final query is a closed yes/no re-asking the claim rather than seeking the still-missing evidence.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.06879223612386234
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.07555760416399632,
+    0.06879223612386234
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "query_embeds_own_answer",
+   "expr": "has(step_outputs(r, \"create_query_hop2\")[-1].lower(), \"answer: yes\") or has(step_outputs(r, \"create_query_hop2\")[-1].lower(), \"answer: no\")",
+   "description": "The query is formulated with its expected answer baked in ('Answer: Yes.'), making it a leading self-confirming query rather than an information-seeking one.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.06879223612386234
+   ],
+   "false_fire": 0.0213,
+   "lift": -0.0213,
+   "lift_ci": [
+    -0.11112981041629329,
+    0.04970932425269181
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "total_retrieval_miss",
+   "expr": "rx(\"correctly retrieved the following relevant evidence documents: set\\\\(\\\\)\", r[\"feedback\"])",
+   "description": "The retriever found none of the ground-truth evidence documents for the claim (correctly-retrieved set is empty), so every hop summarized irrelevant passages.",
+   "source": "llm",
+   "coverage": 0.0385,
+   "coverage_ci": [
+    0.010611711001315298,
+    0.12981189157455764
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0385,
+   "lift_ci": [
+    -0.04206525482223357,
+    0.12981189157455764
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "premature_support_on_partial_retrieval",
+   "expr": "(has(r[\"steps\"][0][\"output\"], \"summary: yes\") or has(r[\"steps\"][0][\"output\"], \"summary: supported\")) and not rx(\"missed the following relevant evidence documents: set\\\\(\\\\)\", r[\"feedback\"])",
+   "description": "The first summary already declares the claim supported/yes even though the feedback shows relevant evidence documents were still missing, so later hops never challenge the conclusion.",
+   "source": "llm",
+   "coverage": 0.25,
+   "coverage_ci": [
+    0.15233153863595772,
+    0.3820645794259735
+   ],
+   "false_fire": 0.0,
+   "lift": 0.25,
+   "lift_ci": [
+    0.12651688418159115,
+    0.3820645794259735
+   ],
+   "support": 13,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "missed_evidence_never_queried",
+   "expr": "has(r[\"feedback\"], \"missed the following relevant evidence documents\") and not rx(\"missed the following relevant evidence documents: set\\\\(\\\\)\", r[\"feedback\"]) and not rx(\"correctly retrieved the following relevant evidence documents: set\\\\(\\\\)\", r[\"feedback\"]) and not (has(r[\"steps\"][0][\"output\"], \"summary: yes\") or has(r[\"steps\"][0][\"output\"], \"summary: supported\")) and all([not has(r[\"steps\"][3][\"output\"].split(\"query: \")[-1], w.strip()) for w in r[\"feedback\"].split(\"missed the following relevant evidence documents: \")[-1].split(\"'\") if len(w.strip()) > 2])",
+   "description": "Documents the feedback marks as missed are never named in the final hop's query, so the missing evidence is never actually targeted; the conclusion was not pre-declared as supported.",
+   "source": "llm",
+   "coverage": 0.5962,
+   "coverage_ci": [
+    0.4606757548486152,
+    0.7184026612814113
+   ],
+   "false_fire": 0.0,
+   "lift": 0.5962,
+   "lift_ci": [
+    0.44103046051934025,
+    0.7184026612814113
+   ],
+   "support": 31,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "conclusion_from_unretrieved_claim_entity",
+   "expr": "has(r[\"feedback\"], \"missed the following relevant evidence documents\") and not rx(\"missed the following relevant evidence documents: set\\\\(\\\\)\", r[\"feedback\"]) and (has(r[\"steps\"][0][\"output\"], \"summary: yes\") or has(r[\"steps\"][0][\"output\"], \"summary: no\") or has(r[\"steps\"][0][\"output\"], \"summary: false\")) and any([has(r[\"input\"], w.strip()) for w in r[\"feedback\"].split(\"missed the following relevant evidence documents: \")[-1].split(\"'\") if len(w.strip()) > 2])",
+   "description": "The summary reaches a definite yes/false verdict about an entity named in the claim whose evidence document was missed, i.e. the verdict rests on model prior knowledge rather than retrieved evidence.",
+   "source": "llm",
+   "coverage": 0.0769,
+   "coverage_ci": [
+    0.030319345184930124,
+    0.1817356238429534
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0769,
+   "lift_ci": [
+    -0.011851127432266656,
+    0.1817356238429534
+   ],
+   "support": 4,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift"
+   ]
+  },
+  {
+   "name": "degenerate_terse_summary",
+   "expr": "not rx(\"missed the following relevant evidence documents: set\\\\(\\\\)\", r[\"feedback\"]) and len(r[\"steps\"][0][\"output\"].split(\"summary:\")[-1].split()) < 6",
+   "description": "The first summary collapses to a bare entity name without addressing the claim's parts, so the follow-up query degenerates into a vague meta-question instead of verifying the claim.",
+   "source": "llm",
+   "coverage": 0.1538,
+   "coverage_ci": [
+    0.08007685016780322,
+    0.2752408517641015
+   ],
+   "false_fire": 0.0,
+   "lift": 0.1538,
+   "lift_ci": [
+    0.04824851318978375,
+    0.2752408517641015
+   ],
+   "support": 8,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  }
+ ],
+ "rejected": [
+  {
+   "name": "missed_evidence_never_pursued",
+   "expr": "r[\"feedback\"].split(\"evidence documents:\")[1].strip().startswith(\"{\") and any(d.strip().lower() not in \" \".join(step_outputs(r, \"create_query_hop3\")).lower() for d in r[\"feedback\"].split(\"evidence documents:\")[1].split(\"{\")[1].split(\"}\")[0].split(\",\"))",
+   "why": "raises on 18 of 18 induction records"
+  },
+  {
+   "name": "unverifiable_but_pipeline_continues",
+   "expr": "r[\"feedback\"].split(\"evidence documents:\")[1].strip().startswith(\"{\") and any(has(step_outputs(r, \"summarize1\")[0].lower(), k) for k in (\"cannot be verified\", \"unverifiable\", \"is incorrect\", \"do not support\"))",
+   "why": "raises on 18 of 18 induction records"
+  },
+  {
+   "name": "prior_knowledge_fills_gap",
+   "expr": "any(has(step_outputs(r, \"summarize2\")[0].lower(), k) for k in (\"is indeed\", \"widely known\", \"common knowledge\"))",
+   "why": "raises on 18 of 18 induction records"
+  }
+ ],
+ "hand": [
+  {
+   "name": "missed 1 gold document",
+   "coverage": 0.75,
+   "coverage_ci": [
+    0.6179354205740265,
+    0.8476684613640423
+   ],
+   "false_fire": 0.0,
+   "lift": 0.75,
+   "lift_ci": [
+    0.5978487440539434,
+    0.8476684613640423
+   ],
+   "support": 39,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "missed 2+ gold documents",
+   "coverage": 0.2308,
+   "coverage_ci": [
+    0.13724260925492748,
+    0.3613378255809984
+   ],
+   "false_fire": 0.0,
+   "lift": 0.2308,
+   "lift_ci": [
+    0.110535373312677,
+    0.3613378255809984
+   ],
+   "support": 12,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "a hop query is not a query",
+   "coverage": 0.0192,
+   "coverage_ci": [
+    0.0034028080709451597,
+    0.10120511127892247
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0192,
+   "lift_ci": [
+    -0.0579668725821777,
+    0.10120511127892247
+   ],
+   "support": 1,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  }
+ ],
+ "cost_usd": 0.00473,
+ "llm": {
+  "calls": 3,
+  "prompt_tokens": 56091,
+  "completion_tokens": 12880,
+  "usd": 0.004725,
+  "failures": 0,
+  "usd_by_stage": {
+   "ps-G5-hover-r0": 0.001171,
+   "ps-G5-hover-r1": 0.001765,
+   "ps-G5-hover-r2": 0.001789
+  }
+ },
+ "wall_s": 78
+}

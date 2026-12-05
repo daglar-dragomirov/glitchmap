@@ -1097,3 +1097,35 @@ Every node's plan quotes `glitchmap.power.rule_check` on its decision rule under
 rate ≤ 5 %), the planned effect (power ≥ 80 %), and an oracle competitor (the rule must be passable at all). A
 certification count quotes `RefereeReport.power` at its sample size. Two earlier rules failed this test after they
 had cost money: P5's whole-run rule (A/A 10.9 %) and N1's criterion (iv) (failed by an oracle).
+
+## Round R — the referee and the noise anatomy (plan, 2026-12-05)
+
+The plan comes from docs/GLITCHMAP-NEXT-FABLE-20261205.md §5–6. The literature check is docs/LITERATURE-20261205.md.
+- Cap: $12 for R2 + R1 + S1, on a new proxy (/root/glitchmap8, :8800). GLM 5.3 Flash on wafer/us.
+- One seed.
+- Kill criterion: R2 is TOO STRICT twice; or R1 is JUDGE-DEPENDENT **and** S1 is TASK-SPECIFIC; or the cap is reached.
+
+### R2 — positive control for the referee (sibling of N1; `refctl.py`)
+
+Question: does `glitchmap.referee` certify a code that does track outcomes?
+
+Setup:
+- **Data.** N1's 200 traces per task (HotpotQA, HoVer, IFBench).
+- **Arm a.** The signatures G5 and G5r certified, executed on all 200 records. $0. In-sample for half A.
+- **Arm b.** The stock AdaMAST judge and the accepted GLM taxonomy, as in N1. The trace ends with the metric's score
+  and feedback, so the judge is score-aware. Two reads.
+- **Arm c.** MAST's 14 modes (arXiv 2503.13657, paraphrased), judged as arm b. Reported only.
+- **Criteria.** (i)–(iii) and at least 8 fires. (iv) is not computed.
+
+Decision rule:
+- **CALIBRATED** iff on at least 2 of the 3 tasks, arm a or arm b has at least one certified code.
+- **TOO STRICT** otherwise. Then, once, (ii) becomes "upper bound of pass-fire ≤ 10 %" and (iii) becomes "κ ≥ 0.6,
+  lower bound ≥ 0.4", before any other node reports a certification count.
+
+Rule power (`glitchmap.power.certification_power`, 100 simulations at N1's sizes 88/112, 103/94, 44/154):
+- A real code (sensitivity 0.30, pass-fire 0.02, κ 0.87) is certified 95 / 96 / 92 % of the time; at κ 0.74,
+  57 / 67 / 57 %.
+- A null code: 0 / 0 / 0 %.
+- An oracle code ("the metric failed") is certified with certainty, so the rule is passable.
+
+Cost: about 2,400 GLM judge calls, ≈ $0.8.

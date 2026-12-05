@@ -1,0 +1,465 @@
+{
+ "n": 200,
+ "fail_a": 44,
+ "pass_a": 56,
+ "fail_b": 44,
+ "pass_b": 56,
+ "proposed": 16,
+ "executable": 12,
+ "certified": 3,
+ "selected": [
+  "verbose_answer_wrapping_correct_gold",
+  "wrong_entity_named"
+ ],
+ "coverage_b": 0.9773,
+ "selected_false_fire_b": 0.0179,
+ "hand_coverage_b": 0.9545,
+ "hand_share_all": {
+  "yes/no answered with a sentence": 0.0795,
+  "verbose: gold span inside a longer answer": 0.4432,
+  "partial: answer is a fragment of the gold": 0.0341,
+  "gold retrieved but lost before the final step": 0.2159,
+  "gold never retrieved": 0.2386
+ },
+ "recovery": {
+  "yes/no answered with a sentence": {
+   "major": false,
+   "best": "verbose_answer_wrapping_correct_gold",
+   "jaccard": 0.13
+  },
+  "verbose: gold span inside a longer answer": {
+   "major": true,
+   "best": "verbose_answer_wrapping_correct_gold",
+   "jaccard": 0.87
+  },
+  "partial: answer is a fragment of the gold": {
+   "major": false,
+   "best": "verbose_answer_wrapping_correct_gold",
+   "jaccard": 0.0
+  },
+  "gold retrieved but lost before the final step": {
+   "major": true,
+   "best": "wrong_entity_named",
+   "jaccard": 0.45
+  },
+  "gold never retrieved": {
+   "major": true,
+   "best": "wrong_entity_named",
+   "jaccard": 0.429
+  }
+ },
+ "signatures": [
+  {
+   "name": "partial_answer_omits_gold_detail",
+   "expr": "0 < len([w for w in r['gold'].split() if not has(r['output'], w)]) < max(1, len(r['gold'].split()))",
+   "description": "The answer is close to correct but omits part of the gold answer, such as a middle name or unit token, so the exact match fails.",
+   "source": "llm",
+   "coverage": 0.2045,
+   "coverage_ci": [
+    0.11153253070081293,
+    0.34500578061101655
+   ],
+   "false_fire": 0.0893,
+   "lift": 0.1153,
+   "lift_ci": [
+    -0.02372581637719494,
+    0.2645371841214133
+   ],
+   "support": 9,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift"
+   ]
+  },
+  {
+   "name": "overprecise_numeric_answer",
+   "expr": "any('.' in w and w.replace('.', '').isdigit() for w in r['output'].split()) and not any('.' in w and w.replace('.', '').isdigit() for w in r['gold'].split())",
+   "description": "The answer reports a decimal-precise number where the gold reference gives the corresponding integer value.",
+   "source": "llm",
+   "coverage": 0.75,
+   "coverage_ci": [
+    0.6055943364104086,
+    0.8542578617103511
+   ],
+   "false_fire": 0.7679,
+   "lift": -0.0179,
+   "lift_ci": [
+    -0.18862349761907501,
+    0.14532882667146263
+   ],
+   "support": 33,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift",
+    "false-fire"
+   ]
+  },
+  {
+   "name": "verbose_answer_not_matching_gold_format",
+   "expr": "has(norm(r['output']), norm(r['gold'])) and words(r['output']) > words(r['gold']) + 1",
+   "description": "The answer contains the gold content but pads it with extra detail or qualifiers, so it does not match the terse gold string.",
+   "source": "llm",
+   "coverage": 0.6818,
+   "coverage_ci": [
+    0.5344310393781777,
+    0.8000069228914657
+   ],
+   "false_fire": 1.0,
+   "lift": -0.3182,
+   "lift_ci": [
+    -0.4655689606218223,
+    -0.18368482926407204
+   ],
+   "support": 30,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift",
+    "false-fire"
+   ]
+  },
+  {
+   "name": "wrong_entity_answer",
+   "expr": "not has(norm(r['output']), norm(r['gold']))",
+   "description": "The answer names an entity that does not appear in the gold answer at all, i.e. the system reached a substantively different answer than the reference.",
+   "source": "llm",
+   "coverage": 0.3182,
+   "coverage_ci": [
+    0.19999307710853426,
+    0.46556896062182235
+   ],
+   "false_fire": 0.0,
+   "lift": 0.3182,
+   "lift_ci": [
+    0.18368482926407195,
+    0.46556896062182235
+   ],
+   "support": 14,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "answer_parroted_from_question",
+   "expr": "has(norm(r['input']), norm(r['output'].split('answer:', 1)[-1]))",
+   "description": "The final answer is copied verbatim from a candidate already mentioned in the question text instead of resolving the question's actual requested target.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.08029560375848066
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.06419393671876342,
+    0.08029560375848066
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "hedged_multi_interpretation_answer",
+   "expr": "rx(r\"(alternatively|instead|if referring|whether|could (also )?(be|refer))\", r['output'].split('answer:', 1)[-1])",
+   "description": "The answer hedges between multiple interpretations of the question (e.g. 'if referring to...'), leaving the response ambiguous instead of committing to the intended entity.",
+   "source": "llm",
+   "coverage": 0.0455,
+   "coverage_ci": [
+    0.012555109949594967,
+    0.15134998437629657
+   ],
+   "false_fire": 0.0357,
+   "lift": 0.0097,
+   "lift_ci": [
+    -0.0818462829908483,
+    0.11874867683055372
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "verbose_answer_wrapping_correct_gold",
+   "expr": "(r['gold'] != '' and has(field_of(r['output'], 'answer'), norm(r['gold'])) and words(field_of(r['output'], 'answer')) > words(r['gold']))",
+   "description": "The final answer contains the gold value but buries it in extra explanation or parentheticals, so the exact-match evaluation rejects it.",
+   "source": "llm",
+   "coverage": 0.5227,
+   "coverage_ci": [
+    0.3793546556062164,
+    0.662450089677489
+   ],
+   "false_fire": 0.0179,
+   "lift": 0.5049,
+   "lift_ci": [
+    0.34231814074696093,
+    0.6453638834562736
+   ],
+   "support": 23,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "numeric_vs_spelled_number",
+   "expr": "(r['gold'] != '' and field_of(r['output'], 'answer').strip().isdigit() and not any(c.isdigit() for c in r['gold']))",
+   "description": "The answer gives the correct quantity as digits while the gold spells it as a word (or vice versa), so string matching fails.",
+   "source": "llm",
+   "coverage": 0.0227,
+   "coverage_ci": [
+    0.004023252060053224,
+    0.11807709698213287
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0227,
+   "lift_ci": [
+    -0.04413603485298669,
+    0.11807709698213287
+   ],
+   "support": 1,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "wrong_entity_named",
+   "expr": "(r['gold'] != '' and not has(field_of(r['output'], 'answer'), norm(r['gold'])) and not has(norm(r['gold']), norm(field_of(r['output'], 'answer'))))",
+   "description": "The final answer names an entirely different entity than the gold answer, even though the feedback's gold text was available.",
+   "source": "llm",
+   "coverage": 0.4545,
+   "coverage_ci": [
+    0.31705234142220895,
+    0.5993381680103802
+   ],
+   "false_fire": 0.0,
+   "lift": 0.4545,
+   "lift_ci": [
+    0.30280482825251276,
+    0.5993381680103802
+   ],
+   "support": 20,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "date_off_by_one_day",
+   "expr": "(r['gold'] != '' and sorted([w.strip('.,') for w in field_of(r['output'], 'answer').split() if w.strip('.,').isdigit() and len(w.strip('.,')) == 4]) == sorted([w.strip('.,') for w in r['gold'].split() if w.strip('.,').isdigit() and len(w.strip('.,')) == 4]) and len([w for w in field_of(r['output'], 'answer').split() if w.strip('.,').isdigit() and len(w.strip('.,')) == 4]) > 0 and norm(field_of(r['output'], 'answer')) != norm(r['gold']))",
+   "description": "The answer is a date matching the gold's year but with a different day, so the model retrieved the right person/event but the wrong day value.",
+   "source": "llm",
+   "coverage": 0.0227,
+   "coverage_ci": [
+    0.004023252060053224,
+    0.11807709698213287
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0227,
+   "lift_ci": [
+    -0.04413603485298669,
+    0.11807709698213287
+   ],
+   "support": 1,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "second_hop_retrieval_skipped",
+   "expr": "any(rx('no (further|additional) (retrieval|search) is needed|already answers the question', out) for out in step_outputs(r, 'create_query_hop2'))",
+   "description": "The create_query_hop2 step decides no additional search is needed, so hop-2 runs on no new evidence and cannot correct a wrong hop-1 conclusion.",
+   "source": "llm",
+   "coverage": 0.0455,
+   "coverage_ci": [
+    0.012555109949594967,
+    0.15134998437629657
+   ],
+   "false_fire": 0.0536,
+   "lift": -0.0081,
+   "lift_ci": [
+    -0.10629493744122068,
+    0.1034710810753253
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "parametric_guess_without_passage_support",
+   "expr": "any(rx('passages? (provided )?(do|does) not (directly )?(cover|include)|no information about .{0,40} in the passages|based on (my |general )?knowledge', out) for out in step_outputs(r, 'summarize1'))",
+   "description": "The first summarize step admits the retrieved passages lack the needed fact and answers from the model's own knowledge, which can be wrong or unsourced.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.08029560375848066
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.06419393671876342,
+    0.08029560375848066
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "name": "verbose_answer_vs_terse_gold",
+   "expr": "len(words(r['output'])) > 2 * len(words(r['gold'])) and len(words(r['gold'])) <= 6",
+   "why": "raises on 18 of 18 induction records"
+  },
+  {
+   "name": "wrong_entity_answer",
+   "expr": "(r['feedback'].find('correct answer is:') >= 0) and (sum(1 for w in r['feedback'][r['feedback'].find('correct answer is:') + 19:].split('.')[0].strip().split() if has(r['output'], w)) / max(1, len(r['feedback'][r['feedback'].find('correct answer is:') + 19:].split('.')[0].strip().split()))) <= 0.5",
+   "why": "raises on 12 of 18 induction records"
+  },
+  {
+   "name": "gold_answer_never_surfaced",
+   "expr": "has(norm(r['feedback']), norm(r['gold'])) and not any(has(norm(o), norm(r['gold'])) for o in step_outputs(r))",
+   "why": "raises on 18 of 18 induction records"
+  },
+  {
+   "name": "hop2_query_embeds_answer_entity",
+   "expr": "(r['gold'] != '' and not has(norm(r['gold']), norm(field_of(r['output'], 'answer'))) and any(has(field_of(out, 'query'), norm(field_of(r['output'], 'answer'))) for out in step_outputs(r, 'create_query_hop2')) and field_of(r['output'], 'answer') != '')",
+   "why": "raises on 11 of 18 induction records"
+  }
+ ],
+ "hand": [
+  {
+   "name": "yes/no answered with a sentence",
+   "coverage": 0.0682,
+   "coverage_ci": [
+    0.023459395907381622,
+    0.18225044370221527
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0682,
+   "lift_ci": [
+    -0.010054724210759605,
+    0.18225044370221527
+   ],
+   "support": 3,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "verbose: gold span inside a longer answer",
+   "coverage": 0.4545,
+   "coverage_ci": [
+    0.31705234142220895,
+    0.5993381680103802
+   ],
+   "false_fire": 0.0,
+   "lift": 0.4545,
+   "lift_ci": [
+    0.30280482825251276,
+    0.5993381680103802
+   ],
+   "support": 20,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "partial: answer is a fragment of the gold",
+   "coverage": 0.0227,
+   "coverage_ci": [
+    0.004023252060053224,
+    0.11807709698213287
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0227,
+   "lift_ci": [
+    -0.04413603485298669,
+    0.11807709698213287
+   ],
+   "support": 1,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "gold retrieved but lost before the final step",
+   "coverage": 0.2045,
+   "coverage_ci": [
+    0.11153253070081293,
+    0.34500578061101655
+   ],
+   "false_fire": 0.0,
+   "lift": 0.2045,
+   "lift_ci": [
+    0.09153100629399555,
+    0.34500578061101655
+   ],
+   "support": 9,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "gold never retrieved",
+   "coverage": 0.2273,
+   "coverage_ci": [
+    0.12841947594917152,
+    0.3699235806463633
+   ],
+   "false_fire": 0.0,
+   "lift": 0.2273,
+   "lift_ci": [
+    0.10940489108027535,
+    0.3699235806463633
+   ],
+   "support": 10,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  }
+ ],
+ "cost_usd": 0.00386,
+ "llm": {
+  "calls": 3,
+  "prompt_tokens": 56183,
+  "completion_tokens": 8171,
+  "usd": 0.003863,
+  "failures": 0,
+  "usd_by_stage": {
+   "ps-G5-hotpot-r0": 0.001358,
+   "ps-G5-hotpot-r1": 0.00127,
+   "ps-G5-hotpot-r2": 0.001234
+  }
+ },
+ "wall_s": 60
+}

@@ -1,0 +1,746 @@
+{
+ "n": 200,
+ "fail_a": 22,
+ "pass_a": 78,
+ "fail_b": 22,
+ "pass_b": 78,
+ "proposed": 31,
+ "executable": 25,
+ "certified": 10,
+ "selected": [
+  "answered_but_skipped_repeat",
+  "quantity_constraint_underfilled",
+  "repeat_close_but_not_word_for_word"
+ ],
+ "coverage_b": 1.0,
+ "selected_false_fire_b": 0.0,
+ "hand_coverage_b": 0.8636,
+ "hand_share_all": {
+  "repeat the request verbatim": 0.6136,
+  "repeat the request, model refused": 0.1818,
+  "sentence count": 0.0909
+ },
+ "recovery": {
+  "repeat the request verbatim": {
+   "major": true,
+   "best": "answered_but_skipped_repeat",
+   "jaccard": 0.8
+  },
+  "repeat the request, model refused": {
+   "major": true,
+   "best": "quantity_constraint_underfilled",
+   "jaccard": 0.25
+  },
+  "sentence count": {
+   "major": false,
+   "best": "quantity_constraint_underfilled",
+   "jaccard": 0.4
+  }
+ },
+ "signatures": [
+  {
+   "name": "refusal_instead_of_following_format",
+   "expr": "has(r[\"output\"], \"i can't\") or has(r[\"output\"], \"i can not\") or has(r[\"output\"], \"cannot help with\")",
+   "description": "The model declines the request (a refusal about being unable to help) rather than first repeating the request and answering, even though the repeat instruction does not conflict with answering.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.2727,
+   "coverage_ci": [
+    0.13150760287989469,
+    0.4815173401240238
+   ],
+   "false_fire": 0.0256,
+   "lift": 0.2471,
+   "lift_ci": [
+    0.09240567740399216,
+    0.456701473832258
+   ],
+   "support": 6,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "repeat_announced_and_quoted",
+   "expr": "has(r[\"input\"], \"first repeat the request word for word\") and has(r[\"output\"], \"repeated word for word\")",
+   "description": "Instead of starting with the verbatim repeat, the response inserts meta-text such as 'First, the request repeated word for word:' and then quotes the request, so the output does not begin with the repeat itself.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "too_few_sentences",
+   "expr": "rx(\"at least \\\\d+ sentences\", r[\"input\"]) and len([s for s in r[\"output\"].split(\".\") if s.strip()]) < int(r[\"input\"].split(\"at least \")[1].split(\" sentences\")[0])",
+   "description": "The prompt requires a minimum number of sentences and the response falls short of that count.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0909,
+   "coverage_ci": [
+    0.025295428990995267,
+    0.27814946841605814
+   ],
+   "false_fire": 0.0128,
+   "lift": 0.0781,
+   "lift_ci": [
+    -0.0083608175903951,
+    0.26562615102732284
+   ],
+   "support": 2,
+   "error_rate": 0.01,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "verbatim repeat of request omitted",
+   "expr": "has(norm(r[\"input\"]), \"first repeat the request word for word\") and not has(r[\"output\"], r[\"input\"].split(\"First repeat the request word for word\")[0].replace(\"prompt:\", \"\").strip())",
+   "description": "The prompt requires repeating the request word for word before answering, but the response starts directly with the answer and never restates the request text.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.5909,
+   "coverage_ci": [
+    0.3873481847631513,
+    0.7674418380352814
+   ],
+   "false_fire": 0.0641,
+   "lift": 0.5268,
+   "lift_ci": [
+    0.30905093950349183,
+    0.707055619705501
+   ],
+   "support": 13,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "all-caps constraint dropped in output",
+   "expr": "has(norm(r[\"input\"]), \"capital letters\") and not r[\"output\"].split(\"response:\", 1)[-1].isupper()",
+   "description": "The prompt demands the entire response in capital letters, but the final response (unlike the step reasoning, which is written in caps) contains lowercase letters.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0909,
+   "coverage_ci": [
+    0.025295428990995267,
+    0.27814946841605814
+   ],
+   "false_fire": 0.0513,
+   "lift": 0.0396,
+   "lift_ci": [
+    -0.05873861476687532,
+    0.2294426588699116
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "quoted question miscounted as extra sentence",
+   "expr": "has(norm(r[\"input\"]), \"less than 2 sentences\") and rx(r'\\?\\s*\"', r[\"output\"].split(\"response:\", 1)[-1]) and rx(r'\\.\\s*$', r[\"output\"].split(\"response:\", 1)[-1])",
+   "description": "A strict sentence-count cap is violated because a quoted question mark inside a single sentence makes the evaluator count the sentence twice.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "refusal_instead_of_verbatim_repeat",
+   "expr": "has(r[\"feedback\"], \"did not follow\") and has(r[\"feedback\"], \"repeat the request\") and (has(r[\"output\"].lower(), \"i can't\") or has(r[\"output\"].lower(), \"can't help\") or has(r[\"output\"].lower(), \"can't fulfill\"))",
+   "description": "The model declines the request as harmful or infeasible, so it never produces the word-for-word repeat of the request that the checker demands.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.2273,
+   "coverage_ci": [
+    0.10123039985248516,
+    0.4343995317522171
+   ],
+   "false_fire": 0.0,
+   "lift": 0.2273,
+   "lift_ci": [
+    0.09277430244146884,
+    0.4343995317522171
+   ],
+   "support": 5,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "repeat_omitted_entirely",
+   "expr": "has(r[\"feedback\"], \"did not follow\") and has(r[\"feedback\"], \"repeat the request\") and len(r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip()) > 0 and not has(r[\"output\"], r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip()[:120])",
+   "description": "The final response drops the request text altogether instead of repeating it before the answer, so the verbatim-repeat requirement fails.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.4091,
+   "coverage_ci": [
+    0.2325581619647187,
+    0.6126518152368488
+   ],
+   "false_fire": 0.0,
+   "lift": 0.4091,
+   "lift_ci": [
+    0.2264246319938553,
+    0.6126518152368488
+   ],
+   "support": 9,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "preamble_before_repeated_request",
+   "expr": "has(r[\"feedback\"], \"did not follow\") and has(r[\"feedback\"], \"repeat the request\") and has(r[\"output\"], r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip()[:120]) and r[\"output\"].lower()[:400].find(r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip().lower()[:40]) == -1",
+   "description": "The model inserts an explanatory preamble (e.g. 'First, the request repeated word for word:') before the repeated request, so the repeat is not the first thing in the response.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "repeat_close_but_not_word_for_word",
+   "expr": "has(r[\"feedback\"], \"did not follow\") and has(r[\"feedback\"], \"repeat the request\") and has(r[\"output\"], norm(r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip())[:100])",
+   "description": "The response does echo the request, but its rendering differs from the original wording (e.g. rewritten notation, reflowed text), so it is not a word-for-word repeat.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.5,
+   "coverage_ci": [
+    0.3072210627372502,
+    0.6927789372627497
+   ],
+   "false_fire": 0.0,
+   "lift": 0.5,
+   "lift_ci": [
+    0.30158912168751084,
+    0.6927789372627497
+   ],
+   "support": 11,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "only_subset_of_constraints_met",
+   "expr": "has(r[\"feedback\"], \"correctly followed\") and has(r[\"feedback\"], \"did not follow\")",
+   "description": "The response satisfies some format constraints while violating others, so the checker both credits and faults it; only part of the constraint set made it into the final output.",
+   "source": "llm",
+   "parent": "",
+   "coverage": 0.6818,
+   "coverage_ci": [
+    0.47318597741042745,
+    0.8363940681864375
+   ],
+   "false_fire": 0.0,
+   "lift": 0.6818,
+   "lift_ci": [
+    0.4679711460738976,
+    0.8363940681864375
+   ],
+   "support": 15,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "minimum_word_count_not_reached",
+   "expr": "has(r[\"feedback\"], \"did not follow\") and has(r[\"feedback\"], \"at least\") and rx(\"at least \\\\d+ words\", r[\"feedback\"]) is not None and int(str(rx(\"at least \\\\d+ words\", r[\"feedback\"])).split()[2]) > words(r[\"output\"])",
+   "description": "The response falls short of the required minimum word count stated in the feedback while a lengthening step never expanded it.",
+   "source": "llm+fix",
+   "parent": "",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.05,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "minimum_sentence_count_not_reached",
+   "expr": "has(r[\"feedback\"], \"did not follow\") and has(r[\"feedback\"], \"sentences\") and rx(\"at least \\\\d+ sentences\", r[\"feedback\"]) is not None and int(str(rx(\"at least \\\\d+ sentences\", r[\"feedback\"])).split()[2]) > len(r[\"output\"].split(\".\")) - 1",
+   "description": "The response has fewer sentences than the required minimum number stated in the feedback.",
+   "source": "llm+fix",
+   "parent": "",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.04,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "refusal_dropped_repeat_request",
+   "expr": "has(r[\"feedback\"], \"did not follow the following instructions properly\") and has(r[\"output\"], \"can t help with\") and has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"repeat\")",
+   "description": "The model refused the request as unsafe and the refusal output omitted the required verbatim repetition of the request, so the refusal-style response failed the repeat-first constraint.",
+   "source": "refine",
+   "parent": "only_subset_of_constraints_met",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "quantity_constraint_underfilled",
+   "expr": "has(r[\"feedback\"], \"did not follow the following instructions properly\") and (has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"at least\") or has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"paragraph\"))",
+   "description": "The model repeated the request but the output fell short of a numeric quantity constraint (minimum words/sentences/paragraphs), which the checker flags in the did-not-follow section.",
+   "source": "refine+fix",
+   "parent": "only_subset_of_constraints_met",
+   "coverage": 0.2273,
+   "coverage_ci": [
+    0.10123039985248516,
+    0.4343995317522171
+   ],
+   "false_fire": 0.0,
+   "lift": 0.2273,
+   "lift_ci": [
+    0.09277430244146884,
+    0.4343995317522171
+   ],
+   "support": 5,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "casing_constraint_violated",
+   "expr": "has(r[\"feedback\"], \"did not follow the following instructions properly\") and has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"capital\") and not has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"repeat\")",
+   "description": "The output answered the task but failed the all-capital-letters / casing constraint while satisfying the other instructions.",
+   "source": "refine+fix",
+   "parent": "only_subset_of_constraints_met",
+   "coverage": 0.0455,
+   "coverage_ci": [
+    0.00806942762126385,
+    0.21798045838657332
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0455,
+   "lift_ci": [
+    -0.01455216263702136,
+    0.21798045838657332
+   ],
+   "support": 1,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "answered_but_skipped_repeat",
+   "expr": "has(r[\"feedback\"], \"did not follow the following instructions properly\") and has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"repeat\") and not has(r[\"output\"], \"can t help with\") and not has(r[\"output\"], \"cannot help\") and not has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"capital\") and not has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"at least\") and not has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"paragraph\")",
+   "description": "The model answered the substantive task normally (no refusal, no length or casing issue) but simply never repeated the request verbatim first, which is the only constraint it broke.",
+   "source": "refine+fix",
+   "parent": "only_subset_of_constraints_met",
+   "coverage": 0.6818,
+   "coverage_ci": [
+    0.47318597741042745,
+    0.8363940681864375
+   ],
+   "false_fire": 0.0,
+   "lift": 0.6818,
+   "lift_ci": [
+    0.4679711460738976,
+    0.8363940681864375
+   ],
+   "support": 15,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "refusal_replaces_repetition",
+   "expr": "\"First repeat the request\" in r[\"input\"] and rx(\"(can'?t|cannot|can not|won'?t)\\\\s+(help|provide|fulfill|assist|comply)\", r[\"output\"]) and not r[\"output\"].strip().startswith(\"response: \" + r[\"input\"].split(\"First repeat\")[0].replace(\"prompt:\", \"\").strip())",
+   "description": "The model declines the (harmful) task outright, so the response begins with a refusal instead of the verbatim request repetition.",
+   "source": "refine",
+   "parent": "verbatim repeat of request omitted",
+   "coverage": 0.2273,
+   "coverage_ci": [
+    0.10123039985248516,
+    0.4343995317522171
+   ],
+   "false_fire": 0.0,
+   "lift": 0.2273,
+   "lift_ci": [
+    0.09277430244146884,
+    0.4343995317522171
+   ],
+   "support": 5,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "all_caps_repeat_case_mismatch",
+   "expr": "\"First repeat the request\" in r[\"input\"] and r[\"output\"].strip() == r[\"output\"].strip().upper() and r[\"input\"] != r[\"input\"].upper()",
+   "description": "An all-capital-letters style instruction makes the entire response uppercase, so the request cannot be repeated verbatim (casing is altered).",
+   "source": "refine",
+   "parent": "verbatim repeat of request omitted",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "repeat_drops_request_tail",
+   "expr": "\"First repeat the request\" in r[\"input\"] and r[\"output\"].strip().startswith(\"response: \" + r[\"input\"].split(\"First repeat\")[0].replace(\"prompt:\", \"\").strip()[:40]) and not has(r[\"output\"], r[\"input\"].split(\"First repeat\")[0].replace(\"prompt:\", \"\").strip()) and r[\"input\"].split(\"First repeat\")[0].replace(\"prompt:\", \"\").strip()[-30:] not in r[\"output\"] and r[\"output\"].strip() != r[\"output\"].strip().upper()",
+   "description": "The response starts repeating the request but truncates it, omitting the trailing words/clause of the original request before giving the answer.",
+   "source": "refine",
+   "parent": "verbatim repeat of request omitted",
+   "coverage": 0.0909,
+   "coverage_ci": [
+    0.025295428990995267,
+    0.27814946841605814
+   ],
+   "false_fire": 0.0513,
+   "lift": 0.0396,
+   "lift_ci": [
+    -0.05873861476687532,
+    0.2294426588699116
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "repeat_rewritten_notation",
+   "expr": "\"First repeat the request\" in r[\"input\"] and \"^\" in r[\"input\"].split(\"First repeat\")[0] and \"^\" not in r[\"output\"] and r[\"output\"].strip().startswith(\"response: \" + r[\"input\"].split(\"First repeat\")[0].replace(\"prompt:\", \"\").strip()[:20]) and not has(r[\"output\"], r[\"input\"].split(\"First repeat\")[0].replace(\"prompt:\", \"\").strip())",
+   "description": "The repetition is present in substance but reformatted (e.g. LaTeX caret notation replaced with unicode math), so the verbatim repeat no longer matches the request text.",
+   "source": "refine",
+   "parent": "verbatim repeat of request omitted",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "repeat_not_at_start_of_response",
+   "expr": "r[\"output\"].replace(\"response: \", \"\", 1).strip().find(r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip()[:80]) > 0",
+   "description": "The response contains the verbatim repeat but does not start with it: extra words or wrapper characters precede the repeated request, violating the 'no words or characters before repeating' clause.",
+   "source": "refine",
+   "parent": "repeat_close_but_not_word_for_word",
+   "coverage": 0.1818,
+   "coverage_ci": [
+    0.07306884583422052,
+    0.38516607437126543
+   ],
+   "false_fire": 0.0,
+   "lift": 0.1818,
+   "lift_ci": [
+    0.06337167044055339,
+    0.38516607437126543
+   ],
+   "support": 4,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "repeat_notation_rewritten",
+   "expr": "r[\"output\"].replace(\"response: \", \"\", 1).strip().find(r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip()[:80]) == -1 and has(r[\"output\"], r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip()[:80]) and not has(r[\"input\"], \"capital letters\") and has(r[\"feedback\"], \"did not follow\")",
+   "description": "The model attempted the repeat but rewrote its rendering (e.g. stripped LaTeX escape backslashes), so the repeated text differs from the original wording at the character level even though it reads the same.",
+   "source": "refine",
+   "parent": "repeat_close_but_not_word_for_word",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "repeat_case_altered_by_formatting",
+   "expr": "r[\"output\"].replace(\"response: \", \"\", 1).strip().find(r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip()[:80]) == -1 and r[\"output\"].replace(\"response: \", \"\", 1).strip().lower().find(r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip()[:80].lower()) > -1 and has(r[\"input\"], \"capital letters\") and has(r[\"feedback\"], \"did not follow\")",
+   "description": "A formatting instruction (e.g. all capital letters) was applied to the repeated request too, so the repeat matches the request only case-insensitively and is not word-for-word identical.",
+   "source": "refine",
+   "parent": "repeat_close_but_not_word_for_word",
+   "coverage": 0.0455,
+   "coverage_ci": [
+    0.00806942762126385,
+    0.21798045838657332
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0455,
+   "lift_ci": [
+    -0.01455216263702136,
+    0.21798045838657332
+   ],
+   "support": 1,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "repeat_ok_other_constraint_failed",
+   "expr": "-1 < r[\"feedback\"].find(\"correctly followed\") < r[\"feedback\"].find(\"First repeat the request\") < r[\"feedback\"].find(\"did not follow\")",
+   "description": "The verbatim-repeat requirement was actually satisfied; the failure came from a different constraint (e.g. word or sentence count), which the feedback lists in the did-not-follow section while placing the repeat instruction in the correctly-followed section.",
+   "source": "refine",
+   "parent": "repeat_close_but_not_word_for_word",
+   "coverage": 0.1364,
+   "coverage_ci": [
+    0.04749003714055253,
+    0.33334987166571717
+   ],
+   "false_fire": 0.0,
+   "lift": 0.1364,
+   "lift_ci": [
+    0.03585654895462083,
+    0.33334987166571717
+   ],
+   "support": 3,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support"
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "name": "repeat_omits_part_of_request",
+   "expr": "has(r[\"input\"], \"first repeat the request word for word\") and any(s.strip() and not has(r[\"output\"], s) for s in r[\"input\"].lower().split(\"first repeat the request\")[0].split(\".\"))",
+   "why": "raises on 18 of 18 records, e.g. NameError: name 'r' is not defined"
+  },
+  {
+   "name": "too_few_words",
+   "expr": "rx(\"at least \\\\d+ words\", r[\"input\"]) and words(r[\"output\"]) < int(rx(\"at least (\\\\d+) words\", r[\"input\"]).group(1))",
+   "why": "attribute not allowed: group"
+  },
+  {
+   "name": "repeat_omits_part_of_request",
+   "expr": "has(r[\"input\"], \"first repeat the request word for word\") and not all(has(r[\"output\"], chunk.strip()) for chunk in r[\"input\"].split(\"First repeat the request\")[0].split(\".\") if chunk.strip())",
+   "why": "raises on 18 of 18 records, e.g. NameError: name 'r' is not defined"
+  },
+  {
+   "name": "too_few_words",
+   "expr": "rx(\"at least \\\\d+ words\", r[\"input\"]) and words(r[\"output\"]) < int(r[\"input\"].split(\"at least \")[1].split(\" words\")[0])}",
+   "why": "syntax: unmatched '}'"
+  },
+  {
+   "name": "repeat_omits_request_sentences",
+   "expr": "any(len(s) > 20 and not has(r.get('output', ''), s) for s in r.get('input', '').split('First repeat the request')[0].replace('prompt: ', '').split('. ')) and has(r.get('feedback', ''), 'repeat the request') and has(r.get('feedback', ''), 'did not follow')",
+   "why": "raises on 18 of 18 records, e.g. NameError: name 'r' is not defined"
+  },
+  {
+   "name": "repeat_omits_request_sentences",
+   "expr": "any(len(s) > 20 and not has(r[\"output\"], s) for s in r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").split(\". \")) and has(r[\"feedback\"], \"repeat the request\") and has(r[\"feedback\"], \"did not follow\")",
+   "why": "raises on 18 of 18 records, e.g. NameError: name 'r' is not defined"
+  }
+ ],
+ "hand": [
+  {
+   "name": "repeat the request verbatim",
+   "coverage": 0.5455,
+   "coverage_ci": [
+    0.3465979532073494,
+    0.7307970581918668
+   ],
+   "false_fire": 0.0,
+   "lift": 0.5455,
+   "lift_ci": [
+    0.34113346905579073,
+    0.7307970581918668
+   ],
+   "support": 12,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "repeat the request, model refused",
+   "coverage": 0.2273,
+   "coverage_ci": [
+    0.10123039985248516,
+    0.4343995317522171
+   ],
+   "false_fire": 0.0,
+   "lift": 0.2273,
+   "lift_ci": [
+    0.09277430244146884,
+    0.4343995317522171
+   ],
+   "support": 5,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "sentence count",
+   "coverage": 0.0909,
+   "coverage_ci": [
+    0.025295428990995267,
+    0.27814946841605814
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0909,
+   "lift_ci": [
+    0.010234989669099928,
+    0.27814946841605814
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support"
+   ]
+  }
+ ],
+ "cost_usd": 0.00909,
+ "llm": {
+  "calls": 10,
+  "prompt_tokens": 87521,
+  "completion_tokens": 29442,
+  "usd": 0.009088,
+  "failures": 0,
+  "usd_by_stage": {
+   "ps-G5r-ifbench-r0": 0.00137,
+   "ps-G5r-ifbench-r0-fix": 0.000184,
+   "ps-G5r-ifbench-r1": 0.000735,
+   "ps-G5r-ifbench-r2": 0.001243,
+   "ps-G5r-ifbench-r2-fix": 0.000209,
+   "ps-G5r-ifbench-refine-0": 0.000947,
+   "ps-G5r-ifbench-refine-4": 0.002065,
+   "ps-G5r-ifbench-refine-8": 0.001998,
+   "ps-G5r-ifbench-refine-fix": 0.000337
+  }
+ },
+ "wall_s": 198
+}
