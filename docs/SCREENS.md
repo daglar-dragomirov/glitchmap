@@ -1452,3 +1452,25 @@ Rule per configuration with at least 20 passes and 20 failures:
 - **SUPPORTS** iff no such code and the any-code pass-fire ≥ 15 % with a bootstrap lower bound ≥ 10 %.
 - **UNINFORMATIVE** otherwise (codes rarely fire on passes, but none tracks outcomes either).
 Configurations with fewer than 20 passes or failures are reported descriptively. No pooling across systems.
+
+### D6 — result (no model calls, $0; `docs/round-d6/`, logs beside the scripts): **UNINFORMATIVE** by the rule; no contradiction
+
+- **Judge.** MAD's MAST codes come from the MAST authors' LLM annotator, OpenAI o1, validated against expert labels
+  at 94 % accuracy and Cohen's κ 0.77; expert inter-annotator κ 0.88 (opened with `orx paper 2503.13657`). This is
+  a taxonomy and a judge accepted on agreement, from another team, on other systems.
+- **Outcomes recovered** (`d6_mad_outcomes.py`): AG2 / MMLU / GPT-4o-mini 133 pass / 25 fail (10 excluded: 5 with no
+  boxed answer, 5 with no matching key); AG2 / GSM-Plus / Claude 158 / 9 (26 excluded, 20 of them GSM-Plus
+  critical-thinking items with no numeric key); AG2 / GSM-Plus / GPT-4o 4 / 26 (their own `correct` field).
+- **MMLU (the one configuration with ≥ 20 of each): UNINFORMATIVE.** Codes fire on 11.3 % of passes (lower bound
+  6.0 %) and 20.0 % of failures; any-code AUC **0.54**, n-codes AUC 0.55; no code with ≥ 8 fires has a lift lower
+  bound above 0 (the most frequent, 2.6, 4 fail / 8 pass, lift +0.10 [−0.04, +0.25]).
+- **GSM-Plus / Claude (descriptive, 9 failures).** Codes fire on **40.5 %** of passes (lower bound 33.5 %) and 55.6 % of
+  failures; AUC 0.58. 2.6 "reasoning-action mismatch" fires on 41 passes and 4 failures; 1.1 on 28 / 3; 3.3 on 23 / 4.
+- **GSM-Plus / GPT-4o (descriptive, 4 passes).** A selected, mostly failing subset; 3.3 "incorrect verification"
+  fires on 19 of 26 failures and none of 4 passes — too few passes to say anything about pass-fire.
+- **Reading.** On the only configuration the rule can decide, an o1 annotator with κ 0.77 against experts produces
+  codes almost unrelated to the outcome (AUC 0.54). Where passes dominate (GSM-Plus / Claude), the codes fire on two
+  in five passing runs. Nothing contradicts the claim; MMLU does not support it in the strong form either, because
+  the codes there rarely fire at all. Caveat: MAST's modes are meant as causes of failure in multi-agent
+  conversations, and some (step repetition, reasoning-action mismatch) can occur in a run that still ends right; the
+  referee's point is exactly that such a code is not a failure detector.
