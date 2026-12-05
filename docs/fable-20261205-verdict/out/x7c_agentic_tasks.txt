@@ -1,0 +1,7 @@
+task       rows runs  pairs   fixed     AUC of the carried rate   dead / hard / easy pairs -> solved by the best program   run names
+bfcl         49    3     21   38.1%        0.966 [0.838, 1.000]   9 -> 0 % / 6 -> 33 % / 6 -> 100 %   ['fieldsuite-glm-bfcl-gepa-s0-r/worker/g', 'fieldsuite-glm-bfcl-gepa-s1-r/worker/g', 'fieldsuite-gepa-gmb/worker/gepa']
+bird         50    2     68   39.7%        0.851 [0.742, 0.937]   23 -> 9 % / 30 -> 43 % / 15 -> 80 %   ['fieldsuite-gepa-gmbr/worker/gepa', 'fieldsuite-glm-bird-gepa-s0/worker/gep']
+gpqa         45    2     33   48.5%        0.831 [0.641, 0.950]   9 -> 11 % / 15 -> 47 % / 9 -> 89 %   ['fieldsuite-glm-gpqa-gepa-s0/worker/gep', 'fieldsuite-gepa-gmg/worker/gepa']
+lcb          80    3    102   11.8%        0.785 [0.605, 0.914]   47 -> 4 % / 40 -> 10 % / 15 -> 40 %   ['fieldsuite-glm-lcb-gepa-s0/worker/gepa', 'fieldsuite-glm-lcb-gepa-s0-r/worker/ge', 'fieldsuite-gepa-gmc/worker/gepa']
+natplan      50    2     12   75.0%        0.852 [0.562, 1.000]   0 / 5 -> 60 % / 7 -> 86 %   ['fieldsuite-gepa-gmnp/worker/gepa', 'fieldsuite-glm-natplan-gepa-s0/worker/']
+toolhop      50    2     68   39.7%        0.800 [0.659, 0.909]   29 -> 14 % / 27 -> 52 % / 12 -> 75 %   ['fieldsuite-glm-toolhop-gepa-s0/worker/', 'fieldsuite-gepa-gmth/worker/gepa']

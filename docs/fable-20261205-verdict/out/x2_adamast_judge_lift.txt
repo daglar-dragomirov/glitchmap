@@ -1,0 +1,44 @@
+seed1: parents in order [0, 1, 3, 5, 2, 8, 7, 4, 11, 9, 12, 10, 16]; candidate keys 13
+   parent 2: 28 cache lines vs 29 pairs -> dropped (judge failure inside)
+   parent 11: 14 cache lines vs 15 pairs -> dropped (judge failure inside)
+   parent 9: 4 cache lines vs 5 pairs -> dropped (judge failure inside)
+   blocks kept 32; ids 123, resolved 35, contradictions 0
+seed2: parents in order [0, 1, 2, 3, 4]; candidate keys 5
+   parent 0: 43 cache lines vs 45 pairs -> dropped (judge failure inside)
+   parent 1: 20 cache lines vs 15 pairs -> dropped (judge failure inside)
+   blocks kept 7; ids 35, resolved 0, contradictions 0
+seed3: parents in order [0, 1, 2, 3, 4, 5, 7]; candidate keys 7
+   parent 1: 24 cache lines vs 25 pairs -> dropped (judge failure inside)
+   parent 3: 15 cache lines vs 10 pairs -> dropped (judge failure inside)
+   blocks kept 9; ids 45, resolved 0, contradictions 0
+
+(a) rollouts with a resolved id: 66
+  judge names >= 1 failure code on a PERFECT rollout (score 1.0): 9/29 = 31.0 % [17.3, 49.2]
+  judge names >= 1 failure code on an IMPERFECT rollout (< 1.0):  29/37 = 78.4 % [62.8, 88.6]
+  codes per rollout: perfect 0.59, imperfect 2.19
+  code  name                                            imperfect   perfect  lift pp  lower95
+  B.4   Checker_Pass_Through_Uncorrected_Defects         16/37      4/29      +29.5  +7.2  <- would pass a lift test
+  B.2   Solver_Constraint_Violation                      17/37      3/29      +35.6  +13.7  <- would pass a lift test
+  A.8   Instruction_Non_Compliance                        4/37      3/29       +0.5  -16.9
+  B.1   Solver_Incorrect_Substantive_Answer               4/37      3/29       +0.5  -16.9
+  C.3   Constraint_Conflict_Unflagged                     5/37      0/29      +13.5  -0.4
+  B.6   Checker_Hallucinated_Confused_Rewrite             2/37      1/29       +2.0  -12.3
+  C.1   Revision_Induced_Constraint_Regression            3/37      0/29       +8.1  -4.7
+  A.9   Stage_Regression_On_Pass_Through                  1/37      1/29       -0.7  -14.7
+  B.5   Checker_False_Verification_Attestation            2/37      0/29       +5.4  -6.9
+  C.2   Keyword_Force_Fitting                             2/37      0/29       +5.4  -6.9
+  C.11  Dividers_And_Structure_Misapplied                 2/37      0/29       +5.4  -6.9
+  C.5   Constraint_Minimalism_Over_Intent                 2/37      0/29       +5.4  -6.9
+  C.7   Instruction_Absorption_Into_Query                 0/37      1/29       -3.4  -17.2
+  B.3   Solver_Constraint_Over_Compliance_Degradatio      1/37      0/29       +2.7  -9.2
+  A.1   Token_Limit_Truncation                            1/37      0/29       +2.7  -9.2
+
+(b) assignment-free bounds per minibatch block (the order inside a block is unknown)
+  seed1: 32 blocks, 158 rollouts; perfect 64; with >= 1 code 97
+     perfect rollouts that carry >= 1 code: between 16 and 53  ->  25.0 % .. 82.8 % of perfect rollouts
+     imperfect rollouts that carry >= 1 code: between 44 and 81 ->  46.8 % .. 86.2 % of imperfect rollouts
+  all kept blocks: 48 blocks, 238 rollouts; perfect 92; with >= 1 code 155
+     perfect rollouts that carry >= 1 code: between 29 and 81  ->  31.5 % .. 88.0 % of perfect rollouts
+     imperfect rollouts that carry >= 1 code: between 74 and 126 ->  50.7 % .. 86.3 % of imperfect rollouts
+  seed1 is the run whose join is verified (13 keys = 13 parents; its 3 judge failures = the 3 dropped parents).
+  In seeds 2-3 two parents have MORE cache lines than pairs, so their join is not verified: quote seed1.

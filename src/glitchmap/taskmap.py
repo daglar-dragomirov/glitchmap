@@ -233,24 +233,62 @@ def crossfit_leader(
 
 
 # -------------------------------------------------------------------- GEPA glue (lazy imports)
-def make_fixability_sampler(
-    task_map: TaskMap, minibatch_size: int, *, role: str = "train", seed: int = 0, max_dead: int = 0
-):
-    """A gepa BatchSampler that never fills a reflection minibatch with rows the map calls dead.
+def is_hard(task_map: TaskMap, role: str, item: ItemId, *, hard: float = 0.5, min_obs: int = 6) -> bool:
+    """A row the map calls contested and solved at most `hard` of the time: the rows whose failures GEPA repairs
+    most often per reflection slot (P1: 36 % / 27 % against 6.6 % / 3.2 % on dead rows)."""
+    s = task_map.stats.get(role, {}).get(item)
+    return task_map.item_class(role, item, min_obs=min_obs) == "contested" and s is not None and s.rate <= hard
 
-    Rows are drawn from the stock epoch-shuffled order; dead rows beyond `max_dead` per minibatch are replaced by the
-    next non-dead rows. With an empty map it is exactly the stock sampler."""
+
+def fix_minibatch(
+    task_map: TaskMap,
+    ids: list,
+    all_ids: list,
+    rng: random.Random,
+    *,
+    role: str = "train",
+    max_dead: int = 0,
+    min_hard: int = 0,
+) -> list:
+    """The minibatch rule of `make_fixability_sampler`, without gepa: dead rows beyond `max_dead` are replaced by
+    random non-dead rows, then, while fewer than `min_hard` rows are hard, the last non-hard row is replaced by a random
+    hard one. The batch size never changes; with an empty map the batch is returned as is."""
+    ids = list(ids)
+    dead = [i for i in ids if task_map.item_class(role, i) == "dead"]
+    if len(dead) > max_dead:
+        keep = [i for i in ids if i not in dead[max_dead:]]
+        pool = [i for i in all_ids if i not in keep and task_map.item_class(role, i) != "dead"]
+        rng.shuffle(pool)
+        ids = (keep + pool[: len(ids) - len(keep)]) if pool else ids
+    if min_hard:
+        hard_pool = [i for i in all_ids if i not in ids and is_hard(task_map, role, i)]
+        rng.shuffle(hard_pool)
+        while sum(is_hard(task_map, role, i) for i in ids) < min_hard and hard_pool:
+            j = max(k for k, i in enumerate(ids) if not is_hard(task_map, role, i))
+            ids[j] = hard_pool.pop()
+    return ids
+
+
+def make_fixability_sampler(
+    task_map: TaskMap,
+    minibatch_size: int,
+    *,
+    role: str = "train",
+    seed: int = 0,
+    max_dead: int = 0,
+    min_hard: int = 0,
+):
+    """A gepa BatchSampler that never fills a reflection minibatch with rows the map calls dead, and optionally puts
+    at least `min_hard` hard rows (`is_hard`) into every minibatch.
+
+    Rows are drawn from the stock epoch-shuffled order and then passed through `fix_minibatch`. With an empty map it is
+    exactly the stock sampler."""
     from gepa.strategies.batch_sampler import EpochShuffledBatchSampler
 
     class FixabilityBatchSampler(EpochShuffledBatchSampler):
         def next_minibatch_ids(self, loader, state):
             ids = list(super().next_minibatch_ids(loader, state))
-            dead = [i for i in ids if task_map.item_class(role, i) == "dead"]
-            if len(dead) <= max_dead:
-                return ids
-            keep = [i for i in ids if i not in dead[max_dead:]]
-            pool = [i for i in loader.all_ids() if i not in keep and task_map.item_class(role, i) != "dead"]
-            self.rng.shuffle(pool)
-            return keep + pool[: len(ids) - len(keep)] or ids
+            return fix_minibatch(task_map, ids, list(loader.all_ids()), self.rng, role=role, max_dead=max_dead,
+                                 min_hard=min_hard)  # fmt: skip
 
     return FixabilityBatchSampler(minibatch_size, rng=random.Random(seed))

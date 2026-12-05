@@ -126,3 +126,29 @@ def test_bad_range_rejected():
     with pytest.raises(ValueError):
         TaskMap(lo=1.0, hi=1.0)
     assert math.isnan(TaskMap().rate("val", 0))
+
+
+def _train_map():
+    """rows 0-4 dead, 5-9 hard (solved 1 in 4), 10-19 contested but easy (3 in 4), 20-29 settled."""
+    m = TaskMap()
+    for i in range(30):
+        pattern = [0, 0, 0, 0] if i < 5 else [1, 0, 0, 0] if i < 10 else [1, 1, 1, 0] if i < 20 else [1, 1, 1, 1]
+        for k in range(8):
+            m.observe("train", i, float(pattern[k % 4]), run=f"r{k}")
+    return m
+
+
+def test_fix_minibatch_drops_dead_and_adds_hard():
+    from glitchmap.taskmap import fix_minibatch, is_hard
+
+    m, rng, all_ids = _train_map(), random.Random(0), list(range(30))
+    assert [is_hard(m, "train", i) for i in (0, 5, 12, 25)] == [False, True, False, False]
+    out = fix_minibatch(m, [0, 1, 25], all_ids, rng)
+    assert len(out) == 3 and not any(m.item_class("train", i) == "dead" for i in out) and 25 in out
+    for _ in range(50):
+        batch = random.Random(_).sample(all_ids, 3)
+        out = fix_minibatch(m, batch, all_ids, rng, min_hard=1)
+        assert len(out) == 3 and len(set(out)) == 3
+        assert sum(is_hard(m, "train", i) for i in out) >= 1
+        assert not any(m.item_class("train", i) == "dead" for i in out)
+    assert fix_minibatch(TaskMap(), [0, 1, 2], all_ids, rng, min_hard=1) == [0, 1, 2]  # empty map: unchanged

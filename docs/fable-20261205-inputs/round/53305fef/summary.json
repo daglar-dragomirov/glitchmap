@@ -1,0 +1,143 @@
+{
+ "node": "P5a",
+ "question": "GLITCHMAP 2.1 P5a: with GEPA's stock evaluator and the G3 plain budget, does a batch sampler with no dead training rows in reflection minibatches (carried map taskmap_<ds>_p2.json) reach a better best PARETO score than G3 plain, with DEV not worse? GLM for every role.",
+ "results": {
+  "hotpot": {
+   "ds": "hotpot",
+   "budget": 6871,
+   "metric_calls": 7002,
+   "opt_wall_s": 6686,
+   "min_hard": 0,
+   "pick": 21,
+   "new": {
+    "proposals": 45,
+    "accepted": 21,
+    "acceptance": 0.4667,
+    "rows": 267,
+    "dead_share": 0.0,
+    "hard_share": 0.2135,
+    "batches_with_hard": 0.5393,
+    "val_best": 0.7867,
+    "val_auc": 0.7521,
+    "candidates": 22
+   },
+   "baseline": {
+    "proposals": 48,
+    "accepted": 21,
+    "acceptance": 0.4375,
+    "rows": 222,
+    "dead_share": 0.0586,
+    "hard_share": 0.2207,
+    "batches_with_hard": 0.5946,
+    "val_best": 0.7633,
+    "val_auc": 0.7297,
+    "candidates": 22
+   },
+   "baseline_val_best_recorded": 0.7633,
+   "d_val_best_pp": 2.34,
+   "d_val_auc_pp": 2.24,
+   "dev": {
+    "new_pick": 0.77,
+    "baseline_pick": 0.76,
+    "baseline_recorded": 0.7733,
+    "diff_pp": 1.0,
+    "diff_ci95_pp": [
+     -2.33,
+     4.33
+    ]
+   }
+  },
+  "hover": {
+   "ds": "hover",
+   "budget": 7051,
+   "metric_calls": 7275,
+   "opt_wall_s": 8942,
+   "min_hard": 0,
+   "pick": 18,
+   "new": {
+    "proposals": 56,
+    "accepted": 22,
+    "acceptance": 0.3929,
+    "rows": 207,
+    "dead_share": 0.0,
+    "hard_share": 0.3865,
+    "batches_with_hard": 0.7971,
+    "val_best": 0.6933,
+    "val_auc": 0.6343,
+    "candidates": 23
+   },
+   "baseline": {
+    "proposals": 59,
+    "accepted": 22,
+    "acceptance": 0.3729,
+    "rows": 246,
+    "dead_share": 0.0854,
+    "hard_share": 0.3415,
+    "batches_with_hard": 0.7561,
+    "val_best": 0.6933,
+    "val_auc": 0.6508,
+    "candidates": 23
+   },
+   "baseline_val_best_recorded": 0.6933,
+   "d_val_best_pp": 0.0,
+   "d_val_auc_pp": -1.65,
+   "dev": {
+    "new_pick": 0.6867,
+    "baseline_pick": 0.7,
+    "baseline_recorded": 0.7133,
+    "diff_pp": -1.33,
+    "diff_ci95_pp": [
+     -6.0,
+     3.33
+    ]
+   }
+  }
+ },
+ "analysis": {
+  "per_dataset": {
+   "hotpot": {
+    "d_val_best_pp": 2.34,
+    "d_val_auc_pp": 2.24,
+    "acceptance": [
+     0.4667,
+     0.4375
+    ],
+    "dev_ci95_pp": [
+     -2.33,
+     4.33
+    ],
+    "dev_ok": true,
+    "each_ok": true
+   },
+   "hover": {
+    "d_val_best_pp": 0.0,
+    "d_val_auc_pp": -1.65,
+    "acceptance": [
+     0.3929,
+     0.3729
+    ],
+    "dev_ci95_pp": [
+     -6.0,
+     3.33
+    ],
+    "dev_ok": false,
+    "each_ok": true
+   }
+  },
+  "mean_d_val_best_pp": 1.17,
+  "verdict": "REJECT"
+ },
+ "cost_usd": 4.2403,
+ "cost_by_tag": {
+  "ps-P5a-hotpot-task": 1.954,
+  "ps-P5a-hover-task": 2.2675,
+  "ps-P5a-hotpot-reflect_task": 0.0091,
+  "ps-P5a-hover-reflect_task": 0.0097
+ },
+ "wall_s": 9428,
+ "code": {
+  "orx_run": "53305fef-6978-434b-bd6e-3bad55e44945",
+  "node": "P5a"
+ },
+ "config_sha256": "72de436585f3e93207e172827ed4d4b78b7e98dfee1fb976db1adf2a1c0ba589"
+}

@@ -1,0 +1,22 @@
+
+=== hotpot: 60 rows ===
+  rows                       n rows  d_within  d_between  flaky share
+  all rows                       60     15.6%      19.3%         0.81
+  PS pool rate 0                  7      0.0%       0.0%          nan
+  PS pool rate (0, 0.5]           6     32.9%      34.8%         0.94
+  PS pool rate (0.5, 1)          42     17.6%      22.6%         0.78
+  PS pool rate 1                  5      0.0%       0.0%          nan
+  map: dead (<= 5 %)              7      1.6%       0.7%         2.31
+  map: hard (5-50 %)              5     24.0%      29.6%         0.81
+  map: easy (> 50 %)             48     16.7%      20.9%         0.80
+  map: contested (5-95 %)        26     24.3%      32.1%         0.76
+  map: settled (>= 95 %)         27     10.8%      11.7%         0.92
+  rows with any disagreement in the PS pool: 48; flaky share 0.81 [0.68, 0.94] (bootstrap over rows)
+
+=== ifbench: 60 rows ===
+  rows                       n rows  d_within  d_between  flaky share
+  all rows                       60      7.2%       9.9%         0.73
+  PS pool rate (0, 0.5]           3     35.8%      46.2%         0.78
+  PS pool rate (0.5, 1)          19     17.2%      23.8%         0.72
+  PS pool rate 1                 38      0.0%       0.0%          nan
+  rows with any disagreement in the PS pool: 22; flaky share 0.73 [0.66, 0.80] (bootstrap over rows)

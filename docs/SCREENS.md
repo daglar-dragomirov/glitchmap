@@ -664,3 +664,262 @@ credits, not the key's limit, which still had $138.9). DSPy scores a refused cal
 cancelled by hand. Neither answers its question; both are relaunched unchanged once credits are restored. Added to
 the harness before the relaunch: if the last 50 calls of a node through the proxy are all refused, `ps.py` stops the
 run and reports the refusal instead of a result.
+
+## P1 — result (run 323267fc, node d3fe8209, 42 min, $1.56): **SUPPORTED**
+
+Relaunch after the credits were restored, unchanged. From the run's own result block:
+
+| task | proposals (dead / hard arm, skipped) | repair, dead rows | repair, hard rows | repair, easy rows | ratio hard / dead, 95 % CI | children better than parent (dead / hard arm) |
+|---|---|---|---|---|---|---|
+| HotpotQA | 200 / 200, 0 | 6.62 % of 589 | 35.98 % of 239 | 55.56 % of 54 | 5.43 [3.74, 8.75] | 27 / 90 |
+| HoVer | 200 / 200, 0 | 3.24 % of 587 | 27.36 % of 307 | 57.58 % of 33 | 8.45 [5.58, 14.56] | 18 / 70 |
+
+Every check of the fixed rule holds on both tasks (ratio ≥ 2, interval above 1, repair on dead rows ≤ 10 %). With the
+parent held fixed and the rows assigned at random, GEPA's proposer repairs a dead row about one time in twenty and a
+hard row about one time in three; the observational split of the audit (5.1 % vs 29 %) was not an artefact of the
+parents. A dead row costs the proposer three reflection slots for close to nothing. The proposer consumer (the
+fixability sampler) stays; whether it pays for itself inside a whole run is P2's question, not this one's.
+
+## P2 — result (run f2da5116, node 41f0d5c7, 7.5 h, $14.46): **STOP EVALUATOR CONSUMER**
+
+Relaunch after the credits were restored, unchanged. From the run's own result block:
+
+| | HotpotQA | HoVer |
+|---|---|---|
+| metric calls (budget) | 6,875 (6,871) | 7,165 (7,051) |
+| candidates | 40 | 33 |
+| validated per 1,000 calls (baseline) | 5.673 (3.015): **×1.88** | 4.466 (3.004): **×1.49** |
+| share of PARETO rows read per sparse candidate | 49 % | 65 % |
+| (ii) estimate rmse / bias, 8 candidates read in full | 0.67 / +0.33 pp | 1.66 / −1.41 pp |
+| (iii) seed as parent (baseline) | 2.3 % (2.7 %) | 6.1 % (18.3 %) |
+| (iv) DEV300, returned program − baseline plain@100 | −0.33 pp [−3.33, +2.67] | −3.0 pp [−8.0, +2.0] |
+| checks i / ii / iii / iv | ✓ ✓ ✓ ✗ | ✗ ✓ ✓ ✗ |
+
+Fixed rule: (i) fails on HoVer, so the evaluator consumer of the carried map (`CarriedMapPolicy`) is stopped. On
+HoVer the map calls more rows contested (65 % read against 49 % on HotpotQA), so the saving is smaller, and the
+estimate is biased low by 1.4 pp. The estimates themselves are accurate on both tasks (rmse under 2 pp) and the search
+is not pulled back to the seed; what fails is the throughput on one task and the DEV check on both. (iv) fails by
+0.33 pp on HotpotQA and is wide on HoVer; with one seed this is not evidence that the returned programs are worse,
+only that the run could not show they are not. For scale: the same baseline program read twice on DEV300 gave 78.3 vs
+77.3 % (HotpotQA) and 69.3 vs 71.3 % (HoVer), i.e. one to two points between reads at temperature 0.6.
+
+What stays: the proposer consumer (fixability sampler), on P1's randomized evidence; its effect inside a whole run is
+not separable here, because P2 ran it together with the evaluator. The reporter consumer (`ceiling`,
+`crossfit_leader`) is not touched by either test.
+
+Infrastructure note: at about 18:18 the shared proxy's cap was raised from $16 to $24 and the proxy restarted (one
+second), because the DEV300 reads would otherwise have reached the cap before the end. Every call after the restart
+returned 200 and the run log shows no connection error; the clients retry up to eight times.
+
+## Round after P1 and P2 (plan and fixed rules, 2026-12-05)
+
+The carried map has three consumers: the evaluator (P2: stopped), the proposer (P1: supported) and the reporter
+(`ceiling`). This round tests the proposer alone inside whole GEPA runs, descending onto P1, and measures the
+reporter's input, a sibling of P1 and P2 under G4u-r. Every node: GLM 5.3 Flash for every role, wafer/us, one seed,
+proxy port 8798 (root /root/glitchmap6, cap $20), BM25 on 8792.
+
+### P5a / P5b — the fixability sampler in a whole GEPA run (children of P1)
+
+Question: with GEPA's stock evaluator (every child read on all PARETO rows), does keeping dead training rows out of
+reflection minibatches (P5a), or also putting at least one hard row into each (P5b), make GEPA reach a better
+program at the same budget? Design (`ps.py` mode `sampler`, `sampler_loop.py`): HotpotQA and HoVer, the same budget
+and settings as the G3 plain runs (3a31316f), reused as the baseline; the training-role map P2 used
+(`taskmap_<ds>_p2.json`); the only change is the batch sampler (`make_fixability_sampler(max_dead=0, min_hard=0|1)`).
+Measured: best full PARETO score at the budget and its anytime mean over the budget, acceptance rate of proposals,
+minibatch composition, and DEV300 of this run's and the baseline's returned programs, both read in the run, paired.
+
+Decision rule (fixed now), per node, with d = best PARETO score − the baseline's on each task: **ADOPT** iff the mean
+d over the two tasks ≥ +1.0 pp, d ≥ −1.0 pp on each task and the DEV lower 95 % bound ≥ −3 pp on each task;
+**NEUTRAL** iff not ADOPT, mean d ≥ −1.0 pp and the DEV bounds hold; **REJECT** otherwise. Winner of the round: the
+better verdict, then the higher mean d; the winner becomes the parent of the next proposer round. One seed: a
+difference of one or two points between two GEPA runs is within run-to-run noise, so NEUTRAL is the expected outcome
+of a mechanism that is right but small; only ADOPT changes the library's default. Estimated cost ≈ $3-4 per node.
+
+### A1 — solvability audit of the rows nobody solves (sibling of P1 and P2)
+
+Question: are the PARETO rows solved by fewer than 2 % of all GLM candidates (HotpotQA 36, HoVer 21, IFBench 3;
+`docs/fable-20261204/out/e4_never_solved_*.json`) defects of the item or of the programs? Design (`ps.py` mode
+`audit`, `audit.py`): each row run again with the seed program and the best candidate of a saved GLM GEPA run on the
+task (G3 plain for HotpotQA and HoVer, R166 for IFBench), two reads each, predictions kept, plus 10 control rows per
+task solved by 30-70 % of candidates. Every read keeps the item, gold, prediction, strict score, the metric's feedback
+and a lenient match. The rows are then labelled by hand: gold-format artefact, ill-posed or unscorable, genuine model
+failure.
+
+Decision rule for the next step (fixed now): if on HotpotQA at least half of the dead rows are item defects
+(gold-format or ill-posed), the reporter consumer ships a defect list and the next node tests selection on PARETO
+without those rows; otherwise the dead rows are taken as genuine and the ceiling stands. Estimated cost < $0.50.
+
+## A1 — result (run 4c897ac4, node 3bbb6fd1, 3 min, $0.10): **item defects dominate on HotpotQA**
+
+From the run's result block (seed and best program, two reads each; control = 10 rows solved by 30-70 % of
+candidates):
+
+| task | dead rows | strict pass in this audit | rows passing a lenient match | control strict pass |
+|---|---|---|---|---|
+| HotpotQA | 36 | 0 of 144 reads | 17 of 36 | 47.5 % |
+| HoVer | 21 | 2 of 84 reads (one row) | — (retrieval score) | 60 % |
+| IFBench | 3 | 0 of 12 reads | — | 55 % |
+
+Hand labels of every row, with the reason (`experiments/screens/data/a1_labels.json`):
+
+| task | gold-format artefact | ill-posed / unscorable | genuine failure | solved here | item defects |
+|---|---|---|---|---|---|
+| HotpotQA | 17 | 13 | 6 | 0 | **30 of 36 (83 %)** |
+| HoVer | 1 | 1 | 18 | 1 | 2 of 21 (10 %) |
+| IFBench | 0 | 3 | 0 | 0 | 3 of 3 |
+
+- HotpotQA: the program's answer is right but exact match fails on 17 rows (full legal names: "Ronald Eugene Rivera"
+  for "Ron Rivera"; a clause: "located in Frankfurt"; a unit: "61 sqkm"; a misspelt gold), and 13 rows have no single
+  right answer ("Who was born November 27 1967?", "Where is Belle Isle located?") or a free-form gold. 10 % of PARETO
+  cannot be scored by any program; the ceiling is about 90 %, not 100 %.
+- HoVer: the dead rows are genuine. Almost all are a bridge document the program never retrieves, an entity the claim
+  does not name (Shanghai, Mick Jagger, Claude Simon), sometimes one it does ("Neymar", "Forbes"). One gold title keeps
+  an HTML entity ("Percy Jackson &amp; the Olympians") and can never match.
+- IFBench: all three rows combine "repeat the request word for word, nothing before it" with "wrap the whole response
+  in quotation marks", which no response can satisfy.
+
+Fixed rule: on HotpotQA at least half of the dead rows are item defects (83 %), so the reporter consumer ships a
+defect list (`a1_labels.json`) and the next node tests selection on PARETO without those rows. On HoVer the dead rows
+are real program failures (retrieval of an unnamed bridge entity), a target for the program, not for the map.
+
+### A2 — selection on PARETO without the defect rows (plan and fixed rule, child of A1)
+
+Question: does leaving A1's defect rows (labels F and I) out of the validation mean change which program GEPA returns?
+Design (`ps.py` mode `cleansel`, `cleansel.py`, no model call): every saved GLM GEPA state on HotpotQA and HoVer with 300
+PARETO rows (as `build_taskmaps.py` keeps them), pick by the mean over all rows vs over the clean rows; for the G3
+plain runs, whose every candidate P2 read on DEV300, the DEV300 of both picks. Rule (fixed in `cleansel.py` before any
+number was seen): the defect list enters the evaluator iff the returned program changes in ≥ 20 % of the saved runs of
+a task, or the DEV300 of the G3 plain pick changes by ≥ 1 pp; otherwise it is reporting-only. Note: the replay's
+counting code was dry-run locally on the saved matrices before the node, which showed no changed pick; the node is
+the record.
+
+### A2 — result (run dba8e2f3, node b0882282, 0.5 min, $0): **REPORTING ONLY**
+
+| task | defect rows | clean ceiling | saved runs | returned program changed | G3 plain pick, DEV300 |
+|---|---|---|---|---|---|
+| HotpotQA | 30 | 90.0 % | 18 | 0 | 21 → 21, 78.33 → 78.33 |
+| HoVer | 2 | 99.3 % | 6 | 0 | 22 → 22, 69.33 → 69.33 |
+
+No candidate solves a defect row, so leaving the rows out rescales every candidate's mean by the same factor and the
+argmax cannot move. The defect list changes what a score means, not which program wins: HotpotQA's best programs
+(about 77 % on PARETO) sit at about 86 % of what is scorable (77 / 90), and half of their remaining failures are rows
+no program can pass. It ships with the reporter consumer (`TaskMap.ceiling` plus the labels), not with the evaluator.
+
+**2026-12-05, P5a run 40725f57: infrastructure failure, no answer.** At 02:18, after 109 min, the refusal guard
+stopped P5a: wafer/us answered 50 calls in a row with HTTP 429 (rate limit) during a burst that lasted about 25
+minutes. No example was scored zero by it (the client retries a 429; the run log has no rate-limit failure); the
+guard, written for HTTP 402 "no credits", treated a transient limit as a refusal. Fixed in the harness before the
+relaunch: the proxy retries a 429 itself (up to six times, backoff 2-60 s, the count kept in the ledger), and the
+guard stops a run only on 401/402/403 streaks or after 20 minutes without a single successful call. P5a is relaunched
+unchanged; P5b (same burst, still running) was not stopped.
+
+### P5b — result (run e0bab3e2, node a5a48500, 3.4 h, $4.19): **REJECT** (by the DEV bound on HotpotQA)
+
+From the run's result block (baseline: G3 plain, same budget, seed and settings):
+
+| | HotpotQA | HoVer |
+|---|---|---|
+| best PARETO score (baseline) | 77.67 % (76.33 %): d **+1.34 pp** | 72.33 % (69.33 %): d **+3.0 pp** |
+| anytime mean over the budget | +2.05 pp | −0.12 pp |
+| acceptance of proposals (baseline) | 36 % (44 %) | 27 % (37 %) |
+| minibatch rows dead / hard (baseline) | 0 / 38 % (5.9 / 22 %) | 0 / 44 % (8.5 / 34 %) |
+| DEV300, returned − baseline's, both read here | −1.0 pp [−4.33, +2.0] | +3.33 pp [−1.33, +7.67] |
+
+Mean d = +2.17 pp ≥ +1.0 and d ≥ −1 on each task, but the DEV lower bound on HotpotQA is −4.33 < −3: **REJECT** by
+the fixed rule. Reading: the mechanism works as built (no dead rows, about twice the hard rows). The proposals are
+accepted less often (a minibatch with a hard row is harder to beat), yet both runs end with a better best PARETO
+score. On DEV it is −1.0 on HotpotQA and +3.3 on HoVer, both inside one-seed noise; the reject comes from the width of
+the HotpotQA interval, not from a measured loss. Not adopted as the default.
+
+### P5a — result (run 53305fef, node 1a5e2cb8, 2.6 h, $4.24; with the stopped first run $6.91): **REJECT** (by the DEV bound on HoVer)
+
+| | HotpotQA | HoVer |
+|---|---|---|
+| best PARETO score (baseline) | 78.67 % (76.33 %): d **+2.34 pp** | 69.33 % (69.33 %): d **0.0 pp** |
+| anytime mean over the budget | +2.24 pp | −1.65 pp |
+| acceptance of proposals (baseline) | 47 % (44 %) | 39 % (37 %) |
+| minibatch rows dead (baseline) | 0 (5.9 %) | 0 (8.5 %) |
+| DEV300, returned − baseline's, both read here | +1.0 pp [−2.33, +4.33] | −1.33 pp [−6.0, +3.33] |
+
+Mean d = +1.17 pp, d ≥ −1 on each task, but the DEV lower bound on HoVer is −6.0 < −3: **REJECT**.
+
+### Round P5: both arms REJECT; the scientific stop applies
+
+| node | mean d best PARETO | d per task | DEV d per task | verdict |
+|---|---|---|---|---|
+| P5a (no dead rows) | +1.17 pp | +2.34 / 0.0 | +1.0 / −1.33 | REJECT (HoVer DEV bound) |
+| P5b (no dead rows, ≥ 1 hard row) | +2.17 pp | +1.34 / +3.0 | −1.0 / +3.33 | REJECT (HotpotQA DEV bound) |
+
+Over the four whole runs the sampler ends with a better or equal best PARETO score than G3 plain every time (mean
++1.67 pp), and the DEV differences of the returned programs average +0.5 pp, between −1.33 and +3.33, every interval
+containing zero. Two readings are consistent with this: a small real gain of a point or two, or none. With one seed
+and 300 DEV rows the paired interval is about ±3.3 pp wide, so a −3 pp non-inferiority bound fails on noise alone in
+a sizeable share of runs; this round's rule could not have separated a 1-2 pp gain from zero. With P2 (STOP), P5a and
+P5b, three consecutive nodes of this line failed their rules: by the orx stopping rule this line stops here.
+What the library keeps from it: `make_fixability_sampler` stays available (P1's randomized evidence holds; it never
+hurt the best PARETO score), not the default.
+
+## Round N (2026-12-05): GLITCHMAP as the outcome-grounded layer under failure taxonomies
+
+The independent review `docs/GLITCHMAP-VERDICT-FABLE-20261205.md` (Fable 5.2, on the owner's command) re-derived the
+round above and moved the project from "a consumer that makes GEPA better" to "the measured layer AdaMAST lacks":
+fate (will this failure be fixed?) from the row's history, and AdaMAST's codes taken as input and certified against
+outcomes. Its corrections to earlier claims (P1 has no null arm; the AdaMAST −1.28 pp figure; the P5 rule's power)
+are recorded there, §5.5. Three nodes, at most $15 in all; the kill criterion is §5.4 of the review.
+
+### N2 — P1-null: is "fixability" repair or re-roll? (plan and fixed rule, before the run)
+
+P1 showed that a failure on a hard row is "repaired" 5–8× more often than one on a dead row, but it had no null arm:
+a plain re-read of the same parent also flips hard rows often (the review's x3c: ≈ 17 % on 5 hard rows).
+
+Design: P1's harness unchanged (`repair.py`, the same G3 plain parents, the same carried-map classes from
+`taskmap_<ds>_p1.json`, coin-flip dead / hard arms), 300 proposals per arm per task (P1: 200), plus one step: after
+the child, the **unchanged parent is read again on the same 3 rows** (dspy and proxy caches are off, so it is a fresh
+sample). For every row the parent failed, the child's outcome and the re-read's are paired; d(class) = repair(child)
+− flip(re-read). Bootstrap over proposals.
+
+Power, computed before the run: P1 had 239 / 307 failed hard rows at 200 per arm, so ≈ 360–460 at 300; with repair
+≈ 30 % and flip ≈ 20 % the paired interval is about ±6 pp. A true d of 10 pp passes with probability ≈ 0.85, a true
+d of 0 passes the 5 pp clause with < 3 %.
+
+Decision rule (fixed before the run):
+- **REPAIR** iff on both tasks d(hard) ≥ 5 pp, its 95 % lower bound > 0, and d(hard) ≥ 2 × d(dead).
+- Otherwise **FLIP PREDICTION**: P1's claim is reworded everywhere ("a failure on a hard row flips one time in
+  three; most of it is re-roll"), and the proposer consumer is closed for good.
+- Either answer defines the `flaky` vs `program-dependent` split of the fate layer.
+
+### N1 — AdaMAST's codes against the map's fate class, on the same failures (plan and fixed rule, before the run)
+
+Question: do AdaMAST's codes tell failures from passes, and do they predict a failure's fate as well as the row's
+history does?
+
+Design (`fatejudge.py`, no task-model call):
+- **Traces.** The 200 base-program rollouts the accepted GLM AdaMAST taxonomies were generated from (PARETO ids
+  100..299, `results/xm-20261130/tax/<ds>/adamast-traces.jsonl`; HotpotQA, HoVer, IFBench; κ 1.00 / 0.89 / 0.91 by
+  AdaMAST's own gate). They are the taxonomy's own training traces, which favours AdaMAST.
+- **Codes.** The stock judge of the GEPA team's package (`failure_taxonomy.LLMFailureJudge`: the same prompt and
+  parsing as the xm `adamast` arm, score-blind), GLM 5.3 Flash at its stock sampling, **read twice** per trace.
+  AdaMAST's partition of a failure = the first code of read 1, "none" if no code.
+- **Fate.** Unit = (row, saved GEPA run) where the run's seed program fails the row; outcome = that run's best program
+  solves it (`gepa_fates.json`, six xm runs per task, as in G6).
+- **Class.** The row's solve rate over every candidate of the other saved GLM GEPA runs of the task (RIDER server
+  states, disjoint from the six fate runs): dead ≤ 5 %, hard ≤ 50 %, easy above.
+- **Statistic.** ε² of the outcome on the partition (as G6), bootstrap over rows (2,000).
+- **Per code.** (i) lift P(fire | fail) − P(fire | pass) on the 200 traces, (ii) P(fire | pass), (iii) Cohen's κ read 1
+  vs read 2, (iv) incremental ε² of class × fire over class on the fate units.
+- **Reported, not in the rule.** AUC of the class rate vs the number of codes; codes on A1's labelled dead rows.
+
+Dry run on synthetic codes (random codes, more often on failures): the statistics and the verdict compute on all
+three tasks; the class rows match the review's x7 order of magnitude (ε² 0.3–0.7).
+
+Decision rule (fixed before the run), checked in this order:
+- **MERGE** iff GLITCHMAP WINS and on ≥ 2 tasks at least one code passes all four of (i) lower bound > 0, (ii) ≤ 5 %,
+  (iii) κ lower bound ≥ 0.6, (iv) lower bound > 0. AdaMAST's certified codes then become the MODE layer.
+- **GLITCHMAP WINS** iff on ≥ 2 tasks ε²(class) − ε²(AdaMAST) has a bootstrap lower bound > 0, and AdaMAST's
+  false-fire on passing rollouts (read 1, pooled over the three tasks) is ≥ 15 %.
+- **ADAMAST HOLDS** iff ε²(AdaMAST) ≥ ε²(class) − 0.02 on ≥ 2 tasks.
+- **INCONCLUSIVE** otherwise.
+
+What follows from each verdict:
+- MERGE or GLITCHMAP WINS → N3 runs: the same comparison on tool-using tasks.
+- ADAMAST HOLDS, or INCONCLUSIVE twice → GLITCHMAP freezes at 2.1 as an instrumentation library.

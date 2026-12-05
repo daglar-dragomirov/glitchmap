@@ -1,0 +1,37 @@
+task        runsunit                                pairs   fixed       AUC of the carried rate        eps2 of dead/hard/easy
+aime           7  seed fails -> best solves           155   56.1%          0.849 [0.748, 0.915]          0.248 [0.090, 0.450]
+                  dead  rows-in-pairs    12  best program solves   0.0 %
+                  hard  rows-in-pairs    84  best program solves  44.0 %
+                  easy  rows-in-pairs    59  best program solves  84.7 %
+aime           7  leader@25% fails -> final best solves     89   43.8%          0.840 [0.712, 0.929]          0.176 [0.026, 0.398]
+hotpotqa      12  seed fails -> best solves          1530   47.2%          0.957 [0.937, 0.970]          0.613 [0.529, 0.693]
+                  dead  rows-in-pairs   550  best program solves   1.3 %
+                  hard  rows-in-pairs   366  best program solves  42.9 %
+                  easy  rows-in-pairs   614  best program solves  90.9 %
+hotpotqa      12  leader@25% fails -> final best solves    797   22.2%          0.949 [0.924, 0.967]          0.468 [0.373, 0.589]
+hover          4  seed fails -> best solves           545   43.7%          0.896 [0.861, 0.924]          0.397 [0.323, 0.482]
+                  dead  rows-in-pairs   161  best program solves   3.7 %
+                  hard  rows-in-pairs   231  best program solves  43.3 %
+                  easy  rows-in-pairs   153  best program solves  86.3 %
+hover          4  leader@25% fails -> final best solves    432   32.2%          0.883 [0.844, 0.916]          0.328 [0.245, 0.420]
+ifbench        3  seed fails -> best solves           168   56.5%          0.831 [0.739, 0.899]          0.315 [0.167, 0.472]
+                  dead  rows-in-pairs    34  best program solves   5.9 %
+                  hard  rows-in-pairs    56  best program solves  53.6 %
+                  easy  rows-in-pairs    78  best program solves  80.8 %
+ifbench        3  leader@25% fails -> final best solves    125   45.6%          0.821 [0.712, 0.893]          0.263 [0.126, 0.437]
+livebench      5  seed fails -> best solves           216   27.3%          0.791 [0.711, 0.849]          0.218 [0.113, 0.342]
+                  dead  rows-in-pairs    86  best program solves   5.8 %
+                  hard  rows-in-pairs    72  best program solves  27.8 %
+                  easy  rows-in-pairs    58  best program solves  58.6 %
+livebench      5  leader@25% fails -> final best solves    110   37.3%          0.841 [0.732, 0.921]          0.442 [0.289, 0.642]
+pupa           6  seed fails -> best solves           166   85.5%          0.609 [0.454, 0.725]         0.033 [-0.005, 0.131]
+                  hard  rows-in-pairs    47  best program solves  74.5 %
+                  easy  rows-in-pairs   119  best program solves  89.9 %
+pupa           6  leader@25% fails -> final best solves     78   70.5%          0.538 [0.430, 0.655]        -0.009 [-0.014, 0.044]
+
+G6 (run 921e2d43, SCREENS.md): epsilon^2 of the same outcome on a failure-mode partition, half-B failures, six saved runs
+  hotpotqa  hand signatures +0.352   LM-induced executable modes +0.123   carried map classes (this replay) +0.613
+  hover     hand signatures +0.017   LM-induced executable modes +0.004   carried map classes (this replay) +0.397
+  ifbench   hand signatures -0.018   LM-induced executable modes -0.025   carried map classes (this replay) +0.315
+Not the same rows or runs as G6 (G6: 100 half-B base traces x six Luna/GLM stand runs; here: all 300 rows x the saved RIDER GLM runs),
+so read the comparison as an order of magnitude, not as a paired test.

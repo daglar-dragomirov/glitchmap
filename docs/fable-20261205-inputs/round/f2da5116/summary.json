@@ -1,0 +1,194 @@
+{
+ "node": "P2",
+ "question": "GLITCHMAP 2.1 P2: on a task optimized before, does GEPA with the task map carried from the earlier GLM runs (read contested/unknown rows + 15 % audit, JS paired estimate, completed vectors in the state and fronts, no dead rows in reflection minibatches) validate candidates at >= 1.6x the rate of the G3 plain run at the same budget, with rmse <= 2 pp, an undistorted search and DEV not worse? GLM for every role.",
+ "results": {
+  "hotpot": {
+   "ds": "hotpot",
+   "budget": 6871,
+   "metric_calls": 6875,
+   "candidates": 40,
+   "opt_wall_s": 7718,
+   "validated_per_1000_calls": 5.673,
+   "baseline_validated_per_1000_calls": 3.015,
+   "rows_per_sparse_candidate": 0.4925,
+   "sparse_candidates": 39,
+   "seed_parent_share": 0.0227,
+   "pick": 36,
+   "pick_estimate": 0.78,
+   "baseline_seed_parent_share": 0.027,
+   "audit": {
+    "candidates": [
+     3,
+     17,
+     20,
+     25,
+     26,
+     27,
+     32,
+     33
+    ],
+    "rmse_pp": 0.673,
+    "bias_pp": 0.325,
+    "estimates": {
+     "3": 0.6967,
+     "17": 0.7367,
+     "20": 0.7067,
+     "25": 0.681,
+     "26": 0.7467,
+     "27": 0.7624,
+     "32": 0.7067,
+     "33": 0.6957
+    },
+    "full": {
+     "3": 0.7,
+     "17": 0.72,
+     "20": 0.7033,
+     "25": 0.6833,
+     "26": 0.7433,
+     "27": 0.7567,
+     "32": 0.7033,
+     "33": 0.6967
+    }
+   },
+   "dev": {
+    "carried_pick": 0.78,
+    "baseline_plain100": 0.7833,
+    "baseline_plain100_recorded": 0.7733,
+    "diff_pp": -0.33,
+    "diff_ci95_pp": [
+     -3.33,
+     2.67
+    ],
+    "baseline_pick": 21
+   }
+  },
+  "hover": {
+   "ds": "hover",
+   "budget": 7051,
+   "metric_calls": 7165,
+   "candidates": 33,
+   "opt_wall_s": 10367,
+   "validated_per_1000_calls": 4.466,
+   "baseline_validated_per_1000_calls": 3.004,
+   "rows_per_sparse_candidate": 0.6476,
+   "sparse_candidates": 32,
+   "seed_parent_share": 0.0611,
+   "pick": 25,
+   "pick_estimate": 0.671,
+   "baseline_seed_parent_share": 0.1829,
+   "audit": {
+    "candidates": [
+     2,
+     9,
+     14,
+     16,
+     17,
+     25,
+     29,
+     32
+    ],
+    "rmse_pp": 1.657,
+    "bias_pp": -1.41,
+    "estimates": {
+     "2": 0.57,
+     "9": 0.6167,
+     "14": 0.6038,
+     "16": 0.5546,
+     "17": 0.6467,
+     "25": 0.671,
+     "29": 0.6444,
+     "32": 0.6367
+    },
+    "full": {
+     "2": 0.59,
+     "9": 0.6367,
+     "14": 0.6267,
+     "16": 0.5667,
+     "17": 0.67,
+     "25": 0.67,
+     "29": 0.6467,
+     "32": 0.65
+    }
+   },
+   "dev": {
+    "carried_pick": 0.6633,
+    "baseline_plain100": 0.6933,
+    "baseline_plain100_recorded": 0.7133,
+    "diff_pp": -3.0,
+    "diff_ci95_pp": [
+     -8.0,
+     2.0
+    ],
+    "baseline_pick": 22
+   }
+  }
+ },
+ "analysis": {
+  "per_dataset": {
+   "hotpot": {
+    "checks": {
+     "i_throughput": true,
+     "ii_rmse": true,
+     "iii_seed_parent": true,
+     "iv_dev": false
+    },
+    "throughput_ratio": 1.882,
+    "rmse_pp": 0.673,
+    "seed_share": [
+     0.0227,
+     0.027
+    ],
+    "dev": {
+     "carried_pick": 0.78,
+     "baseline_plain100": 0.7833,
+     "baseline_plain100_recorded": 0.7733,
+     "diff_pp": -0.33,
+     "diff_ci95_pp": [
+      -3.33,
+      2.67
+     ],
+     "baseline_pick": 21
+    }
+   },
+   "hover": {
+    "checks": {
+     "i_throughput": false,
+     "ii_rmse": true,
+     "iii_seed_parent": true,
+     "iv_dev": false
+    },
+    "throughput_ratio": 1.487,
+    "rmse_pp": 1.657,
+    "seed_share": [
+     0.0611,
+     0.1829
+    ],
+    "dev": {
+     "carried_pick": 0.6633,
+     "baseline_plain100": 0.6933,
+     "baseline_plain100_recorded": 0.7133,
+     "diff_pp": -3.0,
+     "diff_ci95_pp": [
+      -8.0,
+      2.0
+     ],
+     "baseline_pick": 22
+    }
+   }
+  },
+  "verdict": "STOP EVALUATOR CONSUMER"
+ },
+ "cost_usd": 14.4632,
+ "cost_by_tag": {
+  "ps-P2-hotpot-task": 6.7945,
+  "ps-P2-hover-task": 7.6312,
+  "ps-P2-hotpot-reflect_task": 0.0211,
+  "ps-P2-hover-reflect_task": 0.0164
+ },
+ "wall_s": 26930,
+ "code": {
+  "orx_run": "f2da5116-225b-45b8-8457-7c7ec4f84891",
+  "node": "P2"
+ },
+ "config_sha256": "17f331b6c880b697a8ca94c8a1bf55d63767d5aec80fdc05ac73add503956561"
+}

@@ -1,0 +1,17 @@
+{
+ "node": "A2",
+ "mode": "cleansel",
+ "question": "GLITCHMAP 2.1 A2: does leaving A1's item-defect rows out of the PARETO mean change which program GEPA returns (all saved GLM GEPA runs), or the DEV300 of the G3 plain pick? Replay, no model call.",
+ "datasets": ["hotpot", "hover"],
+ "threads": 1,
+ "seed": 0,
+ "cleansel": {
+  "g3_plain": {"hotpot": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hotpot/plain/gepa/gepa_state.bin", "hover": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hover/plain/gepa/gepa_state.bin"},
+  "p2_dev_matrices": {"hotpot": "/root/.local/share/openresearch/local-runs/f2da5116-225b-45b8-8457-7c7ec4f84891/repo/runs/carried/hotpot/dev_matrices.json", "hover": "/root/.local/share/openresearch/local-runs/f2da5116-225b-45b8-8457-7c7ec4f84891/repo/runs/carried/hover/dev_matrices.json"},
+  "rule": {"changed_share": 0.20, "dev_pp": 1.0}
+ },
+ "data_root": "/root/glitchmap-xm-luna",
+ "proxy": "http://127.0.0.1:8798",
+ "proxy_root": "/root/glitchmap6",
+ "diagnostic_model": "z-ai/glm-5.3-flash"
+}
