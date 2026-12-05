@@ -1195,7 +1195,7 @@ Setup:
   The best programs were selected on these rows; the anatomy asks where their gain sits, not how large it is out of
   sample.
 - **Reads.** Every PARETO row (601 rows): seed × 6, each best × 2 (4 best reads per row). Fresh calls, cache off,
-  GLM 5.3 Flash on wafer/us. Pass = score ≥ 1.0 (full credit; PUPA and LiveBench have graded scores, the mean score
+  GLM 5.3 Flash on wafer/us, each task in its contract's own venv (math, LCB, BFCL). Pass = score ≥ 1.0 (full credit; PUPA and LiveBench have graded scores, the mean score
   is reported beside).
 - **Statistics.** `glitchmap.anatomy.gain_anatomy` and `reread_share` per task and pooled over (task, row);
   `glitchmap.fate.drift` of the fresh seed against the saved seed rows; alignment = per-row correlation of fresh and
