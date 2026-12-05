@@ -1215,3 +1215,33 @@ probability is 0 / uniform 0.15–0.85 / 1 at 30 / 35 / 35 %):
 - D1's size (flaky rows +0.25): GENERAL 100 %; half of it (+0.12): GENERAL 100 %.
 
 Cost: about 6,000 GLM task calls; measured on a smoke before launch.
+
+### R1 — result (run edabb540, node 6b5d1c26, 43 min, $3.92): **JUDGE-INDEPENDENT**
+
+From the run's result block. Pass-fire = passing traces on which any code fires (read 1); AUC = the any-code
+detector's failure AUC. No code was certified on any task in any arm.
+
+| task (fail / pass) | A0 GLM tax + GLM judge | A1 GLM tax + Luna judge | A2 Luna tax + Luna judge |
+|---|---|---|---|
+| HotpotQA (88 / 112) | 37 %, AUC 0.56 | 39 %, 0.58 | 37 %, 0.58 (taxonomy `review_required`) |
+| HoVer (105 / 95) | 88 %, 0.52 | 99 %, 0.51 | 80 %, 0.56 |
+| IFBench (44 / 156) | 26 %, 0.71 | 31 %, 0.74 | 33 %, 0.77 |
+| ToolHop (62 / 86) | 99 %, 0.49 | 90 %, 0.52 | 51 %, 0.65 |
+| BFCL (32 / 115) | 86 %, 0.49 | 69 %, 0.48 | 30 %, 0.58 |
+| **pooled pass-fire** | 61.8 % [LB 58.7] | 60.7 % [57.3] | **43.8 % [39.9]** |
+
+Rule on A2: pooled pass-fire 43.8 % ≥ 15 % with lower bound 39.9 % ≥ 10 %; AUC < 0.70 on 4 of 5 tasks (all but
+IFBench); no task with a certified code → **JUDGE-INDEPENDENT**. A0 and A1 meet the same rule.
+
+What it says:
+- A stronger judge and a stronger taxonomy builder do not make AdaMAST's codes track outcomes on these traces. Luna
+  lowers the rate at which codes fire on passing runs (BFCL 86 → 30 %, ToolHop 99 → 51 %) and raises the AUC a
+  little, but every code still fails pass-fire or test–retest. Best near-misses: IFBench A.3 (30/18, lift +0.57,
+  pass-fire 11.5 %), ToolHop A.6 (23/11, +0.24, 12.8 %).
+- With R2 this separates the two causes. The referee certifies when the judge sees the metric's verdict (R2, IFBench
+  A.8 / A.9 with GLM). It certifies nothing when a score-blind judge, GLM or Luna, applies an agreement-accepted
+  taxonomy. The gap is in what the taxonomy is accepted on (annotator agreement), not in the judge's strength.
+- Limits: one judge family above GLM (GPT-6 Luna, not a frontier model); two reads; HotpotQA's Luna taxonomy was
+  `review_required` and used as returned. R6 (a frontier judge, $6–15) is the owner's decision.
+- Per Fable's plan: JUDGE-INDEPENDENT puts the paper's centre at "agreement is not validity", with the referee as the
+  instrument, and makes R6 worth asking for.
