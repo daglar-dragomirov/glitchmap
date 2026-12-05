@@ -19,6 +19,12 @@ Decision rule (fixed before the run, docs/SCREENS.md P1): SUPPORTED if on both t
 repair(dead), the 95 % bootstrap interval of the ratio is above 1, and repair(dead) <= 10 %. If repair(dead) > 15 % on
 either task the proposer consumer (fixability) is dropped. Otherwise NOT SUPPORTED. Bootstrap over proposals.
 
+N2 (P1-null, "rerun": true in node.json): after the child, the UNCHANGED parent is read again on the same 3 rows
+(dspy and proxy caches are off, so this is a fresh sample). For every row the parent failed, the child's outcome and
+the re-read's outcome are paired. d(class) = repair(child) - flip(re-read) is the proposer's own share. Decision rule
+(fixed before the run, docs/SCREENS.md N2): REPAIR iff on both tasks d(hard) >= 5 pp with a 95 % bootstrap lower bound
+(over proposals) > 0 and d(hard) >= 2 x d(dead); otherwise FLIP PREDICTION.
+
 Called by ps.py when node.json has "mode": "repair"; one subprocess per dataset.
 """
 
@@ -167,6 +173,9 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
                     child = {**cand, comp: new[comp]}
                     ec = ad.evaluate([train[k] for k in rows], child, capture_traces=False)
                     rec |= {"child_scores": list(ec.scores), "instruction_changed": new[comp] != cand[comp]}
+                    if p1.get("rerun"):  # N2: the null - the unchanged parent read again on the same rows (no cache)
+                        er = ad.evaluate([train[k] for k in rows], cand, capture_traces=False)
+                        rec["rerun_scores"] = list(er.scores)
         except Exception as e:  # a failed proposal is recorded, never silently dropped
             rec["skipped"] = f"error {type(e).__name__}: {str(e)[:200]}"
         with lock:
@@ -225,7 +234,9 @@ def summarize(recs: list[dict], cfg: dict) -> dict:
     lo, hi = ratios[int(0.025 * len(ratios))], ratios[int(0.975 * len(ratios)) - 1]
     d, h = point["dead"][0], point["hard"][0]
     by_arm = {a: sum(1 for r in recs if r["arm"] == a and "child_scores" in r) for a in ("dead", "hard")}
+    null = paired_null(recs) if any("rerun_scores" in r for r in recs) else None
     return {
+        **({"null": null} if null else {}),
         "proposals": len(recs),
         "completed": by_arm,
         "skipped": sum(1 for r in recs if "skipped" in r),
@@ -243,9 +254,57 @@ def summarize(recs: list[dict], cfg: dict) -> dict:
     }
 
 
+def paired_null(recs: list[dict], n_boot: int = 4000) -> dict:
+    """N2: per row class, child repair vs re-read flip on the same failed rows; bootstrap over proposals."""
+    by_j: dict[int, list[tuple[str, int, int]]] = {}
+    for r in recs:
+        if "child_scores" not in r or "rerun_scores" not in r:
+            continue
+        for c, ps, cs, rs in zip(r["classes"], r["parent_scores"], r["child_scores"], r["rerun_scores"], strict=True):
+            if ps < 1.0:
+                by_j.setdefault(r["j"], []).append((c, int(cs >= 1.0), int(rs >= 1.0)))
+    js = sorted(by_j)
+
+    def stat(sample, cls):
+        n = ch = rr = 0
+        for j in sample:
+            for c, a, b in by_j[j]:
+                if c == cls:
+                    n += 1
+                    ch += a
+                    rr += b
+        return (ch / n, rr / n, n) if n else (float("nan"), float("nan"), 0)
+
+    out = {}
+    rng = random.Random(1)
+    boots = [[js[rng.randrange(len(js))] for _ in js] for _ in range(n_boot)]
+    for cls in ("dead", "hard", "easy"):
+        ch, rr, n = stat(js, cls)
+        if not n:
+            continue
+        ds_ = sorted(100 * (s[0] - s[1]) for s in (stat(b, cls) for b in boots) if s[2])
+        out[cls] = {"failed_rows": n, "child_repair_pct": round(100 * ch, 2), "rerun_flip_pct": round(100 * rr, 2),
+                    "d_pp": round(100 * (ch - rr), 2),
+                    "d_ci95": [round(ds_[int(0.025 * len(ds_))], 2),
+                               round(ds_[int(0.975 * len(ds_)) - 1], 2)]}  # fmt: skip
+    out["proposals_paired"] = len(js)
+    return out
+
+
+def report(ds: str, r: dict) -> str:
+    s = (f"{ds}: proposals {r['proposals']} completed {r['completed']} skipped {r['skipped']}  repair "
+         f"{json.dumps(r['repair'])}  ratio hard/dead {r['ratio_hard_over_dead']} CI {r['ratio_ci95']}  "
+         f"accepted {r['accepted']}")  # fmt: skip
+    if "null" in r:
+        s += f"\n{ds}: paired null (child repair - parent re-read flip) {json.dumps(r['null'])}"
+    return s
+
+
 def analyze(cfg: dict, results: dict) -> dict:
-    """Fixed decision rule (docs/SCREENS.md, P1)."""
+    """Fixed decision rule (docs/SCREENS.md, P1; N2 when the rule has kind "null")."""
     rule = cfg["repair"]["rule"]
+    if rule.get("kind") == "null":
+        return analyze_null(cfg, results, rule)
     per, ok, drop = {}, True, False
     for ds in cfg["datasets"]:
         r = results.get(ds)
@@ -267,3 +326,23 @@ def analyze(cfg: dict, results: dict) -> dict:
                    "ratio_ci95": r["ratio_ci95"]}  # fmt: skip
     verdict = "SUPPORTED" if ok else ("DROP PROPOSER CONSUMER" if drop else "NOT SUPPORTED")
     return {"per_dataset": per, "verdict": verdict}
+
+
+def analyze_null(cfg: dict, results: dict, rule: dict) -> dict:
+    """N2 rule (docs/SCREENS.md, N2): REPAIR iff on every task d(hard) >= min_d_pp, its lower bound > 0, and
+    d(hard) >= ratio x d(dead); otherwise FLIP PREDICTION. NO ANSWER if a task is missing."""
+    per, ok = {}, True
+    for ds in cfg["datasets"]:
+        r = results.get(ds)
+        if not r or "error" in r or "null" not in r or "hard" not in r["null"] or "dead" not in r["null"]:
+            return {"per_dataset": per, "verdict": "NO ANSWER", "missing": ds}
+        h, d = r["null"]["hard"], r["null"]["dead"]
+        checks = {
+            "d_hard_ge_min": h["d_pp"] >= rule["min_d_pp"],
+            "d_hard_lb_gt_0": h["d_ci95"][0] > 0,
+            "d_hard_ge_ratio_x_d_dead": h["d_pp"] >= rule["ratio"] * d["d_pp"],
+        }
+        ok &= all(checks.values())
+        per[ds] = {"checks": checks, "d_hard_pp": h["d_pp"], "d_hard_ci95": h["d_ci95"], "d_dead_pp": d["d_pp"],
+                   "rerun_flip_hard_pct": h["rerun_flip_pct"], "rerun_flip_dead_pct": d["rerun_flip_pct"]}  # fmt: skip
+    return {"per_dataset": per, "verdict": "REPAIR" if ok else "FLIP PREDICTION"}

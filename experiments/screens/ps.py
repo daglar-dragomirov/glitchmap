@@ -499,6 +499,7 @@ MODULES = {
     "sampler": "sampler_loop",
     "audit": "audit",
     "cleansel": "cleansel",
+    "fatejudge": "fatejudge",
 }
 
 
@@ -568,10 +569,6 @@ def main_per_dataset():
             print(f"{ds}: {r['error']}")
         elif hasattr(mod, "report"):
             print(mod.report(ds, r))
-        elif mode == "repair":
-            print(f"{ds}: proposals {r['proposals']} completed {r['completed']} skipped {r['skipped']}  repair "
-                  f"{json.dumps(r['repair'])}  ratio hard/dead {r['ratio_hard_over_dead']} CI {r['ratio_ci95']}  "
-                  f"accepted {r['accepted']}")  # fmt: skip
         else:
             print(f"{ds}: budget {r['budget']} calls {r['metric_calls']} candidates {r['candidates']} "
                   f"validated/1000 {r['validated_per_1000_calls']} (baseline {r['baseline_validated_per_1000_calls']}) "

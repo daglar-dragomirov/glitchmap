@@ -858,3 +858,68 @@ a sizeable share of runs; this round's rule could not have separated a 1-2 pp ga
 P5b, three consecutive nodes of this line failed their rules: by the orx stopping rule this line stops here.
 What the library keeps from it: `make_fixability_sampler` stays available (P1's randomized evidence holds; it never
 hurt the best PARETO score), not the default.
+
+## Round N (2026-12-05): GLITCHMAP as the outcome-grounded layer under failure taxonomies
+
+The independent review `docs/GLITCHMAP-VERDICT-FABLE-20261205.md` (Fable 5.2, on the owner's command) re-derived the
+round above and moved the project from "a consumer that makes GEPA better" to "the measured layer AdaMAST lacks":
+fate (will this failure be fixed?) from the row's history, and AdaMAST's codes taken as input and certified against
+outcomes. Its corrections to earlier claims (P1 has no null arm; the AdaMAST −1.28 pp figure; the P5 rule's power)
+are recorded there, §5.5. Three nodes, at most $15 in all; the kill criterion is §5.4 of the review.
+
+### N2 — P1-null: is "fixability" repair or re-roll? (plan and fixed rule, before the run)
+
+P1 showed that a failure on a hard row is "repaired" 5–8× more often than one on a dead row, but it had no null arm:
+a plain re-read of the same parent also flips hard rows often (the review's x3c: ≈ 17 % on 5 hard rows).
+
+Design: P1's harness unchanged (`repair.py`, the same G3 plain parents, the same carried-map classes from
+`taskmap_<ds>_p1.json`, coin-flip dead / hard arms), 300 proposals per arm per task (P1: 200), plus one step: after
+the child, the **unchanged parent is read again on the same 3 rows** (dspy and proxy caches are off, so it is a fresh
+sample). For every row the parent failed, the child's outcome and the re-read's are paired; d(class) = repair(child)
+− flip(re-read). Bootstrap over proposals.
+
+Power, computed before the run: P1 had 239 / 307 failed hard rows at 200 per arm, so ≈ 360–460 at 300; with repair
+≈ 30 % and flip ≈ 20 % the paired interval is about ±6 pp. A true d of 10 pp passes with probability ≈ 0.85, a true
+d of 0 passes the 5 pp clause with < 3 %.
+
+Decision rule (fixed before the run):
+- **REPAIR** iff on both tasks d(hard) ≥ 5 pp, its 95 % lower bound > 0, and d(hard) ≥ 2 × d(dead).
+- Otherwise **FLIP PREDICTION**: P1's claim is reworded everywhere ("a failure on a hard row flips one time in
+  three; most of it is re-roll"), and the proposer consumer is closed for good.
+- Either answer defines the `flaky` vs `program-dependent` split of the fate layer.
+
+### N1 — AdaMAST's codes against the map's fate class, on the same failures (plan and fixed rule, before the run)
+
+Question: do AdaMAST's codes tell failures from passes, and do they predict a failure's fate as well as the row's
+history does?
+
+Design (`fatejudge.py`, no task-model call):
+- **Traces.** The 200 base-program rollouts the accepted GLM AdaMAST taxonomies were generated from (PARETO ids
+  100..299, `results/xm-20261130/tax/<ds>/adamast-traces.jsonl`; HotpotQA, HoVer, IFBench; κ 1.00 / 0.89 / 0.91 by
+  AdaMAST's own gate). They are the taxonomy's own training traces, which favours AdaMAST.
+- **Codes.** The stock judge of the GEPA team's package (`failure_taxonomy.LLMFailureJudge`: the same prompt and
+  parsing as the xm `adamast` arm, score-blind), GLM 5.3 Flash at its stock sampling, **read twice** per trace.
+  AdaMAST's partition of a failure = the first code of read 1, "none" if no code.
+- **Fate.** Unit = (row, saved GEPA run) where the run's seed program fails the row; outcome = that run's best program
+  solves it (`gepa_fates.json`, six xm runs per task, as in G6).
+- **Class.** The row's solve rate over every candidate of the other saved GLM GEPA runs of the task (RIDER server
+  states, disjoint from the six fate runs): dead ≤ 5 %, hard ≤ 50 %, easy above.
+- **Statistic.** ε² of the outcome on the partition (as G6), bootstrap over rows (2,000).
+- **Per code.** (i) lift P(fire | fail) − P(fire | pass) on the 200 traces, (ii) P(fire | pass), (iii) Cohen's κ read 1
+  vs read 2, (iv) incremental ε² of class × fire over class on the fate units.
+- **Reported, not in the rule.** AUC of the class rate vs the number of codes; codes on A1's labelled dead rows.
+
+Dry run on synthetic codes (random codes, more often on failures): the statistics and the verdict compute on all
+three tasks; the class rows match the review's x7 order of magnitude (ε² 0.3–0.7).
+
+Decision rule (fixed before the run), checked in this order:
+- **MERGE** iff GLITCHMAP WINS and on ≥ 2 tasks at least one code passes all four of (i) lower bound > 0, (ii) ≤ 5 %,
+  (iii) κ lower bound ≥ 0.6, (iv) lower bound > 0. AdaMAST's certified codes then become the MODE layer.
+- **GLITCHMAP WINS** iff on ≥ 2 tasks ε²(class) − ε²(AdaMAST) has a bootstrap lower bound > 0, and AdaMAST's
+  false-fire on passing rollouts (read 1, pooled over the three tasks) is ≥ 15 %.
+- **ADAMAST HOLDS** iff ε²(AdaMAST) ≥ ε²(class) − 0.02 on ≥ 2 tasks.
+- **INCONCLUSIVE** otherwise.
+
+What follows from each verdict:
+- MERGE or GLITCHMAP WINS → N3 runs: the same comparison on tool-using tasks.
+- ADAMAST HOLDS, or INCONCLUSIVE twice → GLITCHMAP freezes at 2.1 as an instrumentation library.
