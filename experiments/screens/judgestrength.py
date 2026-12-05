@@ -21,6 +21,15 @@ Decision rule (fixed before the run, docs/SCREENS.md R1), on arm A2, in this ord
   MIXED              otherwise, reported per task
 Pass-fire = share of passing traces on which any code fires (read 1), as the referee's pass_fire_any.
 
+R6 (frontier judge, docs/SCREENS.md R6) reuses this module on one task: node.json "arms": ["a2"] skips A1, and
+"rule": "r6" applies the one-task rule of verdict_one():
+  FRONTIER-DEPENDENT    a code is certified with a lift lower bound >= 0.10, or pass-fire < 15 %
+  MIXED                 a code is certified, but only with a smaller lift lower bound (what a Luna-like judge
+                        reaches by chance, docs/round-r-data/r6_rule_power.py)
+  FRONTIER-INDEPENDENT  no code is certified and pass-fire has a bootstrap lower bound >= 10 %
+  MIXED                 otherwise
+The any-code AUC is reported, not gated.
+
 Called by ps.py when node.json has "mode": "judgestr"; one subprocess per dataset.
 """
 
@@ -173,15 +182,17 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
         tax_strong = generate_taxonomy(cfg, tag, ds, sub, out) / "taxonomy.json"
     manifest = tax_strong.parent / "manifest.json"
     status = json.loads(manifest.read_text(encoding="utf-8")).get("status") if manifest.exists() else None
-    a1, k1 = judge(cfg, tag, ds, "a1", _path(spec["tax_glm"]), traces)
+    run_arms = c.get("arms", ["a1", "a2"])
+    a1, k1 = judge(cfg, tag, ds, "a1", _path(spec["tax_glm"]), traces) if "a1" in run_arms else (None, None)
     a2, k2 = judge(cfg, tag, ds, "a2", tax_strong, traces)
     with open(out / "judgments.jsonl", "w", encoding="utf-8") as fh:
         for i, r in enumerate(recs):
-            fh.write(json.dumps({"i": i, "trace_id": traces[i].trace_id, "passed": passed[i], "a1": a1[i],
-                                 "a2": a2[i]}) + "\n")  # fmt: skip
-    arms = {"a0_glm_glm": referee_of(cfg, a0_passed[:n], a0_reads[:n]),
-            "a1_glm_strong": referee_of(cfg, passed, a1),
-            "a2_strong_strong": referee_of(cfg, passed, a2)}  # fmt: skip
+            fh.write(json.dumps({"i": i, "trace_id": traces[i].trace_id, "passed": passed[i],
+                                 "a1": None if a1 is None else a1[i], "a2": a2[i]}) + "\n")  # fmt: skip
+    arms = {"a0_glm_glm": referee_of(cfg, a0_passed[:n], a0_reads[:n])}
+    if a1 is not None:
+        arms["a1_glm_strong"] = referee_of(cfg, passed, a1)
+    arms["a2_strong_strong"] = referee_of(cfg, passed, a2)
     res = {"ds": ds, "traces": len(recs), "taxonomy_codes": {"glm": k1, "strong": k2},
            "strong_taxonomy": str(tax_strong), "strong_taxonomy_status": status, "arms": arms}  # fmt: skip
     (out / "result.json").write_text(json.dumps(res, indent=1, default=str))
@@ -230,16 +241,37 @@ def verdict(arms: dict[str, dict], c: dict, seed: int = 0) -> dict:
             "low_auc_tasks": low_auc, "verdict": v}  # fmt: skip
 
 
+def verdict_one(arms: dict[str, dict], c: dict, seed: int = 0) -> dict:
+    """R6's one-task rule (docs/SCREENS.md R6; simulated in docs/round-r-data/r6_rule_power.py). Same pooled pass-fire
+    and bootstrap as verdict(); the AUC is reported, not gated."""
+    v = verdict(arms, c, seed)
+    pf, lo, cert = v["pooled_pass_fire"], v["pooled_pass_fire_lb"], v["certified_tasks"]
+    strong = [f"{ds}:{k}" for ds, a in arms.items() for k, x in a["codes"].items()
+              if x["certified"] and x["lift_ci"][0] >= c["strong_lift_lb"]]  # fmt: skip
+    v["strong_certified"] = strong
+    if strong or pf < c["dep_pass_fire"]:
+        v["verdict"] = "FRONTIER-DEPENDENT"
+    elif cert:
+        v["verdict"] = "MIXED"  # certified, but with a lift no larger than a Luna-like judge reaches by chance
+    elif lo >= c["indep_pass_fire_lb"]:
+        v["verdict"] = "FRONTIER-INDEPENDENT"
+    else:
+        v["verdict"] = "MIXED"
+    return v
+
+
 def analyze(cfg: dict, results: dict) -> dict:
-    """Fixed decision rule (docs/SCREENS.md, R1): on arm A2; A0 and A1 get the same summary, reported."""
+    """Fixed decision rule (docs/SCREENS.md, R1; R6 with "rule": "r6"): on arm A2; the other arms get the same
+    summary, reported."""
     c = cfg["judgestr"]
     for ds in cfg["datasets"]:
         r = results.get(ds)
         if not r or "error" in r:
             return {"verdict": "NO ANSWER", "missing": ds}
+    rule = verdict_one if c.get("rule") == "r6" else verdict
     out = {}
-    for arm in ("a0_glm_glm", "a1_glm_strong", "a2_strong_strong"):
-        out[arm] = verdict({ds: results[ds]["arms"][arm] for ds in cfg["datasets"]}, c, cfg["seed"])
+    for arm in results[cfg["datasets"][0]]["arms"]:
+        out[arm] = rule({ds: results[ds]["arms"][arm] for ds in cfg["datasets"]}, c, cfg["seed"])
     return {"arms": out, "verdict": out["a2_strong_strong"]["verdict"]}
 
 

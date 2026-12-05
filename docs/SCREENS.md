@@ -1307,3 +1307,60 @@ seed reads (all 1,421 rows join). Gain = pass of MORPHEN's pick − pass of the 
   MORPHEN's final analysis already asks for (its Stage 1), and it limits a "new capability" claim to about a sixth of
   the rescues.
 - Limits: the 1.0 / 1.1 forms, not 1.2; PARETO rows only (the rows S1 re-read); one seed.
+
+## R6 — frontier judge (child of R1; `judgestrength.py` with `"rule": "r6"`; plan and fixed rule, before the run)
+
+Question: R1 found no certifiable code with GLM or GPT-6 Luna as judge. Does a frontier-family judge change that?
+Approved by the owner on 2026-12-05 ("Yes, run R6"), cap $15 outside the round's $12.
+
+Setup (docs/GLITCHMAP-NEXT-FABLE-20261205.md, R6, narrowed to fit the cap):
+- **Task: IFBench only.** It is the task where outcome-tracking codes exist (R2 certified A.8 / A.9 and FM-1.1 /
+  FM-3.3 there with a score-aware judge) and where R1's Luna came closest (C.8: 8 fires on failures / 8 on passes,
+  κ 0.83, missed pass-fire ≤ 5 % by one passing trace). A frontier judge has its best chance here, so this is the
+  strongest single-task test of the claim. Fable's second task (HotpotQA, ≈ $9 more) does not fit under $15.
+- **Data.** N1's 200 IFBench traces (44 fail / 156 pass), outcomes as saved; A0's saved GLM judgments checked against
+  them (same ids, same outcomes).
+- **Model.** `anthropic/claude-sonnet-5.5` ($2 / $10 per Mtok), Anthropic pinned, no extended thinking (as in PS5),
+  through proxy9 (:8801, root /root/glitchmap9, cap $15). Sonnet is the frontier family's middle tier; Opus 5.5
+  ($4 / $20) with its own taxonomy would cost about $20 and does not fit.
+- **A2 only.** A Sonnet-built AdaMAST taxonomy (stock generator, stock agreement gate, on the same 200 traces, so
+  taxonomy and traces match as in R1's A2) + the Sonnet judge, score-blind, two reads. A1 (GLM taxonomy + Sonnet judge)
+  is skipped to fit the cap; R1 showed A1 and A2 agree. A0 is reported beside it.
+- **Referee.** R2's settings: pass-fire ≤ 5 %, κ lower bound ≥ 0.6, ≥ 8 fires.
+
+Decision rule, on A2, in this order (`judgestrength.verdict_one`):
+- **FRONTIER-DEPENDENT** iff a code is certified with a lift lower bound ≥ 0.10, or the pass-fire (passing traces
+  with any code, read 1) < 15 %.
+- **MIXED** iff a code is certified, but only with a lift lower bound < 0.10 — no more than a Luna-like judge reaches
+  by chance (below).
+- **FRONTIER-INDEPENDENT** iff no code is certified and the pass-fire has a bootstrap lower bound ≥ 10 %.
+- **MIXED** otherwise.
+- The any-code AUC is reported, not gated: on one task it cannot separate "codes track outcomes" from "codes fire on
+  most failures and many passes", which the referee's criteria already separate. (R1's three-of-five AUC clause has no
+  one-task analogue.)
+
+Rule power (`docs/round-r-data/r6_rule_power.py`, 200 simulated 12-code taxonomies at 44 / 156, through
+`glitchmap.referee` itself; log beside it):
+- The first draft of the rule counted any certification as DEPENDENT. Its simulation labelled a judge exactly like
+  R1's Luna (code by code, as measured on IFBench) DEPENDENT 30 % of the time: Luna's C.8 sits one passing trace
+  above the pass-fire line. The lift floor was added before any R6 money was spent.
+- Final rule, P(DEPENDENT / INDEPENDENT / MIXED):
+
+| scenario | DEPENDENT | INDEPENDENT | MIXED |
+|---|---|---|---|
+| good: 2 real codes (30 % / 2 %, κ 0.87) + 10 rare noise codes | 97.5 % | 0 | 2.5 % |
+| good-noisy: 1 real code + 11 frequent noise codes (12 % / 5 %) | 75.5 % | 10 % | 14.5 % |
+| borderline: 1 weak code (20 % / 3 %, κ 0.75) + 11 frequent | 14 % | 42 % | 44 % |
+| independent: 12 frequent codes, none real | 0.5 % | 74.5 % | 25 % |
+| luna-replay: R1's Luna on IFBench, code by code | 5.5 % | 70 % | 24.5 % |
+
+  A DEPENDENT verdict is strong evidence for a good judge; INDEPENDENT rules out a judge with one clear real code
+  (≤ 10 %), not a borderline one.
+
+What follows:
+- FRONTIER-INDEPENDENT → §4 of the chapter holds for a frontier-family judge on the task most favourable to it.
+- FRONTIER-DEPENDENT → §4 becomes "agreement is not validity for judges below Sonnet 5.5", and the referee is "a test
+  that a frontier judge passes and weaker judges fail".
+
+Cost: one Sonnet AdaMAST generation on 200 traces ($5.23 in PS5) + 400 judge calls at about 5–6k input / 300–600
+output tokens ≈ $0.016 each ≈ $6.5. **≈ $12, cap $15.**
