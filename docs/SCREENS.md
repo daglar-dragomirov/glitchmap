@@ -1474,3 +1474,37 @@ Configurations with fewer than 20 passes or failures are reported descriptively.
   the codes there rarely fire at all. Caveat: MAST's modes are meant as causes of failure in multi-agent
   conversations, and some (step repetition, reasoning-action mismatch) can occur in a run that still ends right; the
   referee's point is exactly that such a code is not a failure detector.
+
+## Correction to S1 and D1 (2026-12-06, $0): the flaky share carried regression to the mean
+
+Found while drawing the paper's figure. `glitchmap.anatomy.gain_anatomy` binned each row by the seed's reads and
+measured the seed's mean with the same reads. A row binned "never" by its noisy reads then looks improved and a row
+binned "always" looks regressed even when no program changed (regression to the mean). The net gain is unaffected; its
+split by bin is not, and the flaky share was biased.
+
+Fix (in the library, default from now on): `holdout=True` holds each seed read out in turn; the other reads bin the
+row and the held-out read gives the seed's mean. The A/A check (`tests/test_anatomy.py`: "best" drawn from the seed's
+own rate) shows the old estimator moving gain from "always" to "never" and the held-out one moving none.
+`rereadpanel.py` keeps `holdout=False` pinned, as S1 ran.
+
+Recomputed from saved reads, no model calls (`docs/round-r-data/s1_split_half.py`, `d1_holdout.py`, logs beside them):
+
+| panel | flaky share, as reported (same reads) | flaky share, held out [95 % CI] |
+|---|---|---|
+| D1 HotpotQA (6 runs) | 61.0 % | **53.7 % [42.8, 65.6]** |
+| D1 HoVer | 71.3 % | **64.0 % [54.2, 73.6]** |
+| D1 IFBench | 71.3 % | **56.6 % [40.2, 72.6]** |
+| S1 pooled, 8 tasks (490 rows) | 66.8 % [41.1, 98.6] | **44.9 % [11, 73]**; never-solved rows +2.75 of +4.30 pp |
+| S1 without ToolHop | — | 58 % [8, 99] |
+
+Sensitivity: binning S1 on 3 or 4 of the six seed reads (instead of 5) gives 35 % / 41 %; fewer reads move truly
+flaky rows into never / always, so 45 % is the least attenuated held-out value.
+
+What changes:
+- **S1's verdict.** S1 stays answered as GENERAL under the estimator it ran with. Under the held-out estimator the same
+  rule gives **MIXED** (flaky lower bound 11 % < 40 %, upper bound 73 % > 40 %). The claim "about two thirds of a GEPA
+  gain is stabilization" is withdrawn. What holds: about half of the gain sits on rows the seed solves sometimes
+  (54–64 % on the three QA tasks, 45 % pooled over eight RIDER tasks, where ToolHop's and BIRD's never-solved rows
+  carry most of the rest).
+- **Unchanged:** the net gains; the re-read share (73 % [65, 82] in S1, 0.35–0.58 in D1), which never bins on the seed's
+  reads; the winner's curse; MORPHEN's D3.2 split (77 % [69, 85]), whose bins come from reads separate from the scores.

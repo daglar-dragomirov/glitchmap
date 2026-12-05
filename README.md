@@ -31,7 +31,7 @@ to a lever, and certifies any failure taxonomy, AdaMAST's included, against outc
 
 ## Results
 
-### Agreement is not validity; most optimizer gain is stabilization (round R, 2026-12-05)
+### Agreement is not validity; most of an optimizer's apparent fixes are re-reads (round R, 2026-12-05)
 
 Three nodes, rules and simulated rule power fixed before each run, $9.05 in all ([docs/SCREENS.md](docs/SCREENS.md),
 round R; chapter draft: [docs/CHAPTER-DRAFT-20261205.md](docs/CHAPTER-DRAFT-20261205.md)).
@@ -41,7 +41,7 @@ round R; chapter draft: [docs/CHAPTER-DRAFT-20261205.md](docs/CHAPTER-DRAFT-2026
 | R2 | can the referee say yes at all? | **CALIBRATED** (3 of 3 tasks) | a score-aware judge's AdaMAST codes A.8 / A.9 and MAST's FM-1.1 / FM-3.3 are certified on IFBench |
 | R1 | is round N's null about the GLM judge? | **JUDGE-INDEPENDENT** | with GPT-6 Luna as judge and taxonomy builder, still no code certified on 5 tasks; codes fire on 44 % of passing runs (GLM: 62 %) |
 | R6 / R6b | and with a frontier-family judge? | **MIXED** (IFBench) | Sonnet 5.5 as taxonomy builder and judge: codes fire on 34 % of passing runs; one narrow code is certified (C.5, a refusal pattern: 7 failures / 1 pass, κ 1.0), with a lift lower bound of +0.05, below the 0.10 floor for "judge-dependent" |
-| S1 | is "the gain is stabilization" general? | **GENERAL** (8 RIDER tasks) | 67 % [41, 99] of GEPA's gain sits on rows the seed solves sometimes; a re-read of the seed makes 73 % [65, 82] of the apparent fixes |
+| S1 | is "the gain is stabilization" general? | **GENERAL** as run; **MIXED** after the correction (8 RIDER tasks) | a re-read of the seed makes 73 % [65, 82] of the apparent fixes; 45 % [11, 73] of GEPA's gain sits on rows the seed solves sometimes (67 % as first reported, inflated by regression to the mean; see the correction in docs/SCREENS.md) |
 
 - The referee certifies codes that track outcomes. It certifies none of an agreement-accepted, score-blind taxonomy,
   whether GLM or Luna judges; on IFBench a Sonnet 5.5 judge finds one narrow code and nothing frequent. The gap is

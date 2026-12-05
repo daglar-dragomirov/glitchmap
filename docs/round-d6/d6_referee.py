@@ -42,8 +42,8 @@ def main():
         bs = sorted(sum(rng.random() < pf for _ in range(n_pass)) / n_pass for _ in range(2000)) if n_pass else [pf]
         lo = bs[int(0.025 * len(bs))]
         fail = [int(not r.passed) for r in rs]
-        tracking = [k for k, v in rep.codes.items()
-                    if v.fires_fail + v.fires_pass >= MIN_FIRES and v.pass_fire <= MAX_PF and v.lift_ci[0] >= LIFT_FLOOR]  # fmt: skip
+        tracking = [k for k, v in rep.codes.items() if v.fires_fail + v.fires_pass >= MIN_FIRES
+                    and v.pass_fire <= MAX_PF and v.lift_ci[0] >= LIFT_FLOOR]  # fmt: skip
         if n_pass < MIN_N or n_fail < MIN_N:
             verdict = "DESCRIPTIVE (fewer than 20 passes or failures)"
         elif tracking:

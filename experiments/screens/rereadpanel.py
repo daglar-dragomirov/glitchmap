@@ -128,7 +128,9 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
         "ds": ds, "rows": n, "contract": spec["contract"], "states": spec["states"],
         "best_index": [r[2] for r in runs], "candidates": [len(r[0]) for r in runs],
         "alignment": _corr(rate, srate),
-        "anatomy": gain_anatomy(seed, best, pass_score=ps_, min_seed=3, n_boot=c["n_boot"], rng_seed=cfg["seed"]),
+        # as S1 ran (same reads bin and measure); the regression-free split: docs/round-r-data/s1_split_half.py
+        "anatomy": gain_anatomy(seed, best, pass_score=ps_, min_seed=3, holdout=False, n_boot=c["n_boot"],
+                                rng_seed=cfg["seed"]),
         "reread": reread_share(seed, best, pass_score=ps_, paired=False, n_boot=c["n_boot"], rng_seed=cfg["seed"]),
         "drift_seed": drift(saved_seed, seed, pass_score=ps_),
         "drift_best": drift(saved_best, best, pass_score=ps_),
@@ -194,7 +196,8 @@ def decide(seed: dict, best: dict, c: dict, rng_seed: int = 0) -> dict:
     from glitchmap.anatomy import gain_anatomy, reread_share
 
     ps_ = c["pass_score"]
-    a = gain_anatomy(seed, best, pass_score=ps_, min_seed=3, n_boot=c["n_boot"], rng_seed=rng_seed)
+    # as S1 ran; the regression-free split: docs/round-r-data/s1_split_half.py
+    a = gain_anatomy(seed, best, pass_score=ps_, min_seed=3, holdout=False, n_boot=c["n_boot"], rng_seed=rng_seed)
     rr = reread_share(seed, best, pass_score=ps_, paired=False, n_boot=c["n_boot"], rng_seed=rng_seed)
     fl, rs = a["flaky_share_ci"], rr["reread_share_ci"]
     if not a["net_gain_ci"][0] > 0:
