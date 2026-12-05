@@ -1423,3 +1423,32 @@ criterion) vs MIXED (either is certified).
   any of the three judges; a frontier-family judge yields at most a narrow one. (The Sonnet taxonomy itself did not
   pass AdaMAST's agreement gate, κ 0.52; this is not leaned on.)
 - R6 + R6b: $18.05. proxy10 stopped.
+
+## D6 — the referee on a public annotated corpus (no model calls; plan and rule, before the outcomes are computed)
+
+Question (docs/GLITCHMAP-NEXT-FABLE-20261205.md D6): does "agreement-style codes fire on passing runs and do not
+track outcomes" hold on other people's traces, judged by other people's judge? This removes the "your judge, your
+tasks" objection for free.
+
+Corpus: **MAD** (MAST's dataset, `mcemri/MAST-Data` on Hugging Face, CC-BY-4.0): 1,642 multi-agent traces, each with
+binary annotations for MAST's 14 failure modes by the MAST authors' LLM judge (one read). MAD carries no outcome
+field, so outcomes are recovered only where a deterministic checker exists:
+- **AG2 / MMLU** (GPT-4o-mini, 168 traces): question and options matched to `cais/mmlu`; pass = the final
+  `\boxed{}` letter equals the key.
+- **AG2 / GSM-Plus** (Claude, 193; GPT-4o, 30): question matched to `qintongli/GSM-Plus` (test + testmini); pass = the
+  last `\boxed{}` number equals the answer (|Δ| < 1e-6). The 30 GPT-4o traces also carry their own `correct` field;
+  the two are compared and the trace's own field wins.
+- Traces that do not match a key, or have no parsable final answer, count as failures only if the run ended without
+  an answer; otherwise they are excluded and counted. AG2 / Olympiad (expression answers), the code-generation and
+  GAIA / SWE-bench / AppWorld traces (no recoverable outcome) are excluded.
+
+Measures per configuration (system × model × benchmark), with `glitchmap.referee` and no retest (one read, so
+criterion (iii) is untestable and nothing can be fully certified): per code lift with its bootstrap interval,
+pass-fire and fire count; any-code pass-fire with a bootstrap lower bound; any-code AUC.
+
+Rule per configuration with at least 20 passes and 20 failures:
+- **CONTRADICTS** iff a code with ≥ 8 fires has pass-fire ≤ 5 % and a lift lower bound ≥ 0.10 (it tracks outcomes
+  on its one read).
+- **SUPPORTS** iff no such code and the any-code pass-fire ≥ 15 % with a bootstrap lower bound ≥ 10 %.
+- **UNINFORMATIVE** otherwise (codes rarely fire on passes, but none tracks outcomes either).
+Configurations with fewer than 20 passes or failures are reported descriptively. No pooling across systems.
