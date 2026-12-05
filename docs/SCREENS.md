@@ -812,3 +812,21 @@ guard, written for HTTP 402 "no credits", treated a transient limit as a refusal
 relaunch: the proxy retries a 429 itself (up to six times, backoff 2-60 s, the count kept in the ledger), and the
 guard stops a run only on 401/402/403 streaks or after 20 minutes without a single successful call. P5a is relaunched
 unchanged; P5b (same burst, still running) was not stopped.
+
+### P5b — result (run e0bab3e2, node a5a48500, 3.4 h, $4.19): **REJECT** (by the DEV bound on HotpotQA)
+
+From the run's result block (baseline: G3 plain, same budget, seed and settings):
+
+| | HotpotQA | HoVer |
+|---|---|---|
+| best PARETO score (baseline) | 77.67 % (76.33 %): d **+1.34 pp** | 72.33 % (69.33 %): d **+3.0 pp** |
+| anytime mean over the budget | +2.05 pp | −0.12 pp |
+| acceptance of proposals (baseline) | 36 % (44 %) | 27 % (37 %) |
+| minibatch rows dead / hard (baseline) | 0 / 38 % (5.9 / 22 %) | 0 / 44 % (8.5 / 34 %) |
+| DEV300, returned − baseline's, both read here | −1.0 pp [−4.33, +2.0] | +3.33 pp [−1.33, +7.67] |
+
+Mean d = +2.17 pp ≥ +1.0 and d ≥ −1 on each task, but the DEV lower bound on HotpotQA is −4.33 < −3: **REJECT** by
+the fixed rule. Reading: the mechanism works as built (no dead rows, about twice the hard rows). The proposals are
+accepted less often (a minibatch with a hard row is harder to beat), yet both runs end with a better best PARETO
+score. On DEV it is −1.0 on HotpotQA and +3.3 on HoVer, both inside one-seed noise; the reject comes from the width of
+the HotpotQA interval, not from a measured loss. Not adopted as the default.
