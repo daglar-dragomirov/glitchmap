@@ -830,3 +830,31 @@ the fixed rule. Reading: the mechanism works as built (no dead rows, about twice
 accepted less often (a minibatch with a hard row is harder to beat), yet both runs end with a better best PARETO
 score. On DEV it is −1.0 on HotpotQA and +3.3 on HoVer, both inside one-seed noise; the reject comes from the width of
 the HotpotQA interval, not from a measured loss. Not adopted as the default.
+
+### P5a — result (run 53305fef, node 1a5e2cb8, 2.6 h, $4.24; with the stopped first run $6.91): **REJECT** (by the DEV bound on HoVer)
+
+| | HotpotQA | HoVer |
+|---|---|---|
+| best PARETO score (baseline) | 78.67 % (76.33 %): d **+2.34 pp** | 69.33 % (69.33 %): d **0.0 pp** |
+| anytime mean over the budget | +2.24 pp | −1.65 pp |
+| acceptance of proposals (baseline) | 47 % (44 %) | 39 % (37 %) |
+| minibatch rows dead (baseline) | 0 (5.9 %) | 0 (8.5 %) |
+| DEV300, returned − baseline's, both read here | +1.0 pp [−2.33, +4.33] | −1.33 pp [−6.0, +3.33] |
+
+Mean d = +1.17 pp, d ≥ −1 on each task, but the DEV lower bound on HoVer is −6.0 < −3: **REJECT**.
+
+### Round P5: both arms REJECT; the scientific stop applies
+
+| node | mean d best PARETO | d per task | DEV d per task | verdict |
+|---|---|---|---|---|
+| P5a (no dead rows) | +1.17 pp | +2.34 / 0.0 | +1.0 / −1.33 | REJECT (HoVer DEV bound) |
+| P5b (no dead rows, ≥ 1 hard row) | +2.17 pp | +1.34 / +3.0 | −1.0 / +3.33 | REJECT (HotpotQA DEV bound) |
+
+Over the four whole runs the sampler ends with a better or equal best PARETO score than G3 plain every time (mean
++1.67 pp), and the DEV differences of the returned programs average +0.5 pp, between −1.33 and +3.33, every interval
+containing zero. Two readings are consistent with this: a small real gain of a point or two, or none. With one seed
+and 300 DEV rows the paired interval is about ±3.3 pp wide, so a −3 pp non-inferiority bound fails on noise alone in
+a sizeable share of runs; this round's rule could not have separated a 1-2 pp gain from zero. With P2 (STOP), P5a and
+P5b, three consecutive nodes of this line failed their rules: by the orx stopping rule this line stops here.
+What the library keeps from it: `make_fixability_sampler` stays available (P1's randomized evidence holds; it never
+hurt the best PARETO score), not the default.
