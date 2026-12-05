@@ -923,3 +923,64 @@ Decision rule (fixed before the run), checked in this order:
 What follows from each verdict:
 - MERGE or GLITCHMAP WINS → N3 runs: the same comparison on tool-using tasks.
 - ADAMAST HOLDS, or INCONCLUSIVE twice → GLITCHMAP freezes at 2.1 as an instrumentation library.
+
+### N1 — result (run 930b3ef4, node 91cead5d, 5.5 min, $0.37): **GLITCHMAP WINS**
+
+| | HotpotQA | HoVer | IFBench |
+|---|---|---|---|
+| traces judged (pass / fail); judge failures read 1, 2 | 198 (112 / 86); 0, 2 | 197 (94 / 103); 1, 2 | 198 (154 / 44); 1, 1 |
+| AdaMAST fires on **passing** rollouts, read 1 / 2 | **36.6 %** / 34.8 % | **88.3 %** / 88.3 % | **26.0 %** / 24.7 % |
+| AdaMAST fires on failing rollouts, read 1 / 2 | 47.7 % / 46.5 % | 93.2 % / 93.2 % | 68.2 % / 61.4 % |
+| fate rows / pairs (best program solves) | 113 / 500 (48.2 %) | 139 / 583 (44.9 %) | 77 / 273 (44.0 %) |
+| ε² fate class (dead / hard / easy) | **0.720** | **0.327** | **0.315** |
+| ε² AdaMAST first code | 0.019 | 0.053 | 0.019 |
+| class − AdaMAST [95 % bootstrap over rows] | +0.701 [+0.569, +0.777] | +0.274 [+0.147, +0.348] | +0.296 [+0.120, +0.365] |
+| AUC: class rate / number of AdaMAST codes (reported) | 0.979 / 0.461 | 0.868 / 0.437 | 0.854 / 0.493 |
+| codes passing (i)–(iv) | none | none | none |
+
+False-fire pooled over the three tasks: 45.6 % (≥ 15 %). The class beats AdaMAST's partition with a lower bound above
+zero on all three tasks: **GLITCHMAP WINS**. No code passes all four certification criteria on any task, so not MERGE.
+
+What the per-code table shows (codes with ≥ 8 fires):
+- **Discrimination.** Only a few codes fire more on failures than on passes with a lower bound above zero: HoVer
+  C.2 and A.4, IFBench A.8 and A.9.
+- **Specificity.** Every frequent code also fires on 5–69 % of passes. HoVer's C.3 fires on 69 % of passes, and
+  more often on passes than on failures.
+- **Stability.** Test–retest κ ranges from 0.21 to 1.0. Only HoVer C.2 and IFBench A.7 have a lower bound ≥ 0.6.
+- **Fate.** No code adds information on top of the fate class.
+- **Item defects.** On A1's labelled dead rows, AdaMAST fires on 3 of 12 gold-format defects and 4 of 10 ill-posed
+  items on HotpotQA. It does not separate item defects from model failures.
+
+Caveats:
+- The traces are the taxonomy's own training traces, which favours AdaMAST.
+- The judge is GLM, as in the xm runs. The paper's results use frontier judges.
+
+Next by the rule: N3, the same comparison on tool-using tasks.
+
+### N3 — the same comparison on tool-using tasks (plan and fixed rule, before the run)
+
+Question: does N1 hold where AdaMAST was built to work, on agent trajectories with tool calls?
+
+Design (`fatetools.py`; GLM 5.3 Flash on wafer/us for every role):
+- **Tasks.** ToolHop (ReAct over tools, 50 PARETO rows) and BFCL multi-turn (function calls against stateful APIs,
+  49 rows). These are RIDER's saved GLM GEPA runs on tool-using tasks: 2 and 3 runs respectively. τ²-bench has no
+  second GLM run.
+- **Harvest.** The base program on every PARETO row, three reads, traces segmented as in xm's harvest. Ids are
+  `uid#r<read>`.
+- **Taxonomy.** Stock AdaMAST generation on those traces (`adamast_gen.py`, the stock protocol). Whatever status its
+  gate returns is used and reported.
+- **Judge.** The stock judge, twice per trace.
+- **Fate.** Unit = (row, run) where the saved run's seed program fails the row; outcome = that run's best program
+  solves it; class rate = solve rate over the candidates of the other runs (the review's x7c).
+- **AdaMAST predictor.** Mean number of distinct codes over the row's base rollouts.
+- **Alignment check.** Correlation of the base pass rate with the saved seed scores. A task below 0.3 is NO ANSWER.
+
+Known before the run: the class-rate AUC is a replay of saved data (the review's x7c: 0.800 and 0.966 on 68 and 21
+pairs). A dry run with synthetic codes gives pooled AUC 0.844 [0.733, 0.927] on 89 pairs and 46 rows. The paid part
+decides only the comparison with AdaMAST. With 46 rows the interval of the difference is about ±0.14.
+
+Decision rule (fixed before the run; pooled over aligned tasks; bootstrap over (task, row)):
+- **HOLDS** iff AUC(class rate) ≥ 0.75 with a lower bound > 0.65, and AUC(class) − AUC(AdaMAST) has a lower
+  bound > 0.
+- **KILL** iff AUC(class rate) < 0.70: GLITCHMAP freezes at 2.1.
+- **INCONCLUSIVE** otherwise.
