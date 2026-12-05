@@ -1,0 +1,20 @@
+{
+ "node": "P5a",
+ "mode": "sampler",
+ "question": "GLITCHMAP 2.1 P5a: with GEPA's stock evaluator and the G3 plain budget, does a batch sampler with no dead training rows in reflection minibatches (carried map taskmap_<ds>_p2.json) reach a better best PARETO score than G3 plain, with DEV not worse? GLM for every role.",
+ "datasets": ["hotpot", "hover"],
+ "threads": 6,
+ "seed": 0,
+ "n_dev": 300,
+ "sampler": {
+  "min_hard": 0,
+  "dev_threads": 8,
+  "baseline": {"hotpot": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hotpot/plain", "hover": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hover/plain"},
+  "rule": {"adopt_mean_pp": 1.0, "each_min_pp": -1.0, "neutral_mean_pp": -1.0, "dev_lower_pp": -3.0}
+ },
+ "data_root": "/root/glitchmap-xm-luna",
+ "proxy": "http://127.0.0.1:8798",
+ "proxy_root": "/root/glitchmap6",
+ "diagnostic_model": "z-ai/glm-5.3-flash",
+ "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
+}

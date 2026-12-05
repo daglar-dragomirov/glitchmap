@@ -1,0 +1,27 @@
+=== 1. cold start: the run's own first quarter vs the carried map (rows the leader at 25 % fails -> final best solves) ===
+task       runs  pairs   fixed           in-run map, AUC          carried map, AUC  in-run candidates (median)
+aime          7     89   43.8%      0.755 [0.626, 0.863]      0.840 [0.713, 0.924]                           7
+hotpotqa     12    387   19.4%      0.738 [0.683, 0.793]      0.962 [0.936, 0.978]                           6
+hover         4    432   32.2%      0.765 [0.720, 0.813]      0.883 [0.841, 0.914]                           6
+ifbench       3    125   45.6%      0.682 [0.603, 0.761]      0.821 [0.729, 0.895]                           3
+livebench     5    110   37.3%      0.855 [0.769, 0.934]      0.841 [0.732, 0.921]                           4
+pupa          6     70   67.1%      0.637 [0.496, 0.754]      0.560 [0.436, 0.684]                           5
+
+=== 2. reliability of the class of a row (dead <= 5 %, hard 5-50 %, easy > 50 %) between two disjoint halves of the saved GLM runs ===
+task       runs  splits      Cohen kappa (mean, min..max)   exact agreement   dead in one half, easy in the other  corr of rates
+aime          7      35              0.648 (0.526..0.787)             81.7%                                 0.00%          0.945
+hotpotqa     12     200              0.862 (0.813..0.929)             94.2%                                 0.00%          0.986
+hover         4       6              0.794 (0.786..0.799)             89.1%                                 0.00%          0.960
+livebench     5      10              0.764 (0.712..0.822)             89.2%                                 0.00%          0.976
+pupa          6      20              0.567 (0.376..0.759)             92.2%                                 0.00%          0.788
+
+=== 3. transfer across task models: carried rate from model X's runs -> fate of the failures in model Y's runs ===
+task      map from    fates in     runs  pairs   fixed                       AUC   corr of per-row rates
+hotpotqa  glm         qwen3-14b       5   1154   55.6%      0.853 [0.808, 0.889]                   0.734
+          rows dead for glm: 45; of them solved by >= 1 qwen3-14b candidate: 5; mean qwen3-14b rate on them 2.2 %
+hotpotqa  qwen3-14b   glm            12   1530   47.2%      0.844 [0.792, 0.891]                   0.734
+          rows dead for qwen3-14b: 73; of them solved by >= 1 glm candidate: 39; mean glm rate on them 19.3 %
+ifbench   glm         qwen3-14b       5    717   47.3%      0.694 [0.637, 0.748]                   0.486
+          rows dead for glm: 9; of them solved by >= 1 qwen3-14b candidate: 4; mean qwen3-14b rate on them 9.5 %
+ifbench   qwen3-14b   glm             3    168   56.5%      0.722 [0.628, 0.813]                   0.486
+          rows dead for qwen3-14b: 35; of them solved by >= 1 glm candidate: 30; mean glm rate on them 59.0 %

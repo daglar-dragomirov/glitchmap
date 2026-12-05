@@ -1,0 +1,10 @@
+
+=== hotpot: 15 programs read >= 2 times on the 60 screen rows; ordered read pairs 4200 ===
+  row class  rows  re-roll: fails, then passes at another read     break: passes, then fails at another read
+  dead          7    0.8 % [ 0.0,  1.8] (n 486)                    100.0 % [100.0, 100.0] (n 4)
+  hard          5   17.4 % [11.4, 22.3] (n 242)                     38.9 % [25.8, 51.3] (n 108)
+  easy         48   62.6 % [48.1, 74.2] (n 449)                      9.7 % [ 7.6, 11.6] (n 2911)
+  all               27.8 % [22.6, 31.3] (n 1177)
+  ratio hard / dead of the re-roll rate: 21.09   (P1's ratio of 'repair': 5.43 HotpotQA, 8.45 HoVer)
+
+P1 run 323267fc, 'repair' = child passes a row its parent failed: HotpotQA dead 6.62 %, hard 35.98 %, easy 55.56 %; HoVer 3.24 / 27.36 / 57.58 %

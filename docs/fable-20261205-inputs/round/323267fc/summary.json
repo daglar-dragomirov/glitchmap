@@ -1,0 +1,134 @@
+{
+ "node": "P1",
+ "question": "GLITCHMAP 2.1 P1: with the rows of a GEPA reflection minibatch assigned at random and the parent fixed, is a parent's failure on a hard training row (5-50 % solved in earlier runs) repaired at least twice as often as one on a dead row (<= 5 %)? GLM for task and reflection.",
+ "results": {
+  "hotpot": {
+   "proposals": 400,
+   "completed": {
+    "dead": 200,
+    "hard": 200
+   },
+   "skipped": 0,
+   "repair": {
+    "dead": {
+     "rate_pct": 6.62,
+     "failed_rows": 589
+    },
+    "hard": {
+     "rate_pct": 35.98,
+     "failed_rows": 239
+    },
+    "easy": {
+     "rate_pct": 55.56,
+     "failed_rows": 54
+    },
+    "unknown": {
+     "rate_pct": NaN,
+     "failed_rows": 0
+    }
+   },
+   "ratio_hard_over_dead": 5.434,
+   "ratio_ci95": [
+    3.742,
+    8.75
+   ],
+   "accepted": {
+    "dead": 27,
+    "hard": 90
+   },
+   "ds": "hotpot",
+   "pools": {
+    "dead": 10,
+    "hard": 31,
+    "live": 135
+   },
+   "parents": 22
+  },
+  "hover": {
+   "proposals": 400,
+   "completed": {
+    "dead": 200,
+    "hard": 200
+   },
+   "skipped": 0,
+   "repair": {
+    "dead": {
+     "rate_pct": 3.24,
+     "failed_rows": 587
+    },
+    "hard": {
+     "rate_pct": 27.36,
+     "failed_rows": 307
+    },
+    "easy": {
+     "rate_pct": 57.58,
+     "failed_rows": 33
+    },
+    "unknown": {
+     "rate_pct": NaN,
+     "failed_rows": 0
+    }
+   },
+   "ratio_hard_over_dead": 8.453,
+   "ratio_ci95": [
+    5.584,
+    14.562
+   ],
+   "accepted": {
+    "dead": 18,
+    "hard": 70
+   },
+   "ds": "hover",
+   "pools": {
+    "dead": 12,
+    "hard": 49,
+    "live": 118
+   },
+   "parents": 23
+  }
+ },
+ "analysis": {
+  "per_dataset": {
+   "hotpot": {
+    "checks": {
+     "ratio_ge_2": true,
+     "ratio_ci_above_1": true,
+     "dead_le_10pct": true
+    },
+    "dead_pct": 6.62,
+    "hard_pct": 35.98,
+    "ratio_ci95": [
+     3.742,
+     8.75
+    ]
+   },
+   "hover": {
+    "checks": {
+     "ratio_ge_2": true,
+     "ratio_ci_above_1": true,
+     "dead_le_10pct": true
+    },
+    "dead_pct": 3.24,
+    "hard_pct": 27.36,
+    "ratio_ci95": [
+     5.584,
+     14.562
+    ]
+   }
+  },
+  "verdict": "SUPPORTED"
+ },
+ "cost_usd": 1.5567,
+ "cost_by_tag": {
+  "ps-P1-hotpot-task": 0.6208,
+  "ps-P1-hover-task": 0.7652,
+  "ps-P1-hotpot-reflect_task": 0.0911,
+  "ps-P1-hover-reflect_task": 0.0797
+ },
+ "wall_s": 2522,
+ "code": {
+  "orx_run": "323267fc-917a-4a19-a517-ae724afefd50",
+  "node": "P1"
+ },
+ "config_sha256": "b16ef624bb31b739a24b13916e8e2f73cd638b358ccab50a7c3a9af7f2af8775"
+}

@@ -1,0 +1,62 @@
+=== A. best full PARETO score of complete, full-budget GLM GEPA runs (stock settings) ===
+  hotpotqa fieldsuite-glm-hotpotqa-gepa-s0-r162/worker/gepa      gmicloud/fp8         K=22  best 77.33  seed 60.33
+  hotpotqa fieldsuite-glm-hotpotqa-gepa-s1-r163/worker/gepa      gmicloud/fp8         K=22  best 79.67  seed 58.67
+  hotpotqa loop/hotpot/plain/gepa                                wafer/us             K=22  best 76.33  seed 58.33
+  -> hotpotqa: n 3 runs, best mean 77.78, sd 1.71 pp; the SAME seed program's score: sd 1.07 pp
+     sd of a difference between two such runs: 2.42 pp
+  hover    fieldsuite-gepa-gmv/worker/gepa                       open-inference/fp4   K=22  best 67.67  seed 50.33
+  hover    fieldsuite-glm-hover-gepa-s0-r168/worker/gepa         gmicloud/fp8         K=22  best 72.67  seed 56.33
+  hover    fieldsuite-glm-hover-gepa-s1-r169/worker/gepa         gmicloud/fp8         K=22  best 71.00  seed 56.33
+  hover    loop/hover/plain/gepa                                 wafer/us             K=23  best 69.33  seed 55.33
+  -> hover: n 4 runs, best mean 70.17, sd 2.15 pp; the SAME seed program's score: sd 2.87 pp
+     sd of a difference between two such runs: 3.04 pp
+  ifbench  fieldsuite-gepa-gmi/worker/gepa                       open-inference/fp4   K=11  best 92.08  seed 86.81
+  ifbench  fieldsuite-glm-ifbench-gepa-s0-r166/worker/gepa       gmicloud/fp8         K=11  best 95.56  seed 89.58
+  ifbench  fieldsuite-glm-ifbench-gepa-s1-r167/worker/gepa       gmicloud/fp8         K=11  best 93.58  seed 84.28
+  -> ifbench: n 3 runs, best mean 93.74, sd 1.74 pp; the SAME seed program's score: sd 2.65 pp
+     sd of a difference between two such runs: 2.46 pp
+  (providers differ between runs: gmicloud, open-inference, wafer/us; the spread is an upper bound for one provider)
+
+=== B. one program, DEV300, read in different nodes (from the result blocks) ===
+  hotpot (G3 plain pick 21): reads [77.33, 78.33, 76.67, 76.0] -> mean 77.08, sd 0.99 pp (G3, P2, P5b, P5a)
+  hover (G3 plain pick 22): reads [71.33, 69.33, 69.0, 70.0] -> mean 69.91, sd 1.03 pp (G3, P2, P5b, P5a)
+
+=== C. the DEV clause and the ADOPT rule under known truths ===
+  paired DEV300 interval half-width: hotpot 3.17 pp, hover 4.72 pp  (se 1.61, 2.41)
+  => the clause 'lower bound >= -3' needs an OBSERVED difference >= +0.17 pp (hotpot) and >= +1.72 pp (hover)
+
+  true DEV effect  run-to-run sd of DEV diff   P(hotpot ok)  P(hover ok)  P(both ok)
+  +0.0 pp          0.0                                45.9%        23.8%       10.9%
+  +1.0 pp          0.0                                69.7%        38.2%       26.5%
+  +2.0 pp          0.0                                87.3%        54.6%       47.7%
+  +3.0 pp          0.0                                96.0%        70.1%       67.4%
+  +0.0 pp          2.0                                47.4%        29.2%       13.9%
+  +1.0 pp          2.0                                62.7%        40.9%       25.5%
+  +2.0 pp          2.0                                76.4%        53.3%       40.7%
+  +3.0 pp          2.0                                86.4%        66.0%       57.0%
+  +0.0 pp          3.0                                48.0%        32.7%       15.6%
+  +1.0 pp          3.0                                59.7%        42.5%       25.5%
+  +2.0 pp          3.0                                70.5%        52.9%       37.3%
+  +3.0 pp          3.0                                79.8%        63.1%       50.4%
+  run-to-run sd 0.0 = the two programs are THE SAME program read twice (an A/A test).
+
+  P5 ADOPT = mean d(best PARETO) >= +1.0, each d >= -1.0, and the DEV clause on both tasks.
+  d(best PARETO) of two runs: sd of a difference taken as sqrt(2) x {1.5, 2.5} pp; DEV run-to-run sd 2.0
+  true effect on PARETO and DEV    sd best  P(PARETO part)  P(ADOPT)  P(NEUTRAL)  P(REJECT)
+  +0.0 pp                              1.5           23.4%      3.2%        7.1%      89.7%
+  +0.1 pp                              1.5           25.4%      3.8%        7.7%      88.5%
+  +1.0 pp                              1.5           47.1%     12.1%       11.2%      76.7%
+  +2.0 pp                              1.5           71.7%     29.3%       10.7%      60.0%
+  +3.0 pp                              1.5           88.8%     50.6%        6.2%      43.2%
+  +0.0 pp                              2.5           28.1%      3.9%        5.2%      90.8%
+  +0.1 pp                              2.5           29.2%      4.3%        5.7%      90.1%
+  +1.0 pp                              2.5           41.9%     10.7%        9.3%      79.9%
+  +2.0 pp                              2.5           56.7%     23.2%       13.1%      63.7%
+  +3.0 pp                              2.5           70.3%     40.2%       13.9%      45.9%
+
+=== D. the four sampler comparisons share two baseline runs ===
+  P5a hotpot: d = +2.34 pp = +0.97 sd of a run-to-run difference (2.42 pp)
+  P5a hover: d = +0.00 pp = +0.00 sd of a run-to-run difference (3.04 pp)
+  P5b hotpot: d = +1.34 pp = +0.55 sd of a run-to-run difference (2.42 pp)
+  P5b hover: d = +3.00 pp = +0.99 sd of a run-to-run difference (3.04 pp)
+  'best PARETO >= baseline in 4 of 4' rests on 2 independent baseline draws, both below the mean of the saved anchors (A).
