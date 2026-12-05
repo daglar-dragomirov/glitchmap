@@ -984,3 +984,76 @@ Decision rule (fixed before the run; pooled over aligned tasks; bootstrap over (
   bound > 0.
 - **KILL** iff AUC(class rate) < 0.70: GLITCHMAP freezes at 2.1.
 - **INCONCLUSIVE** otherwise.
+
+### N2 — result (run 1992c0e7, node e6e82a04, 114 min, $3.29): **FLIP PREDICTION** by the rule — but the proposer does repair
+
+| | HotpotQA | HoVer |
+|---|---|---|
+| failed hard rows: child repairs / parent re-read flips | 33.2 % / 17.6 % (n 359) | 26.4 % / 13.0 % (n 440) |
+| **d(hard)** = proposer's own share [95 % CI] | **+15.6 pp [+9.9, +21.5]** | **+13.4 pp [+9.0, +18.2]** |
+| failed dead rows: child / re-read | 9.5 % / 1.6 % (n 888) | 3.4 % / 2.5 % (n 873) |
+| d(dead) | +7.9 pp [+5.5, +10.3] | +0.9 pp [−0.6, +2.5] |
+| d(hard) ≥ 2 × d(dead) | **no: 15.6 vs 15.76** | yes |
+| ratio hard / dead as P1 computed it | 3.5 [2.6, 4.8] | 7.7 [5.3, 12.3] |
+
+Verdict under the fixed rule: **FLIP PREDICTION**. HotpotQA misses the third clause by 0.16 pp.
+
+What the numbers say, read plainly:
+- **The repair is real.** On hard rows GEPA's proposal repairs 13–16 pp more failures than a plain re-read of the
+  same parent, on both tasks, with lower bounds of +9 pp.
+- **About half of P1's raw rate is re-roll.** A re-read alone flips 13–18 % of failed hard rows.
+- **On HotpotQA the proposer also fixes 8 pp of dead rows.** A1 showed that most of HotpotQA's dead rows are gold
+  format artefacts (full names, units), which an instruction change can satisfy. On HoVer, whose dead rows are
+  genuine retrieval misses, the dead-row repair is zero. That is why the HotpotQA ratio fails: dead rows are not
+  all unfixable there; item-defect rows are fixable by format.
+
+Consequences:
+- P1's claim is reworded: "a failure on a hard row is repaired by a GEPA proposal 26–33 % of the time, against 13–18 %
+  for a plain re-read; the proposer's own share is +13–16 pp".
+- The proposer consumer stays closed: the P5 sampler test already showed the effect does not reach DEV at one seed.
+- **The fate layer gets its `flaky` class from data.** A re-read alone flips 13–18 % of hard failures and 2–3 % of
+  dead ones. That is the noise floor any repair claim has to clear.
+
+### N3 — result (run 156a5909, node dd5f0b68, 59 min, $1.09): **HOLDS**
+
+| | ToolHop | BFCL multi-turn |
+|---|---|---|
+| base rollouts judged, pass rate | 149, 57.7 % | 142, 78.2 % |
+| AdaMAST taxonomy (stock gate, GLM) | accepted, 16 codes, κ 0.95 | accepted, 32 codes, κ 1.00 |
+| AdaMAST fires on **passing** rollouts / failing | **98.8 %** / 96.8 % | **85.6 %** / 83.9 % |
+| mean distinct codes per passing / failing rollout | 2.19 / 2.34 | 1.54 / 1.72 |
+| any-code test–retest κ | 0.56 | 0.58 |
+| alignment of row order (corr) | 0.63 | 0.74 |
+| fate pairs; AUC class rate / AUC AdaMAST | 68; 0.800 / 0.546 | 21; 0.966 / 0.322 |
+
+Pooled over 89 pairs and 46 rows:
+- AUC of the class rate: **0.844 [0.734, 0.927]**.
+- AUC of AdaMAST: 0.487.
+- Difference: **+0.357 [+0.191, +0.516]**.
+
+**HOLDS.** On agent trajectories AdaMAST's accepted taxonomies fire on almost every rollout, passing or failing. The
+most frequent codes fire as often on passes as on failures:
+- ToolHop C.2: 83 % of passes, 78 % of failures.
+- ToolHop A.3: 72 % of passes, 62 % of failures.
+
+Its gate accepted them at κ 0.95–1.00, because the gate measures agreement between annotators, not validity against
+outcomes.
+
+## Round N — outcome ($4.77 of the $15 cap)
+
+| node | verdict | headline |
+|---|---|---|
+| N1 | **GLITCHMAP WINS** | ε² of fate: class 0.72 / 0.33 / 0.32 vs AdaMAST 0.02 / 0.05 / 0.02; AdaMAST fires on 46 % of passing rollouts |
+| N2 | FLIP PREDICTION (missed by 0.16 pp) | the proposer's own repair on hard rows is +13–16 pp beyond a re-read; half of P1's raw rate was re-roll |
+| N3 | **HOLDS** | on tool-using tasks: AUC 0.84 vs 0.49; AdaMAST fires on 86–99 % of passing rollouts |
+
+The review's position holds on both question-answering and tool-using tasks. **GLITCHMAP is the outcome-grounded
+layer that failure taxonomies lack.**
+- The row's history (FATE) predicts which failures an optimizer will fix: AUC 0.84–0.98.
+- AdaMAST's validated-by-agreement codes do not: AUC 0.32–0.55. They fire on 26–99 % of passing rollouts.
+- No AdaMAST code passed outcome certification on any of the five tasks.
+
+The kill criterion of the review (§5.4) is not met. The next work is building this layer into the library:
+- FATE classes from a TaskMap, with the re-read noise floor from N2;
+- a taxonomy referee that certifies any external code list against outcomes (lift, pass-fire, test–retest,
+  incremental validity), as N1 did for AdaMAST.
