@@ -1,21 +1,118 @@
 {
- "node": "N2",
- "mode": "repair",
- "question": "GLITCHMAP N2 (P1-null): is P1's hard-vs-dead repair gap the proposer's work or re-roll? P1's harness unchanged, 300 proposals per arm per task, plus a paired null: the unchanged parent read again on the same 3 rows. GLM for task and reflection.",
- "datasets": ["hotpot", "hover"],
- "threads": 3,
+ "node": "S1",
+ "mode": "reread",
+ "question": "GLITCHMAP S1: on nine RIDER tasks, does a GEPA gain sit mostly on rows the seed program solves only sometimes (stabilization), with a re-read of the seed making a fifth or more of the apparent fixes? Saved seed and best programs re-read fresh (rule: docs/SCREENS.md Round R, S1).",
+ "datasets": [
+  "aime",
+  "bfcl",
+  "bird",
+  "gpqa",
+  "lcb",
+  "livebench",
+  "natplan",
+  "pupa",
+  "toolhop"
+ ],
+ "python": {
+  "aime": "/root/projects/rider-4d/.external/fieldsuite-venv-math-v1/bin/python",
+  "bird": "/root/projects/rider-4d/.external/fieldsuite-venv-math-v1/bin/python",
+  "gpqa": "/root/projects/rider-4d/.external/fieldsuite-venv-math-v1/bin/python",
+  "livebench": "/root/projects/rider-4d/.external/fieldsuite-venv-math-v1/bin/python",
+  "natplan": "/root/projects/rider-4d/.external/fieldsuite-venv-math-v1/bin/python",
+  "toolhop": "/root/projects/rider-4d/.external/fieldsuite-venv-math-v1/bin/python",
+  "lcb": "/root/projects/rider-4d/.external/fieldsuite-venv-lcb-v1/bin/python",
+  "bfcl": "/root/projects/rider-4d/.external/fieldsuite-venv-bfcl-v1/bin/python"
+ },
  "seed": 0,
- "n_dev": 300,
- "repair": {
-  "proposals_per_arm": 300,
-  "parallel_proposals": 4,
-  "rerun": true,
-  "parent_states": {"hotpot": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hotpot/plain/gepa/gepa_state.bin", "hover": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hover/plain/gepa/gepa_state.bin"},
-  "rule": {"kind": "null", "min_d_pp": 5.0, "ratio": 2.0}
+ "reread": {
+  "tasks": {
+   "aime": {
+    "contract": "fieldsuite-v2-glm-aime-gepa-s0-ma2-v1.json",
+    "states": [
+     "/root/.local/share/openresearch/local-runs/075c4689-e8fa-4907-9f9e-98a9e335557a/repo/runs/fieldsuite-glm-aime-gepa-s0-oi/worker/gepa/gepa_state.bin",
+     "/root/.local/share/openresearch/local-runs/6c3b2deb-cf84-48e4-9060-77bd7b19e1f2/repo/runs/fieldsuite-glm-aime-gepa-s1-rl/worker/gepa/gepa_state.bin"
+    ]
+   },
+   "bfcl": {
+    "contract": "fieldsuite-v2-glm-bfcl-gepa-s0-bb0-repair-v1.json",
+    "states": [
+     "/root/.local/share/openresearch/local-runs/69edd03e-0e62-4da5-b37f-0b4262f2911e/repo/runs/fieldsuite-glm-bfcl-gepa-s0-r/worker/gepa/gepa_state.bin",
+     "/root/.local/share/openresearch/local-runs/de18b7ed-37f0-4d7a-bc5b-d99c3c9630d1/repo/runs/fieldsuite-glm-bfcl-gepa-s1-r/worker/gepa/gepa_state.bin"
+    ]
+   },
+   "bird": {
+    "contract": "fieldsuite-v2-glm-bird-gepa-s0-bra0-v1.json",
+    "states": [
+     "/root/.local/share/openresearch/local-runs/ccc30081-d75c-4c16-91e3-cfe657f86643/repo/runs/fieldsuite-glm-bird-gepa-s0/worker/gepa/gepa_state.bin",
+     "/root/.local/share/openresearch/local-runs/1a0c84e9-dfdd-4d6b-a679-2e13bca00146/repo/runs/fieldsuite-gepa-gmbr/worker/gepa/gepa_state.bin"
+    ]
+   },
+   "gpqa": {
+    "contract": "fieldsuite-v2-glm-gpqa-gepa-s0-ga0-v1.json",
+    "states": [
+     "/root/.local/share/openresearch/local-runs/ed0dcb2f-6d0b-43ca-b3e6-5cf6d6d2d18a/repo/runs/fieldsuite-glm-gpqa-gepa-s0/worker/gepa/gepa_state.bin",
+     "/root/.local/share/openresearch/local-runs/b4ed4e76-084a-400d-a7dd-3209a9990fcd/repo/runs/fieldsuite-gepa-gmg/worker/gepa/gepa_state.bin"
+    ]
+   },
+   "lcb": {
+    "contract": "fieldsuite-v2-glm-lcb-gepa-s0-bl0r-v1.json",
+    "states": [
+     "/root/.local/share/openresearch/local-runs/aae033a9-f03f-4658-bc83-3271402d265f/repo/runs/fieldsuite-glm-lcb-gepa-s0-r/worker/gepa/gepa_state.bin",
+     "/root/.local/share/openresearch/local-runs/552d53e6-9822-42ea-a46f-69fece3639c0/repo/runs/fieldsuite-gepa-gmc/worker/gepa/gepa_state.bin"
+    ]
+   },
+   "livebench": {
+    "contract": "fieldsuite-v2-glm-livebench-gepa-s0-ml0-repair-ratelimit-v1.json",
+    "states": [
+     "/root/.local/share/openresearch/local-runs/58d2dc26-2a0d-4f71-87f0-f04d8b5226b6/repo/runs/fieldsuite-glm-livebench-gepa-s0-rl/worker/gepa/gepa_state.bin",
+     "/root/.local/share/openresearch/local-runs/272777e8-fc0c-420c-af5b-52dc7b31ee1f/repo/runs/fieldsuite-glm-livebench-gepa-s1-rl/worker/gepa/gepa_state.bin"
+    ]
+   },
+   "natplan": {
+    "contract": "fieldsuite-v2-glm-natplan-gepa-s0-npa0-v1.json",
+    "states": [
+     "/root/.local/share/openresearch/local-runs/d24b7220-0dbd-4faf-ba2c-503a940b8e17/repo/runs/fieldsuite-glm-natplan-gepa-s0/worker/gepa/gepa_state.bin",
+     "/root/.local/share/openresearch/local-runs/66045e41-d4f8-43ee-a0e7-96811d7f9b28/repo/runs/fieldsuite-gepa-gmnp/worker/gepa/gepa_state.bin"
+    ]
+   },
+   "pupa": {
+    "contract": "fieldsuite-v2-glm-pupa-gepa-s0-r172-stock-repair-baidu-v1.json",
+    "states": [
+     "/root/.local/share/openresearch/local-runs/9f704ca7-3807-40fb-a6ef-166554b0d48a/repo/runs/fieldsuite-glm-pupa-gepa-s0-r172-stock-rc-bd/worker/gepa/gepa_state.bin",
+     "/root/.local/share/openresearch/local-runs/88b2c16a-3eff-4e13-afaf-d18eebc01f9b/repo/runs/fieldsuite-glm-pupa-gepa-s1-r173-stock/worker/gepa/gepa_state.bin"
+    ]
+   },
+   "toolhop": {
+    "contract": "fieldsuite-v2-glm-toolhop-gepa-s0-tha0-v1.json",
+    "states": [
+     "/root/.local/share/openresearch/local-runs/3ac8aec2-1206-45b3-b287-e6ca0ebb2c77/repo/runs/fieldsuite-glm-toolhop-gepa-s0/worker/gepa/gepa_state.bin",
+     "/root/.local/share/openresearch/local-runs/11d2be59-54bd-4274-a1d3-9484933e06df/repo/runs/fieldsuite-gepa-gmth/worker/gepa/gepa_state.bin"
+    ]
+   }
+  },
+  "seed_reads": 6,
+  "best_reads": 2,
+  "pass_score": 1.0,
+  "threads": {
+   "aime": 6,
+   "lcb": 5,
+   "livebench": 4,
+   "bfcl": 2,
+   "bird": 2,
+   "gpqa": 2,
+   "natplan": 2,
+   "pupa": 2,
+   "toolhop": 2
+  },
+  "n_boot": 2000,
+  "min_alignment": 0.3,
+  "min_tasks": 4,
+  "flaky_lb": 0.4,
+  "reread_lb": 0.2
  },
  "data_root": "/root/glitchmap-xm-luna",
- "proxy": "http://127.0.0.1:8799",
- "proxy_root": "/root/glitchmap7",
+ "proxy": "http://127.0.0.1:8800",
+ "proxy_root": "/root/glitchmap8",
  "diagnostic_model": "z-ai/glm-5.3-flash",
  "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
 }
