@@ -23,7 +23,7 @@ to a lever, and certifies any failure taxonomy, AdaMAST's included, against outc
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.1.0-A0000C?labelColor=0A0A0B" alt="version 1.1.0">
   <img src="https://img.shields.io/badge/python-3.13-A0000C?labelColor=0A0A0B&logo=python&logoColor=white" alt="Python 3.13">
-  <img src="https://img.shields.io/badge/tests-99%20passed-A0000C?labelColor=0A0A0B" alt="tests">
+  <img src="https://img.shields.io/badge/tests-101%20passed-A0000C?labelColor=0A0A0B" alt="tests">
   <img src="https://img.shields.io/badge/license-MIT-A0000C?labelColor=0A0A0B" alt="License MIT">
 </p>
 
@@ -270,6 +270,7 @@ plain callables, with no optimizer import:
 | `fate.fate_of`, `fate.fate_card` | the lever: defect / structural / dead-unconfirmed / flaky / program-dependent / regression, with loss shares |
 | `fate.flip_rates`, `fate.regressions`, `fate.drift` | re-read noise of one program; items a change broke for sure; has the serving set-up moved |
 | `referee.referee` | certify any taxonomy's codes against outcomes: lift, pass-fire, test–retest (gated); increment over history (reported) |
+| `anatomy.gain_anatomy`, `anatomy.reread_share` | where an optimizer's gain sits (never / flaky / always solved by the seed); how much of what it "fixed" a re-read also fixes |
 | `power.rule_check`, `power.certification_power` | can a decision rule pass on noise, can a perfect competitor pass it, what power it has, before a node pays |
 
 Adapters are thin and live in `integrations/`: GEPA's evaluation policies (`gepa_control.MapEvaluationPolicy`, and

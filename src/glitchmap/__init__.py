@@ -1,5 +1,6 @@
 """GLITCHMAP — certified, contrastive, online failure taxonomies for optimizing LLM programs."""
 
+from .anatomy import gain_anatomy, reread_share
 from .causal import CausalConfig, causal_check
 from .certify import CertConfig, Certifier, CertReport
 from .contrast import build_pairs
@@ -71,9 +72,11 @@ __all__ = [
     "fate_of",
     "flip_rates",
     "forecast",
+    "gain_anatomy",
     "load_env_file",
     "referee",
     "regressions",
+    "reread_share",
     "rule_check",
     "tier",
 ]

@@ -2,6 +2,10 @@
 
 ## Unreleased (GLITCHMAP 2: the failure map; 2.1: the task map)
 
+- `glitchmap.anatomy`: `gain_anatomy` (the net gain split by how often the seed already solves the item) and
+  `reread_share` (the share of apparent fixes a re-read of the seed also produces); reproduces the second review's
+  six-run numbers (61 / 71 / 71 % of the gain on seed-flaky rows; re-read share 0.35 / 0.47 / 0.58).
+
 - `glitchmap.power`: `rule_check` simulates a decision rule under null / effect / oracle scenarios before a node pays
   for it; `certification_power` gives the referee's power at a sample size (`RefereeReport.power`).
 - `fate.cold_start_tiers` (tiers from k re-reads of one program) and `fate.drift` (fresh re-reads vs saved outcomes,

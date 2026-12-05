@@ -1090,3 +1090,10 @@ Round N's entries above stay as written. These readings replace them:
 - **N2, "missed by 0.16 pp".** At the observed effects the third clause passes 48 % of the time: a coin flip. The
   repair is measured on the rows the instruction was written from, so it is in-sample.
 - **Cost.** The three nodes sum to $4.75, not $4.77.
+
+## Standing rule from 2026-12-05: a rule is simulated before a node pays for it
+
+Every node's plan quotes `glitchmap.power.rule_check` on its decision rule under three scenarios: null / A/A (pass
+rate ≤ 5 %), the planned effect (power ≥ 80 %), and an oracle competitor (the rule must be passable at all). A
+certification count quotes `RefereeReport.power` at its sample size. Two earlier rules failed this test after they
+had cost money: P5's whole-run rule (A/A 10.9 %) and N1's criterion (iv) (failed by an oracle).
