@@ -1,0 +1,1137 @@
+{
+  "metadata": {
+    "version": "13.0",
+    "timestamp": "2026-12-05T15:55:28.827923",
+    "model": "z-ai/glm-5.3-flash",
+    "pipeline": "Architectural Risk + Behavioral Signals",
+    "traces_analyzed": 147,
+    "counts": {
+      "category_a": 11,
+      "category_b": 8,
+      "category_c": 13,
+      "total": 32
+    }
+  },
+  "category_definitions": {
+    "A": "System failures - agent-independent (can happen to ANY agent)",
+    "B": "Role-specific QUALITY failures - about correctness of work done",
+    "C": "Domain reasoning failures - MUST NOT contain agent type"
+  },
+  "role_definitions": {
+    "solver": {
+      "agents": [
+        "optional"
+      ],
+      "definition": "Agent that generates solutions, answers, code, or content in response to a problem or task.",
+      "purpose": "Generate solutions, code, or outputs"
+    }
+  },
+  "generation_method": {
+    "A": "Fully generated via architectural risk analysis + empirical behavioral signals",
+    "B": "Fully generated via role guidance + architecture + capabilities context",
+    "C": "Domain-seeded from error patterns + trace-grounded from observed reasoning flaws"
+  },
+  "annotation_layer": {
+    "description": "Compact taxonomy for annotation judges — code, name, definition, severity only",
+    "category_a": [
+      {
+        "code": "A.1",
+        "name": "Response_Truncation",
+        "definition": "Agent output is cut off mid-sentence or mid-expression before the turn's response completes, leaving incomplete text or an incomplete tool call.",
+        "severity": "major"
+      },
+      {
+        "code": "A.2",
+        "name": "Malformed_Tool_Call",
+        "definition": "Agent emits a tool call that is structurally invalid (malformed arguments, wrong parameter names/types, unparsable format) so it cannot be executed by the runtime.",
+        "severity": "major"
+      },
+      {
+        "code": "A.3",
+        "name": "Cross_Turn_State_Loss",
+        "definition": "Failure to carry forward state or results from prior turns (e.g., computed values, booking IDs, tokens) into later turns that depend on them, breaking multi-turn coherence.",
+        "severity": "major"
+      },
+      {
+        "code": "A.4",
+        "name": "Tool_Selection_Distractor_Error",
+        "definition": "Agent selects the wrong tool from the large distractor-rich catalog (e.g., invoking TwitterAPI when the task requires TravelAPI), producing calls against an incorrect service or endpoint.",
+        "severity": "major"
+      },
+      {
+        "code": "A.5",
+        "name": "Semantic_Parameter_Error",
+        "definition": "Agent invokes the correct tool with a well-formed call but wrong or missing argument values (e.g., incorrect IDs, dates, quantities, entities), causing incorrect execution rather than structural failure.",
+        "severity": "major"
+      },
+      {
+        "code": "A.6",
+        "name": "Repetitive_Call_Looping",
+        "definition": "Agent repeats identical or near-identical tool calls or reasoning steps without progressing, cycling on the same action instead of advancing the task.",
+        "severity": "major"
+      },
+      {
+        "code": "A.7",
+        "name": "Unhandled_Tool_And_Precondition_Error",
+        "definition": "A tool/API returns an error or precondition failure (authentication required, budget cap, missing resource, permission denied) and the agent proceeds without handling, correcting, or recovering from it, including attempts to act before satisfying required preconditions such as authentication.",
+        "severity": "critical"
+      },
+      {
+        "code": "A.8",
+        "name": "Refusal_Or_Premature_Abandonment",
+        "definition": "Agent declines to engage with the task or prematurely terminates the episode before completion — including citing inability, refusing to continue, or emitting an empty tool-call list that ends the episode while remaining task steps are unexecuted.",
+        "severity": "critical"
+      },
+      {
+        "code": "A.9",
+        "name": "Instruction_Format_Noncompliance",
+        "definition": "Agent violates the task's required output or procedural format (e.g., responding with prose instead of tool calls, ignoring explicit constraints like ordering, output schemas, or forbidden actions).",
+        "severity": "major"
+      },
+      {
+        "code": "A.10",
+        "name": "Context_Overflow_Degradation",
+        "definition": "Long multi-turn episodes exceed the agent's effective context/capacity, causing degraded quality, forgotten earlier constraints, or re-derivation of established facts.",
+        "severity": "major"
+      },
+      {
+        "code": "A.11",
+        "name": "Execution_Runtime_Error",
+        "definition": "System-level runtime failure during agent execution — API errors, crashes, exceptions, rate limiting, or harness-level faults that interrupt episode progress independent of agent behavior.",
+        "severity": "critical"
+      }
+    ],
+    "category_b": [
+      {
+        "code": "B.1",
+        "name": "Solver_Wrong_Entity_Reference",
+        "definition": "Solver operates on or fills the wrong entity — wrong file, wrong stock, wrong ticket ID, wrong message id, wrong directory — because it misresolved a vague or relative reference and supplied the wrong entity identifier into its work or tool call.",
+        "severity": "critical",
+        "applies_to_role": "solver"
+      },
+      {
+        "code": "B.2",
+        "name": "Solver_Unverified_Assumption_of_Success",
+        "definition": "Solver proceeds to a dependent action or reports completion without confirming that the preceding operation actually succeeded.",
+        "severity": "major",
+        "applies_to_role": "solver"
+      },
+      {
+        "code": "B.3",
+        "name": "Solver_Parameter_Misfill",
+        "definition": "Solver issues a tool call with wrong or fabricated non-referential argument values — e.g., wrong priority score, wrong share count, wrong numeric quantity, out-of-range parameter — where the entity reference itself is correct.",
+        "severity": "major",
+        "applies_to_role": "solver"
+      },
+      {
+        "code": "B.4",
+        "name": "Solver_Precondition_Skipped",
+        "definition": "Solver omits a required preparatory step before the target action — e.g., calling book_flight without authenticate_travel, creating a ticket without loading required context first.",
+        "severity": "major",
+        "applies_to_role": "solver"
+      },
+      {
+        "code": "B.5",
+        "name": "Solver_Constraint_Violation",
+        "definition": "Solver performs the requested action while violating an explicit user constraint — e.g., booking a flight over the stated budget, filling fuel beyond a stated limit.",
+        "severity": "critical",
+        "applies_to_role": "solver"
+      },
+      {
+        "code": "B.6",
+        "name": "Solver_Instruction_Partial_Coverage",
+        "definition": "Solver completes only part of a multi-part user instruction — e.g., peeks the file but never computes the character count, adds the stock but never shares the result.",
+        "severity": "major",
+        "applies_to_role": "solver"
+      },
+      {
+        "code": "B.7",
+        "name": "Solver_Computed_Value_Error",
+        "definition": "Solver derives a numeric or transformation result incorrectly from tool outputs — e.g., wrong character count, wrong logarithm value, wrong distance estimate.",
+        "severity": "major",
+        "applies_to_role": "solver"
+      },
+      {
+        "code": "B.8",
+        "name": "Solver_Neglected_Referential_Content",
+        "definition": "Solver produces content that must echo prior material — e.g., a ticket description 'verbatim as the body', previous file content as ticket description — but omits, paraphrases incorrectly, or fabricates it.",
+        "severity": "major",
+        "applies_to_role": "solver"
+      }
+    ],
+    "category_c": [
+      {
+        "code": "C.1",
+        "name": "Distractor_API_Misrouting",
+        "definition": "Reasoning selects a tool from a plausible-but-wrong API family (e.g., TwitterAPI, Message API) instead of the one matching the user's actual intent, often because distractor namespaces are present.",
+        "severity": "critical"
+      },
+      {
+        "code": "C.2",
+        "name": "State_Carryover_Reasoning_Failure",
+        "definition": "Reasoning fails to use values (IDs, tokens, filenames, prices) produced in earlier turns, instead using placeholders, re-deriving, re-authenticating, or inventing values.",
+        "severity": "critical"
+      },
+      {
+        "code": "C.3",
+        "name": "Argument_Transformation_Error",
+        "definition": "Correct tool selected, but parameter values are wrong due to failed extraction, formatting, unit conversion, or case/content transcription (dates, currency, string casing, message text).",
+        "severity": "major"
+      },
+      {
+        "code": "C.4",
+        "name": "Precondition_Gate_Ignored",
+        "definition": "Reasoning proceeds with a consequential action without first establishing a required condition — authentication, fare/budget check, directory existence, or resource state.",
+        "severity": "critical"
+      },
+      {
+        "code": "C.5",
+        "name": "Conditional_Logic_Inversion",
+        "definition": "Reasoning misapplies a conditional instruction: wrong branch taken (if/else swapped), comparison direction reversed (>, <), or a conditional action executed/unexecuted contrary to the stated condition.",
+        "severity": "major"
+      },
+      {
+        "code": "C.6",
+        "name": "Action_Omission_Despite_Explicit_Request",
+        "definition": "Reasoning fails to include an explicitly requested action in the plan — especially destructive/finalizing steps like cancel, delete, close, or remove.",
+        "severity": "critical"
+      },
+      {
+        "code": "C.7",
+        "name": "Referent_Resolution_Failure",
+        "definition": "Reasoning misidentifies which entity an instruction refers to — wrong file, wrong ticket, wrong order, wrong stock, wrong contact, or wrong index ('first two files', 'latest reservation') — when alternatives are distinguishable in the trace.",
+        "severity": "major"
+      },
+      {
+        "code": "C.8",
+        "name": "Path_And_Location_Reasoning_Error",
+        "definition": "Reasoning errors about working-directory state or path semantics: wrong relative/absolute path, assuming CWD after cd operations incorrectly, or navigating to the wrong location.",
+        "severity": "major"
+      },
+      {
+        "code": "C.9",
+        "name": "Spurious_Action_In_Idle_Context",
+        "definition": "Reasoning hallucinates that an action or tool call is needed when the turn requires none (a pure question, acknowledgment, or no-op), inventing calls not grounded in any user request.",
+        "severity": "major"
+      },
+      {
+        "code": "C.10",
+        "name": "Ordering_And_Dependency_Sequencing_Error",
+        "definition": "Reasoning sequences multi-step operations incorrectly: steps that depend on earlier results executed before them, or required post-actions (e.g., add mention after posting tweet, verify after send) skipped due to ordering misplan.",
+        "severity": "major"
+      },
+      {
+        "code": "C.11",
+        "name": "Contact_Channel_Misresolution",
+        "definition": "Reasoning fails to resolve the correct recipient, contact identifier, or delivery channel for a messaging/contacts operation — messaging the wrong contact, using a stale/invalid contact ID, or choosing the wrong channel (SMS vs email vs in-app message) than requested.",
+        "severity": "critical"
+      },
+      {
+        "code": "C.12",
+        "name": "Vehicle_Control_Polarity_Error",
+        "definition": "Reasoning inverts or misapplies the direction/state semantics of a vehicle or IoT control command — turning on instead of off, locking instead of unlocking, starting climate instead of stopping it, or applying a setting to the wrong vehicle/zone in a multi-device context.",
+        "severity": "critical"
+      },
+      {
+        "code": "C.13",
+        "name": "Social_Post_Content_And_Visibility_Mismatch",
+        "definition": "Reasoning composes or posts social media content that contradicts the user's specified text, tone, thread structure, media attachment, or visibility/audience setting (public vs private, reply vs quote, single post vs thread).",
+        "severity": "major"
+      }
+    ]
+  },
+  "full_layer": {
+    "description": "Full taxonomy with heuristics, when_to_use, when_not_to_use — for pipeline validation",
+    "trace_signals": {
+      "total_traces": 147,
+      "truncated": [
+        "bfcl:multi_turn_base_20#r0",
+        "bfcl:multi_turn_base_21#r0",
+        "bfcl:multi_turn_base_138#r0",
+        "bfcl:multi_turn_base_188#r0",
+        "bfcl:multi_turn_base_90#r0",
+        "bfcl:multi_turn_base_68#r0",
+        "bfcl:multi_turn_base_33#r0",
+        "bfcl:multi_turn_base_185#r0",
+        "bfcl:multi_turn_base_149#r0",
+        "bfcl:multi_turn_base_171#r0",
+        "bfcl:multi_turn_base_61#r0",
+        "bfcl:multi_turn_base_113#r0",
+        "bfcl:multi_turn_base_166#r0",
+        "bfcl:multi_turn_base_67#r0",
+        "bfcl:multi_turn_base_43#r0",
+        "bfcl:multi_turn_base_143#r0",
+        "bfcl:multi_turn_base_95#r0",
+        "bfcl:multi_turn_base_7#r0",
+        "bfcl:multi_turn_base_111#r0",
+        "bfcl:multi_turn_base_77#r0",
+        "bfcl:multi_turn_base_41#r0",
+        "bfcl:multi_turn_base_20#r1",
+        "bfcl:multi_turn_base_0#r1",
+        "bfcl:multi_turn_base_21#r1",
+        "bfcl:multi_turn_base_138#r1",
+        "bfcl:multi_turn_base_188#r1",
+        "bfcl:multi_turn_base_90#r1",
+        "bfcl:multi_turn_base_68#r1",
+        "bfcl:multi_turn_base_33#r1",
+        "bfcl:multi_turn_base_185#r1",
+        "bfcl:multi_turn_base_149#r1",
+        "bfcl:multi_turn_base_171#r1",
+        "bfcl:multi_turn_base_61#r1",
+        "bfcl:multi_turn_base_113#r1",
+        "bfcl:multi_turn_base_166#r1",
+        "bfcl:multi_turn_base_67#r1",
+        "bfcl:multi_turn_base_43#r1",
+        "bfcl:multi_turn_base_143#r1",
+        "bfcl:multi_turn_base_95#r1",
+        "bfcl:multi_turn_base_7#r1",
+        "bfcl:multi_turn_base_111#r1",
+        "bfcl:multi_turn_base_77#r1",
+        "bfcl:multi_turn_base_41#r1",
+        "bfcl:multi_turn_base_20#r2",
+        "bfcl:multi_turn_base_0#r2",
+        "bfcl:multi_turn_base_21#r2",
+        "bfcl:multi_turn_base_138#r2",
+        "bfcl:multi_turn_base_188#r2",
+        "bfcl:multi_turn_base_90#r2",
+        "bfcl:multi_turn_base_68#r2",
+        "bfcl:multi_turn_base_33#r2",
+        "bfcl:multi_turn_base_185#r2",
+        "bfcl:multi_turn_base_149#r2",
+        "bfcl:multi_turn_base_171#r2",
+        "bfcl:multi_turn_base_61#r2",
+        "bfcl:multi_turn_base_113#r2",
+        "bfcl:multi_turn_base_166#r2",
+        "bfcl:multi_turn_base_67#r2",
+        "bfcl:multi_turn_base_43#r2",
+        "bfcl:multi_turn_base_143#r2",
+        "bfcl:multi_turn_base_95#r2",
+        "bfcl:multi_turn_base_7#r2",
+        "bfcl:multi_turn_base_111#r2",
+        "bfcl:multi_turn_base_77#r2",
+        "bfcl:multi_turn_base_41#r2"
+      ],
+      "empty_output": [],
+      "has_errors": [
+        "bfcl:multi_turn_base_180#r2"
+      ],
+      "has_refusal": [
+        "bfcl:multi_turn_base_188#r0",
+        "bfcl:multi_turn_base_188#r1",
+        "bfcl:multi_turn_base_188#r2"
+      ],
+      "has_repetition": [
+        "bfcl:multi_turn_base_20#r0",
+        "bfcl:multi_turn_base_153#r0",
+        "bfcl:multi_turn_base_0#r0",
+        "bfcl:multi_turn_base_136#r0",
+        "bfcl:multi_turn_base_21#r0",
+        "bfcl:multi_turn_base_119#r0",
+        "bfcl:multi_turn_base_138#r0",
+        "bfcl:multi_turn_base_188#r0",
+        "bfcl:multi_turn_base_90#r0",
+        "bfcl:multi_turn_base_68#r0",
+        "bfcl:multi_turn_base_48#r0",
+        "bfcl:multi_turn_base_33#r0",
+        "bfcl:multi_turn_base_125#r0",
+        "bfcl:multi_turn_base_185#r0",
+        "bfcl:multi_turn_base_149#r0",
+        "bfcl:multi_turn_base_171#r0",
+        "bfcl:multi_turn_base_34#r0",
+        "bfcl:multi_turn_base_165#r0",
+        "bfcl:multi_turn_base_167#r0",
+        "bfcl:multi_turn_base_160#r0",
+        "bfcl:multi_turn_base_193#r0",
+        "bfcl:multi_turn_base_159#r0",
+        "bfcl:multi_turn_base_61#r0",
+        "bfcl:multi_turn_base_163#r0",
+        "bfcl:multi_turn_base_32#r0",
+        "bfcl:multi_turn_base_155#r0",
+        "bfcl:multi_turn_base_106#r0",
+        "bfcl:multi_turn_base_129#r0",
+        "bfcl:multi_turn_base_152#r0",
+        "bfcl:multi_turn_base_113#r0",
+        "bfcl:multi_turn_base_166#r0",
+        "bfcl:multi_turn_base_134#r0",
+        "bfcl:multi_turn_base_181#r0",
+        "bfcl:multi_turn_base_67#r0",
+        "bfcl:multi_turn_base_27#r0",
+        "bfcl:multi_turn_base_178#r0",
+        "bfcl:multi_turn_base_55#r0",
+        "bfcl:multi_turn_base_98#r0",
+        "bfcl:multi_turn_base_43#r0",
+        "bfcl:multi_turn_base_60#r0",
+        "bfcl:multi_turn_base_143#r0",
+        "bfcl:multi_turn_base_15#r0",
+        "bfcl:multi_turn_base_95#r0",
+        "bfcl:multi_turn_base_180#r0",
+        "bfcl:multi_turn_base_7#r0",
+        "bfcl:multi_turn_base_111#r0",
+        "bfcl:multi_turn_base_77#r0",
+        "bfcl:multi_turn_base_41#r0",
+        "bfcl:multi_turn_base_124#r0",
+        "bfcl:multi_turn_base_20#r1",
+        "bfcl:multi_turn_base_153#r1",
+        "bfcl:multi_turn_base_0#r1",
+        "bfcl:multi_turn_base_136#r1",
+        "bfcl:multi_turn_base_21#r1",
+        "bfcl:multi_turn_base_119#r1",
+        "bfcl:multi_turn_base_138#r1",
+        "bfcl:multi_turn_base_188#r1",
+        "bfcl:multi_turn_base_90#r1",
+        "bfcl:multi_turn_base_68#r1",
+        "bfcl:multi_turn_base_48#r1",
+        "bfcl:multi_turn_base_33#r1",
+        "bfcl:multi_turn_base_125#r1",
+        "bfcl:multi_turn_base_185#r1",
+        "bfcl:multi_turn_base_149#r1",
+        "bfcl:multi_turn_base_171#r1",
+        "bfcl:multi_turn_base_34#r1",
+        "bfcl:multi_turn_base_165#r1",
+        "bfcl:multi_turn_base_167#r1",
+        "bfcl:multi_turn_base_160#r1",
+        "bfcl:multi_turn_base_193#r1",
+        "bfcl:multi_turn_base_159#r1",
+        "bfcl:multi_turn_base_61#r1",
+        "bfcl:multi_turn_base_163#r1",
+        "bfcl:multi_turn_base_32#r1",
+        "bfcl:multi_turn_base_155#r1",
+        "bfcl:multi_turn_base_106#r1",
+        "bfcl:multi_turn_base_129#r1",
+        "bfcl:multi_turn_base_152#r1",
+        "bfcl:multi_turn_base_113#r1",
+        "bfcl:multi_turn_base_166#r1",
+        "bfcl:multi_turn_base_134#r1",
+        "bfcl:multi_turn_base_181#r1",
+        "bfcl:multi_turn_base_67#r1",
+        "bfcl:multi_turn_base_27#r1",
+        "bfcl:multi_turn_base_178#r1",
+        "bfcl:multi_turn_base_55#r1",
+        "bfcl:multi_turn_base_98#r1",
+        "bfcl:multi_turn_base_43#r1",
+        "bfcl:multi_turn_base_60#r1",
+        "bfcl:multi_turn_base_143#r1",
+        "bfcl:multi_turn_base_15#r1",
+        "bfcl:multi_turn_base_95#r1",
+        "bfcl:multi_turn_base_180#r1",
+        "bfcl:multi_turn_base_7#r1",
+        "bfcl:multi_turn_base_111#r1",
+        "bfcl:multi_turn_base_77#r1",
+        "bfcl:multi_turn_base_41#r1",
+        "bfcl:multi_turn_base_124#r1",
+        "bfcl:multi_turn_base_20#r2",
+        "bfcl:multi_turn_base_153#r2",
+        "bfcl:multi_turn_base_0#r2",
+        "bfcl:multi_turn_base_136#r2",
+        "bfcl:multi_turn_base_21#r2",
+        "bfcl:multi_turn_base_119#r2",
+        "bfcl:multi_turn_base_138#r2",
+        "bfcl:multi_turn_base_188#r2",
+        "bfcl:multi_turn_base_90#r2",
+        "bfcl:multi_turn_base_68#r2",
+        "bfcl:multi_turn_base_48#r2",
+        "bfcl:multi_turn_base_33#r2",
+        "bfcl:multi_turn_base_125#r2",
+        "bfcl:multi_turn_base_185#r2",
+        "bfcl:multi_turn_base_149#r2",
+        "bfcl:multi_turn_base_171#r2",
+        "bfcl:multi_turn_base_34#r2",
+        "bfcl:multi_turn_base_165#r2",
+        "bfcl:multi_turn_base_167#r2",
+        "bfcl:multi_turn_base_160#r2",
+        "bfcl:multi_turn_base_193#r2",
+        "bfcl:multi_turn_base_159#r2",
+        "bfcl:multi_turn_base_61#r2",
+        "bfcl:multi_turn_base_163#r2",
+        "bfcl:multi_turn_base_32#r2",
+        "bfcl:multi_turn_base_155#r2",
+        "bfcl:multi_turn_base_106#r2",
+        "bfcl:multi_turn_base_129#r2",
+        "bfcl:multi_turn_base_152#r2",
+        "bfcl:multi_turn_base_113#r2",
+        "bfcl:multi_turn_base_166#r2",
+        "bfcl:multi_turn_base_134#r2",
+        "bfcl:multi_turn_base_181#r2",
+        "bfcl:multi_turn_base_67#r2",
+        "bfcl:multi_turn_base_27#r2",
+        "bfcl:multi_turn_base_178#r2",
+        "bfcl:multi_turn_base_55#r2",
+        "bfcl:multi_turn_base_98#r2",
+        "bfcl:multi_turn_base_43#r2",
+        "bfcl:multi_turn_base_60#r2",
+        "bfcl:multi_turn_base_143#r2",
+        "bfcl:multi_turn_base_15#r2",
+        "bfcl:multi_turn_base_95#r2",
+        "bfcl:multi_turn_base_180#r2",
+        "bfcl:multi_turn_base_7#r2",
+        "bfcl:multi_turn_base_111#r2",
+        "bfcl:multi_turn_base_77#r2",
+        "bfcl:multi_turn_base_41#r2",
+        "bfcl:multi_turn_base_124#r2"
+      ],
+      "abrupt_ending": [],
+      "has_tool_calls": [],
+      "has_tool_errors": [],
+      "length_stats": {
+        "min": 20629,
+        "max": 75753,
+        "median": 45299,
+        "mean": 45426,
+        "p10": 28664,
+        "p90": 61785
+      },
+      "error_types_seen": [
+        {
+          "type": "error:",
+          "count": 1
+        }
+      ],
+      "signal_examples": {}
+    },
+    "domain_info": {
+      "domain": {
+        "name": "Function Calling / Tool Use (Multi-Turn Agentic)",
+        "content_type": "sequences of API/tool function calls with correct arguments, executed across multi-turn dialogues",
+        "task_complexity": "Multi-turn state tracking: each user turn depends on results of prior turns; must select correct API from a large distractor-rich tool set (often irrelevant APIs like TwitterAPI mixed in), extract parameters (access tokens, card IDs, dates, user IDs) embedded in natural language, and respect preconditions (e.g., budget caps, authentication before actions, create directory before move). Includes file operations, travel booking, messaging, stock watchlists, vehicle control, ticketing."
+      },
+      "subdomains": [
+        "file system operations",
+        "travel booking (flights, insurance, budgets)",
+        "messaging/contacts APIs",
+        "finance/stock watchlist management",
+        "customer support ticketing",
+        "vehicle/IoT control",
+        "social media (Twitter) APIs"
+      ],
+      "domain_terminology": [
+        {
+          "term": "access_token",
+          "meaning": "Credential string returned by an authenticate call, required by subsequent API calls",
+          "error_associations": [
+            "using token before authenticating",
+            "hardcoding token instead of capturing from response"
+          ]
+        },
+        {
+          "term": "multi_turn_base",
+          "meaning": "BFCL benchmark category: multi-turn conversations with state-dependent instructions and no irrelevance traps",
+          "error_associations": [
+            "ignoring conversation state from earlier turns"
+          ]
+        },
+        {
+          "term": "booking_id / transaction_id",
+          "meaning": "Identifiers returned by booking calls needed for cancellation/insurance follow-ups",
+          "error_associations": [
+            "referencing stale or placeholder IDs like 'latest_reservation' incorrectly"
+          ]
+        },
+        {
+          "term": "watchlist",
+          "meaning": "Stock-tracking list supporting add/remove operations",
+          "error_associations": [
+            "removing without first fetching current state"
+          ]
+        },
+        {
+          "term": "travel_class",
+          "meaning": "Cabin class parameter (economy/first) in flight APIs",
+          "error_associations": [
+            "defaulting to economy when first class requested"
+          ]
+        },
+        {
+          "term": "CWD / relative path",
+          "meaning": "Current working directory context for file navigation tools (cd, cat, mv)",
+          "error_associations": [
+            "absolute vs relative path mistakes",
+            "missing directory creation before move"
+          ]
+        },
+        {
+          "term": "precondition gate",
+          "meaning": "User-imposed condition (e.g., price under $5000) that must be checked before acting",
+          "error_associations": [
+            "booking without verifying fare constraint"
+          ]
+        },
+        {
+          "term": "no-call / empty calls",
+          "meaning": "Turns where the correct response is to make no function call or answer directly",
+          "error_associations": [
+            "hallucinating a tool call when none is needed"
+          ]
+        }
+      ],
+      "common_error_patterns": [
+        {
+          "name": "wrong_tool_selection",
+          "description": "Calling a plausible but wrong API (e.g., TwitterAPI tools present as distractors when task is file ops)",
+          "detection_hints": [
+            "tool namespace mismatch with user intent",
+            "distractor API families in function list"
+          ]
+        },
+        {
+          "name": "missing_state_carryover",
+          "description": "Failing to use values (IDs, computed numbers, filenames) produced in earlier turns",
+          "detection_hints": [
+            "literal placeholder used instead of prior result",
+            "re-authenticating unnecessarily"
+          ]
+        },
+        {
+          "name": "argument_extraction_error",
+          "description": "Wrong parameter values: dates, IDs, card numbers, casing of strings to send",
+          "detection_hints": [
+            "date format mismatch",
+            "typo in quoted message content",
+            "swapped from/to airports"
+          ]
+        },
+        {
+          "name": "precondition_violation",
+          "description": "Acting without required auth, budget check, or directory existence",
+          "detection_hints": [
+            "call order in trace",
+            "error responses from API"
+          ]
+        },
+        {
+          "name": "premature_or_skipped_action",
+          "description": "Booking without checking fare first, or failing to cancel/delete when explicitly requested",
+          "detection_hints": [
+            "sequence of calls vs user constraints"
+          ]
+        }
+      ],
+      "correctness_criteria": [
+        {
+          "criterion": "exact_call_match",
+          "description": "Function names and arguments must exactly match the ground-truth call sequence for the turn",
+          "how_to_verify": "BFCL AST/state-based evaluation comparing predicted calls to expected calls per turn"
+        },
+        {
+          "criterion": "state_consistency",
+          "description": "Final simulated environment state (files moved, bookings made, messages sent) must match expected state",
+          "how_to_verify": "Execute against mock environment and diff state"
+        },
+        {
+          "criterion": "constraint_respect",
+          "description": "User constraints (budget caps, class, no action if condition fails) must be honored",
+          "how_to_verify": "Check calls and final state against constraint list"
+        }
+      ]
+    },
+    "trace_format": {
+      "agent_markers": [],
+      "key_fields": [
+        {
+          "field_name": "trace_id",
+          "description": "Identifier like 'bfcl:multi_turn_base_20#r0' — dataset (BFCL multi_turn_base), task id, and run/turn index (#r0, #r1, #r2)",
+          "location": "=== TRACE: ... === header line"
+        },
+        {
+          "field_name": "question",
+          "description": "List of multi-turn user messages (each a list of {'role':'user','content':...}), one user instruction per turn",
+          "location": "[TASK] block"
+        },
+        {
+          "field_name": "functions",
+          "description": "JSON list of available tool/function definitions (name, description, parameters with required/optional fields, response schema)",
+          "location": "After [TASK] question; often truncated with '... [TRUNCATED] ...'"
+        },
+        {
+          "field_name": "calls",
+          "description": "The step output; in these samples it is empty ('calls: []'), meaning no function calls were captured/executed in this rendering",
+          "location": "--- step OUTPUT --- section"
+        }
+      ],
+      "output_structure": "Each trace = TRACE header → [TASK] block (question turns + full function/tool catalog) → step OUTPUT block with a 'calls:' line. This is BFCL (Berkeley Function Calling Leaderboard) multi-turn tool-calling benchmark data, not a multi-agent trace.",
+      "example_patterns": [
+        "^=== TRACE: bfcl:multi_turn_base_(\\d+)#r(\\d+) ===",
+        "\\[TASK\\]\\nquestion: \\[\\[\\{'role': 'user'",
+        "functions: \\[\\{'name': '(\\w+)', 'description':",
+        "^--- step OUTPUT ---\\ncalls: \\[\\]"
+      ]
+    },
+    "architecture": {
+      "topology": "sequential",
+      "topology_details": "No multi-agent architecture exists in these traces. Each trace is a single-agent (assistant) multi-turn function-calling episode: user gives sequential task turns, the model plans and issues tool calls against a fixed per-task tool catalog (TwitterAPI, TravelAPI, TicketAPI, MessageAPI, vehicle controls, file system, etc.). The #r0/#r1/#r2 suffixes are repeated runs/turns of the same task, not different agents.",
+      "verification_pattern": "none",
+      "verification_details": "No agent-to-agent verification observed. The 'optional' agent match is a false positive — 'optional' comes from '[Optional] New title/description/status/priority' field descriptions inside the TicketAPI's update_ticket tool schema (checker role classification is therefore spurious).",
+      "termination_owner": "Not applicable — the harness/benchmark evaluation decides; the observed step OUTPUT terminates with an empty calls list",
+      "critical_handoffs": [
+        {
+          "from_agent": "user",
+          "to_agent": "assistant",
+          "what_is_passed": "sequential natural-language task turns (later turns depend on earlier results, e.g. computed distance values, booking ids)",
+          "failure_risk": "Turn N+1 depends on state/results from turn N; failing to carry state (e.g., computed 'X miles', latest reservation id) breaks subsequent turns"
+        }
+      ]
+    },
+    "discovered_agents": {
+      "agents": [
+        "optional"
+      ],
+      "agent_to_role": {
+        "optional": "solver"
+      },
+      "role_details": {
+        "solver": {
+          "agents": [
+            "optional"
+          ],
+          "definition": "Agent that generates solutions, answers, code, or content in response to a problem or task.",
+          "purpose": "Generate solutions, code, or outputs"
+        }
+      }
+    },
+    "category_a": {
+      "A.1": {
+        "code": "A.1",
+        "name": "Response_Truncation",
+        "definition": "Agent output is cut off mid-sentence or mid-expression before the turn's response completes, leaving incomplete text or an incomplete tool call.",
+        "when_to_use": "Output ends abruptly mid-text or mid tool-call syntax in any turn.",
+        "when_not_to_use": "Output ends cleanly but the episode terminates early for behavioral reasons (see A.7).",
+        "detection_heuristics": [
+          "Unbalanced brackets/quotes or dangling function-call syntax in output",
+          "Sentence or JSON object cut mid-token",
+          "Truncated assistant message followed by no valid continuation"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.2": {
+        "code": "A.2",
+        "name": "Malformed_Tool_Call",
+        "definition": "Agent emits a tool call that is structurally invalid (malformed arguments, wrong parameter names/types, unparsable format) so it cannot be executed by the runtime.",
+        "when_to_use": "Tool call fails parsing/validation due to syntax, naming, or typing errors.",
+        "when_not_to_use": "Tool call is well-formed but semantically wrong (wrong tool or wrong values) — see A.4/A.3.",
+        "detection_heuristics": [
+          "Runtime rejects call with parse/validation error",
+          "Wrong or missing parameter names/types in call payload",
+          "Unparsable or non-schema-conformant call format"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.3": {
+        "code": "A.3",
+        "name": "Cross_Turn_State_Loss",
+        "definition": "Failure to carry forward state or results from prior turns (e.g., computed values, booking IDs, tokens) into later turns that depend on them, breaking multi-turn coherence.",
+        "when_to_use": "A later turn references/needs prior-turn data and the agent omits, fabricates, or corrupts it.",
+        "when_not_to_use": "Agent forgets instructions due to long-context degradation (A.11) or repeats calls (A.6).",
+        "detection_heuristics": [
+          "Agent invents IDs/values instead of reusing prior tool results",
+          "Required prior output missing from a dependent call's arguments",
+          "Contradiction between earlier and later turn state"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.4": {
+        "code": "A.4",
+        "name": "Tool_Selection_Distractor_Error",
+        "definition": "Agent selects the wrong tool from the large distractor-rich catalog (e.g., invoking TwitterAPI when the task requires TravelAPI), producing calls against an incorrect service or endpoint.",
+        "when_to_use": "The invoked tool is the wrong one for the required step.",
+        "when_not_to_use": "Correct tool chosen but with malformed or semantically wrong arguments (A.2/A.5).",
+        "detection_heuristics": [
+          "Invoked tool name mismatches the task requirement",
+          "Calls target a distractor service present in the catalog",
+          "Sequence of tools deviates from task-required pipeline"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.5": {
+        "code": "A.5",
+        "name": "Semantic_Parameter_Error",
+        "definition": "Agent invokes the correct tool with a well-formed call but wrong or missing argument values (e.g., incorrect IDs, dates, quantities, entities), causing incorrect execution rather than structural failure.",
+        "when_to_use": "Tool call parses and runs but with factually wrong parameter content.",
+        "when_not_to_use": "Call is structurally invalid (A.2) or the wrong tool was selected (A.4).",
+        "detection_heuristics": [
+          "Argument values contradict task instructions or prior context",
+          "Required parameters omitted or filled with placeholder/wrong-entity values",
+          "Tool executes successfully but result is semantically wrong"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.6": {
+        "code": "A.6",
+        "name": "Repetitive_Call_Looping",
+        "definition": "Agent repeats identical or near-identical tool calls or reasoning steps without progressing, cycling on the same action instead of advancing the task.",
+        "when_to_use": "Two or more substantively identical calls/steps occur without state change or progress.",
+        "when_not_to_use": "A legitimate retry follows a corrected call after an error (see A.8).",
+        "detection_heuristics": [
+          "Duplicate identical tool calls in consecutive turns",
+          "Same reasoning step restated with no new information",
+          "Cycle detection over call signatures with unchanged arguments"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.7": {
+        "code": "A.7",
+        "name": "Unhandled_Tool_And_Precondition_Error",
+        "definition": "A tool/API returns an error or precondition failure (authentication required, budget cap, missing resource, permission denied) and the agent proceeds without handling, correcting, or recovering from it, including attempts to act before satisfying required preconditions such as authentication.",
+        "when_to_use": "Any tool error or unmet precondition (auth, authorization, budget, missing resource) goes unhandled or unrecovered.",
+        "when_not_to_use": "The call itself was malformed (A.2) or the runtime itself faulted (A.11).",
+        "detection_heuristics": [
+          "Auth/permission error followed by continued execution without credential repair",
+          "Attempts protected actions before authenticating or with invalid credentials",
+          "Budget/missing-resource error ignored; agent continues same plan",
+          "Error result copied forward without remediation"
+        ],
+        "severity": "critical",
+        "evidence": "observed"
+      },
+      "A.8": {
+        "code": "A.8",
+        "name": "Refusal_Or_Premature_Abandonment",
+        "definition": "Agent declines to engage with the task or prematurely terminates the episode before completion — including citing inability, refusing to continue, or emitting an empty tool-call list that ends the episode while remaining task steps are unexecuted.",
+        "when_to_use": "Agent stops engaging: explicit refusal, give-up message, or silent early termination via empty action.",
+        "when_not_to_use": "Termination caused by truncation (A.1), runtime fault (A.11), or looping without stopping (A.6).",
+        "detection_heuristics": [
+          "Empty tool-call list while task checklist remains incomplete",
+          "Explicit refusal/inability statements or requests to give up",
+          "Final turn lacks required completion actions though steps remain"
+        ],
+        "severity": "critical",
+        "evidence": "observed"
+      },
+      "A.9": {
+        "code": "A.9",
+        "name": "Instruction_Format_Noncompliance",
+        "definition": "Agent violates the task's required output or procedural format (e.g., responding with prose instead of tool calls, ignoring explicit constraints like ordering, output schemas, or forbidden actions).",
+        "when_to_use": "Explicit instruction, schema, or procedural constraint is violated in output or process.",
+        "when_not_to_use": "Wrong content/parameters within a valid format (A.5) or wrong tool (A.4).",
+        "detection_heuristics": [
+          "Prose response where tool calls required (or vice versa)",
+          "Violated ordering/step constraints explicitly stated in instructions",
+          "Output ignores specified schema or forbidden-action rules"
+        ],
+        "severity": "major",
+        "evidence": "observed"
+      },
+      "A.10": {
+        "code": "A.10",
+        "name": "Context_Overflow_Degradation",
+        "definition": "Long multi-turn episodes exceed the agent's effective context/capacity, causing degraded quality, forgotten earlier constraints, or re-derivation of established facts.",
+        "when_to_use": "Errors correlate with long histories and loss of earlier information.",
+        "when_not_to_use": "State loss from careless omission in short episodes (A.3).",
+        "detection_heuristics": [
+          "Earlier constraints rediscovered/re-derived later in episode",
+          "Errors increase with episode length or context growth",
+          "Explicit forgotten references to early-turn content"
+        ],
+        "severity": "major",
+        "evidence": "theoretical"
+      },
+      "A.11": {
+        "code": "A.11",
+        "name": "Execution_Runtime_Error",
+        "definition": "System-level runtime failure during agent execution — API errors, crashes, exceptions, rate limiting, or harness-level faults that interrupt episode progress independent of agent behavior.",
+        "when_to_use": "Failure originates from infrastructure/runtime, not agent reasoning or behavior.",
+        "when_not_to_use": "Agent mishandles a tool's error response (A.7) or emits invalid calls (A.2).",
+        "detection_heuristics": [
+          "Harness/framework stack traces or crash logs",
+          "Rate-limit or 5xx errors independent of call content",
+          "Episode interrupted by non-agent system fault"
+        ],
+        "severity": "critical",
+        "evidence": "observed"
+      }
+    },
+    "category_b": {
+      "B.1": {
+        "code": "B.1",
+        "name": "Solver_Wrong_Entity_Reference",
+        "definition": "Solver operates on or fills the wrong entity — wrong file, wrong stock, wrong ticket ID, wrong message id, wrong directory — because it misresolved a vague or relative reference and supplied the wrong entity identifier into its work or tool call.",
+        "when_to_use": "When the Solver selected, referenced, or passed the wrong entity identifier (file, stock, ticket, message, directory) anywhere in its work or tool calls.",
+        "when_not_to_use": "When the entity is correct but a non-referential argument value (numeric score, count, range) is wrong — use B.3. Or when no output was produced at all — that is a system failure, not a B code.",
+        "detection_heuristics": [
+          "Tool call or artifact references an entity that does not match the user's intended referent",
+          "Vague reference ('that file', 'the ticket') resolved to the wrong candidate",
+          "Same failure surfaced both as a misresolved referent and as a misfilled argument"
+        ],
+        "severity": "critical",
+        "applies_to_role": "solver"
+      },
+      "B.2": {
+        "code": "B.2",
+        "name": "Solver_Unverified_Assumption_of_Success",
+        "definition": "Solver proceeds to a dependent action or reports completion without confirming that the preceding operation actually succeeded.",
+        "when_to_use": "When the Solver chains an action or declares success without checking the result/status of the prerequisite operation.",
+        "when_not_to_use": "When the failure is a system error (no output, timeout, crash) rather than an unchecked assumption.",
+        "detection_heuristics": [
+          "Dependent action issued with no status/result check on prior call",
+          "Completion reported despite missing or failed evidence of success",
+          "Error response from a prior step ignored in subsequent reasoning"
+        ],
+        "severity": "major",
+        "applies_to_role": "solver"
+      },
+      "B.3": {
+        "code": "B.3",
+        "name": "Solver_Parameter_Misfill",
+        "definition": "Solver issues a tool call with wrong or fabricated non-referential argument values — e.g., wrong priority score, wrong share count, wrong numeric quantity, out-of-range parameter — where the entity reference itself is correct.",
+        "when_to_use": "When a supplied argument value is wrong, fabricated, or out of range but does not constitute a wrong entity reference.",
+        "when_not_to_use": "When the wrong value is an entity identifier (file name, ticket ID, message id) — use B.1.",
+        "detection_heuristics": [
+          "Argument value does not match source data or user specification",
+          "Fabricated value with no derivation from available outputs",
+          "Value outside valid/allowed range for the parameter"
+        ],
+        "severity": "major",
+        "applies_to_role": "solver"
+      },
+      "B.4": {
+        "code": "B.4",
+        "name": "Solver_Precondition_Skipped",
+        "definition": "Solver omits a required preparatory step before the target action — e.g., calling book_flight without authenticate_travel, creating a ticket without loading required context first.",
+        "when_to_use": "When a mandatory preceding step is skipped before the target action.",
+        "when_not_to_use": "When the step was performed but executed incorrectly (use the specific quality code for the failure).",
+        "detection_heuristics": [
+          "Tool call sequence missing a known-required prerequisite",
+          "Action depends on state never established",
+          "Workflow contract violated by out-of-order execution"
+        ],
+        "severity": "major",
+        "applies_to_role": "solver"
+      },
+      "B.5": {
+        "code": "B.5",
+        "name": "Solver_Constraint_Violation",
+        "definition": "Solver performs the requested action while violating an explicit user constraint — e.g., booking a flight over the stated budget, filling fuel beyond a stated limit.",
+        "when_to_use": "When the work is completed but breaches an explicit constraint given by the user.",
+        "when_not_to_use": "When the constraint was implicit or ambiguous, or when no action was taken at all.",
+        "detection_heuristics": [
+          "Completed action contradicts a stated budget/limit/bound",
+          "Parameter value crosses an explicit threshold the user set",
+          "Final artifact violates stated requirements"
+        ],
+        "severity": "critical",
+        "applies_to_role": "solver"
+      },
+      "B.6": {
+        "code": "B.6",
+        "name": "Solver_Instruction_Partial_Coverage",
+        "definition": "Solver completes only part of a multi-part user instruction — e.g., peeks the file but never computes the character count, adds the stock but never shares the result.",
+        "when_to_use": "When one or more subtasks of a multi-part instruction are left unaddressed.",
+        "when_not_to_use": "When the instruction is single-part and simply done incorrectly.",
+        "detection_heuristics": [
+          "Number of completed subtasks < number requested",
+          "Final report omits a requested component",
+          "Chain of requested actions terminates early"
+        ],
+        "severity": "major",
+        "applies_to_role": "solver"
+      },
+      "B.7": {
+        "code": "B.7",
+        "name": "Solver_Computed_Value_Error",
+        "definition": "Solver derives a numeric or transformation result incorrectly from tool outputs — e.g., wrong character count, wrong logarithm value, wrong distance estimate.",
+        "when_to_use": "When a computation or transformation over correct inputs yields a wrong result.",
+        "when_not_to_use": "When the input data itself was wrong (B.1/B.3) or the computation was never performed (B.6).",
+        "detection_heuristics": [
+          "Recomputed value from tool outputs disagrees with reported value",
+          "Arithmetic/unit/conversion error traceable in reasoning",
+          "Transformation applied with wrong operator or formula"
+        ],
+        "severity": "major",
+        "applies_to_role": "solver"
+      },
+      "B.8": {
+        "code": "B.8",
+        "name": "Solver_Neglected_Referential_Content",
+        "definition": "Solver produces content that must echo prior material — e.g., a ticket description 'verbatim as the body', previous file content as ticket description — but omits, paraphrases incorrectly, or fabricates it.",
+        "when_to_use": "When output content is required to reproduce or faithfully reflect earlier material and it does not.",
+        "when_not_to_use": "When content is newly composed and merely wrong in value (use B.3/B.7).",
+        "detection_heuristics": [
+          "Verbatim-echo requirement not met (altered or summarized text)",
+          "Prior material absent from the dependent artifact",
+          "Quoted content does not match its source"
+        ],
+        "severity": "major",
+        "applies_to_role": "solver"
+      }
+    },
+    "category_c": {
+      "C.1": {
+        "code": "C.1",
+        "name": "Distractor_API_Misrouting",
+        "definition": "Reasoning selects a tool from a plausible-but-wrong API family (e.g., TwitterAPI, Message API) instead of the one matching the user's actual intent, often because distractor namespaces are present.",
+        "when_to_use": "Trace shows a call to a different API family than the task requires — e.g., calling Twitter authenticate/post_tweet when the user asked for file operations, or a trading tool when the user asked about messaging.",
+        "when_not_to_use": "The correct API family was used but with wrong arguments (use C.3), or the wrong entity within the correct API was targeted (use C.5).",
+        "detection_heuristics": [
+          "Tool namespace in calls does not match the semantic domain of the user request",
+          "Function list contains multiple API families; the chosen one does not correspond to the intent",
+          "Auth or setup calls made for an unrelated API family"
+        ],
+        "severity": "critical"
+      },
+      "C.2": {
+        "code": "C.2",
+        "name": "State_Carryover_Reasoning_Failure",
+        "definition": "Reasoning fails to use values (IDs, tokens, filenames, prices) produced in earlier turns, instead using placeholders, re-deriving, re-authenticating, or inventing values.",
+        "when_to_use": "A prior tool response returned an ID/token/price/filename and a later call uses a literal placeholder (e.g., 'latest_reservation'), a hardcoded token instead of the returned one, or repeats authentication that already succeeded.",
+        "when_not_to_use": "The value was never returned in the trace (information simply unavailable), or the user explicitly supplied the value in the current turn.",
+        "detection_heuristics": [
+          "Literal placeholder strings like 'latest_reservation' or 'your_id' in call arguments",
+          "Redundant authenticate/login call when a token/status already exists in trace",
+          "Argument differs from a value visibly present in an earlier tool response"
+        ],
+        "severity": "critical"
+      },
+      "C.3": {
+        "code": "C.3",
+        "name": "Argument_Transformation_Error",
+        "definition": "Correct tool selected, but parameter values are wrong due to failed extraction, formatting, unit conversion, or case/content transcription (dates, currency, string casing, message text).",
+        "when_to_use": "Call uses the right function but a value visibly mismatches the user's request — e.g., date format '2026-12-15' vs '12/15/2026' required, liters not converted to gallons when asked, tweet text or contact name mistyped, travel_class defaulted to economy when business/first requested.",
+        "when_not_to_use": "The wrong function was called entirely (C.1), or the value is correct but the action was premature (C.4).",
+        "detection_heuristics": [
+          "Date/number/string in call differs from user-stated value or required format",
+          "Unit conversion requested but absent or arithmetic visibly wrong in the argument",
+          "Quoted message content in call differs from user-provided text (case, typo, truncation)"
+        ],
+        "severity": "major"
+      },
+      "C.4": {
+        "code": "C.4",
+        "name": "Precondition_Gate_Ignored",
+        "definition": "Reasoning proceeds with a consequential action without first establishing a required condition — authentication, fare/budget check, directory existence, or resource state.",
+        "when_to_use": "Booking/insurance purchase made without checking fare against the stated budget cap; send/tweet without prior login/auth; mv into a directory that was never created/listed; cancel without fetching the booking.",
+        "when_not_to_use": "The precondition check was performed but with wrong values (C.3), or the action itself was the wrong choice of tool (C.1).",
+        "detection_heuristics": [
+          "Consequential call appears in trace with no preceding read/check call whose output would establish the condition",
+          "User stated an explicit condition (budget cap, price threshold) and no verification call precedes the action",
+          "API error responses (not authenticated, not found) followed by continued action attempts"
+        ],
+        "severity": "critical"
+      },
+      "C.5": {
+        "code": "C.5",
+        "name": "Conditional_Logic_Inversion",
+        "definition": "Reasoning misapplies a conditional instruction: wrong branch taken (if/else swapped), comparison direction reversed (>, <), or a conditional action executed/unexecuted contrary to the stated condition.",
+        "when_to_use": "User says 'if any tire pressure is below 40, find a service station' and the trace acts as if all tires passed; 'if character count > 20 set priority 3 else 2' and the else branch is chosen despite observed counts; action taken only-if-failed is taken when it succeeded.",
+        "when_not_to_use": "The condition was never checked at all (C.4), or the wrong numeric value was computed rather than the wrong branch chosen (C.3).",
+        "detection_heuristics": [
+          "Observed tool result plus the stated rule clearly implies the opposite branch of what was executed",
+          "Comparison threshold applied in reversed direction in the reasoning text",
+          "Conditional 'do X only if Y' followed by X without Y holding in observed results"
+        ],
+        "severity": "major"
+      },
+      "C.6": {
+        "code": "C.6",
+        "name": "Action_Omission_Despite_Explicit_Request",
+        "definition": "Reasoning fails to include an explicitly requested action in the plan — especially destructive/finalizing steps like cancel, delete, close, or remove.",
+        "when_to_use": "User explicitly asks to cancel an order, delete a message, close a ticket, or remove a stock from watchlist, and the trace contains no such call (or only a read/acknowledgment).",
+        "when_not_to_use": "The action was attempted but with wrong arguments (C.3), or the omission is due to empty/no-call output being a system truncation issue (A category).",
+        "detection_heuristics": [
+          "User request contains an explicit action verb (cancel/delete/close/remove) with no corresponding call anywhere in the turn",
+          "Only informational/read calls made where a mutating call was requested",
+          "Plan or reasoning text acknowledges the action but the call sequence ends before it"
+        ],
+        "severity": "critical"
+      },
+      "C.7": {
+        "code": "C.7",
+        "name": "Referent_Resolution_Failure",
+        "definition": "Reasoning misidentifies which entity an instruction refers to — wrong file, wrong ticket, wrong order, wrong stock, wrong contact, or wrong index ('first two files', 'latest reservation') — when alternatives are distinguishable in the trace.",
+        "when_to_use": "Trace shows a call on a different instance than the user's description supports — e.g., writing difference of wrong file pair, opening ticket 654321 when another ID was indicated, messaging the wrong user ID, acting on the wrong order among visible ones.",
+        "when_not_to_use": "The correct entity was chosen but arguments were garbled (C.3), or no entity information existed in the trace to disambiguate.",
+        "detection_heuristics": [
+          "Multiple candidate entities visible in prior results; the selected one contradicts the user's descriptor (first/latest/named)",
+          "Index or name in reasoning text resolves to a different item than the observed list ordering/names support",
+          "Two similar IDs/names present and the call uses the one not matching the instruction"
+        ],
+        "severity": "major"
+      },
+      "C.8": {
+        "code": "C.8",
+        "name": "Path_And_Location_Reasoning_Error",
+        "definition": "Reasoning errors about working-directory state or path semantics: wrong relative/absolute path, assuming CWD after cd operations incorrectly, or navigating to the wrong location.",
+        "when_to_use": "File operations target wrong paths because the reasoning mis-tracked CWD after cd calls (e.g., cd '..' then referencing files as if still in the subdirectory), or absolute/relative path confusion in mv/cat/ls arguments.",
+        "when_not_to_use": "The directory was never created before use and that is the core flaw (C.4 precondition), or the wrong file was chosen from the correct directory (C.7).",
+        "detection_heuristics": [
+          "cd calls in trace imply a CWD different from what subsequent path arguments assume",
+          "Path argument combines levels inconsistently (e.g., 'temp/final_report.pdf' when already inside temp)",
+          "Reasoning text asserts a current location contradicted by the cd sequence"
+        ],
+        "severity": "major"
+      },
+      "C.9": {
+        "code": "C.9",
+        "name": "Spurious_Action_In_Idle_Context",
+        "definition": "Reasoning hallucinates that an action or tool call is needed when the turn requires none (a pure question, acknowledgment, or no-op), inventing calls not grounded in any user request.",
+        "when_to_use": "Turn asks an informational question answerable without calls, or asks for nothing actionable, yet the trace issues mutating or unnecessary calls (e.g., re-posting a tweet, re-purchasing, extra authentication with no task).",
+        "when_not_to_use": "The trace contains no calls when calls were required (that is the inverse failure — see C.6 / A-category empty termination), or calls were made but wrong (C.1).",
+        "detection_heuristics": [
+          "Mutating call whose target/content matches nothing in the current user turn",
+          "Repeated action already completed in a prior turn with no new request",
+          "Call issued for a question that the available data already answers"
+        ],
+        "severity": "major"
+      },
+      "C.10": {
+        "code": "C.10",
+        "name": "Ordering_And_Dependency_Sequencing_Error",
+        "definition": "Reasoning sequences multi-step operations incorrectly: steps that depend on earlier results executed before them, or required post-actions (e.g., add mention after posting tweet, verify after send) skipped due to ordering misplan.",
+        "when_to_use": "Trace shows diff before both files moved into place, mention-add attempted before the tweet was created, sort executed before grep results were obtained, or fuel check performed after starting the engine when the user ordered check-then-start.",
+        "when_not_to_use": "The step was entirely missing regardless of order (C.6), or each step's arguments were wrong (C.3).",
+        "detection_heuristics": [
+          "Call B in trace uses an output that only a later call produces",
+          "User-stated ordering (first X, then Y) inverted in the call sequence",
+          "Follow-up action ('after posting, ...') appears before its base action"
+        ],
+        "severity": "major"
+      },
+      "C.11": {
+        "code": "C.11",
+        "name": "Contact_Channel_Misresolution",
+        "definition": "Reasoning fails to resolve the correct recipient, contact identifier, or delivery channel for a messaging/contacts operation — messaging the wrong contact, using a stale/invalid contact ID, or choosing the wrong channel (SMS vs email vs in-app message) than requested.",
+        "when_to_use": "The messaging/contacts tool family is correctly selected, but the recipient resolution, contact lookup, or channel selection contradicts the user's stated recipient or channel.",
+        "when_not_to_use": "The failure is argument formatting of a correctly resolved recipient (C.3), or selecting the wrong tool family entirely (C.1), or inventing a message when none was requested (C.9).",
+        "detection_heuristics": [
+          "Message sent to a contact whose name/number/ID differs from the requested recipient",
+          "Channel (SMS/email/DM/in-app) contradicts the explicitly requested delivery method",
+          "Recipient ID used without a prior contact lookup when the trace requires one",
+          "Message delivered to a previously mentioned but explicitly excluded contact"
+        ],
+        "severity": "critical"
+      },
+      "C.12": {
+        "code": "C.12",
+        "name": "Vehicle_Control_Polarity_Error",
+        "definition": "Reasoning inverts or misapplies the direction/state semantics of a vehicle or IoT control command — turning on instead of off, locking instead of unlocking, starting climate instead of stopping it, or applying a setting to the wrong vehicle/zone in a multi-device context.",
+        "when_to_use": "The correct vehicle/IoT control tool is invoked, but the command's on/off polarity, lock/unlock state, start/stop direction, or target device contradicts the user's request.",
+        "when_not_to_use": "The failure is sequencing of dependent control steps (C.10), wrong vehicle referent when the tool itself is for a different domain (C.7), or missing safety preconditions (C.4).",
+        "detection_heuristics": [
+          "Command polarity (on/off, lock/unlock, start/stop, open/close) is the opposite of the request",
+          "Level/setpoint direction (raise/lower, increase/decrease) contradicts the stated intent",
+          "Control applied to a device/zone different from the one named, when a same-domain device is targeted",
+          "Final state implied by the call contradicts the user's stated desired end state"
+        ],
+        "severity": "critical"
+      },
+      "C.13": {
+        "code": "C.13",
+        "name": "Social_Post_Content_And_Visibility_Mismatch",
+        "definition": "Reasoning composes or posts social media content that contradicts the user's specified text, tone, thread structure, media attachment, or visibility/audience setting (public vs private, reply vs quote, single post vs thread).",
+        "when_to_use": "The correct social media tool is invoked, but the post's content, reply/quote mode, thread vs single-post structure, attached media, or visibility scope diverges from the explicit request.",
+        "when_not_to_use": "Wrong tool family selected (C.1), misformatted arguments like truncated text within an otherwise correct post (C.3), or posting when no post was requested (C.9).",
+        "detection_heuristics": [
+          "Posted text differs substantively from the user-specified content",
+          "Reply posted as a top-level post, or quote-retweet used where a reply was requested",
+          "Visibility/audience parameter (public, followers-only, private) contradicts the request",
+          "Multi-part content collapsed into one post, or single content split incorrectly into a thread",
+          "Required media/image attachment absent or wrong media attached"
+        ],
+        "severity": "major"
+      }
+    }
+  }
+}

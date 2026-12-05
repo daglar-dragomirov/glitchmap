@@ -1,0 +1,56 @@
+=== 1. gain accounting by tier (tier from the other runs; net gain = best - seed, regressions included)
+task       runs rows   share of rows dead/hard/easy     share of NET gain dead/hard/easy    P(best solves | seed fails) d/h/e     P(best fails | seed passes) d/h/e   seed -> best
+aime          7   45     4.4 /  36.8 /  58.7             -3.6 /  40.0 /  63.6                0.0 /  44.0 /  84.7                100.0 /  46.9 /  11.9            50.8 -> 68.3
+bfcl          3   49     6.1 /   7.5 /  86.4              0.0 /  40.0 /  60.0                0.0 /  33.3 / 100.0                    - /   0.0 /   2.5            85.7 -> 89.1
+bird          2   50    23.0 /  33.0 /  44.0              8.3 /  50.0 /  41.7                8.7 /  43.3 /  80.0                    - /  33.3 /   6.9            32.0 -> 56.0
+gpqa          2   45    10.0 /  27.8 /  62.2             12.5 /  25.0 /  62.5               11.1 /  46.7 /  88.9                    - /  50.0 /   6.4            63.3 -> 72.2
+hotpotqa     17  300    15.6 /  10.0 /  74.4              1.2 /  17.4 /  81.4                1.5 /  40.2 /  90.8                 50.0 /  47.4 /   1.7            58.8 -> 76.3
+hover         4  300    13.5 /  22.4 /  64.1              3.2 /  42.8 /  54.0                3.7 /  43.3 /  86.3                  0.0 /  52.6 /   5.0            54.6 -> 70.2
+ifbench       3  300     3.8 /   8.0 /  88.2              2.5 /  33.3 /  64.2                5.9 /  53.6 /  80.8                    - /  18.8 /   1.5            81.3 -> 90.3
+lcb           3   80    19.6 /  25.8 /  54.6             66.7 /   0.0 /  33.3                4.3 /  10.0 /  40.0                    - /  18.2 /   4.3            57.5 -> 58.8
+livebench     5  121    14.2 /  15.4 /  70.4             10.2 /  40.8 /  49.0                5.8 /  27.8 /  58.6                    - /   0.0 /   2.7            64.3 -> 72.4
+natplan       2   50     0.0 /   8.0 /  92.0              0.0 /  40.0 /  60.0                  - /  60.0 /  85.7                    - /  33.3 /   3.5            88.0 -> 93.0
+pupa          6  111     0.0 /   8.1 /  91.9              0.0 /  27.1 /  72.9                  - /  74.5 /  89.9                    - /  42.9 /   4.3            75.1 -> 92.8
+toolhop       2   50    29.0 /  35.0 /  36.0             17.4 /  52.2 /  30.4               13.8 /  51.9 /  75.0                    - /  25.0 /   8.3            32.0 -> 55.0
+mean over tasks: rows [11.6 19.8 68.6]  net gain [ 9.9 34.1 56.1]
+
+=== 2. how much history the forecast needs (AUC of seed fails -> best solves; mean of 40 draws)
+task       runs  pairs     m=1     m=2     m=4     m=8    m=16    m=32     all  cands  other seeds only  seed copies?
+aime          7    155   0.644   0.701   0.754   0.795   0.823   0.841   0.849    120             0.697    0.00..0.49
+bfcl          3     21   0.761   0.866   0.922   0.955   0.966   0.966   0.966     11             0.760    0.08..0.08
+bird          2     68   0.665   0.734   0.789   0.821   0.843   0.851   0.851     31             0.617    0.16..0.16
+gpqa          2     33   0.668   0.725   0.778   0.810   0.835   0.834   0.831     28             0.660    0.20..0.20
+hotpotqa     17   2100   0.800   0.871   0.916   0.939   0.949   0.954   0.957    176             0.882    0.00..0.27
+hover         4    545   0.709   0.776   0.828   0.863   0.882   0.891   0.896     66             0.753    0.17..0.23
+ifbench       3    168   0.694   0.761   0.790   0.815   0.828   0.831   0.831     22             0.670    0.10..0.12
+lcb           3    102   0.662   0.714   0.756   0.780   0.785   0.785   0.785     12             0.700    0.00..0.19
+livebench     5    216   0.662   0.715   0.754   0.779   0.785   0.792   0.791     48             0.735    0.00..0.21
+natplan       2     12   0.658   0.672   0.764   0.769   0.828   0.852   0.852     28             0.611    0.20..0.20
+pupa          6    166   0.533   0.567   0.569   0.581   0.602   0.606   0.609     70             0.573    0.13..0.37
+toolhop       2     68   0.607   0.669   0.732   0.755   0.793   0.800   0.800     26             0.543    0.08..0.08
+('seed copies?' = share of rows on which two runs' seed vectors differ; 0.00 means the seed read was a cache hit)
+
+=== 3. calibration: P(best solves | seed fails) by bin of the history rate
+task             (0.00,0.00]       (0.00,0.05]       (0.05,0.25]       (0.25,0.50]       (0.50,0.75]       (0.75,1.00]
+aime              0.0% (n 7)        0.0% (n 5)      20.0% (n 35)      61.2% (n 49)      79.5% (n 44)     100.0% (n 15)
+bfcl              0.0% (n 9)                 -       50.0% (n 2)       25.0% (n 4)      100.0% (n 4)      100.0% (n 2)
+bird             6.7% (n 15)       12.5% (n 8)      29.4% (n 17)      61.5% (n 13)      75.0% (n 12)      100.0% (n 3)
+gpqa             16.7% (n 6)        0.0% (n 3)       50.0% (n 6)       44.4% (n 9)       85.7% (n 7)      100.0% (n 2)
+hotpotqa        0.2% (n 565)      4.8% (n 230)     19.1% (n 209)     58.2% (n 244)     78.8% (n 278)     96.7% (n 574)
+hover            0.0% (n 93)       8.8% (n 68)     26.4% (n 125)     63.2% (n 106)      78.2% (n 78)      94.7% (n 75)
+ifbench          4.2% (n 24)      10.0% (n 10)      33.3% (n 24)      68.8% (n 32)      71.4% (n 35)      88.4% (n 43)
+lcb              4.3% (n 47)                 -       4.5% (n 22)      16.7% (n 18)       33.3% (n 9)       50.0% (n 6)
+livebench        7.4% (n 54)       3.1% (n 32)      27.5% (n 51)      28.6% (n 21)      57.6% (n 33)      60.0% (n 25)
+natplan                    -                 -        0.0% (n 1)       75.0% (n 4)       75.0% (n 4)      100.0% (n 3)
+pupa                       -                 -       75.0% (n 4)      74.4% (n 43)      89.9% (n 69)      90.0% (n 50)
+toolhop          4.5% (n 22)       42.9% (n 7)      46.2% (n 13)      57.1% (n 14)      70.0% (n 10)      100.0% (n 2)
+
+=== 4. serving provider: HotpotQA GLM runs by provider
+{'gmicloud/fp8': 15, 'open-inference/fp4': 1, '?': 1}
+   toolhop: providers of the saved GLM runs: ['open-inference/fp4', 'open-inference/fp4']
+   bfcl: providers of the saved GLM runs: ['open-inference/fp4', 'open-inference/fp4', 'open-inference/fp4']
+   hover: providers of the saved GLM runs: ['open-inference/fp4', 'gmicloud/fp8', 'gmicloud/fp8', '?']
+   ifbench: providers of the saved GLM runs: ['open-inference/fp4', 'gmicloud/fp8', 'gmicloud/fp8']
+   aime: providers of the saved GLM runs: ['open-inference/fp4', 'open-inference/fp4', 'open-inference/fp4', 'open-inference/fp4', 'open-inference/fp4', 'open-inference/fp4', 'open-inference/fp4']
+   livebench: providers of the saved GLM runs: ['open-inference/fp4', 'open-inference/fp4', 'open-inference/fp4', 'open-inference/fp4', 'open-inference/fp4']
+   pupa: providers of the saved GLM runs: ['coreweave/fp8', 'open-inference/fp4', 'deepinfra/fp8', 'deepinfra/fp8', 'coreweave/fp8', 'coreweave/fp8']

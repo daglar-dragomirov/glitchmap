@@ -1,0 +1,32 @@
+=== B. criterion (iv): incremental eps2 over the history tier of an oracle code on N1's fate units
+   hotpot   oracle 'judged trace failed' with 0% label noise: incremental eps2 -0.0006 [-0.0007, +0.0022]  -> (iv) fails
+   hotpot   oracle 'judged trace failed' with 10% label noise: incremental eps2 +0.0060 [-0.0014, +0.0350]  -> (iv) fails
+   hotpot   oracle 'judged trace failed' with 20% label noise: incremental eps2 -0.0013 [-0.0016, +0.0273]  -> (iv) fails
+   hover    oracle 'judged trace failed' with 0% label noise: incremental eps2 +0.0004 [-0.0022, +0.0266]  -> (iv) fails
+   hover    oracle 'judged trace failed' with 10% label noise: incremental eps2 +0.0001 [-0.0026, +0.0228]  -> (iv) fails
+   hover    oracle 'judged trace failed' with 20% label noise: incremental eps2 -0.0017 [-0.0029, +0.0205]  -> (iv) fails
+   ifbench  oracle 'judged trace failed' with 0% label noise: incremental eps2 +0.0189 [-0.0021, +0.0858]  -> (iv) fails
+   ifbench  oracle 'judged trace failed' with 10% label noise: incremental eps2 -0.0005 [-0.0062, +0.0439]  -> (iv) fails
+   ifbench  oracle 'judged trace failed' with 20% label noise: incremental eps2 -0.0031 [-0.0067, +0.0385]  -> (iv) fails
+
+=== C. pooled false-fire clause (>= 15 %): standard error of a pooled rate
+   N1 sizes, 360 passing traces: true rate 0.10 -> se 1.6 pp (x1.5 if rollouts of one row agree), P(observed >= 15 %) = 0.00
+   N1 sizes, 360 passing traces: true rate 0.15 -> se 1.9 pp (x1.5 if rollouts of one row agree), P(observed >= 15 %) = 0.50
+   N1 sizes, 360 passing traces: true rate 0.20 -> se 2.1 pp (x1.5 if rollouts of one row agree), P(observed >= 15 %) = 0.99
+   N1 sizes, 360 passing traces: true rate 0.46 -> se 2.6 pp (x1.5 if rollouts of one row agree), P(observed >= 15 %) = 1.00
+   N3 sizes, 197 passing rollouts on 99 rows (~3 per row): true rate 0.10 -> se 2.1 pp (x1.5 if rollouts of one row agree), P(observed >= 15 %) = 0.01
+   N3 sizes, 197 passing rollouts on 99 rows (~3 per row): true rate 0.15 -> se 2.5 pp (x1.5 if rollouts of one row agree), P(observed >= 15 %) = 0.50
+   N3 sizes, 197 passing rollouts on 99 rows (~3 per row): true rate 0.20 -> se 2.8 pp (x1.5 if rollouts of one row agree), P(observed >= 15 %) = 0.96
+   N3 sizes, 197 passing rollouts on 99 rows (~3 per row): true rate 0.46 -> se 3.6 pp (x1.5 if rollouts of one row agree), P(observed >= 15 %) = 1.00
+
+=== D. N2's third clause at the reported effects (normal approximation; CIs from docs/SCREENS.md)
+   HotpotQA: d(hard) 15.6 (se 2.96), d(dead) 7.9 (se 1.22); d(hard) - 2 d(dead) = -0.20 (se 3.84); if the true values equal the observed ones, P(clause passes on a re-run) = 0.48; P(d(hard) >= 5 and lb > 0) ~ 1.00
+   HoVer: d(hard) 13.4 (se 2.35), d(dead) 0.9 (se 0.79); d(hard) - 2 d(dead) = +11.60 (se 2.83); if the true values equal the observed ones, P(clause passes on a re-run) = 1.00; P(d(hard) >= 5 and lb > 0) ~ 1.00
+
+=== E. tool-using tasks: non-dead clusters needed (resampling N3's non-dead clusters to size n, 2,000 draws)
+   observed: 26 non-dead clusters, AUC 0.659
+   n =  26 clusters: 95 % of resampled AUCs in [0.450, 0.827]  (half-width 0.188); a true AUC of 0.66 has its lower bound above 0.5: no
+   n =  50 clusters: 95 % of resampled AUCs in [0.515, 0.792]  (half-width 0.138); a true AUC of 0.66 has its lower bound above 0.5: yes
+   n =  75 clusters: 95 % of resampled AUCs in [0.540, 0.765]  (half-width 0.113); a true AUC of 0.66 has its lower bound above 0.5: yes
+   n = 100 clusters: 95 % of resampled AUCs in [0.561, 0.749]  (half-width 0.094); a true AUC of 0.66 has its lower bound above 0.5: yes
+   n = 150 clusters: 95 % of resampled AUCs in [0.578, 0.737]  (half-width 0.080); a true AUC of 0.66 has its lower bound above 0.5: yes

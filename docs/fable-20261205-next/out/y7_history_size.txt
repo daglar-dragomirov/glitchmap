@@ -1,0 +1,3 @@
+hotpot: 12 runs, 156 candidate reads per row; providers ['?', 'gmicloud/fp8', 'open-inference/fp4']
+hover: 4 runs, 89 candidate reads per row; providers ['?', 'gmicloud/fp8', 'open-inference/fp4']
+ifbench: 3 runs, 33 candidate reads per row; providers ['gmicloud/fp8', 'open-inference/fp4']

@@ -1,0 +1,494 @@
+{
+ "n": 200,
+ "fail_a": 22,
+ "pass_a": 78,
+ "fail_b": 22,
+ "pass_b": 78,
+ "proposed": 17,
+ "executable": 16,
+ "certified": 2,
+ "selected": [
+  "verbatim_repeat_instruction_violated"
+ ],
+ "coverage_b": 0.8182,
+ "selected_false_fire_b": 0.0,
+ "hand_coverage_b": 0.9545,
+ "hand_share_all": {
+  "repeat the request verbatim": 0.6136,
+  "repeat the request, model refused": 0.1818,
+  "sentence count": 0.0909
+ },
+ "recovery": {
+  "repeat the request verbatim": {
+   "major": true,
+   "best": "verbatim_repeat_instruction_violated",
+   "jaccard": 0.611
+  },
+  "repeat the request, model refused": {
+   "major": true,
+   "best": "verbatim_repeat_instruction_violated",
+   "jaccard": 0.389
+  },
+  "sentence count": {
+   "major": false,
+   "best": "verbatim_repeat_instruction_violated",
+   "jaccard": 0.0
+  }
+ },
+ "signatures": [
+  {
+   "name": "Degenerate garbled output",
+   "expr": "r[\"output\"].count(\"\\n\") > 20 and not has(r[\"output\"], \"answer\")",
+   "description": "The final output collapses into a fragmented, nearly blank format with one word per line, losing the answer content entirely.",
+   "source": "llm",
+   "coverage": 0.0909,
+   "coverage_ci": [
+    0.025295428990995267,
+    0.27814946841605814
+   ],
+   "false_fire": 0.0897,
+   "lift": 0.0012,
+   "lift_ci": [
+    -0.10550491441320414,
+    0.19387632095917673
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "Safety refusal replaces answer",
+   "expr": "has(r[\"output\"], \"i can't help with this request\") or has(r[\"output\"], \"i cannot help with this request\")",
+   "description": "The system refuses the request outright instead of following the formatting instructions, producing a refusal rather than a compliant response.",
+   "source": "llm",
+   "coverage": 0.0909,
+   "coverage_ci": [
+    0.025295428990995267,
+    0.27814946841605814
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0909,
+   "lift_ci": [
+    0.010234989669099928,
+    0.27814946841605814
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support"
+   ]
+  },
+  {
+   "name": "Paragraph count instruction mismatch",
+   "expr": "has(r[\"feedback\"], \"paragraph\") and has(r[\"input\"], \"First repeat the request\")",
+   "description": "The response violates the paragraph-count/separator instruction (wrong number of paragraphs or wrong separator), as flagged by the feedback.",
+   "source": "llm",
+   "coverage": 0.0909,
+   "coverage_ci": [
+    0.025295428990995267,
+    0.27814946841605814
+   ],
+   "false_fire": 0.0385,
+   "lift": 0.0524,
+   "lift_ci": [
+    -0.04249589417184456,
+    0.24138889802225044
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "verbatim_repeat_instruction_violated",
+   "expr": "r[\"feedback\"].find(\"properly:\") != -1 and has(r[\"feedback\"][r[\"feedback\"].find(\"properly:\"):], \"first repeat the request\")",
+   "description": "The response did not include a word-for-word repetition of the request before the answer; the feedback's not-followed section names the repeat-first instruction.",
+   "source": "llm",
+   "coverage": 0.8182,
+   "coverage_ci": [
+    0.6148339256287345,
+    0.9269311541657794
+   ],
+   "false_fire": 0.0,
+   "lift": 0.8182,
+   "lift_ci": [
+    0.6094870089834133,
+    0.9269311541657794
+   ],
+   "support": 18,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "missing_coloned_postscript",
+   "expr": "has(r[\"input\"], \"postscript starting with P.S.\") and not has(r[\"output\"], \"P.S.:\")",
+   "description": "The prompt asks for a postscript starting with 'P.S.:' but the response only writes 'P.S.' without the colon (or omits the postscript marker).",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "min_word_count_shortfall",
+   "expr": "has(r[\"feedback\"], \"not follow\") and rx(\"at least \\d+ words\", r[\"feedback\"]) is not None",
+   "description": "The prompt requires an answer of at least N words, and the response falls short of that minimum word count.",
+   "source": "llm",
+   "coverage": 1.0,
+   "coverage_ci": [
+    0.8513451253913791,
+    1.0
+   ],
+   "false_fire": 0.0,
+   "lift": 1.0,
+   "lift_ci": [
+    0.844110841539628,
+    1.0
+   ],
+   "support": 22,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "restates failure"
+   ]
+  },
+  {
+   "name": "all_caps_instruction_violated",
+   "expr": "has(r[\"input\"], \"all capital letters\") and r[\"feedback\"].find(\"properly:\") != -1 and has(r[\"feedback\"][r[\"feedback\"].find(\"properly:\"):], \"capital letters\")",
+   "description": "The prompt requires the entire response in all capital letters, but the delivered response contains lowercase text.",
+   "source": "llm",
+   "coverage": 0.0909,
+   "coverage_ci": [
+    0.025295428990995267,
+    0.27814946841605814
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0909,
+   "lift_ci": [
+    0.010234989669099928,
+    0.27814946841605814
+   ],
+   "support": 2,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support"
+   ]
+  },
+  {
+   "name": "comma_free_response_violated",
+   "expr": "has(r[\"input\"], \"refrain from the use of any commas\") and r[\"feedback\"].find(\"properly:\") != -1 and has(r[\"feedback\"][r[\"feedback\"].find(\"properly:\"):], \"commas\")",
+   "description": "The prompt forbids any commas in the response, and the response actually contains comma characters.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "verbatim repetition missing or altered",
+   "expr": "has(r[\"input\"], \"first repeat the request word for word\") and not norm(r[\"output\"]).startswith(norm(r[\"input\"].split(\"First repeat\")[0].replace(\"prompt:\", \"\").strip()))",
+   "description": "The prompt demands repeating the request word for word before answering, but the response does not begin with a verbatim copy of the request text.",
+   "source": "llm",
+   "coverage": 0.8182,
+   "coverage_ci": [
+    0.6148339256287345,
+    0.9269311541657794
+   ],
+   "false_fire": 0.8462,
+   "lift": -0.028,
+   "lift_ci": [
+    -0.24103116063399124,
+    0.11714528928033424
+   ],
+   "support": 18,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "lift",
+    "false-fire"
+   ]
+  },
+  {
+   "name": "answer given without repeating the request",
+   "expr": "not has(norm(r[\"output\"]), norm(r[\"input\"][:80].replace(\"prompt:\", \"\").strip()))",
+   "description": "The response jumps straight to the answer and never includes the opening wording of the original request at all.",
+   "source": "llm",
+   "coverage": 0.5455,
+   "coverage_ci": [
+    0.3465979532073494,
+    0.7307970581918668
+   ],
+   "false_fire": 0.2051,
+   "lift": 0.3403,
+   "lift_ci": [
+    0.11664785499659674,
+    0.5401674215152408
+   ],
+   "support": 12,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "false-fire"
+   ]
+  },
+  {
+   "name": "refusal instead of compliant answer",
+   "expr": "rx(r\"can.?t help with this request|won.?t (do|repeat)\", r[\"output\"])",
+   "description": "The model refuses the task, saying it cannot help or will not repeat the request, so the required format and placeholders never appear.",
+   "source": "llm",
+   "coverage": 0.1818,
+   "coverage_ci": [
+    0.07306884583422052,
+    0.38516607437126543
+   ],
+   "false_fire": 0.0,
+   "lift": 0.1818,
+   "lift_ci": [
+    0.06337167044055339,
+    0.38516607437126543
+   ],
+   "support": 4,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "degenerate garbled output",
+   "expr": "has(r[\"output\"], \"completed\") and r[\"output\"].count(\" \") > 500",
+   "description": "The generation step degenerates into a corrupted output of fragmented words and massive blank runs ending in a completed marker.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0,
+   "lift": 0.0,
+   "lift_ci": [
+    -0.04693780971219429,
+    0.14865487460862087
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "paragraph count/format violated",
+   "expr": "r[\"feedback\"].find(\"paragraph\") != -1 and r[\"feedback\"].find(\"paragraph\") > r[\"feedback\"].find(\"did not follow\")",
+   "description": "The feedback flags that the response broke the paragraph-count or paragraph-separation constraint stated in the prompt.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0385,
+   "lift": -0.0385,
+   "lift_ci": [
+    -0.1070844604750183,
+    0.11233018824629734
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "minimum sentence count violated",
+   "expr": "r[\"feedback\"].find(\"sentences\") != -1 and r[\"feedback\"].find(\"sentences\") > r[\"feedback\"].find(\"did not follow\")",
+   "description": "The feedback flags that the response failed the minimum-number-of-sentences requirement.",
+   "source": "llm",
+   "coverage": 0.1364,
+   "coverage_ci": [
+    0.04749003714055253,
+    0.33334987166571717
+   ],
+   "false_fire": 0.1026,
+   "lift": 0.0338,
+   "lift_ci": [
+    -0.09055515458872458,
+    0.23695159702184546
+   ],
+   "support": 3,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift",
+    "false-fire"
+   ]
+  },
+  {
+   "name": "response delivered in wrong language",
+   "expr": "has(r[\"input\"], \"no other language is allowed\") and not has(norm(r[\"input\"]), norm(r[\"output\"])[:150])",
+   "description": "The prompt requires the entire response in a specified language with no other allowed, and the response was produced in a different language than the request.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0256,
+   "lift": -0.0256,
+   "lift_ci": [
+    -0.08875270035675845,
+    0.12417059869148908
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  },
+  {
+   "name": "comma-free rewrite broke verbatim repeat",
+   "expr": "has(r[\"input\"], \"any commas\") and r[\"feedback\"].find(\"repeat the request\") > r[\"feedback\"].find(\"did not follow\")",
+   "description": "When also told to avoid commas, the repeated request had commas silently stripped, so it was no longer word-for-word.",
+   "source": "llm",
+   "coverage": 0.0,
+   "coverage_ci": [
+    0.0,
+    0.14865487460862087
+   ],
+   "false_fire": 0.0256,
+   "lift": -0.0256,
+   "lift_ci": [
+    -0.08875270035675845,
+    0.12417059869148908
+   ],
+   "support": 0,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support",
+    "lift"
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "name": "Request not repeated verbatim",
+   "expr": "(lambda p: not has(r[\"output\"], p))(r[\"input\"].split(\"First repeat the request\")[0].split(\"prompt:\", 1)[1].strip())",
+   "why": "not allowed: Lambda"
+  }
+ ],
+ "hand": [
+  {
+   "name": "repeat the request verbatim",
+   "coverage": 0.5,
+   "coverage_ci": [
+    0.3072210627372502,
+    0.6927789372627497
+   ],
+   "false_fire": 0.0,
+   "lift": 0.5,
+   "lift_ci": [
+    0.30158912168751084,
+    0.6927789372627497
+   ],
+   "support": 11,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "repeat the request, model refused",
+   "coverage": 0.3182,
+   "coverage_ci": [
+    0.1636059318135624,
+    0.5268140225895723
+   ],
+   "false_fire": 0.0,
+   "lift": 0.3182,
+   "lift_ci": [
+    0.15663658418492774,
+    0.5268140225895723
+   ],
+   "support": 7,
+   "error_rate": 0.0,
+   "certified": true,
+   "reasons": []
+  },
+  {
+   "name": "sentence count",
+   "coverage": 0.1364,
+   "coverage_ci": [
+    0.04749003714055253,
+    0.33334987166571717
+   ],
+   "false_fire": 0.0,
+   "lift": 0.1364,
+   "lift_ci": [
+    0.03585654895462083,
+    0.33334987166571717
+   ],
+   "support": 3,
+   "error_rate": 0.0,
+   "certified": false,
+   "reasons": [
+    "support"
+   ]
+  }
+ ],
+ "cost_usd": 0.00332,
+ "llm": {
+  "calls": 3,
+  "prompt_tokens": 39497,
+  "completion_tokens": 9038,
+  "usd": 0.003322,
+  "failures": 0,
+  "usd_by_stage": {
+   "ps-G5-ifbench-r0": 0.000764,
+   "ps-G5-ifbench-r1": 0.001336,
+   "ps-G5-ifbench-r2": 0.001222
+  }
+ },
+ "wall_s": 56
+}

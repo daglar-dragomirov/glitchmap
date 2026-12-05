@@ -1,0 +1,53 @@
+
+================ toolhop: rollouts 150 (judged in both reads 149), pass rate 0.577; saved runs 2; fate pairs 68 on 36 distinct rows; best solves 0.397
+A  AUC history rate 0.7999 (0.7999); AUC -n_codes 0.5461 (0.5461)
+B  pairs with history rate <= 0.05 (dead): 29 on 17 rows, solved 4; non-dead pairs 39 on 24 rows
+   without the dead pairs: AUC history rate 0.629, AUC -n_codes 0.510 (n 39, solved 23)
+D  AUC of the base pass rate over this node's 3 fresh reads (no history): 0.404
+E  AdaMAST n-codes, better direction 0.546; share of reads with any code 0.494 (more codes -> more often solved if > 0.5); best single code in-sample A.3: distance from 0.5 = 0.154
+F  any code on passes 85/86 = 0.988, on fails 61/63 = 0.968; blind failure detector AUC n-codes 0.528; any-code kappa read 1 vs 2 0.561
+   taxonomy: 16 codes, gate kappa 0.9512763372557187 on 31 subjects; codes ever fired in read 1: 13
+   code C.2   fires on 0.826 of passes, 0.778 of fails; test-retest kappa 0.428
+   code A.3   fires on 0.721 of passes, 0.635 of fails; test-retest kappa 0.601
+   code A.7   fires on 0.326 of passes, 0.476 of fails; test-retest kappa 0.801
+   code C.1   fires on 0.081 of passes, 0.048 of fails; test-retest kappa 0.437
+   code A.2   fires on 0.012 of passes, 0.127 of fails; test-retest kappa 0.527
+   code A.9   fires on 0.070 of passes, 0.048 of fails; test-retest kappa -0.031
+
+================ bfcl: rollouts 147 (judged in both reads 142), pass rate 0.782; saved runs 3; fate pairs 21 on 10 distinct rows; best solves 0.381
+A  AUC history rate 0.9663 (0.9663); AUC -n_codes 0.3221 (0.3221)
+B  pairs with history rate <= 0.05 (dead): 9 on 3 rows, solved 0; non-dead pairs 12 on 7 rows
+   without the dead pairs: AUC history rate 0.891, AUC -n_codes 0.344 (n 12, solved 8)
+D  AUC of the base pass rate over this node's 3 fresh reads (no history): 0.707
+E  AdaMAST n-codes, better direction 0.678; share of reads with any code 0.356 (more codes -> more often solved if > 0.5); best single code in-sample C.3: distance from 0.5 = 0.207
+F  any code on passes 95/111 = 0.856, on fails 26/31 = 0.839; blind failure detector AUC n-codes 0.550; any-code kappa read 1 vs 2 0.575
+   taxonomy: 32 codes, gate kappa 1.0 on 6 subjects; codes ever fired in read 1: 23
+   code C.4   fires on 0.288 of passes, 0.387 of fails; test-retest kappa 0.566
+   code A.6   fires on 0.153 of passes, 0.290 of fails; test-retest kappa 0.652
+   code B.2   fires on 0.144 of passes, 0.065 of fails; test-retest kappa 0.265
+   code B.6   fires on 0.135 of passes, 0.032 of fails; test-retest kappa 0.251
+   code C.3   fires on 0.108 of passes, 0.129 of fails; test-retest kappa 0.348
+   code A.8   fires on 0.081 of passes, 0.129 of fails; test-retest kappa 0.271
+
+================ pooled: 89 pairs, 46 (task, row) clusters
+   history rate                     pooled AUC 0.844 [+0.734, +0.927]   within-task 0.814 [+0.686, +0.914]
+   AdaMAST -n_codes                 pooled AUC 0.487 [+0.341, +0.633]   within-task 0.527 [+0.369, +0.680]
+   base pass rate, 3 fresh reads    pooled AUC 0.455 [+0.323, +0.587]   within-task 0.430 [+0.295, +0.566]
+   history minus AdaMAST            pooled +0.357 [+0.191, +0.516]   within-task +0.287 [+0.121, +0.467]
+   history minus base pass rate     pooled +0.389 [+0.223, +0.548]   within-task +0.384 [+0.193, +0.559]
+   without dead clusters (26 clusters, 46 pairs): history 0.659 [+0.454, +0.840], AdaMAST 0.430, base rate 0.208 [+0.087, +0.376]
+
+================ G  trace / fate mismatch (fresh base reads of this node vs the saved runs)
+toolhop: saved runs [('open-inference/fp4', 25), ('open-inference/fp4', 27)] (provider, candidates); saved seed pass rate 0.320, fresh base pass rate 0.573
+   rows dead in the saved runs (rate <= 5 % over 52 candidate reads): 12; of them the fresh base program passes 3/3 on 3, >= 2/3 on 5, >= 1/3 on 5
+   rows never solved by any saved candidate: 9; fresh base passes >= 1/3 on 3, 3/3 on 1
+   rows the saved seed fails in every saved run: 32; fresh base passes 3/3 on 9, 0/3 on 20
+   fate pairs whose row the fresh base passes >= 2/3 (the judged traces are mostly PASSES): 28/68
+   restricted to rows the fresh base fails >= 2/3 (20 rows, 40 pairs): AUC history 0.870, AdaMAST -n_codes 0.555
+bfcl: saved runs [('open-inference/fp4', 4), ('open-inference/fp4', 5), ('open-inference/fp4', 8)] (provider, candidates); saved seed pass rate 0.857, fresh base pass rate 0.782
+   rows dead in the saved runs (rate <= 5 % over 17 candidate reads): 3; of them the fresh base program passes 3/3 on 0, >= 2/3 on 0, >= 1/3 on 0
+   rows never solved by any saved candidate: 3; fresh base passes >= 1/3 on 0, 3/3 on 0
+   rows the saved seed fails in every saved run: 4; fresh base passes 3/3 on 0, 0/3 on 3
+   fate pairs whose row the fresh base passes >= 2/3 (the judged traces are mostly PASSES): 3/21
+   restricted to rows the fresh base fails >= 2/3 (8 rows, 18 pairs): AUC history 0.968, AdaMAST -n_codes 0.299
+pooled, rows the fresh base fails >= 2/3 (28 rows, 58 pairs): history 0.903 [+0.784, +0.976], AdaMAST 0.460, difference +0.442 [+0.218, +0.642]

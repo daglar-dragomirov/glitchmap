@@ -923,3 +923,295 @@ Decision rule (fixed before the run), checked in this order:
 What follows from each verdict:
 - MERGE or GLITCHMAP WINS → N3 runs: the same comparison on tool-using tasks.
 - ADAMAST HOLDS, or INCONCLUSIVE twice → GLITCHMAP freezes at 2.1 as an instrumentation library.
+
+### N1 — result (run 930b3ef4, node 91cead5d, 5.5 min, $0.37): **GLITCHMAP WINS**
+
+| | HotpotQA | HoVer | IFBench |
+|---|---|---|---|
+| traces judged (pass / fail); judge failures read 1, 2 | 198 (112 / 86); 0, 2 | 197 (94 / 103); 1, 2 | 198 (154 / 44); 1, 1 |
+| AdaMAST fires on **passing** rollouts, read 1 / 2 | **36.6 %** / 34.8 % | **88.3 %** / 88.3 % | **26.0 %** / 24.7 % |
+| AdaMAST fires on failing rollouts, read 1 / 2 | 47.7 % / 46.5 % | 93.2 % / 93.2 % | 68.2 % / 61.4 % |
+| fate rows / pairs (best program solves) | 113 / 500 (48.2 %) | 139 / 583 (44.9 %) | 77 / 273 (44.0 %) |
+| ε² fate class (dead / hard / easy) | **0.720** | **0.327** | **0.315** |
+| ε² AdaMAST first code | 0.019 | 0.053 | 0.019 |
+| class − AdaMAST [95 % bootstrap over rows] | +0.701 [+0.569, +0.777] | +0.274 [+0.147, +0.348] | +0.296 [+0.120, +0.365] |
+| AUC: class rate / number of AdaMAST codes (reported) | 0.979 / 0.461 | 0.868 / 0.437 | 0.854 / 0.493 |
+| codes passing (i)–(iv) | none | none | none |
+
+False-fire pooled over the three tasks: 45.6 % (≥ 15 %). The class beats AdaMAST's partition with a lower bound above
+zero on all three tasks: **GLITCHMAP WINS**. No code passes all four certification criteria on any task, so not MERGE.
+
+What the per-code table shows (codes with ≥ 8 fires):
+- **Discrimination.** Only a few codes fire more on failures than on passes with a lower bound above zero: HoVer
+  C.2 and A.4, IFBench A.8 and A.9.
+- **Specificity.** Every frequent code also fires on 5–69 % of passes. HoVer's C.3 fires on 69 % of passes, and
+  more often on passes than on failures.
+- **Stability.** Test–retest κ ranges from 0.21 to 1.0. Only HoVer C.2 and IFBench A.7 have a lower bound ≥ 0.6.
+- **Fate.** No code adds information on top of the fate class.
+- **Item defects.** On A1's labelled dead rows, AdaMAST fires on 3 of 12 gold-format defects and 4 of 10 ill-posed
+  items on HotpotQA. It does not separate item defects from model failures.
+
+Caveats:
+- The traces are the taxonomy's own training traces, which favours AdaMAST.
+- The judge is GLM, as in the xm runs. The paper's results use frontier judges.
+
+Next by the rule: N3, the same comparison on tool-using tasks.
+
+### N3 — the same comparison on tool-using tasks (plan and fixed rule, before the run)
+
+Question: does N1 hold where AdaMAST was built to work, on agent trajectories with tool calls?
+
+Design (`fatetools.py`; GLM 5.3 Flash on wafer/us for every role):
+- **Tasks.** ToolHop (ReAct over tools, 50 PARETO rows) and BFCL multi-turn (function calls against stateful APIs,
+  49 rows). These are RIDER's saved GLM GEPA runs on tool-using tasks: 2 and 3 runs respectively. τ²-bench has no
+  second GLM run.
+- **Harvest.** The base program on every PARETO row, three reads, traces segmented as in xm's harvest. Ids are
+  `uid#r<read>`.
+- **Taxonomy.** Stock AdaMAST generation on those traces (`adamast_gen.py`, the stock protocol). Whatever status its
+  gate returns is used and reported.
+- **Judge.** The stock judge, twice per trace.
+- **Fate.** Unit = (row, run) where the saved run's seed program fails the row; outcome = that run's best program
+  solves it; class rate = solve rate over the candidates of the other runs (the review's x7c).
+- **AdaMAST predictor.** Mean number of distinct codes over the row's base rollouts.
+- **Alignment check.** Correlation of the base pass rate with the saved seed scores. A task below 0.3 is NO ANSWER.
+
+Known before the run: the class-rate AUC is a replay of saved data (the review's x7c: 0.800 and 0.966 on 68 and 21
+pairs). A dry run with synthetic codes gives pooled AUC 0.844 [0.733, 0.927] on 89 pairs and 46 rows. The paid part
+decides only the comparison with AdaMAST. With 46 rows the interval of the difference is about ±0.14.
+
+Decision rule (fixed before the run; pooled over aligned tasks; bootstrap over (task, row)):
+- **HOLDS** iff AUC(class rate) ≥ 0.75 with a lower bound > 0.65, and AUC(class) − AUC(AdaMAST) has a lower
+  bound > 0.
+- **KILL** iff AUC(class rate) < 0.70: GLITCHMAP freezes at 2.1.
+- **INCONCLUSIVE** otherwise.
+
+### N2 — result (run 1992c0e7, node e6e82a04, 114 min, $3.29): **FLIP PREDICTION** by the rule — but the proposer does repair
+
+| | HotpotQA | HoVer |
+|---|---|---|
+| failed hard rows: child repairs / parent re-read flips | 33.2 % / 17.6 % (n 359) | 26.4 % / 13.0 % (n 440) |
+| **d(hard)** = proposer's own share [95 % CI] | **+15.6 pp [+9.9, +21.5]** | **+13.4 pp [+9.0, +18.2]** |
+| failed dead rows: child / re-read | 9.5 % / 1.6 % (n 888) | 3.4 % / 2.5 % (n 873) |
+| d(dead) | +7.9 pp [+5.5, +10.3] | +0.9 pp [−0.6, +2.5] |
+| d(hard) ≥ 2 × d(dead) | **no: 15.6 vs 15.76** | yes |
+| ratio hard / dead as P1 computed it | 3.5 [2.6, 4.8] | 7.7 [5.3, 12.3] |
+
+Verdict under the fixed rule: **FLIP PREDICTION**. HotpotQA misses the third clause by 0.16 pp.
+
+What the numbers say, read plainly:
+- **The repair is real.** On hard rows GEPA's proposal repairs 13–16 pp more failures than a plain re-read of the
+  same parent, on both tasks, with lower bounds of +9 pp.
+- **About half of P1's raw rate is re-roll.** A re-read alone flips 13–18 % of failed hard rows.
+- **On HotpotQA the proposer also fixes 8 pp of dead rows.** A1 showed that most of HotpotQA's dead rows are gold
+  format artefacts (full names, units), which an instruction change can satisfy. On HoVer, whose dead rows are
+  genuine retrieval misses, the dead-row repair is zero. That is why the HotpotQA ratio fails: dead rows are not
+  all unfixable there; item-defect rows are fixable by format.
+
+Consequences:
+- P1's claim is reworded: "a failure on a hard row is repaired by a GEPA proposal 26–33 % of the time, against 13–18 %
+  for a plain re-read; the proposer's own share is +13–16 pp".
+- The proposer consumer stays closed: the P5 sampler test already showed the effect does not reach DEV at one seed.
+- **The fate layer gets its `flaky` class from data.** A re-read alone flips 13–18 % of hard failures and 2–3 % of
+  dead ones. That is the noise floor any repair claim has to clear.
+
+### N3 — result (run 156a5909, node dd5f0b68, 59 min, $1.09): **HOLDS**
+
+| | ToolHop | BFCL multi-turn |
+|---|---|---|
+| base rollouts judged, pass rate | 149, 57.7 % | 142, 78.2 % |
+| AdaMAST taxonomy (stock gate, GLM) | accepted, 16 codes, κ 0.95 | accepted, 32 codes, κ 1.00 |
+| AdaMAST fires on **passing** rollouts / failing | **98.8 %** / 96.8 % | **85.6 %** / 83.9 % |
+| mean distinct codes per passing / failing rollout | 2.19 / 2.34 | 1.54 / 1.72 |
+| any-code test–retest κ | 0.56 | 0.58 |
+| alignment of row order (corr) | 0.63 | 0.74 |
+| fate pairs; AUC class rate / AUC AdaMAST | 68; 0.800 / 0.546 | 21; 0.966 / 0.322 |
+
+Pooled over 89 pairs and 46 rows:
+- AUC of the class rate: **0.844 [0.734, 0.927]**.
+- AUC of AdaMAST: 0.487.
+- Difference: **+0.357 [+0.191, +0.516]**.
+
+**HOLDS.** On agent trajectories AdaMAST's accepted taxonomies fire on almost every rollout, passing or failing. The
+most frequent codes fire as often on passes as on failures:
+- ToolHop C.2: 83 % of passes, 78 % of failures.
+- ToolHop A.3: 72 % of passes, 62 % of failures.
+
+Its gate accepted them at κ 0.95–1.00, because the gate measures agreement between annotators, not validity against
+outcomes.
+
+## Round N — outcome ($4.77 of the $15 cap)
+
+| node | verdict | headline |
+|---|---|---|
+| N1 | **GLITCHMAP WINS** | ε² of fate: class 0.72 / 0.33 / 0.32 vs AdaMAST 0.02 / 0.05 / 0.02; AdaMAST fires on 46 % of passing rollouts |
+| N2 | FLIP PREDICTION (missed by 0.16 pp) | the proposer's own repair on hard rows is +13–16 pp beyond a re-read; half of P1's raw rate was re-roll |
+| N3 | **HOLDS** | on tool-using tasks: AUC 0.84 vs 0.49; AdaMAST fires on 86–99 % of passing rollouts |
+
+The review's position holds on both question-answering and tool-using tasks. **GLITCHMAP is the outcome-grounded
+layer that failure taxonomies lack.**
+- The row's history (FATE) predicts which failures an optimizer will fix: AUC 0.84–0.98.
+- AdaMAST's validated-by-agreement codes do not: AUC 0.32–0.55. They fire on 26–99 % of passing rollouts.
+- No AdaMAST code passed outcome certification on any of the five tasks.
+
+The kill criterion of the review (§5.4) is not met. The next work is building this layer into the library:
+- FATE classes from a TaskMap, with the re-read noise floor from N2;
+- a taxonomy referee that certifies any external code list against outcomes (lift, pass-fire, test–retest,
+  incremental validity), as N1 did for AdaMAST.
+
+## Corrections to earlier entries (from the review of 2026-12-05, §5.5)
+
+Earlier entries are left as written. These readings replace them:
+- **PS0–PS4, AdaMAST enricher.** −1.28 pp [−2.82, −0.06] should be read as no effect where it acted: −0.22 pp
+  [−1.19, +0.62] (n 90). The pooled deficit comes from mutations where it injected nothing.
+- **Luna arms.** The Luna-built AdaMAST taxonomy for HotpotQA was `review_required` (κ 0.159) by AdaMAST's own gate,
+  and was used as returned.
+- **P1.** "GEPA's proposer repairs a hard row one time in three" means a failed hard row's outcome flips one time in
+  three. N2 measured the re-read share (13–18 %); the proposer's own share is +13–16 pp.
+- **P5, "better or equal every time, +1.67 pp".** These are four dependent comparisons against two baseline draws,
+  each under one run-to-run standard deviation.
+- **P5, "three consecutive nodes failed".** The P5 rule could not pass at one seed: an A/A test passes it 10.9 % of
+  the time. The line stops because the sampler's expected effect is +0.01 to +0.04 pp.
+
+## Corrections after the second review (docs/GLITCHMAP-NEXT-FABLE-20261205.md, §7)
+
+Round N's entries above stay as written. These readings replace them:
+- **"The history predicts which failures an optimizer will fix" (outcome section).** The history rate predicts any later
+  read of the row. A re-read of the seed is predicted about as well as an optimized program (AUC 0.85–0.88 vs
+  0.85–0.98). The optimizer's own share is +18 to +58 pp on non-dead rows and +1 to +4 pp on dead ones.
+- **"0 codes certified" (N1).** Criterion (iv) is failed even by an oracle failure detector, so it is no bar.
+  `glitchmap.referee` now reports (iv) and gates only (i)–(iii) plus a minimum of 8 fires. Under (i)–(iii), five
+  codes discriminate: HotpotQA C.2, HoVer C.2 and A.4, IFBench A.9 and A.8. HotpotQA C.2 misses only on its κ
+  interval at 7 fires. Reproduced by `docs/round-n-data/reproduce_with_referee.py`.
+- **"False-fire".** It should read "fires on passing rollouts". The frequent codes describe behaviour, not failure.
+- **N3.** The judged traces come from another serving set-up than the saved runs: the ToolHop seed is 57.3 % fresh
+  vs 32.0 % saved, and 5 of 12 dead rows pass fresh. On matched rows the AUC is 0.903 vs 0.460. Without the dead tier
+  it is 0.66 [0.45, 0.84]. BFCL is 10 rows. `fate_of` no longer labels a row dead in one configuration as `defect`
+  or `structural`; it labels it `dead_unconfirmed`.
+- **N2, "missed by 0.16 pp".** At the observed effects the third clause passes 48 % of the time: a coin flip. The
+  repair is measured on the rows the instruction was written from, so it is in-sample.
+- **Cost.** The three nodes sum to $4.75, not $4.77.
+
+## Standing rule from 2026-12-05: a rule is simulated before a node pays for it
+
+Every node's plan quotes `glitchmap.power.rule_check` on its decision rule under three scenarios: null / A/A (pass
+rate ≤ 5 %), the planned effect (power ≥ 80 %), and an oracle competitor (the rule must be passable at all). A
+certification count quotes `RefereeReport.power` at its sample size. Two earlier rules failed this test after they
+had cost money: P5's whole-run rule (A/A 10.9 %) and N1's criterion (iv) (failed by an oracle).
+
+## Round R — the referee and the noise anatomy (plan, 2026-12-05)
+
+The plan comes from docs/GLITCHMAP-NEXT-FABLE-20261205.md §5–6. The literature check is docs/LITERATURE-20261205.md.
+- Cap: $12 for R2 + R1 + S1, on a new proxy (/root/glitchmap8, :8800). GLM 5.3 Flash on wafer/us.
+- One seed.
+- Kill criterion: R2 is TOO STRICT twice; or R1 is JUDGE-DEPENDENT **and** S1 is TASK-SPECIFIC; or the cap is reached.
+
+### R2 — positive control for the referee (sibling of N1; `refctl.py`)
+
+Question: does `glitchmap.referee` certify a code that does track outcomes?
+
+Setup:
+- **Data.** N1's 200 traces per task (HotpotQA, HoVer, IFBench).
+- **Arm a.** The signatures G5 and G5r certified, executed on all 200 records. $0. In-sample for half A.
+- **Arm b.** The stock AdaMAST judge and the accepted GLM taxonomy, as in N1. The trace ends with the metric's score
+  and feedback, so the judge is score-aware. Two reads.
+- **Arm c.** MAST's 14 modes (arXiv 2503.13657, paraphrased), judged as arm b. Reported only.
+- **Criteria.** (i)–(iii) and at least 8 fires. (iv) is not computed.
+
+Decision rule:
+- **CALIBRATED** iff on at least 2 of the 3 tasks, arm a or arm b has at least one certified code.
+- **TOO STRICT** otherwise. Then, once, (ii) becomes "upper bound of pass-fire ≤ 10 %" and (iii) becomes "κ ≥ 0.6,
+  lower bound ≥ 0.4", before any other node reports a certification count.
+
+Rule power (`glitchmap.power.certification_power`, 100 simulations at N1's sizes 88/112, 103/94, 44/154):
+- A real code (sensitivity 0.30, pass-fire 0.02, κ 0.87) is certified 95 / 96 / 92 % of the time; at κ 0.74,
+  57 / 67 / 57 %.
+- A null code: 0 / 0 / 0 %.
+- An oracle code ("the metric failed") is certified with certainty, so the rule is passable.
+
+Cost: about 2,400 GLM judge calls, ≈ $0.8.
+
+### R2 — result (run e38c8015, node 42415b36, 4.5 min, $0.58): **CALIBRATED** (3 of 3 tasks)
+
+From the run's `=== GLITCHMAP SCREEN RESULT ===` block (certified codes per arm):
+
+| task | a: G5/G5r signatures | b: AdaMAST + score-aware GLM judge | c: MAST + score-aware GLM judge |
+|---|---|---|---|
+| HotpotQA (88 fail / 112 pass) | 7 codes, pass-fire on any code 1 % | none (C.7: 33/0, lift +0.38, κ 0.71 [0.57, 0.84]: fails (iii) on its lower bound) | none |
+| HoVer (105 / 95) | 6 codes, 0 % | none (any code fires on 52 % of passes) | none |
+| IFBench (44 / 156) | 6 codes, 8 % | **A.9** (34/0, lift +0.79, κ 0.85 [0.73, 0.93]), **A.8** (32/6, +0.71, κ 0.82) | **FM-1.1**, **FM-3.3** |
+
+What it says:
+- The referee can say yes. On IFBench it certified two codes of an LLM judge (κ < 1, so (iii) was really tested),
+  for AdaMAST's own taxonomy and for MAST's. So N1's "no code certified" is not an artefact of a rule nobody passes.
+- Arm a certifies on every task, but it is the weak half of the control: its codes are deterministic (κ = 1 by
+  construction) and were selected on these traces (in-sample for half A). Arm b's IFBench codes carry the result.
+- On the QA tasks even a score-aware GLM judge fails, and it fails on (ii) and (iii): codes fire on passes (HoVer
+  C.3 on 23 % of passes) and two reads disagree (HoVer C.4 κ 0.25). That is what R1 tests with a stronger judge.
+- Rule power quoted before the run held: power 0.87–0.96 per arm, null 0.00–0.01.
+
+### R1 — judge strength (child of N1; `judgestrength.py`; plan and fixed rule, before the run)
+
+Question: is N1's "no AdaMAST code tracks outcomes" about agreement-gated taxonomies, or about the GLM judge?
+
+Setup (docs/GLITCHMAP-NEXT-FABLE-20261205.md, node R1):
+- **Data.** N1's 200 traces per QA task and N3's 150 / 147 traces on ToolHop / BFCL (N3's run directory). No task-model
+  call; outcomes as saved. A0's saved judgments are checked against the traces (same ids, same outcomes) before use.
+- **A0.** GLM taxonomy + GLM judge: N1's and N3's saved judgments, not re-run.
+- **A1.** The same GLM taxonomy + GPT-6 Luna as the judge (the strong model this repository has used before; the
+  owner's standing choice of diagnostic model), stock `LLMFailureJudge`, score-blind as in N1.
+- **A2.** A Luna-built AdaMAST taxonomy + the Luna judge. QA tasks: the existing taxonomies
+  (`results/xm-luna-20261202/tax/<ds>/adamast`; HotpotQA `review_required`, used as returned). Tool tasks: generated
+  here by the stock generator on the same traces.
+- **Referee.** R2's settings: pass-fire ≤ 5 %, κ lower bound ≥ 0.6, ≥ 8 fires; two reads.
+
+Decision rule, on A2, in this order:
+- **JUDGE-DEPENDENT** iff the pooled pass-fire (passing traces with any code, read 1) < 15 %, or a code is certified on
+  at least 2 of the 5 tasks.
+- **JUDGE-INDEPENDENT** iff the pooled pass-fire ≥ 15 % with a bootstrap lower bound ≥ 10 %, the any-code
+  detector's failure AUC < 0.70 on at least 3 of 5 tasks, and at most one task has a certified code.
+- **MIXED** otherwise, reported per task. A0 and A1 get the same summary, reported.
+
+Rule power (`docs/round-r-data/r1_rule_power.py`, 300 simulations at the 564 passing traces; per-task certification
+with R2's measured power 0.90 / null 0.03):
+- a good strong judge (true pass-fire 8 %, a real code on 3 tasks): JUDGE-DEPENDENT 100 %;
+- agreement without validity (pass-fire 25 %, no real code, AUC 0.60): JUDGE-INDEPENDENT 98 %, JUDGE-DEPENDENT 2 %;
+- a borderline judge (15 %, one real code): DEPENDENT 53 %, INDEPENDENT 38 %, MIXED 9 % (the rule does not
+  pretend to resolve it).
+
+Cost: about 3,600 Luna judge calls at $0.0007–0.0013 plus two taxonomy generations ≈ $3–5; the proxy's $12 cap
+covers the round.
+
+### S1 — seed re-read panel (child of N2; `rereadpanel.py`; plan and fixed rule, before the run)
+
+Question: is "the optimizer mostly stabilizes what the seed could do sometimes" (D1: 61–71 % of the gain on rows
+flaky for the seed; a re-read also makes 35–58 % of the apparent fixes, on HotpotQA / HoVer / IFBench) general?
+
+Setup:
+- **Tasks.** The nine RIDER tasks with at least two saved GLM GEPA runs: AIME, BFCL, BIRD, GPQA, LCB, LiveBench,
+  NatPlan, PUPA, ToolHop. Per task two runs, chosen by a fixed rule before any read: per seed label (s0, s1) the
+  plain GEPA run with the most candidates; where only one seed exists, the GEPA-merge run is the second. The states
+  and contracts are listed in the node's `node.json`.
+- **Programs.** The seed (candidate 0) and each run's best candidate (argmax of the saved PARETO mean, as GEPA picks).
+  The best programs were selected on these rows; the anatomy asks where their gain sits, not how large it is out of
+  sample.
+- **Reads.** Every PARETO row (601 rows): seed × 6, each best × 2 (4 best reads per row). Fresh calls, cache off,
+  GLM 5.3 Flash on wafer/us, each task in its contract's own venv (math, LCB, BFCL). Pass = score ≥ 1.0 (full credit; PUPA and LiveBench have graded scores, the mean score
+  is reported beside).
+- **Statistics.** `glitchmap.anatomy.gain_anatomy` and `reread_share` per task and pooled over (task, row);
+  `glitchmap.fate.drift` of the fresh seed against the saved seed rows; alignment = per-row correlation of fresh and
+  saved seed pass rates (< 0.3: the task has no answer).
+
+Decision rule, pooled over every aligned task (no selection on the sign of a task's gain: selecting positive tasks
+makes an A/A panel look like stabilization):
+- **NO ANSWER** iff fewer than 4 aligned tasks have a net gain > 0, or the pooled net gain's lower bound ≤ 0.
+- **GENERAL** iff the flaky (stabilization) share's lower bound > 40 % and the re-read share's lower bound > 20 %.
+- **NOT GENERAL** iff the flaky share's upper bound < 40 %.
+- **MIXED** otherwise. Drift (|z| > 3) is flagged per task and reported; it does not change the verdict.
+
+Rule power (`docs/round-r-data/s1_rule_power.py`, 60 simulations at S1's row counts; per row the seed's true pass
+probability is 0 / uniform 0.15–0.85 / 1 at 30 / 35 / 35 %):
+- A/A (best = seed): GENERAL 1.7 %;
+- gain on never-solved rows only: GENERAL 0 %, NOT GENERAL 100 %;
+- D1's size (flaky rows +0.25): GENERAL 100 %; half of it (+0.12): GENERAL 100 %.
+
+Cost: about 6,000 GLM task calls; measured on a smoke before launch.
