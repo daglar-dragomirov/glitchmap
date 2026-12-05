@@ -1394,3 +1394,13 @@ output tokens ≈ $0.016 each ≈ $6.5. **≈ $12, cap $15.**
   re-read. Finishing read 2 on the 102 traces it missed would settle INDEPENDENT vs MIXED for about $2.8 more, over
   the approved $15; it is the owner's call.
 - proxy9 stopped.
+
+### R6b — completing R6's reads (child of R6; plan and rule, before the run)
+
+Approved by the owner on 2026-12-06 ("Да, дочитать"), about $2.8 over R6's $15; proxy10 (:8802, root
+/root/glitchmap10, cap $3.5). Same traces, same Sonnet taxonomy (R6's, committed in `docs/round-r-data/r6/`), same
+judge settings. Only the reads missing from R6's `judgments.jsonl` are judged (read 1: 2 traces, read 2: 102). The
+missing reads are taken hours after the rest; each read is an independent judge call with the same prompt and model,
+so this does not change what κ measures. Rule: R6's (`verdict_one`, lift floor 0.10), on all traces with both reads.
+From R6's full read 1, DEPENDENT is already ruled out; R6b decides INDEPENDENT (B.3 and C.5 fail κ or another
+criterion) vs MIXED (either is certified).
