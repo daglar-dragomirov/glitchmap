@@ -160,7 +160,8 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
             fh.write(json.dumps({"id": ids[i], "passed": passed[i], **{k: v[i] for k, v in arms.items()}}) + "\n")
     res = {"ds": ds, "traces": len(recs), "signatures": sigs,
            "arms": {k: referee_of(cfg, ids, passed, v) for k, v in arms.items()},
-           "judge_failures": {k: [sum(1 for r in v if r[j] is None) for j in range(2)] for k, v in arms.items()}}  # fmt: skip
+           "judge_failures": {k: [sum(1 for r in v if r[j] is None) for j in range(2)]
+                              for k, v in arms.items()}}  # fmt: skip
     (out / "result.json").write_text(json.dumps(res, indent=1))
     print(report(ds, res), flush=True)
     return res
