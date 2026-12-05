@@ -1289,3 +1289,21 @@ What it says:
   sits mostly on seed-flaky rows, and a re-read of the seed makes most of its apparent fixes, on 8 RIDER tasks.
 - Open: R6 (frontier judge, $6–15) is the owner's decision; PUPA repair; D3.2 (MORPHEN gain anatomy) and the chapter.
 - proxy8 and bm25 stopped.
+
+## D3.2 — MORPHEN's gain anatomy (no run, $0; `docs/round-r-data/d32_morphen_anatomy.py`, log beside it)
+
+Question (docs/GLITCHMAP-NEXT-FABLE-20261205.md D3.2): is MORPHEN's gain over the optimizer's program new capability or
+stabilization? Data: MORPHEN's saved per-item rows (1.0 / 1.1 forms; the 1.0 item rule has no fitted parameter)
+on the PARETO rows of the seed-0 GEPA / MIPROv2 / SIMBA cells of the eight S1 tasks, joined by uid to S1's six fresh
+seed reads (all 1,421 rows join). Gain = pass of MORPHEN's pick − pass of the program.
+
+- Pooled: **+11.5 pp [+9.6, +13.6]**; the three optimizers alike (GEPA +10.8, MIPROv2 +11.3, SIMBA +12.5).
+- **77 % [69, 85] of the net gain sits on the 45 % of rows the seed solves only sometimes.** Of the 200 rows MORPHEN
+  rescues (program fails, pick passes), 150 (75 %) are seed-flaky, 33 (16 %) seed-never, 17 (8 %) seed-always; never
+  rows are 19 % of all rows. Of the 36 regressions, 24 are seed-flaky.
+- By task: AIME +30.4 pp, LCB +17.9, LiveBench +13.0, NatPlan +10.7, GPQA +6.7, BIRD +5.3, ToolHop +2.0, BFCL −3.1.
+- Reading: MORPHEN, like the optimizer (S1), mostly makes the program do reliably what it could do sometimes. This is
+  what a vote over agent forms is expected to do. It supports the dollar-matched self-consistency control that
+  MORPHEN's final analysis already asks for (its Stage 1), and it limits a "new capability" claim to about a sixth of
+  the rescues.
+- Limits: the 1.0 / 1.1 forms, not 1.2; PARETO rows only (the rows S1 re-read); one seed.
