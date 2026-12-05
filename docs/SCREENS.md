@@ -1245,3 +1245,47 @@ What it says:
   `review_required` and used as returned. R6 (a frontier judge, $6–15) is the owner's decision.
 - Per Fable's plan: JUDGE-INDEPENDENT puts the paper's centre at "agreement is not validity", with the referee as the
   instrument, and makes R6 worth asking for.
+
+### S1 — result (run 9914786f, node d775b54e, 79 min, $4.08): **GENERAL**
+
+From the run's result block. Pass = full credit. "Saved best" is the PARETO mean the saved GEPA run recorded for its
+best candidate (selected on these rows); "fresh" is this node's re-reads of the same programs.
+
+| task | rows | seed → best (fresh) | net gain [95 % CI] | saved best | rows never / flaky / always | re-read share | seed drift (saved → fresh) |
+|---|---|---|---|---|---|---|---|
+| AIME | 45 | 0.511 → 0.528 | +0.017 [−0.050, +0.089] | 0.667, 0.822 | 7 / 32 / 6 | 0.93 | 0.544 → 0.511 |
+| BFCL | 49 | 0.755 → 0.791 | +0.036 [−0.002, +0.073] | 0.898, 0.898 | 4 / 20 / 25 | 0.94 | 0.878 → 0.755 (z −3.6, flagged) |
+| BIRD | 50 | 0.370 → 0.455 | +0.085 [+0.010, +0.153] | 0.56, 0.56 | 20 / 21 / 9 | 0.52 | 0.320 → 0.370 |
+| GPQA | 45 | 0.667 → 0.683 | +0.017 [−0.054, +0.085] | 0.711, 0.733 | 4 / 22 / 19 | 0.78 | 0.633 → 0.667 |
+| LCB | 80 | 0.579 → 0.537 | −0.042 [−0.085, +0.003] | 0.613, 0.537 | 18 / 33 / 29 | 1.14 | 0.556 → 0.579 |
+| LiveBench | 121 | 0.621 → 0.684 | +0.063 [+0.024, +0.101] | 0.787, 0.855 | 23 / 57 / 41 | 0.74 | 0.645 → 0.621 |
+| NatPlan | 50 | 0.837 → 0.880 | +0.043 [−0.007, +0.103] | 0.94, 0.92 | 0 / 24 / 26 | 0.82 | 0.880 → 0.837 (alignment 0.33) |
+| ToolHop | 50 | 0.577 → 0.720 | +0.143 [+0.045, +0.247] | 0.56, 0.54 | 15 / 10 / 25 | 0.24 | 0.320 → 0.577 (z +4.6, flagged) |
+| PUPA | 111 | — | — | 0.989, 0.973 | — | — | NO ANSWER: infrastructure (below) |
+
+Pooled over the 8 aligned tasks (490 rows): net gain **+4.3 pp [+2.3, +6.5]**; 7 of 8 tasks positive; flaky
+(stabilization) share **66.8 % [41.1, 98.6]** on the 44.7 % of rows the seed solves only sometimes; re-read share
+**72.9 % [64.8, 81.7]**. Rule: gain LB > 0 and ≥ 4 positive tasks; flaky LB 41.1 % > 40 % and re-read LB 64.8 % > 20 %
+→ **GENERAL**.
+
+What it says:
+- D1's anatomy holds outside the three QA tasks: about two thirds of a GEPA gain sits on rows the seed already solves
+  sometimes. The flaky share's lower bound clears the 40 % line by 1.1 pp; the claim is "most", not "nearly all".
+- The re-read share is higher than in D1 (73 % pooled vs 35–58 %): on these tasks a plain re-read of the seed produces
+  about three quarters of what the optimized programs appear to fix. ToolHop is the exception (0.24): its gain sits on
+  never-solved rows (98 % of it), and its seed drifted up by 26 pp since the saved runs (serving change, as in N3).
+- Saved in-sample bests shrink on fresh reads: AIME 0.67 / 0.82 → 0.53, LiveBench 0.79 / 0.86 → 0.68, NatPlan
+  0.94 / 0.92 → 0.88, LCB's best is below its seed. This is the winner's curse of 2610.09239 measured on our runs.
+- Drift flagged on BFCL (seed −12 pp) and ToolHop (+26 pp); both arms were read fresh, so the anatomy is internal.
+- **PUPA is an infrastructure failure, not a result**: its program and metric call an untrusted model and a judge
+  (DeepSeek, from the contract) that this node did not wire through the proxy; every read scored 0. By the rule it
+  is a NO-ANSWER task and drops out. Repair would be a separate node (≈ $0.3).
+
+## Round R — outcome ($9.05 of the $12 cap)
+
+- R2 CALIBRATED ($0.58), R1 JUDGE-INDEPENDENT ($3.92), S1 GENERAL ($4.08); smokes $0.47. No kill criterion fired.
+- Both legs carry: (1) the referee certifies codes when they track outcomes and certifies none of an
+  agreement-accepted, score-blind AdaMAST taxonomy, with GLM or Luna as judge; (2) a reflective prompt optimizer's gain
+  sits mostly on seed-flaky rows, and a re-read of the seed makes most of its apparent fixes, on 8 RIDER tasks.
+- Open: R6 (frontier judge, $6–15) is the owner's decision; PUPA repair; D3.2 (MORPHEN gain anatomy) and the chapter.
+- proxy8 and bm25 stopped.
