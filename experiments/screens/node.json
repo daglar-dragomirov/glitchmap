@@ -1,20 +1,21 @@
 {
- "node": "P1",
+ "node": "N2",
  "mode": "repair",
- "question": "GLITCHMAP 2.1 P1: with the rows of a GEPA reflection minibatch assigned at random and the parent fixed, is a parent's failure on a hard training row (5-50 % solved in earlier runs) repaired at least twice as often as one on a dead row (<= 5 %)? GLM for task and reflection.",
+ "question": "GLITCHMAP N2 (P1-null): is P1's hard-vs-dead repair gap the proposer's work or re-roll? P1's harness unchanged, 300 proposals per arm per task, plus a paired null: the unchanged parent read again on the same 3 rows. GLM for task and reflection.",
  "datasets": ["hotpot", "hover"],
  "threads": 3,
  "seed": 0,
  "n_dev": 300,
  "repair": {
-  "proposals_per_arm": 200,
+  "proposals_per_arm": 300,
   "parallel_proposals": 4,
+  "rerun": true,
   "parent_states": {"hotpot": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hotpot/plain/gepa/gepa_state.bin", "hover": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hover/plain/gepa/gepa_state.bin"},
-  "rule": {"ratio": 2.0, "dead_max": 0.10, "dead_drop": 0.15}
+  "rule": {"kind": "null", "min_d_pp": 5.0, "ratio": 2.0}
  },
  "data_root": "/root/glitchmap-xm-luna",
- "proxy": "http://127.0.0.1:8797",
- "proxy_root": "/root/glitchmap5",
+ "proxy": "http://127.0.0.1:8799",
+ "proxy_root": "/root/glitchmap7",
  "diagnostic_model": "z-ai/glm-5.3-flash",
  "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
 }
