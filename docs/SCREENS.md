@@ -956,3 +956,31 @@ Caveats:
 - The judge is GLM, as in the xm runs. The paper's results use frontier judges.
 
 Next by the rule: N3, the same comparison on tool-using tasks.
+
+### N3 — the same comparison on tool-using tasks (plan and fixed rule, before the run)
+
+Question: does N1 hold where AdaMAST was built to work, on agent trajectories with tool calls?
+
+Design (`fatetools.py`; GLM 5.3 Flash on wafer/us for every role):
+- **Tasks.** ToolHop (ReAct over tools, 50 PARETO rows) and BFCL multi-turn (function calls against stateful APIs,
+  49 rows). These are RIDER's saved GLM GEPA runs on tool-using tasks: 2 and 3 runs respectively. τ²-bench has no
+  second GLM run.
+- **Harvest.** The base program on every PARETO row, three reads, traces segmented as in xm's harvest. Ids are
+  `uid#r<read>`.
+- **Taxonomy.** Stock AdaMAST generation on those traces (`adamast_gen.py`, the stock protocol). Whatever status its
+  gate returns is used and reported.
+- **Judge.** The stock judge, twice per trace.
+- **Fate.** Unit = (row, run) where the saved run's seed program fails the row; outcome = that run's best program
+  solves it; class rate = solve rate over the candidates of the other runs (the review's x7c).
+- **AdaMAST predictor.** Mean number of distinct codes over the row's base rollouts.
+- **Alignment check.** Correlation of the base pass rate with the saved seed scores. A task below 0.3 is NO ANSWER.
+
+Known before the run: the class-rate AUC is a replay of saved data (the review's x7c: 0.800 and 0.966 on 68 and 21
+pairs). A dry run with synthetic codes gives pooled AUC 0.844 [0.733, 0.927] on 89 pairs and 46 rows. The paid part
+decides only the comparison with AdaMAST. With 46 rows the interval of the difference is about ±0.14.
+
+Decision rule (fixed before the run; pooled over aligned tasks; bootstrap over (task, row)):
+- **HOLDS** iff AUC(class rate) ≥ 0.75 with a lower bound > 0.65, and AUC(class) − AUC(AdaMAST) has a lower
+  bound > 0.
+- **KILL** iff AUC(class rate) < 0.70: GLITCHMAP freezes at 2.1.
+- **INCONCLUSIVE** otherwise.
