@@ -1,9 +1,10 @@
 """referee - certify any failure taxonomy (AdaMAST's, MAST, a hand list) against outcomes, not against itself.
 
 A taxonomy gate that measures agreement between annotators (AdaMAST: four annotators of one model, Fleiss kappa >=
-0.75 on 5-31 traces) accepts code lists that carry no information about failure. Round N measured it
-(docs/SCREENS.md): AdaMAST's accepted taxonomies fired on 26-88 % of PASSING rollouts on HotpotQA / HoVer / IFBench
-and on 86-99 % on ToolHop / BFCL, and no code passed the four checks below on any of the five tasks.
+0.75 on 5-31 traces) can accept code lists that say little about failure. Round N measured it with a GLM taxonomy
+builder and judge (docs/SCREENS.md): AdaMAST's accepted taxonomies fired on 26-88 % of PASSING rollouts on HotpotQA /
+HoVer / IFBench and on 86-99 % on ToolHop / BFCL. Five codes did discriminate failures from passes (lift lower bound
+above zero); none was also specific and stable enough to pass (i)-(iii) together.
 
 The referee takes rollouts with their outcome and the codes a judge assigned (twice, for test-retest), and returns
 for every code:
@@ -11,11 +12,15 @@ for every code:
   (i)   lift        P(fires | failed) - P(fires | passed), bootstrap interval; certified needs lower bound > 0
   (ii)  pass-fire   P(fires | passed); certified needs <= `max_pass_fire` (default 5 %)
   (iii) stability   Cohen's kappa of the code between the two judge reads; certified needs lower bound >= `min_kappa`
-  (iv)  increment   with `fates`: epsilon^2 of "the optimizer later fixed it" on (history tier x fires) minus on the
-                    tier alone; certified needs lower bound > 0 - the code must say something the item's history
-                    does not
+  and   fires       at least `min_fires` fires (default 8): below that the intervals cannot clear the bars
+  (iv)  increment   with `fates`, REPORTED, never gated: epsilon^2 of "the optimizer later fixed it" on (history tier x
+                    fires) minus on the tier alone. A perfect failure detector does not pass it either (the row's
+                    history leaves +0.03 to +0.14 epsilon^2 for any row-level code), so it is no certification bar.
 
-and for the taxonomy as a whole: false-fire on passing rollouts, and (with `fates`) epsilon^2 / AUC of the fate
+`RefereeReport.power` gives the chance that a real code (and a null one) is certified at this sample size.
+
+and for the taxonomy as a whole: the share of passing rollouts with any code (a code can describe behaviour that is
+not a failure; "fires on passes" is the neutral reading), and (with `fates`) epsilon^2 / AUC of the fate
 outcome on the history tier versus on the taxonomy's first code, with a bootstrap interval of the difference.
 
 Pure Python + the standard library.
@@ -60,15 +65,26 @@ class CodeVerdict:
 class RefereeReport:
     n_pass: int
     n_fail: int
-    false_fire: float  # share of passing rollouts with any code
-    fail_fire: float  # share of failing rollouts with any code
+    pass_fire_any: float  # share of passing rollouts with any code
+    fail_fire_any: float  # share of failing rollouts with any code
     codes: dict[str, CodeVerdict]
     certified: list[str]
     fate: dict = field(default_factory=dict)  # history tier vs taxonomy on the fate outcome (when `fates` given)
+    settings: dict = field(default_factory=dict)
+
+    def power(self, *, sensitivity: float = 0.3, pass_fire: float = 0.02, kappa: float = 0.87, n_sims: int = 200,
+              seed: int = 0) -> dict:  # fmt: skip
+        """Probability that a code with this sensitivity / pass-fire / test-retest kappa is certified, and that a null
+        code (fires equally on passes and failures) is, at this report's n_fail / n_pass and thresholds."""
+        from .power import certification_power
+
+        return certification_power(self.n_fail, self.n_pass, sensitivity=sensitivity, pass_fire=pass_fire,
+                                   kappa=kappa, n_sims=n_sims, seed=seed, **self.settings)  # fmt: skip
 
     def summary(self) -> str:
-        s = (f"{self.n_fail} failing / {self.n_pass} passing rollouts; codes fire on {self.false_fire:.0%} of passes "
-             f"and {self.fail_fire:.0%} of failures; certified {len(self.certified)} of {len(self.codes)}"
+        s = (f"{self.n_fail} failing / {self.n_pass} passing rollouts; codes fire on "
+             f"{self.pass_fire_any:.0%} of passes "
+             f"and {self.fail_fire_any:.0%} of failures; certified {len(self.certified)} of {len(self.codes)}"
              f"{': ' + ', '.join(self.certified) if self.certified else ''}")  # fmt: skip
         if self.fate:
             f = self.fate
@@ -87,7 +103,7 @@ def referee(
     rates: Mapping[ItemId, float] | None = None,
     max_pass_fire: float = 0.05,
     min_kappa: float = 0.6,
-    min_fires: int = 1,
+    min_fires: int = 8,
     n_boot: int = 2000,
     seed: int = 0,
 ) -> RefereeReport:
@@ -98,7 +114,8 @@ def referee(
               known, one entry per (item, run); with `tiers` it enables criterion (iv) and the fate comparison.
               `glitchmap.fate.tier` gives the tiers, `glitchmap.fate.forecast` the rates.
     rates     item -> history rate, for the AUC comparison (optional)
-    A code is certified only if every criterion it can be tested on passes and (i)-(iii) are all testable."""
+    A code is certified iff (i)-(iii) are all testable and pass and it fires at least `min_fires` times; (iv) is
+    reported only. Every code that fires at least once is reported."""
     rng = random.Random(seed)
     rs = list(rollouts)
     n = len(rs)
@@ -127,8 +144,6 @@ def referee(
     for code in codes:
         f1 = [int(code in r.codes) for r in rs]
         f2 = [int(code in r.codes_retest) for r in rs] if retest else None
-        if sum(f1) < min_fires:
-            continue
 
         def lift(s, f1=f1):
             a = [f1[t] for t in s if fail[t]]
@@ -140,6 +155,7 @@ def referee(
         crit: dict[str, bool | None] = {
             "lift": quantile(lifts, 0.025) > 0,
             "pass_fire": pp <= max_pass_fire,
+            "fires": sum(f1) >= min_fires,
         }
         kap = kci = None
         if f2 is not None:
@@ -166,12 +182,8 @@ def referee(
             if all(v for v in crit.values() if v is not None):  # the expensive bootstrap only for a live candidate
                 incs = [increment(s) for s in fboots]
                 ici = (quantile(incs, 0.025), quantile(incs, 0.975))
-                crit["increment"] = ici[0] > 0
-            else:
-                crit["increment"] = False
-        else:
-            crit["increment"] = None
-        certified = crit["stability"] is not None and all(v for v in crit.values() if v is not None)
+        gate = ("lift", "pass_fire", "stability", "fires")
+        certified = crit["stability"] is not None and all(crit[k] for k in gate)
         out[code] = CodeVerdict(
             code, sum(f1[t] for t in range(n) if fail[t]), sum(f1[t] for t in range(n) if not fail[t]),
             lift(range(n)), (quantile(lifts, 0.025), quantile(lifts, 0.975)), pp, kap, kci, inc, ici, crit, certified,
@@ -208,9 +220,10 @@ def referee(
     return RefereeReport(
         n_pass=n_pass,
         n_fail=n_fail,
-        false_fire=sum(1 for r in passes if r.codes) / len(passes) if passes else float("nan"),
-        fail_fire=sum(1 for r in fails_ if r.codes) / len(fails_) if fails_ else float("nan"),
+        pass_fire_any=sum(1 for r in passes if r.codes) / len(passes) if passes else float("nan"),
+        fail_fire_any=sum(1 for r in fails_ if r.codes) / len(fails_) if fails_ else float("nan"),
         codes=out,
         certified=sorted(c for c, v in out.items() if v.certified),
         fate=fate,
+        settings={"max_pass_fire": max_pass_fire, "min_kappa": min_kappa, "min_fires": min_fires},
     )

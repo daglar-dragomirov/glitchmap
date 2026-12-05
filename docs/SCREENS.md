@@ -1071,3 +1071,22 @@ Earlier entries are left as written. These readings replace them:
   each under one run-to-run standard deviation.
 - **P5, "three consecutive nodes failed".** The P5 rule could not pass at one seed: an A/A test passes it 10.9 % of
   the time. The line stops because the sampler's expected effect is +0.01 to +0.04 pp.
+
+## Corrections after the second review (docs/GLITCHMAP-NEXT-FABLE-20261205.md, §7)
+
+Round N's entries above stay as written. These readings replace them:
+- **"The history predicts which failures an optimizer will fix" (outcome section).** The history rate predicts any later
+  read of the row. A re-read of the seed is predicted about as well as an optimized program (AUC 0.85–0.88 vs
+  0.85–0.98). The optimizer's own share is +18 to +58 pp on non-dead rows and +1 to +4 pp on dead ones.
+- **"0 codes certified" (N1).** Criterion (iv) is failed even by an oracle failure detector, so it is no bar.
+  `glitchmap.referee` now reports (iv) and gates only (i)–(iii) plus a minimum of 8 fires. Under (i)–(iii), five
+  codes discriminate: HotpotQA C.2, HoVer C.2 and A.4, IFBench A.9 and A.8. HotpotQA C.2 misses only on its κ
+  interval at 7 fires. Reproduced by `docs/round-n-data/reproduce_with_referee.py`.
+- **"False-fire".** It should read "fires on passing rollouts". The frequent codes describe behaviour, not failure.
+- **N3.** The judged traces come from another serving set-up than the saved runs: the ToolHop seed is 57.3 % fresh
+  vs 32.0 % saved, and 5 of 12 dead rows pass fresh. On matched rows the AUC is 0.903 vs 0.460. Without the dead tier
+  it is 0.66 [0.45, 0.84]. BFCL is 10 rows. `fate_of` no longer labels a row dead in one configuration as `defect`
+  or `structural`; it labels it `dead_unconfirmed`.
+- **N2, "missed by 0.16 pp".** At the observed effects the third clause passes 48 % of the time: a coin flip. The
+  repair is measured on the rows the instruction was written from, so it is in-sample.
+- **Cost.** The three nodes sum to $4.75, not $4.77.

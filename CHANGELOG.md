@@ -2,6 +2,19 @@
 
 ## Unreleased (GLITCHMAP 2: the failure map; 2.1: the task map)
 
+- `glitchmap.power`: `rule_check` simulates a decision rule under null / effect / oracle scenarios before a node pays
+  for it; `certification_power` gives the referee's power at a sample size (`RefereeReport.power`).
+- `fate.cold_start_tiers` (tiers from k re-reads of one program) and `fate.drift` (fresh re-reads vs saved outcomes,
+  before any cross-provider comparison).
+- `fate_of`: an item dead in one configuration is `dead_unconfirmed`; `defect` needs an audit label or a second
+  configuration where it is dead too, `structural` one where it is alive. `LEVERS["flaky"]` now says to read more
+  than once before counting a fix (a seed majority vote gains < 1 pp).
+- `referee`: criterion (iv) is reported, never gated (an oracle failure detector fails it); certification needs
+  >= `min_fires` fires (default 8); every firing code is reported; `false_fire` / `fail_fire` renamed
+  `pass_fire_any` / `fail_fire_any`.
+- README and SCREENS: corrections of the second review (the history measures item difficulty; five AdaMAST codes
+  discriminate, none is certified; N3's serving drift; N2's near miss is a coin flip; $4.75).
+
 - **`glitchmap.fate`** (round N, 2026-12-05): `tier`, `forecast` (history rate as a rank score for "will an optimizer
   fix this failure"), `fate_of` / `fate_card` (defect, structural, flaky, program-dependent, regression, with the lever
   and loss share), `flip_rates`, `regressions`. Evidence: N1 / N3 in docs/SCREENS.md.

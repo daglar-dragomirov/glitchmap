@@ -35,3 +35,10 @@ for ds in ("hotpot", "hover", "ifbench"):
     print(f"== {ds}\n{rep.summary()}")
     print(f"   node N1: false-fire {node['false_fire'][0]}  eps2 class {node['eps2_class']}  AdaMAST "
           f"{node['eps2_adamast']}  diff CI {node['diff_ci']}  certified {node['codes_passing_all']}")
+    disc = [v for v in rep.codes.values() if v.criteria["lift"]]
+    print(f"   codes with lift lower bound > 0: {len(disc)} of {len(rep.codes)}")
+    for v in sorted(disc, key=lambda v: -v.lift):
+        k = "-" if v.kappa is None else f"{v.kappa:.2f} [{v.kappa_ci[0]:.2f}, {v.kappa_ci[1]:.2f}]"
+        print(f"     {v.code[:50]:50s} fires {v.fires_fail}/{v.fires_pass}  lift {v.lift:+.3f} "
+              f"[{v.lift_ci[0]:+.3f}, {v.lift_ci[1]:+.3f}]  pass-fire {v.pass_fire:.1%}  kappa {k}  "
+              f"misses {[c for c, ok in v.criteria.items() if ok is False]}")
