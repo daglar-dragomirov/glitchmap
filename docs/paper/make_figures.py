@@ -42,7 +42,7 @@ def s1_rows():
         c = {b: 100 * v for b, v in sh.contrib([i for i in items if i[0] == t]).items()}
         rows.append((NAMES[t], c, sum(c.values())))
     pooled = {b: 100 * v for b, v in sh.contrib(items).items()}
-    return rows, ("GEPA, pooled (8 tasks)", pooled, sum(pooled.values()))
+    return rows, ("GEPA, pooled", pooled, sum(pooled.values()))
 
 
 def morphen_row():
@@ -61,20 +61,20 @@ def morphen_row():
             c[bins[r["uid"]]] += (s[f] >= 1) - (s["rigid"] >= 1)
             tot += 1
     c = {b: 100 * v / tot for b, v in c.items()}
-    return ("MORPHEN over the program, pooled", c, sum(c.values()))
+    return ("Vote over agent forms, pooled", c, sum(c.values()))
 
 
 def main():
     rows, pooled = s1_rows()
     rows.sort(key=lambda r: r[2])
     allrows = [*rows, pooled, morphen_row()]
-    fig, ax = plt.subplots(figsize=(6.3, 3.9))
+    fig, ax = plt.subplots(figsize=(3.4, 3.3))
     for y, (_name, c, net) in enumerate(allrows):
         pos, neg = 0.0, 0.0
         for b in BINS:
             v = c[b]
             left = pos if v >= 0 else neg
-            ax.barh(y, v, left=left, height=0.62, color=COLORS[b], edgecolor="white", linewidth=1.0,
+            ax.barh(y, v, left=left, height=0.66, color=COLORS[b], edgecolor="white", linewidth=1.0,
                     label=LABELS[b] if y == 0 else None)  # fmt: skip
             if v >= 0:
                 pos += v
@@ -83,17 +83,25 @@ def main():
         ax.plot([net, net], [y - 0.38, y + 0.38], color="#191919", linewidth=1.6)
     ax.axhline(len(rows) - 0.5, color="#bbbbbb", linewidth=0.8)
     ax.axvline(0, color="#666666", linewidth=0.8)
-    ax.set_yticks(range(len(allrows)), [r[0] for r in allrows], fontsize=8)
-    ax.set_xlabel("contribution to the net gain (percentage points); black tick = net gain", fontsize=8)
-    ax.tick_params(axis="x", labelsize=8)
+    ax.set_yticks(range(len(allrows)), [r[0] for r in allrows], fontsize=6.5)
+    ax.set_xlabel("contribution to the net gain (pp); black tick: net gain", fontsize=6.5)
+    ax.tick_params(axis="x", labelsize=6.5)
     ax.grid(axis="x", color="#e6e6e6", linewidth=0.6)
     ax.set_axisbelow(True)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
-    ax.legend(fontsize=7.5, frameon=False, loc="lower right")
+    ax.legend(
+        fontsize=6,
+        frameon=False,
+        loc="lower center",
+        bbox_to_anchor=(0.35, 1.0),
+        ncol=3,
+        handlelength=1.2,
+        columnspacing=0.8,
+    )
     fig.tight_layout()
     for ext in ("pdf", "png"):
-        fig.savefig(HERE / f"fig_anatomy.{ext}", dpi=200)
+        fig.savefig(HERE / f"fig_anatomy.{ext}", dpi=200, bbox_inches="tight")
     for name, c, net in allrows:
         print(f"{name:34s} net {net:+6.2f}  " + "  ".join(f"{b} {c[b]:+6.2f}" for b in BINS))
 
