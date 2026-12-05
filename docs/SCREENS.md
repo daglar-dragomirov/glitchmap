@@ -923,3 +923,36 @@ Decision rule (fixed before the run), checked in this order:
 What follows from each verdict:
 - MERGE or GLITCHMAP WINS → N3 runs: the same comparison on tool-using tasks.
 - ADAMAST HOLDS, or INCONCLUSIVE twice → GLITCHMAP freezes at 2.1 as an instrumentation library.
+
+### N1 — result (run 930b3ef4, node 91cead5d, 5.5 min, $0.37): **GLITCHMAP WINS**
+
+| | HotpotQA | HoVer | IFBench |
+|---|---|---|---|
+| traces judged (pass / fail); judge failures read 1, 2 | 198 (112 / 86); 0, 2 | 197 (94 / 103); 1, 2 | 198 (154 / 44); 1, 1 |
+| AdaMAST fires on **passing** rollouts, read 1 / 2 | **36.6 %** / 34.8 % | **88.3 %** / 88.3 % | **26.0 %** / 24.7 % |
+| AdaMAST fires on failing rollouts, read 1 / 2 | 47.7 % / 46.5 % | 93.2 % / 93.2 % | 68.2 % / 61.4 % |
+| fate rows / pairs (best program solves) | 113 / 500 (48.2 %) | 139 / 583 (44.9 %) | 77 / 273 (44.0 %) |
+| ε² fate class (dead / hard / easy) | **0.720** | **0.327** | **0.315** |
+| ε² AdaMAST first code | 0.019 | 0.053 | 0.019 |
+| class − AdaMAST [95 % bootstrap over rows] | +0.701 [+0.569, +0.777] | +0.274 [+0.147, +0.348] | +0.296 [+0.120, +0.365] |
+| AUC: class rate / number of AdaMAST codes (reported) | 0.979 / 0.461 | 0.868 / 0.437 | 0.854 / 0.493 |
+| codes passing (i)–(iv) | none | none | none |
+
+False-fire pooled over the three tasks: 45.6 % (≥ 15 %). The class beats AdaMAST's partition with a lower bound above
+zero on all three tasks: **GLITCHMAP WINS**. No code passes all four certification criteria on any task, so not MERGE.
+
+What the per-code table shows (codes with ≥ 8 fires):
+- **Discrimination.** Only a few codes fire more on failures than on passes with a lower bound above zero: HoVer
+  C.2 and A.4, IFBench A.8 and A.9.
+- **Specificity.** Every frequent code also fires on 5–69 % of passes. HoVer's C.3 fires on 69 % of passes, and
+  more often on passes than on failures.
+- **Stability.** Test–retest κ ranges from 0.21 to 1.0. Only HoVer C.2 and IFBench A.7 have a lower bound ≥ 0.6.
+- **Fate.** No code adds information on top of the fate class.
+- **Item defects.** On A1's labelled dead rows, AdaMAST fires on 3 of 12 gold-format defects and 4 of 10 ill-posed
+  items on HotpotQA. It does not separate item defects from model failures.
+
+Caveats:
+- The traces are the taxonomy's own training traces, which favours AdaMAST.
+- The judge is GLM, as in the xm runs. The paper's results use frontier judges.
+
+Next by the rule: N3, the same comparison on tool-using tasks.
