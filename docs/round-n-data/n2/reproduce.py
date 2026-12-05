@@ -18,4 +18,4 @@ for ds in ("hotpot", "hover"):
     got = repair.paired_null(recs)
     saved = json.loads((HERE / ds / "result.json").read_text(encoding="utf-8"))["null"]
     for c in ("dead", "hard", "easy"):
-        print(f"{ds:7s} {c:5s} re-derived d {got[c]['d_pp']:+6.2f} {got[c]['d_ci95']}   saved d {saved[c]['d_pp']:+6.2f}")
+        print(f"{ds:7s} {c:5s} re-derived {got[c]['d_pp']:+6.2f} {got[c]['d_ci95']} saved {saved[c]['d_pp']:+6.2f}")
