@@ -1,0 +1,247 @@
+"""R1: judge strength - is N1's "no AdaMAST code tracks outcomes" about agreement-gated taxonomies, or about GLM?
+
+N1 (HotpotQA, HoVer, IFBench) and N3 (ToolHop, BFCL) judged AdaMAST taxonomies with GLM 5.3 Flash, score-blind, and
+glitchmap.referee certified no code. R2 showed the referee can certify (CALIBRATED, 3 of 3 tasks). This node swaps the
+judge (docs/GLITCHMAP-NEXT-FABLE-20261205.md, node R1):
+
+  traces  N1's 200 base-program rollouts per QA task (results/xm-20261130/tax/<ds>/adamast-traces.jsonl) and N3's
+          150 / 147 rollouts on ToolHop / BFCL (N3's run directory, fixed in node.json). No task-model call.
+  A0      GLM taxonomy + GLM judge: N1's / N3's saved judgments (docs/round-n-data/n1, n3), not re-run
+  A1      the same GLM taxonomy + the strong judge (GPT-6 Luna through the proxy), stock LLMFailureJudge, score-blind
+  A2      a Luna-built AdaMAST taxonomy + the Luna judge. QA tasks: the existing Luna taxonomies
+          (results/xm-luna-20261202/tax/<ds>/adamast; HotpotQA `review_required`, used as returned). Tool tasks:
+          generated here by the stock AdaMAST generator (experiments/xm/adamast_gen.py) on the same traces.
+  reads   two judge reads per trace and arm; glitchmap.referee with R2's settings (pass-fire <= 5 %, kappa lower
+          bound >= 0.6, >= 8 fires)
+
+Decision rule (fixed before the run, docs/SCREENS.md R1), on arm A2, in this order:
+  JUDGE-DEPENDENT    pooled pass-fire < 15 %, or a code is certified on >= 2 of the 5 tasks
+  JUDGE-INDEPENDENT  pooled pass-fire >= 15 % with bootstrap lower bound >= 10 %, the any-code detector's failure AUC
+                     < 0.70 on >= 3 of 5 tasks, and no more than one task has a certified code
+  MIXED              otherwise, reported per task
+Pass-fire = share of passing traces on which any code fires (read 1), as the referee's pass_fire_any.
+
+Called by ps.py when node.json has "mode": "judgestr"; one subprocess per dataset.
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import os
+import random
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def _meta(rec: dict) -> dict:
+    m = rec.get("metadata") or {}
+    if isinstance(m, str):
+        try:
+            m = ast.literal_eval(m)
+        except (ValueError, SyntaxError):
+            m = {}
+    return m if isinstance(m, dict) else {}
+
+
+class _Trace:
+    """What the stock judge reads: trace_id, components, render(). Score-blind (the trajectory only), as in N1."""
+
+    def __init__(self, rec: dict):
+        self.trace_id = str(rec["problem_id"])
+        self.components = tuple(_meta(rec).get("components") or ())
+        self._text = rec["raw_trajectory"]
+
+    def render(self) -> str:
+        return self._text
+
+
+def _path(p: str) -> Path:
+    return Path(p) if Path(p).is_absolute() else REPO / p
+
+
+def saved_a0(path: Path) -> tuple[list[str], list[bool], list[list]]:
+    """N1 rows carry 'reads', N3 rows 'codes': [read 1 codes, read 2 codes] (None = judge failed)."""
+    ids, passed, reads = [], [], []
+    for x in path.read_text(encoding="utf-8").splitlines():
+        if not x.strip():
+            continue
+        o = json.loads(x)
+        ids.append(str(o["trace_id"]))
+        passed.append(float(o["score"]) >= 1.0)
+        reads.append(o.get("reads", o.get("codes")))
+    return ids, passed, reads
+
+
+def judge(cfg, tag, ds, name, tax_path, traces):
+    import dspy
+    import xm
+    from failure_taxonomy import LLMFailureJudge, load_taxonomy
+
+    c = cfg["judgestr"]
+    dspy.configure_cache(enable_disk_cache=False, enable_memory_cache=False)
+    tax = load_taxonomy(tax_path)
+    lm = xm.make_lm(dspy, f"{tag}-{ds}-{name}-judge", model=xm.STRONG)
+
+    def judge_text(prompt: str) -> str:
+        o = lm(prompt)[0]
+        return o["text"] if isinstance(o, dict) else o
+
+    reads = []
+    for k in range(c["reads"]):
+        j = LLMFailureJudge(taxonomy=tax, lm=judge_text, max_workers=c["threads"], log=log)
+        reads.append(j.judge(traces))
+        log(f"{ds} {name}: read {k + 1}: {j.summary()}")
+    out = [[None if rd.get(t.trace_id) is None else [x.code for x in rd[t.trace_id]] for rd in reads] for t in traces]
+    return out, len(tax)
+
+
+def generate_taxonomy(cfg, tag, ds, traces_path: Path, out: Path) -> Path:
+    import xm
+
+    c = cfg["judgestr"]
+    tdir = out / "adamast-strong"
+    env = dict(os.environ, OPENAI_BASE_URL=f"{xm.PROXY}/t/{tag}-{ds}-adamast-gen/v1", OPENAI_API_KEY="proxy",
+               PYTHONUTF8="1")  # fmt: skip
+    cmd = [c["adamast_python"], str(REPO / "experiments" / "xm" / "adamast_gen.py"), str(traces_path), str(tdir),
+           xm.STRONG]  # fmt: skip
+    t0 = time.time()
+    rc = subprocess.run(cmd, env=env).returncode
+    log(f"{ds}: strong AdaMAST generation exit {rc} in {time.time() - t0:.0f}s")
+    return tdir
+
+
+def auc(score: list[float], y: list[int]) -> float:
+    pos = [s for s, t in zip(score, y, strict=True) if t]
+    neg = [s for s, t in zip(score, y, strict=True) if not t]
+    if not pos or not neg:
+        return float("nan")
+    return sum((p > q) + 0.5 * (p == q) for p in pos for q in neg) / (len(pos) * len(neg))
+
+
+def referee_of(cfg, passed, reads):
+    from glitchmap.referee import Rollout, referee
+
+    c = cfg["judgestr"]
+    rs = [Rollout(100 + i, p, r[0], r[1]) for i, (p, r) in enumerate(zip(passed, reads, strict=True)) if None not in r]
+    rep = referee(rs, max_pass_fire=c["max_pass_fire"], min_kappa=c["min_kappa"], min_fires=c["min_fires"],
+                  n_boot=c["n_boot"], seed=cfg["seed"])  # fmt: skip
+    codes = {k: {"fires_fail": v.fires_fail, "fires_pass": v.fires_pass, "lift": round(v.lift, 4),
+                 "lift_ci": [round(x, 4) for x in v.lift_ci], "pass_fire": round(v.pass_fire, 4),
+                 "kappa": None if v.kappa is None else round(v.kappa, 4),
+                 "kappa_ci": None if v.kappa_ci is None else [round(x, 4) for x in v.kappa_ci],
+                 "criteria": v.criteria, "certified": v.certified} for k, v in rep.codes.items()}  # fmt: skip
+    fail = [int(not r.passed) for r in rs]
+    any_code = [float(bool(r.codes)) for r in rs]
+    n_codes = [float(len(set(r.codes))) for r in rs]
+    return {"rollouts": len(rs), "n_fail": rep.n_fail, "n_pass": rep.n_pass,
+            "pass_fires": sum(1 for r in rs if r.passed and r.codes),
+            "pass_fire_any": round(rep.pass_fire_any, 4), "fail_fire_any": round(rep.fail_fire_any, 4),
+            "auc_any_code": auc(any_code, fail), "auc_n_codes": auc(n_codes, fail),
+            "certified": rep.certified, "codes": codes,
+            "judge_failures": [sum(1 for r in reads if r[j] is None) for j in range(2)]}  # fmt: skip
+
+
+def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
+    c = cfg["judgestr"]
+    spec = c["tasks"][ds]
+    out = out_root / ds
+    out.mkdir(parents=True, exist_ok=False)
+    tp = _path(spec["traces"])
+    recs = [json.loads(x) for x in tp.read_text(encoding="utf-8").splitlines() if x.strip()]
+    n = c.get("limit") or len(recs)
+    recs = recs[:n]
+    passed = [float(_meta(r)["score"]) >= 1.0 for r in recs]
+    a0_ids, a0_passed, a0_reads = saved_a0(_path(spec["a0"]))
+    traces = [_Trace(r) for r in recs]
+    assert a0_ids[:n] == [t.trace_id for t in traces], f"{ds}: A0's trace ids are not the traces' ids"
+    assert a0_passed[:n] == passed, f"{ds}: A0's outcomes are not the traces' outcomes"
+    if spec.get("tax_strong"):
+        tax_strong = _path(spec["tax_strong"])
+    else:
+        sub = out / "traces.jsonl"
+        sub.write_text("".join(json.dumps(r) + "\n" for r in recs), encoding="utf-8")
+        tax_strong = generate_taxonomy(cfg, tag, ds, sub, out) / "taxonomy.json"
+    manifest = tax_strong.parent / "manifest.json"
+    status = json.loads(manifest.read_text(encoding="utf-8")).get("status") if manifest.exists() else None
+    a1, k1 = judge(cfg, tag, ds, "a1", _path(spec["tax_glm"]), traces)
+    a2, k2 = judge(cfg, tag, ds, "a2", tax_strong, traces)
+    with open(out / "judgments.jsonl", "w", encoding="utf-8") as fh:
+        for i, r in enumerate(recs):
+            fh.write(json.dumps({"i": i, "trace_id": traces[i].trace_id, "passed": passed[i], "a1": a1[i],
+                                 "a2": a2[i]}) + "\n")  # fmt: skip
+    arms = {"a0_glm_glm": referee_of(cfg, a0_passed[:n], a0_reads[:n]),
+            "a1_glm_strong": referee_of(cfg, passed, a1),
+            "a2_strong_strong": referee_of(cfg, passed, a2)}  # fmt: skip
+    res = {"ds": ds, "traces": len(recs), "taxonomy_codes": {"glm": k1, "strong": k2},
+           "strong_taxonomy": str(tax_strong), "strong_taxonomy_status": status, "arms": arms}  # fmt: skip
+    (out / "result.json").write_text(json.dumps(res, indent=1, default=str))
+    print(report(ds, res), flush=True)
+    return res
+
+
+def report(ds: str, r: dict) -> str:
+    s = f"{ds}: {r['traces']} traces, codes glm {r['taxonomy_codes']['glm']} / strong {r['taxonomy_codes']['strong']}"
+    s += f" (strong taxonomy {r['strong_taxonomy_status']})"
+    for k, a in r["arms"].items():
+        s += (f"\n  {k:17s} fail {a['n_fail']} / pass {a['n_pass']}  fires on passes {a['pass_fire_any']:.0%}, on "
+              f"failures {a['fail_fire_any']:.0%}  AUC any {a['auc_any_code']:.2f} n-codes {a['auc_n_codes']:.2f}  "
+              f"certified {a['certified']}  judge failures {a['judge_failures']}")  # fmt: skip
+        for code, v in sorted(a["codes"].items(), key=lambda kv: -kv[1]["lift"])[:3]:
+            s += (f"\n     {code[:40]:40s} {v['fires_fail']}/{v['fires_pass']} lift {v['lift']:+.3f} {v['lift_ci']} "
+                  f"pass-fire {v['pass_fire']:.1%} kappa {v['kappa']} {v['kappa_ci']}")  # fmt: skip
+    return s
+
+
+def verdict(arms: dict[str, dict], c: dict, seed: int = 0) -> dict:
+    """The rule on one arm's per-task referee results (also what docs/round-r-data/r1_rule_power.py simulates)."""
+    fires = sum(a["pass_fires"] for a in arms.values())
+    passes = sum(a["n_pass"] for a in arms.values())
+    pf = fires / passes if passes else float("nan")
+    # bootstrap the pooled rate over passing traces (binomial within each task, as a resample of its passes)
+    rng = random.Random(seed)
+    bs = []
+    for _ in range(c["n_boot"]):
+        f = 0
+        for a in arms.values():
+            p = a["pass_fires"] / a["n_pass"] if a["n_pass"] else 0.0
+            f += sum(rng.random() < p for _ in range(a["n_pass"]))
+        bs.append(f / passes)
+    bs.sort()
+    lo = bs[int(0.025 * len(bs))]
+    cert_tasks = [ds for ds, a in arms.items() if a["certified"]]
+    low_auc = [ds for ds, a in arms.items() if a["auc_any_code"] == a["auc_any_code"] and a["auc_any_code"] < 0.70]
+    if pf < c["dep_pass_fire"] or len(cert_tasks) >= 2:
+        v = "JUDGE-DEPENDENT"
+    elif pf >= c["dep_pass_fire"] and lo >= c["indep_pass_fire_lb"] and len(low_auc) >= 3 and len(cert_tasks) <= 1:
+        v = "JUDGE-INDEPENDENT"
+    else:
+        v = "MIXED"
+    return {"pooled_pass_fire": pf, "pooled_pass_fire_lb": lo, "certified_tasks": cert_tasks,
+            "low_auc_tasks": low_auc, "verdict": v}  # fmt: skip
+
+
+def analyze(cfg: dict, results: dict) -> dict:
+    """Fixed decision rule (docs/SCREENS.md, R1): on arm A2; A0 and A1 get the same summary, reported."""
+    c = cfg["judgestr"]
+    for ds in cfg["datasets"]:
+        r = results.get(ds)
+        if not r or "error" in r:
+            return {"verdict": "NO ANSWER", "missing": ds}
+    out = {}
+    for arm in ("a0_glm_glm", "a1_glm_strong", "a2_strong_strong"):
+        out[arm] = verdict({ds: results[ds]["arms"][arm] for ds in cfg["datasets"]}, c, cfg["seed"])
+    return {"arms": out, "verdict": out["a2_strong_strong"]["verdict"]}
+
+
+if __name__ == "__main__":
+    print("run through ps.py (mode judgestr)", file=sys.stderr)

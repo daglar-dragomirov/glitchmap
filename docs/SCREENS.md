@@ -1129,3 +1129,89 @@ Rule power (`glitchmap.power.certification_power`, 100 simulations at N1's sizes
 - An oracle code ("the metric failed") is certified with certainty, so the rule is passable.
 
 Cost: about 2,400 GLM judge calls, ≈ $0.8.
+
+### R2 — result (run e38c8015, node 42415b36, 4.5 min, $0.58): **CALIBRATED** (3 of 3 tasks)
+
+From the run's `=== GLITCHMAP SCREEN RESULT ===` block (certified codes per arm):
+
+| task | a: G5/G5r signatures | b: AdaMAST + score-aware GLM judge | c: MAST + score-aware GLM judge |
+|---|---|---|---|
+| HotpotQA (88 fail / 112 pass) | 7 codes, pass-fire on any code 1 % | none (C.7: 33/0, lift +0.38, κ 0.71 [0.57, 0.84]: fails (iii) on its lower bound) | none |
+| HoVer (105 / 95) | 6 codes, 0 % | none (any code fires on 52 % of passes) | none |
+| IFBench (44 / 156) | 6 codes, 8 % | **A.9** (34/0, lift +0.79, κ 0.85 [0.73, 0.93]), **A.8** (32/6, +0.71, κ 0.82) | **FM-1.1**, **FM-3.3** |
+
+What it says:
+- The referee can say yes. On IFBench it certified two codes of an LLM judge (κ < 1, so (iii) was really tested),
+  for AdaMAST's own taxonomy and for MAST's. So N1's "no code certified" is not an artefact of a rule nobody passes.
+- Arm a certifies on every task, but it is the weak half of the control: its codes are deterministic (κ = 1 by
+  construction) and were selected on these traces (in-sample for half A). Arm b's IFBench codes carry the result.
+- On the QA tasks even a score-aware GLM judge fails, and it fails on (ii) and (iii): codes fire on passes (HoVer
+  C.3 on 23 % of passes) and two reads disagree (HoVer C.4 κ 0.25). That is what R1 tests with a stronger judge.
+- Rule power quoted before the run held: power 0.87–0.96 per arm, null 0.00–0.01.
+
+### R1 — judge strength (child of N1; `judgestrength.py`; plan and fixed rule, before the run)
+
+Question: is N1's "no AdaMAST code tracks outcomes" about agreement-gated taxonomies, or about the GLM judge?
+
+Setup (docs/GLITCHMAP-NEXT-FABLE-20261205.md, node R1):
+- **Data.** N1's 200 traces per QA task and N3's 150 / 147 traces on ToolHop / BFCL (N3's run directory). No task-model
+  call; outcomes as saved. A0's saved judgments are checked against the traces (same ids, same outcomes) before use.
+- **A0.** GLM taxonomy + GLM judge: N1's and N3's saved judgments, not re-run.
+- **A1.** The same GLM taxonomy + GPT-6 Luna as the judge (the strong model this repository has used before; the
+  owner's standing choice of diagnostic model), stock `LLMFailureJudge`, score-blind as in N1.
+- **A2.** A Luna-built AdaMAST taxonomy + the Luna judge. QA tasks: the existing taxonomies
+  (`results/xm-luna-20261202/tax/<ds>/adamast`; HotpotQA `review_required`, used as returned). Tool tasks: generated
+  here by the stock generator on the same traces.
+- **Referee.** R2's settings: pass-fire ≤ 5 %, κ lower bound ≥ 0.6, ≥ 8 fires; two reads.
+
+Decision rule, on A2, in this order:
+- **JUDGE-DEPENDENT** iff the pooled pass-fire (passing traces with any code, read 1) < 15 %, or a code is certified on
+  at least 2 of the 5 tasks.
+- **JUDGE-INDEPENDENT** iff the pooled pass-fire ≥ 15 % with a bootstrap lower bound ≥ 10 %, the any-code
+  detector's failure AUC < 0.70 on at least 3 of 5 tasks, and at most one task has a certified code.
+- **MIXED** otherwise, reported per task. A0 and A1 get the same summary, reported.
+
+Rule power (`docs/round-r-data/r1_rule_power.py`, 300 simulations at the 564 passing traces; per-task certification
+with R2's measured power 0.90 / null 0.03):
+- a good strong judge (true pass-fire 8 %, a real code on 3 tasks): JUDGE-DEPENDENT 100 %;
+- agreement without validity (pass-fire 25 %, no real code, AUC 0.60): JUDGE-INDEPENDENT 98 %, JUDGE-DEPENDENT 2 %;
+- a borderline judge (15 %, one real code): DEPENDENT 53 %, INDEPENDENT 38 %, MIXED 9 % (the rule does not
+  pretend to resolve it).
+
+Cost: about 3,600 Luna judge calls at $0.0007–0.0013 plus two taxonomy generations ≈ $3–5; the proxy's $12 cap
+covers the round.
+
+### S1 — seed re-read panel (child of N2; `rereadpanel.py`; plan and fixed rule, before the run)
+
+Question: is "the optimizer mostly stabilizes what the seed could do sometimes" (D1: 61–71 % of the gain on rows
+flaky for the seed; a re-read also makes 35–58 % of the apparent fixes, on HotpotQA / HoVer / IFBench) general?
+
+Setup:
+- **Tasks.** The nine RIDER tasks with at least two saved GLM GEPA runs: AIME, BFCL, BIRD, GPQA, LCB, LiveBench,
+  NatPlan, PUPA, ToolHop. Per task two runs, chosen by a fixed rule before any read: per seed label (s0, s1) the
+  plain GEPA run with the most candidates; where only one seed exists, the GEPA-merge run is the second. The states
+  and contracts are listed in the node's `node.json`.
+- **Programs.** The seed (candidate 0) and each run's best candidate (argmax of the saved PARETO mean, as GEPA picks).
+  The best programs were selected on these rows; the anatomy asks where their gain sits, not how large it is out of
+  sample.
+- **Reads.** Every PARETO row (601 rows): seed × 6, each best × 2 (4 best reads per row). Fresh calls, cache off,
+  GLM 5.3 Flash on wafer/us. Pass = score ≥ 1.0 (full credit; PUPA and LiveBench have graded scores, the mean score
+  is reported beside).
+- **Statistics.** `glitchmap.anatomy.gain_anatomy` and `reread_share` per task and pooled over (task, row);
+  `glitchmap.fate.drift` of the fresh seed against the saved seed rows; alignment = per-row correlation of fresh and
+  saved seed pass rates (< 0.3: the task has no answer).
+
+Decision rule, pooled over every aligned task (no selection on the sign of a task's gain: selecting positive tasks
+makes an A/A panel look like stabilization):
+- **NO ANSWER** iff fewer than 4 aligned tasks have a net gain > 0, or the pooled net gain's lower bound ≤ 0.
+- **GENERAL** iff the flaky (stabilization) share's lower bound > 40 % and the re-read share's lower bound > 20 %.
+- **NOT GENERAL** iff the flaky share's upper bound < 40 %.
+- **MIXED** otherwise. Drift (|z| > 3) is flagged per task and reported; it does not change the verdict.
+
+Rule power (`docs/round-r-data/s1_rule_power.py`, 60 simulations at S1's row counts; per row the seed's true pass
+probability is 0 / uniform 0.15–0.85 / 1 at 30 / 35 / 35 %):
+- A/A (best = seed): GENERAL 1.7 %;
+- gain on never-solved rows only: GENERAL 0 %, NOT GENERAL 100 %;
+- D1's size (flaky rows +0.25): GENERAL 100 %; half of it (+0.12): GENERAL 100 %.
+
+Cost: about 6,000 GLM task calls; measured on a smoke before launch.

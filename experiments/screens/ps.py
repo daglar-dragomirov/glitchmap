@@ -502,6 +502,8 @@ MODULES = {
     "fatejudge": "fatejudge",
     "fatetools": "fatetools",
     "refctl": "refctl",
+    "reread": "rereadpanel",
+    "judgestr": "judgestrength",
 }
 
 
