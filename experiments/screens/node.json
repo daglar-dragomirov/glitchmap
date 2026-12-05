@@ -1,17 +1,19 @@
 {
- "node": "A2",
- "mode": "cleansel",
- "question": "GLITCHMAP 2.1 A2: does leaving A1's item-defect rows out of the PARETO mean change which program GEPA returns (all saved GLM GEPA runs), or the DEV300 of the G3 plain pick? Replay, no model call.",
- "datasets": ["hotpot", "hover"],
- "threads": 1,
+ "node": "N1",
+ "mode": "fatejudge",
+ "question": "GLITCHMAP N1: on the same base-program failures, do AdaMAST's codes (stock judge, accepted GLM taxonomy) tell failures from passes, and do they predict a failure's fate (the optimizer's best program solves it) as well as the row's history (fate class from other saved runs)?",
+ "datasets": ["hotpot", "hover", "ifbench"],
  "seed": 0,
- "cleansel": {
-  "g3_plain": {"hotpot": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hotpot/plain/gepa/gepa_state.bin", "hover": "/root/.local/share/openresearch/local-runs/3a31316f-4492-409e-a66a-7628bc3c779f/repo/runs/loop/hover/plain/gepa/gepa_state.bin"},
-  "p2_dev_matrices": {"hotpot": "/root/.local/share/openresearch/local-runs/f2da5116-225b-45b8-8457-7c7ec4f84891/repo/runs/carried/hotpot/dev_matrices.json", "hover": "/root/.local/share/openresearch/local-runs/f2da5116-225b-45b8-8457-7c7ec4f84891/repo/runs/carried/hover/dev_matrices.json"},
-  "rule": {"changed_share": 0.20, "dev_pp": 1.0}
+ "fatejudge": {
+  "tax_root": "results/xm-20261130/tax",
+  "reads": 2,
+  "threads": 8,
+  "n_boot": 2000,
+  "rule": {"max_pass_fire": 0.05, "min_kappa": 0.6, "holds_margin": 0.02, "min_false_fire": 0.15}
  },
  "data_root": "/root/glitchmap-xm-luna",
- "proxy": "http://127.0.0.1:8798",
- "proxy_root": "/root/glitchmap6",
- "diagnostic_model": "z-ai/glm-5.3-flash"
+ "proxy": "http://127.0.0.1:8799",
+ "proxy_root": "/root/glitchmap7",
+ "diagnostic_model": "z-ai/glm-5.3-flash",
+ "task_model": "none (reads saved base-program traces); judge z-ai/glm-5.3-flash via wafer/us (proxy)"
 }
