@@ -64,7 +64,44 @@ def morphen_row():
     return ("Vote over agent forms, pooled", c, sum(c.values()))
 
 
+def codes_figure():
+    """Figure: every code of every judge arm, fire rate on passing runs (x) against failed runs (y), read 1."""
+    import zero_cost_checks as zc
+
+    pts = zc.code_points()
+    blind = {"A0", "A1", "A2", "S"}
+    fig, ax = plt.subplots(figsize=(3.3, 3.0))
+    ax.axvspan(0, 0.05, color="#eeeeee", zorder=0)
+    ax.plot([0, 1], [0, 1], color="#999999", linewidth=0.7, linestyle="--", zorder=1)
+    for grp, color, label in ((blind, "#257de0", "score-blind judge (taxonomy as used)"),
+                              ({"B", "C"}, "#f47230", "score-aware judge (positive control)")):  # fmt: skip
+        sel = [q for q in pts if q["arm"] in grp and q["fires"] >= 3]
+        rest = [q for q in sel if not q["certified"]]
+        ax.scatter([q["pass_rate"] for q in rest], [q["fail_rate"] for q in rest],
+                   s=9, color=color, alpha=0.55, linewidths=0, label=label, zorder=2)  # fmt: skip
+        cert = [q for q in sel if q["certified"]]
+        ax.scatter([q["pass_rate"] for q in cert], [q["fail_rate"] for q in cert], s=30, facecolor=color,
+                   edgecolor="#191919", linewidths=0.9, zorder=3)  # fmt: skip
+    ax.scatter([], [], s=30, facecolor="white", edgecolor="#191919", linewidths=0.9, label="certified")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.set_xlabel("fires on passing runs", fontsize=6.5)
+    ax.set_ylabel("fires on failed runs", fontsize=6.5)
+    ax.tick_params(labelsize=6.5)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    ax.text(0.055, 0.97, r"pass-fire $\leq$ 5 %", fontsize=5.5, color="#666666", va="top")
+    ax.legend(fontsize=5.5, frameon=False, loc="lower right")
+    fig.tight_layout()
+    for ext in ("pdf", "png"):
+        fig.savefig(HERE / f"fig_codes.{ext}", dpi=200, bbox_inches="tight")
+    n = {g: sum(1 for q in pts if (q["arm"] in blind) == g and q["fires"] >= 3) for g in (True, False)}
+    c = {g: sum(1 for q in pts if (q["arm"] in blind) == g and q["certified"]) for g in (True, False)}
+    print(f"codes plotted: score-blind {n[True]} (certified {c[True]}), score-aware {n[False]} (certified {c[False]})")
+
+
 def main():
+    codes_figure()
     rows, pooled = s1_rows()
     rows.sort(key=lambda r: r[2])
     allrows = [*rows, pooled, morphen_row()]

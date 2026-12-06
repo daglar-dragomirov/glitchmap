@@ -1,0 +1,840 @@
+{
+ "ds": "hotpot",
+ "traces": 200,
+ "signatures": [
+  {
+   "code": "g5:wrong_entity_answer",
+   "expr": "not has(norm(r['output']), norm(r['gold']))"
+  },
+  {
+   "code": "g5:verbose_answer_wrapping_correct_gold",
+   "expr": "(r['gold'] != '' and has(field_of(r['output'], 'answer'), norm(r['gold'])) and words(field_of(r['output'], 'answer')) > words(r['gold']))"
+  },
+  {
+   "code": "g5:wrong_entity_named",
+   "expr": "(r['gold'] != '' and not has(field_of(r['output'], 'answer'), norm(r['gold'])) and not has(norm(r['gold']), norm(field_of(r['output'], 'answer'))))"
+  },
+  {
+   "code": "g5r:verbose_answer_gives_right_content",
+   "expr": "norm(field_of(r[\"output\"], \"answer\")) != norm(r[\"gold\"]) and norm(r[\"gold\"]) != \"\" and set(norm(r[\"gold\"]).split()) <= set(norm(field_of(r[\"output\"], \"answer\")).split())"
+  },
+  {
+   "code": "g5r:verbose answer adds wording beyond terse gold",
+   "expr": "int(words(field_of(r['output'], 'answer'))) >= 5 and int(words(r['gold'])) <= 5 and norm(field_of(r['output'], 'answer')) != norm(r['gold'])"
+  },
+  {
+   "code": "g5r:answer shorter than gold lacks qualifier",
+   "expr": "int(words(r['gold'])) > int(words(field_of(r['output'], 'answer'))) and not has(field_of(r['output'], 'answer'), r['gold']) and has(r['feedback'], r['gold'])"
+  },
+  {
+   "code": "g5r:answer appends parenthetical gloss absent from gold",
+   "expr": "'(' in field_of(r['output'], 'answer') and '(' not in r['gold']"
+  },
+  {
+   "code": "g5r:verbose wrapper around correct content",
+   "expr": "has(field_of(r['output'], 'answer'), r['gold']) and int(words(field_of(r['output'], 'answer'))) > 2 * int(words(r['gold'])) and not has(field_of(r['output'], 'answer'), 'neither') and not has(field_of(r['output'], 'answer'), 'no actor') and not has(field_of(r['output'], 'answer'), 'nobody')"
+  },
+  {
+   "code": "g5r:gold entity never surfaced in any step",
+   "expr": "first_seen(r, r['gold']) == '' and not has(field_of(r['output'], 'answer'), r['gold']) and int(words(r['gold'])) > 0"
+  },
+  {
+   "code": "g5r:verbose_sentence_explanation",
+   "expr": "norm(r[\"gold\"]) != \"\" and \"(\" not in field_of(r[\"output\"], \"answer\") and set(norm(r[\"gold\"]).split()) <= set(norm(field_of(r[\"output\"], \"answer\")).split()) and len(norm(field_of(r[\"output\"], \"answer\")).split()) - len(norm(r[\"gold\"]).split()) >= 3"
+  },
+  {
+   "code": "g5r:formatting_feedback_ignored",
+   "expr": "has(r[\"feedback\"], \"the provided answer\") and has(r[\"feedback\"], \"the correct answer is\") and norm(field_of(r[\"output\"], \"answer\")) != norm(r[\"gold\"]) and set(norm(r[\"gold\"]).split()) <= set(norm(field_of(r[\"output\"], \"answer\")).split())"
+  }
+ ],
+ "arms": {
+  "a_signatures": {
+   "rollouts": 200,
+   "n_fail": 88,
+   "n_pass": 112,
+   "pass_fire_any": 0.0089,
+   "fail_fire_any": 1.0,
+   "certified": [
+    "g5:verbose_answer_wrapping_correct_gold",
+    "g5:wrong_entity_answer",
+    "g5:wrong_entity_named",
+    "g5r:answer appends parenthetical gloss absent from gold",
+    "g5r:answer shorter than gold lacks qualifier",
+    "g5r:formatting_feedback_ignored",
+    "g5r:gold entity never surfaced in any step",
+    "g5r:verbose answer adds wording beyond terse gold",
+    "g5r:verbose wrapper around correct content",
+    "g5r:verbose_answer_gives_right_content",
+    "g5r:verbose_sentence_explanation"
+   ],
+   "codes": {
+    "g5:verbose_answer_wrapping_correct_gold": {
+     "fires_fail": 46,
+     "fires_pass": 1,
+     "lift": 0.5138,
+     "lift_ci": [
+      0.4024,
+      0.6203
+     ],
+     "pass_fire": 0.0089,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5:wrong_entity_answer": {
+     "fires_fail": 25,
+     "fires_pass": 0,
+     "lift": 0.2841,
+     "lift_ci": [
+      0.1954,
+      0.382
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5:wrong_entity_named": {
+     "fires_fail": 39,
+     "fires_pass": 0,
+     "lift": 0.4432,
+     "lift_ci": [
+      0.3371,
+      0.5532
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:answer appends parenthetical gloss absent from gold": {
+     "fires_fail": 17,
+     "fires_pass": 0,
+     "lift": 0.1932,
+     "lift_ci": [
+      0.1047,
+      0.2796
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:answer shorter than gold lacks qualifier": {
+     "fires_fail": 11,
+     "fires_pass": 0,
+     "lift": 0.125,
+     "lift_ci": [
+      0.0606,
+      0.2
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:formatting_feedback_ignored": {
+     "fires_fail": 43,
+     "fires_pass": 0,
+     "lift": 0.4886,
+     "lift_ci": [
+      0.3778,
+      0.5972
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:gold entity never surfaced in any step": {
+     "fires_fail": 20,
+     "fires_pass": 0,
+     "lift": 0.2273,
+     "lift_ci": [
+      0.1446,
+      0.3211
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:verbose answer adds wording beyond terse gold": {
+     "fires_fail": 47,
+     "fires_pass": 0,
+     "lift": 0.5341,
+     "lift_ci": [
+      0.4286,
+      0.6386
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:verbose wrapper around correct content": {
+     "fires_fail": 40,
+     "fires_pass": 0,
+     "lift": 0.4545,
+     "lift_ci": [
+      0.3452,
+      0.5581
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:verbose_answer_gives_right_content": {
+     "fires_fail": 43,
+     "fires_pass": 0,
+     "lift": 0.4886,
+     "lift_ci": [
+      0.3778,
+      0.5972
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:verbose_sentence_explanation": {
+     "fires_fail": 27,
+     "fires_pass": 0,
+     "lift": 0.3068,
+     "lift_ci": [
+      0.2128,
+      0.4066
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    }
+   },
+   "power_real_0.30_0.02_0.87": 0.95,
+   "power_null": 0.0
+  },
+  "b_adamast_scored": {
+   "rollouts": 199,
+   "n_fail": 87,
+   "n_pass": 112,
+   "pass_fire_any": 0.1518,
+   "fail_fire_any": 0.9425,
+   "certified": [],
+   "codes": {
+    "A.5": {
+     "fires_fail": 0,
+     "fires_pass": 0,
+     "lift": 0.0,
+     "lift_ci": [
+      0.0,
+      0.0
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "A.6": {
+     "fires_fail": 8,
+     "fires_pass": 0,
+     "lift": 0.092,
+     "lift_ci": [
+      0.0357,
+      0.1622
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.1437,
+     "kappa_ci": [
+      -0.0334,
+      0.4821
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "A.7": {
+     "fires_fail": 0,
+     "fires_pass": 0,
+     "lift": 0.0,
+     "lift_ci": [
+      0.0,
+      0.0
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.1": {
+     "fires_fail": 4,
+     "fires_pass": 0,
+     "lift": 0.046,
+     "lift_ci": [
+      0.0108,
+      0.0989
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.6621,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.2": {
+     "fires_fail": 10,
+     "fires_pass": 0,
+     "lift": 0.1149,
+     "lift_ci": [
+      0.0526,
+      0.1868
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.7894,
+     "kappa_ci": [
+      0.5209,
+      0.9628
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.3": {
+     "fires_fail": 33,
+     "fires_pass": 16,
+     "lift": 0.2365,
+     "lift_ci": [
+      0.1157,
+      0.3578
+     ],
+     "pass_fire": 0.1429,
+     "kappa": 0.615,
+     "kappa_ci": [
+      0.4761,
+      0.7301
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": false,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.4": {
+     "fires_fail": 2,
+     "fires_pass": 0,
+     "lift": 0.023,
+     "lift_ci": [
+      0.0,
+      0.0588
+     ],
+     "pass_fire": 0.0,
+     "kappa": -0.0067,
+     "kappa_ci": [
+      -0.0153,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.5": {
+     "fires_fail": 14,
+     "fires_pass": 1,
+     "lift": 0.152,
+     "lift_ci": [
+      0.0763,
+      0.2333
+     ],
+     "pass_fire": 0.0089,
+     "kappa": 0.7028,
+     "kappa_ci": [
+      0.4929,
+      0.8714
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.6": {
+     "fires_fail": 1,
+     "fires_pass": 1,
+     "lift": 0.0026,
+     "lift_ci": [
+      -0.0254,
+      0.0345
+     ],
+     "pass_fire": 0.0089,
+     "kappa": -0.0067,
+     "kappa_ci": [
+      -0.0153,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.7": {
+     "fires_fail": 33,
+     "fires_pass": 0,
+     "lift": 0.3793,
+     "lift_ci": [
+      0.2738,
+      0.4878
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.7094,
+     "kappa_ci": [
+      0.5657,
+      0.8359
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.8": {
+     "fires_fail": 2,
+     "fires_pass": 0,
+     "lift": 0.023,
+     "lift_ci": [
+      0.0,
+      0.0588
+     ],
+     "pass_fire": 0.0,
+     "kappa": -0.0067,
+     "kappa_ci": [
+      -0.0153,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    }
+   },
+   "power_real_0.30_0.02_0.87": 0.95,
+   "power_null": 0.0
+  },
+  "c_mast_scored": {
+   "rollouts": 200,
+   "n_fail": 88,
+   "n_pass": 112,
+   "pass_fire_any": 0.1964,
+   "fail_fire_any": 0.8864,
+   "certified": [],
+   "codes": {
+    "FM-1.1": {
+     "fires_fail": 20,
+     "fires_pass": 2,
+     "lift": 0.2094,
+     "lift_ci": [
+      0.1236,
+      0.306
+     ],
+     "pass_fire": 0.0179,
+     "kappa": 0.5213,
+     "kappa_ci": [
+      0.3088,
+      0.7134
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-1.2": {
+     "fires_fail": 0,
+     "fires_pass": 0,
+     "lift": 0.0,
+     "lift_ci": [
+      0.0,
+      0.0
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-1.3": {
+     "fires_fail": 9,
+     "fires_pass": 9,
+     "lift": 0.0219,
+     "lift_ci": [
+      -0.0581,
+      0.1067
+     ],
+     "pass_fire": 0.0804,
+     "kappa": -0.0283,
+     "kappa_ci": [
+      -0.1083,
+      0.1064
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": false,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.2": {
+     "fires_fail": 22,
+     "fires_pass": 1,
+     "lift": 0.2411,
+     "lift_ci": [
+      0.1498,
+      0.3333
+     ],
+     "pass_fire": 0.0089,
+     "kappa": 0.6244,
+     "kappa_ci": [
+      0.4259,
+      0.7813
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.3": {
+     "fires_fail": 1,
+     "fires_pass": 1,
+     "lift": 0.0024,
+     "lift_ci": [
+      -0.0252,
+      0.0337
+     ],
+     "pass_fire": 0.0089,
+     "kappa": -0.0121,
+     "kappa_ci": [
+      -0.0227,
+      0.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.4": {
+     "fires_fail": 3,
+     "fires_pass": 0,
+     "lift": 0.0341,
+     "lift_ci": [
+      0.0,
+      0.0761
+     ],
+     "pass_fire": 0.0,
+     "kappa": -0.0121,
+     "kappa_ci": [
+      -0.0227,
+      0.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.5": {
+     "fires_fail": 5,
+     "fires_pass": 1,
+     "lift": 0.0479,
+     "lift_ci": [
+      0.0012,
+      0.1061
+     ],
+     "pass_fire": 0.0089,
+     "kappa": 0.4436,
+     "kappa_ci": [
+      -0.0145,
+      0.7619
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.6": {
+     "fires_fail": 8,
+     "fires_pass": 5,
+     "lift": 0.0463,
+     "lift_ci": [
+      -0.0257,
+      0.1186
+     ],
+     "pass_fire": 0.0446,
+     "kappa": 0.5064,
+     "kappa_ci": [
+      0.2159,
+      0.7345
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-3.1": {
+     "fires_fail": 2,
+     "fires_pass": 0,
+     "lift": 0.0227,
+     "lift_ci": [
+      0.0,
+      0.0581
+     ],
+     "pass_fire": 0.0,
+     "kappa": -0.0121,
+     "kappa_ci": [
+      -0.0227,
+      0.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-3.2": {
+     "fires_fail": 37,
+     "fires_pass": 3,
+     "lift": 0.3937,
+     "lift_ci": [
+      0.2873,
+      0.5099
+     ],
+     "pass_fire": 0.0268,
+     "kappa": 0.4272,
+     "kappa_ci": [
+      0.2621,
+      0.5791
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-3.3": {
+     "fires_fail": 31,
+     "fires_pass": 3,
+     "lift": 0.3255,
+     "lift_ci": [
+      0.2268,
+      0.4271
+     ],
+     "pass_fire": 0.0268,
+     "kappa": 0.4221,
+     "kappa_ci": [
+      0.2547,
+      0.5811
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    }
+   },
+   "power_real_0.30_0.02_0.87": 0.95,
+   "power_null": 0.0
+  }
+ },
+ "judge_failures": {
+  "a_signatures": [
+   0,
+   0
+  ],
+  "b_adamast_scored": [
+   1,
+   0
+  ],
+  "c_mast_scored": [
+   0,
+   0
+  ]
+ }
+}

@@ -1508,3 +1508,52 @@ What changes:
   carry most of the rest).
 - **Unchanged:** the net gains; the re-read share (73 % [65, 82] in S1, 0.35–0.58 in D1), which never bins on the seed's
   reads; the winner's curse; MORPHEN's D3.2 split (77 % [69, 85]), whose bins come from reads separate from the scores.
+
+## Zero-cost checks requested by the venue review (2026-12-06, $0; `docs/round-r-data/zero_cost_checks.py`, log beside it)
+
+The venue review (`docs/GLITCHMAP-VENUE-FABLE-20261206.md`, §3) asked for six checks on saved data. R1's and R2's
+judgments were copied from their run directories into `docs/round-r-data/r1`, `r2` for this.
+
+**1. Threshold sensitivity** (gap 5). Certified codes summed over tasks, per arm, as the pass-fire cap goes 5 → 10 →
+15 % with κ lower bound ≥ 0.6, then the same with κ lower bound ≥ 0.4:
+
+| arm | 5 % / 0.6 (the rule) | 10 % / 0.6 | 15 % / 0.6 | 5 % / 0.4 | 10 % / 0.4 | 15 % / 0.4 |
+|---|---|---|---|---|---|---|
+| A0 GLM taxonomy + GLM judge (5 tasks) | 0 | 0 | 0 | 0 | 0 | 1 |
+| A1 GLM taxonomy + Luna judge (5) | 0 | 0 | 0 | 1 | 2 | 2 |
+| A2 Luna taxonomy + Luna judge (5) | 0 | 1 | 2 | 0 | 3 | 5 |
+| S Sonnet taxonomy + Sonnet judge (IFBench) | 1 | 1 | 1 | 1 | 1 | 2 |
+| B AdaMAST + score-aware GLM judge (3 QA) | 2 | 2 | 2 | 6 | 6 | 7 |
+| C MAST + score-aware GLM judge (3 QA) | 2 | 2 | 2 | 3 | 3 | 3 |
+
+Loosening both thresholds threefold lets 0–5 codes per score-blind arm through (A2: IFBench A.3 / C.8, HotpotQA A.4,
+HoVer C.4, ToolHop A.6; BFCL never), against 7 for the score-aware arm on three tasks. The zero is threshold-dependent
+at the margin; the gap between score-blind and score-aware arms is not.
+
+**2. Power per task** (200 simulated taxonomies; a real code at sensitivity 0.30, pass-fire 0.02): κ 0.87 → certified
+95 / 93 / 94 / 93 / 75 % (HotpotQA / HoVer / IFBench / ToolHop / BFCL); κ 0.74 → 65 / 69 / 50 / 56 / 39 %; a null code
+0–1 %. The rule is conservative: a moderately stable real code is missed about half the time on IFBench and BFCL.
+
+**3. Positive control off the selection half** (gap 6). The G5 / G5r signatures were written from half A of their own
+split and selected on half B. Re-certified on half A alone they certify as on B (HotpotQA 3 / 7 of 3 / 8 firing codes,
+HoVer 3 / 4, IFBench 1 / 5; any-code pass-fire 0–8 %). Selection did not make them pass. They still read the metric's
+feedback field, so arm a remains the weak half of the control; arm b (κ < 1, LLM judge) carries R2.
+
+**4. Self-consistency from S1's reads** (gap 13; pass/fail vote, plug-in from the six seed reads; in-sample rows):
+pooled seed 0.614, majority of 3 seed reads 0.626, of 5 0.631, GEPA's best program read once 0.657. Best − maj-5
+= −0.026 [−0.054, −0.001]: on these rows the optimized program beats a five-call vote of the seed, by 2.6 pp. Per task
+the vote is ahead on AIME, LCB and NatPlan, within 2 pp on BFCL and LiveBench, behind on GPQA (−2.7 pp), and far behind
+where the seed is wrong consistently (BIRD 0.320 vs 0.455, ToolHop 0.550 vs 0.720).
+
+**5. The re-read share as rates** (gap 10). On seed-failure reads the best program passes 0.364 of the time and another
+seed read 0.265: the fix rate a re-read does not explain is **+0.099 [+0.062, +0.136]**. The ratio 0.729 [0.648, 0.817]
+is r / a and can exceed 1 (LCB 1.14); its A/A reference (three seed reads as "seed", the other three as "best") is
+1.067 [0.95, 1.21], i.e. a program no better than the seed sits near 1. The paper reports the two rates and the
+difference, with the ratio beside them.
+
+**6. Anatomy without the drift-flagged tasks** (gap 11; held-out bins). All 8 tasks: net +4.30 pp, flaky share 0.45
+[0.11, 0.73]. Without BFCL and ToolHop (391 rows): net +3.11 pp, never +1.71, flaky +1.77, always −0.36, flaky share
+0.57 [−0.10, 1.01]. The split is not stable enough to quote as more than "about half, with wide uncertainty".
+
+Figure: `docs/paper/fig_codes.pdf` — every code of every arm (≥ 3 fires), fire rate on passing runs against failed runs,
+certification region shaded; 148 score-blind codes (1 certified, Sonnet's C.5) and 46 score-aware codes (4 certified).
