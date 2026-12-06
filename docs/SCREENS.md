@@ -1604,3 +1604,34 @@ near that ceiling (`e1_rule_power_v1.log`); it was replaced by the "≥ 3 defici
 
 Smoke (2 × 4 traces, $0.015) caught one defect: the judge tag did not end in "-judge", so the proxy routed the calls to
 GLM; fixed (commit 8731307) and re-smoked on Luna.
+
+### E1 — result (run d340e647, node d61baac3, 5.5 min, $0.97): **MIXED** — failure is only weakly legible from a score-blind trace
+
+From the run's result block. Legibility AUC = AUC of (1 − the judge's probability of a correct result) against failure,
+read 1, bootstrap 95 % interval; no answer was missing.
+
+| task (fail / pass) | legibility AUC [95 % CI] | verdict | mean p(correct) on passes / failures | read 1 vs 2 Spearman | R1 A2 any-code AUC |
+|---|---|---|---|---|---|
+| HotpotQA (88 / 112) | 0.704 [0.633, 0.769] | UNRESOLVED | 0.99 / 0.85 | 0.72 | 0.584 |
+| HoVer (105 / 95) | 0.547 [0.468, 0.628] | ILLEGIBLE | 0.55 / 0.51 | 0.65 | 0.562 |
+| IFBench (44 / 156) | 0.746 [0.662, 0.829] | UNRESOLVED | 0.82 / 0.47 | 0.92 | 0.768 |
+| ToolHop (64 / 86) | 0.672 [0.582, 0.755] | UNRESOLVED | 0.93 / 0.76 | 0.68 | 0.647 |
+| BFCL (32 / 115) | 0.635 [0.526, 0.735] | UNRESOLVED | 0.70 / 0.58 | 0.75 | 0.582 |
+
+Rule: no task LEGIBLE (no lower bound reaches 0.70), one ILLEGIBLE → no deficit tasks, fewer than 3 ILLEGIBLE →
+**MIXED**. The two-read mean does not change the picture (AUC 0.565–0.775).
+
+What it says:
+- **A score-blind GPT-6 Luna cannot tell failed from passing runs well on any of the five tasks** when asked directly:
+  the best ceiling is IFBench's 0.75, HoVer's is chance. The judge is confident almost everywhere (HotpotQA: 0.99 on
+  passes, 0.85 on failures).
+- **The taxonomy is at that ceiling on three tasks**: IFBench (any-code 0.77 vs 0.75), ToolHop (0.65 vs 0.67), HoVer
+  (0.56 vs 0.55). Only on HotpotQA (0.58 vs 0.70) and, less clearly, BFCL (0.58 vs 0.64) does the direct question
+  read more from the trace than the taxonomy's codes do.
+- **Consequence for the paper.** The referee's null on these five tasks is mostly a ceiling of what a score-blind
+  judge can read from the trace, not a defect specific to agreement-accepted taxonomies. "Agreement is not validity"
+  survives as a measurement statement (agreement says nothing about whether codes track outcomes, and here they do not),
+  but the causal sentence "the deficit lies in what the taxonomy is accepted on, not in judge strength" is withdrawn.
+  R2's score-aware arm shows the other side: with the outcome in view, codes certify.
+- Limits: one judge (Luna, effort medium); one prompt; HotpotQA's ceiling includes the judge's own world knowledge.
+- Proxy11 stopped; no timer armed.
