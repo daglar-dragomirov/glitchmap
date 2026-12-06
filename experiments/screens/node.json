@@ -1,7 +1,7 @@
 {
- "node": "S1",
+ "node": "E3",
  "mode": "reread",
- "question": "GLITCHMAP S1: on nine RIDER tasks, does a GEPA gain sit mostly on rows the seed program solves only sometimes (stabilization), with a re-read of the seed making a fifth or more of the apparent fixes? Saved seed and best programs re-read fresh (rule: docs/SCREENS.md Round R, S1).",
+ "question": "GLITCHMAP E3: where does a GEPA gain sit on rows the optimizer never selected on? S1's saved programs re-read on 490 DEV rows, held-out estimator; rule docs/SCREENS.md E3.",
  "datasets": [
   "aime",
   "bfcl",
@@ -10,7 +10,6 @@
   "lcb",
   "livebench",
   "natplan",
-  "pupa",
   "toolhop"
  ],
  "python": {
@@ -75,13 +74,6 @@
      "/root/.local/share/openresearch/local-runs/66045e41-d4f8-43ee-a0e7-96811d7f9b28/repo/runs/fieldsuite-gepa-gmnp/worker/gepa/gepa_state.bin"
     ]
    },
-   "pupa": {
-    "contract": "fieldsuite-v2-glm-pupa-gepa-s0-r172-stock-repair-baidu-v1.json",
-    "states": [
-     "/root/.local/share/openresearch/local-runs/9f704ca7-3807-40fb-a6ef-166554b0d48a/repo/runs/fieldsuite-glm-pupa-gepa-s0-r172-stock-rc-bd/worker/gepa/gepa_state.bin",
-     "/root/.local/share/openresearch/local-runs/88b2c16a-3eff-4e13-afaf-d18eebc01f9b/repo/runs/fieldsuite-glm-pupa-gepa-s1-r173-stock/worker/gepa/gepa_state.bin"
-    ]
-   },
    "toolhop": {
     "contract": "fieldsuite-v2-glm-toolhop-gepa-s0-tha0-v1.json",
     "states": [
@@ -101,18 +93,30 @@
    "bird": 2,
    "gpqa": 2,
    "natplan": 2,
-   "pupa": 2,
    "toolhop": 2
   },
   "n_boot": 2000,
   "min_alignment": 0.3,
   "min_tasks": 4,
   "flaky_lb": 0.4,
-  "reread_lb": 0.2
+  "reread_lb": 0.2,
+  "role": "DEV",
+  "holdout": true,
+  "insample_reads": "docs/round-r-data/s1",
+  "rows_n": {
+   "aime": 45,
+   "bfcl": 49,
+   "bird": 50,
+   "gpqa": 45,
+   "lcb": 80,
+   "livebench": 121,
+   "natplan": 50,
+   "toolhop": 50
+  }
  },
  "data_root": "/root/glitchmap-xm-luna",
- "proxy": "http://127.0.0.1:8800",
- "proxy_root": "/root/glitchmap8",
+ "proxy": "http://127.0.0.1:8804",
+ "proxy_root": "/root/glitchmap12",
  "diagnostic_model": "z-ai/glm-5.3-flash",
- "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
+ "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy :8804)"
 }
