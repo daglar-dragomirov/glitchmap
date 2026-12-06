@@ -1,0 +1,105 @@
+{
+ "ds": "lcb",
+ "rows": 80,
+ "contract": "fieldsuite-v2-glm-lcb-gepa-s0-bl0r-v1.json",
+ "states": [
+  "/root/.local/share/openresearch/local-runs/aae033a9-f03f-4658-bc83-3271402d265f/repo/runs/fieldsuite-glm-lcb-gepa-s0-r/worker/gepa/gepa_state.bin",
+  "/root/.local/share/openresearch/local-runs/552d53e6-9822-42ea-a46f-69fece3639c0/repo/runs/fieldsuite-gepa-gmc/worker/gepa/gepa_state.bin"
+ ],
+ "best_index": [
+  0,
+  5
+ ],
+ "candidates": [
+  6,
+  7
+ ],
+ "alignment": 0.7062158724856781,
+ "anatomy": {
+  "items": 80,
+  "seed_mean": 0.5791666666666667,
+  "best_mean": 0.5375,
+  "net_gain": -0.041666666666666664,
+  "net_gain_ci": [
+   -0.08541666666666667,
+   0.003125000000000004
+  ],
+  "bins": {
+   "never": {
+    "rows": 18,
+    "row_share": 0.225,
+    "seed": 0.0,
+    "best": 0.1111111111111111,
+    "gain_share": -0.6000000000000001
+   },
+   "flaky": {
+    "rows": 33,
+    "row_share": 0.4125,
+    "seed": 0.5252525252525252,
+    "best": 0.4318181818181818,
+    "gain_share": 0.925
+   },
+   "always": {
+    "rows": 29,
+    "row_share": 0.3625,
+    "seed": 1.0,
+    "best": 0.9224137931034483,
+    "gain_share": 0.675
+   }
+  },
+  "flaky_share": NaN,
+  "flaky_share_ci": [
+   -2.161727821137838e+16,
+   0.34782608695652184
+  ],
+  "never_rows_solved_by_best": 6,
+  "seed_majority_3": 0.5831018518518518,
+  "seed_majority_5": 0.5854359567901234
+ },
+ "reread": {
+  "items": 80,
+  "seed_fail_reads": 202,
+  "best_solves": 0.19925742574257427,
+  "reread_solves": 0.2277227722772276,
+  "optimizer_share_pp": -2.8465346534653326,
+  "reread_share": 1.1428571428571421,
+  "reread_share_ci": [
+   0.8145454545454542,
+   1.5999999999999983
+  ]
+ },
+ "drift_seed": {
+  "items": 80,
+  "saved_mean": 0.55625,
+  "fresh_mean": 0.5791666666666667,
+  "diff": 0.022916666666666696,
+  "se": 0.037000749555261656,
+  "z": 0.61935682228383,
+  "flagged": false,
+  "revived_dead": [
+   15,
+   20,
+   31,
+   56,
+   72
+  ]
+ },
+ "drift_best": {
+  "items": 80,
+  "saved_mean": 0.575,
+  "fresh_mean": 0.5375,
+  "diff": -0.03749999999999998,
+  "se": 0.03179119972172858,
+  "z": -1.1795717157024923,
+  "flagged": false,
+  "revived_dead": []
+ },
+ "mean_score": {
+  "seed": 0.5791666666666667,
+  "best": 0.5375
+ },
+ "saved_best_mean": [
+  0.6125,
+  0.5375
+ ]
+}

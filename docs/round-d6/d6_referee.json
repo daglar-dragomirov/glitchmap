@@ -1,0 +1,343 @@
+{
+ "AG2/GSM/Claude": {
+  "n_pass": 158,
+  "n_fail": 9,
+  "pass_fire_any": 0.4050632911392405,
+  "pass_fire_any_lb": 0.33544303797468356,
+  "fail_fire_any": 0.5555555555555556,
+  "auc_any_code": 0.5752461322081576,
+  "auc_n_codes": 0.6438115330520394,
+  "tracking_codes": [],
+  "verdict": "DESCRIPTIVE (fewer than 20 passes or failures)",
+  "codes": {
+   "1.1": {
+    "fires_fail": 3,
+    "fires_pass": 28,
+    "lift": 0.1561,
+    "lift_ci": [
+     -0.1688,
+     0.5025
+    ],
+    "pass_fire": 0.1772
+   },
+   "1.2": {
+    "fires_fail": 0,
+    "fires_pass": 3,
+    "lift": -0.019,
+    "lift_ci": [
+     -0.044,
+     0.0
+    ],
+    "pass_fire": 0.019
+   },
+   "1.3": {
+    "fires_fail": 2,
+    "fires_pass": 19,
+    "lift": 0.102,
+    "lift_ci": [
+     -0.1411,
+     0.3889
+    ],
+    "pass_fire": 0.1203
+   },
+   "1.5": {
+    "fires_fail": 0,
+    "fires_pass": 7,
+    "lift": -0.0443,
+    "lift_ci": [
+     -0.0798,
+     -0.0184
+    ],
+    "pass_fire": 0.0443
+   },
+   "2.2": {
+    "fires_fail": 3,
+    "fires_pass": 1,
+    "lift": 0.327,
+    "lift_ci": [
+     0.0,
+     0.6667
+    ],
+    "pass_fire": 0.0063
+   },
+   "2.3": {
+    "fires_fail": 0,
+    "fires_pass": 1,
+    "lift": -0.0063,
+    "lift_ci": [
+     -0.0244,
+     0.0
+    ],
+    "pass_fire": 0.0063
+   },
+   "2.5": {
+    "fires_fail": 1,
+    "fires_pass": 1,
+    "lift": 0.1048,
+    "lift_ci": [
+     -0.0187,
+     0.3333
+    ],
+    "pass_fire": 0.0063
+   },
+   "2.6": {
+    "fires_fail": 4,
+    "fires_pass": 41,
+    "lift": 0.185,
+    "lift_ci": [
+     -0.1547,
+     0.5297
+    ],
+    "pass_fire": 0.2595
+   },
+   "3.1": {
+    "fires_fail": 1,
+    "fires_pass": 1,
+    "lift": 0.1048,
+    "lift_ci": [
+     -0.0183,
+     0.3687
+    ],
+    "pass_fire": 0.0063
+   },
+   "3.2": {
+    "fires_fail": 3,
+    "fires_pass": 16,
+    "lift": 0.2321,
+    "lift_ci": [
+     -0.0943,
+     0.5621
+    ],
+    "pass_fire": 0.1013
+   },
+   "3.3": {
+    "fires_fail": 4,
+    "fires_pass": 23,
+    "lift": 0.2989,
+    "lift_ci": [
+     -0.0345,
+     0.6457
+    ],
+    "pass_fire": 0.1456
+   }
+  }
+ },
+ "AG2/GSM/GPT-4o": {
+  "n_pass": 4,
+  "n_fail": 26,
+  "pass_fire_any": 1.0,
+  "pass_fire_any_lb": 1.0,
+  "fail_fire_any": 0.9615384615384616,
+  "auc_any_code": 0.4807692307692308,
+  "auc_n_codes": 0.7403846153846154,
+  "tracking_codes": [
+   "3.3"
+  ],
+  "verdict": "DESCRIPTIVE (fewer than 20 passes or failures)",
+  "codes": {
+   "1.1": {
+    "fires_fail": 20,
+    "fires_pass": 2,
+    "lift": 0.2692,
+    "lift_ci": [
+     -0.2963,
+     0.8519
+    ],
+    "pass_fire": 0.5
+   },
+   "1.3": {
+    "fires_fail": 0,
+    "fires_pass": 1,
+    "lift": -0.25,
+    "lift_ci": [
+     -0.8,
+     0.0
+    ],
+    "pass_fire": 0.25
+   },
+   "1.5": {
+    "fires_fail": 2,
+    "fires_pass": 1,
+    "lift": -0.1731,
+    "lift_ci": [
+     -0.72,
+     0.16
+    ],
+    "pass_fire": 0.25
+   },
+   "2.2": {
+    "fires_fail": 9,
+    "fires_pass": 1,
+    "lift": 0.0962,
+    "lift_ci": [
+     -0.6207,
+     0.4815
+    ],
+    "pass_fire": 0.25
+   },
+   "2.3": {
+    "fires_fail": 5,
+    "fires_pass": 0,
+    "lift": 0.1923,
+    "lift_ci": [
+     0.0455,
+     0.3478
+    ],
+    "pass_fire": 0.0
+   },
+   "2.5": {
+    "fires_fail": 1,
+    "fires_pass": 1,
+    "lift": -0.2115,
+    "lift_ci": [
+     -0.8,
+     0.1111
+    ],
+    "pass_fire": 0.25
+   },
+   "2.6": {
+    "fires_fail": 21,
+    "fires_pass": 1,
+    "lift": 0.5577,
+    "lift_ci": [
+     -0.1379,
+     0.92
+    ],
+    "pass_fire": 0.25
+   },
+   "3.1": {
+    "fires_fail": 3,
+    "fires_pass": 0,
+    "lift": 0.1154,
+    "lift_ci": [
+     0.0,
+     0.25
+    ],
+    "pass_fire": 0.0
+   },
+   "3.2": {
+    "fires_fail": 3,
+    "fires_pass": 1,
+    "lift": -0.1346,
+    "lift_ci": [
+     -0.8148,
+     0.2222
+    ],
+    "pass_fire": 0.25
+   },
+   "3.3": {
+    "fires_fail": 19,
+    "fires_pass": 0,
+    "lift": 0.7308,
+    "lift_ci": [
+     0.5556,
+     0.8889
+    ],
+    "pass_fire": 0.0
+   }
+  }
+ },
+ "AG2/MMLU/GPT-4o-mini": {
+  "n_pass": 133,
+  "n_fail": 25,
+  "pass_fire_any": 0.11278195488721804,
+  "pass_fire_any_lb": 0.06015037593984962,
+  "fail_fire_any": 0.2,
+  "auc_any_code": 0.543609022556391,
+  "auc_n_codes": 0.546015037593985,
+  "tracking_codes": [],
+  "verdict": "UNINFORMATIVE",
+  "codes": {
+   "1.1": {
+    "fires_fail": 1,
+    "fires_pass": 1,
+    "lift": 0.0325,
+    "lift_ci": [
+     -0.0217,
+     0.1255
+    ],
+    "pass_fire": 0.0075
+   },
+   "1.2": {
+    "fires_fail": 2,
+    "fires_pass": 4,
+    "lift": 0.0499,
+    "lift_ci": [
+     -0.0435,
+     0.1716
+    ],
+    "pass_fire": 0.0301
+   },
+   "1.3": {
+    "fires_fail": 1,
+    "fires_pass": 5,
+    "lift": 0.0024,
+    "lift_ci": [
+     -0.0625,
+     0.1008
+    ],
+    "pass_fire": 0.0376
+   },
+   "1.5": {
+    "fires_fail": 0,
+    "fires_pass": 1,
+    "lift": -0.0075,
+    "lift_ci": [
+     -0.0234,
+     0.0
+    ],
+    "pass_fire": 0.0075
+   },
+   "2.2": {
+    "fires_fail": 0,
+    "fires_pass": 3,
+    "lift": -0.0226,
+    "lift_ci": [
+     -0.0519,
+     0.0
+    ],
+    "pass_fire": 0.0226
+   },
+   "2.5": {
+    "fires_fail": 1,
+    "fires_pass": 3,
+    "lift": 0.0174,
+    "lift_ci": [
+     -0.0441,
+     0.1156
+    ],
+    "pass_fire": 0.0226
+   },
+   "2.6": {
+    "fires_fail": 4,
+    "fires_pass": 8,
+    "lift": 0.0998,
+    "lift_ci": [
+     -0.0432,
+     0.2535
+    ],
+    "pass_fire": 0.0602
+   },
+   "3.2": {
+    "fires_fail": 1,
+    "fires_pass": 6,
+    "lift": -0.0051,
+    "lift_ci": [
+     -0.0752,
+     0.092
+    ],
+    "pass_fire": 0.0451
+   },
+   "3.3": {
+    "fires_fail": 2,
+    "fires_pass": 3,
+    "lift": 0.0574,
+    "lift_ci": [
+     -0.0362,
+     0.185
+    ],
+    "pass_fire": 0.0226
+   }
+  }
+ }
+}

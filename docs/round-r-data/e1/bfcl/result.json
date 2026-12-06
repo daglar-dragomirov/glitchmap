@@ -1,0 +1,21 @@
+{
+ "ds": "bfcl",
+ "traces": 147,
+ "n_fail": 32,
+ "n_pass": 115,
+ "missing": [
+  0,
+  0
+ ],
+ "auc_read1": 0.6347826086956522,
+ "auc_read1_ci": [
+  0.5263004091174751,
+  0.7354591836734694
+ ],
+ "spearman_reads": 0.7520524711369121,
+ "auc_mean_reads": 0.6364130434782609,
+ "mean_p_pass": 0.699391304347826,
+ "mean_p_fail": 0.579375,
+ "r1_a2_auc_any_code": 0.5822010869565217,
+ "verdict": "UNRESOLVED"
+}

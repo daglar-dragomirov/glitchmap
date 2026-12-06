@@ -1,0 +1,21 @@
+{
+ "ds": "toolhop",
+ "traces": 150,
+ "n_fail": 64,
+ "n_pass": 86,
+ "missing": [
+  0,
+  0
+ ],
+ "auc_read1": 0.6723292151162791,
+ "auc_read1_ci": [
+  0.5824372759856631,
+  0.7549717204889619
+ ],
+ "spearman_reads": 0.6753954597776445,
+ "auc_mean_reads": 0.6831395348837209,
+ "mean_p_pass": 0.9339534883720929,
+ "mean_p_fail": 0.76,
+ "r1_a2_auc_any_code": 0.6474118529632408,
+ "verdict": "UNRESOLVED"
+}

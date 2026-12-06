@@ -1,0 +1,6 @@
+aa       NO ANSWER 96 %  MIXED 3 %  GENERAL 1 %
+null     NOT GENERAL 93 %  MIXED 6 %  NO ANSWER 1 %
+effect   GENERAL 100 %
+weak     GENERAL 97 %  MIXED 3 %
+s1like   MIXED 81 %  NO ANSWER 10 %  GENERAL 9 %
+extras on S1 as both samples: in 0.043 out 0.043 shrinkage 0.0 [-0.0293, 0.0286] rates {'apparent': 0.364, 'reread': 0.265, 'excess': 0.099, 'excess_ci': [0.06035305343511427, 0.13320140721196194], 'ratio': 0.729} pooled flaky 0.449 in-sample held-out flaky 0.449 [0.13, 0.75]
