@@ -1,7 +1,7 @@
 {
- "node": "S1",
- "mode": "reread",
- "question": "GLITCHMAP S1: on nine RIDER tasks, does a GEPA gain sit mostly on rows the seed program solves only sometimes (stabilization), with a re-read of the seed making a fifth or more of the apparent fixes? Saved seed and best programs re-read fresh (rule: docs/SCREENS.md Round R, S1).",
+ "node": "E4",
+ "mode": "optreread",
+ "question": "GLITCHMAP E4: is the gain anatomy about GEPA or about prompt optimizers? Seed-0 MIPROv2 and SIMBA saved programs re-read x2 on S1's 490 PARETO rows, S1's seed reads reused; rule docs/SCREENS.md E4.",
  "datasets": [
   "aime",
   "bfcl",
@@ -10,7 +10,6 @@
   "lcb",
   "livebench",
   "natplan",
-  "pupa",
   "toolhop"
  ],
  "python": {
@@ -24,95 +23,191 @@
   "bfcl": "/root/projects/rider-4d/.external/fieldsuite-venv-bfcl-v1/bin/python"
  },
  "seed": 0,
- "reread": {
+ "optreread": {
   "tasks": {
    "aime": {
     "contract": "fieldsuite-v2-glm-aime-gepa-s0-ma2-v1.json",
-    "states": [
-     "/root/.local/share/openresearch/local-runs/075c4689-e8fa-4907-9f9e-98a9e335557a/repo/runs/fieldsuite-glm-aime-gepa-s0-oi/worker/gepa/gepa_state.bin",
-     "/root/.local/share/openresearch/local-runs/6c3b2deb-cf84-48e4-9060-77bd7b19e1f2/repo/runs/fieldsuite-glm-aime-gepa-s1-rl/worker/gepa/gepa_state.bin"
-    ]
+    "seed_state": "/root/.local/share/openresearch/local-runs/075c4689-e8fa-4907-9f9e-98a9e335557a/repo/runs/fieldsuite-glm-aime-gepa-s0-oi/worker/gepa/gepa_state.bin",
+    "programs": {
+     "mipro": {
+      "path": "/root/.local/share/openresearch/local-runs/39bc6e74-d20b-4b39-932a-e0c2fe2b0e93/repo/runs/fieldsuite-mipro-m2a/worker/mipro-best-program.pkl",
+      "sha256": "798f07badd357a0a2f3ae1a1044a47f4088d549bb802309f8e619c82eeeb8832",
+      "cell": "ptma",
+      "run": "39bc6e74-d20b-4b39-932a-e0c2fe2b0e93",
+      "output": "fieldsuite-mipro-m2a"
+     },
+     "simba": {
+      "path": "/root/.local/share/openresearch/local-runs/c50f3473-a3d5-4ed4-a213-d92b9ef14a02/repo/runs/fieldsuite-simba-sda/worker/simba-best-program.pkl",
+      "sha256": "e228a2c08f988835d4128b9aa5f9c647baacf3d45cf78bd487e80a005e96b8d1",
+      "cell": "ptsa",
+      "run": "c50f3473-a3d5-4ed4-a213-d92b9ef14a02",
+      "output": "fieldsuite-simba-sda"
+     }
+    }
    },
    "bfcl": {
     "contract": "fieldsuite-v2-glm-bfcl-gepa-s0-bb0-repair-v1.json",
-    "states": [
-     "/root/.local/share/openresearch/local-runs/69edd03e-0e62-4da5-b37f-0b4262f2911e/repo/runs/fieldsuite-glm-bfcl-gepa-s0-r/worker/gepa/gepa_state.bin",
-     "/root/.local/share/openresearch/local-runs/de18b7ed-37f0-4d7a-bc5b-d99c3c9630d1/repo/runs/fieldsuite-glm-bfcl-gepa-s1-r/worker/gepa/gepa_state.bin"
-    ]
+    "seed_state": "/root/.local/share/openresearch/local-runs/69edd03e-0e62-4da5-b37f-0b4262f2911e/repo/runs/fieldsuite-glm-bfcl-gepa-s0-r/worker/gepa/gepa_state.bin",
+    "programs": {
+     "mipro": {
+      "path": "/root/.local/share/openresearch/local-runs/31aeab50-d136-4db3-b56b-8bda42cb38a2/repo/runs/fieldsuite-mipro-m5b/worker/mipro-best-program.pkl",
+      "sha256": "786bd15698f0d165032fa56f78611a6165f0c935619196025a9c1c5b1b7a233f",
+      "cell": "ptmb",
+      "run": "31aeab50-d136-4db3-b56b-8bda42cb38a2",
+      "output": "fieldsuite-mipro-m5b"
+     },
+     "simba": {
+      "path": "/root/.local/share/openresearch/local-runs/4d7d48b4-f8b8-4622-88a5-6763e773458a/repo/runs/fieldsuite-simba-sdb/worker/simba-best-program.pkl",
+      "sha256": "99ccbd13bb40c488c8abc7401ec31729b13cb9d0684458831ab3083a1346b87c",
+      "cell": "ptsb",
+      "run": "4d7d48b4-f8b8-4622-88a5-6763e773458a",
+      "output": "fieldsuite-simba-sdb"
+     }
+    }
    },
    "bird": {
     "contract": "fieldsuite-v2-glm-bird-gepa-s0-bra0-v1.json",
-    "states": [
-     "/root/.local/share/openresearch/local-runs/ccc30081-d75c-4c16-91e3-cfe657f86643/repo/runs/fieldsuite-glm-bird-gepa-s0/worker/gepa/gepa_state.bin",
-     "/root/.local/share/openresearch/local-runs/1a0c84e9-dfdd-4d6b-a679-2e13bca00146/repo/runs/fieldsuite-gepa-gmbr/worker/gepa/gepa_state.bin"
-    ]
+    "seed_state": "/root/.local/share/openresearch/local-runs/ccc30081-d75c-4c16-91e3-cfe657f86643/repo/runs/fieldsuite-glm-bird-gepa-s0/worker/gepa/gepa_state.bin",
+    "programs": {
+     "mipro": {
+      "path": "/root/.local/share/openresearch/local-runs/6fa7183f-5446-45a4-ae4d-773852f93917/repo/runs/fieldsuite-mipro-mibr/worker/mipro-best-program.pkl",
+      "sha256": "dfa7a2fe44b3794902aa5d39cc6d39a573d0495bf6844ccb5d3b1ef3d42e3296",
+      "cell": "ptmbr",
+      "run": "6fa7183f-5446-45a4-ae4d-773852f93917",
+      "output": "fieldsuite-mipro-mibr"
+     },
+     "simba": {
+      "path": "/root/.local/share/openresearch/local-runs/e30aa4e0-a26b-4f28-9a48-92e3de45d2f5/repo/runs/fieldsuite-simba-sibr/worker/simba-best-program.pkl",
+      "sha256": "348946334ecbe8932086190830e49232cbf1cd38932be89b7d44e99de28f483b",
+      "cell": "ptsbr",
+      "run": "e30aa4e0-a26b-4f28-9a48-92e3de45d2f5",
+      "output": "fieldsuite-simba-sibr"
+     }
+    }
    },
    "gpqa": {
     "contract": "fieldsuite-v2-glm-gpqa-gepa-s0-ga0-v1.json",
-    "states": [
-     "/root/.local/share/openresearch/local-runs/ed0dcb2f-6d0b-43ca-b3e6-5cf6d6d2d18a/repo/runs/fieldsuite-glm-gpqa-gepa-s0/worker/gepa/gepa_state.bin",
-     "/root/.local/share/openresearch/local-runs/b4ed4e76-084a-400d-a7dd-3209a9990fcd/repo/runs/fieldsuite-gepa-gmg/worker/gepa/gepa_state.bin"
-    ]
+    "seed_state": "/root/.local/share/openresearch/local-runs/ed0dcb2f-6d0b-43ca-b3e6-5cf6d6d2d18a/repo/runs/fieldsuite-glm-gpqa-gepa-s0/worker/gepa/gepa_state.bin",
+    "programs": {
+     "mipro": {
+      "path": "/root/.local/share/openresearch/local-runs/7df77a47-17ed-4b59-ada7-3ee1467571e1/repo/runs/fieldsuite-mipro-m4g/worker/mipro-best-program.pkl",
+      "sha256": "b9e3f67d64dfa365d9dc13a588ddbed3e0b68ce606985051e935fd40edf792e1",
+      "cell": "ptmg",
+      "run": "7df77a47-17ed-4b59-ada7-3ee1467571e1",
+      "output": "fieldsuite-mipro-m4g"
+     },
+     "simba": {
+      "path": "/root/.local/share/openresearch/local-runs/a952ca9c-ad30-4c7d-883e-1d25ee1d8cc8/repo/runs/fieldsuite-simba-scg/worker/simba-best-program.pkl",
+      "sha256": "7356b4d95b7bfbd6834a631f471a01413b81f0098126a850658836dc03aa4674",
+      "cell": "ptsg",
+      "run": "a952ca9c-ad30-4c7d-883e-1d25ee1d8cc8",
+      "output": "fieldsuite-simba-scg"
+     }
+    }
    },
    "lcb": {
     "contract": "fieldsuite-v2-glm-lcb-gepa-s0-bl0r-v1.json",
-    "states": [
-     "/root/.local/share/openresearch/local-runs/aae033a9-f03f-4658-bc83-3271402d265f/repo/runs/fieldsuite-glm-lcb-gepa-s0-r/worker/gepa/gepa_state.bin",
-     "/root/.local/share/openresearch/local-runs/552d53e6-9822-42ea-a46f-69fece3639c0/repo/runs/fieldsuite-gepa-gmc/worker/gepa/gepa_state.bin"
-    ]
+    "seed_state": "/root/.local/share/openresearch/local-runs/aae033a9-f03f-4658-bc83-3271402d265f/repo/runs/fieldsuite-glm-lcb-gepa-s0-r/worker/gepa/gepa_state.bin",
+    "programs": {
+     "mipro": {
+      "path": "/root/.local/share/openresearch/local-runs/3f83c0c4-da3e-4558-8ce0-f5780287acd7/repo/runs/fieldsuite-mipro-m5c/worker/mipro-best-program.pkl",
+      "sha256": "49ce835038308a8c070f31e6b0c33a4e6cf9ec9133984b5d7d824ed727d35618",
+      "cell": "ptmc",
+      "run": "3f83c0c4-da3e-4558-8ce0-f5780287acd7",
+      "output": "fieldsuite-mipro-m5c"
+     },
+     "simba": {
+      "path": "/root/.local/share/openresearch/local-runs/540f1e7d-08d8-47cf-a634-982bac095d5d/repo/runs/fieldsuite-simba-sec/worker/simba-best-program.pkl",
+      "sha256": "1d7a92380e751605219a0d4bc95c4868def34f3b5ace5748b66e969b78cb9e1d",
+      "cell": "ptsc",
+      "run": "540f1e7d-08d8-47cf-a634-982bac095d5d",
+      "output": "fieldsuite-simba-sec"
+     }
+    }
    },
    "livebench": {
     "contract": "fieldsuite-v2-glm-livebench-gepa-s0-ml0-repair-ratelimit-v1.json",
-    "states": [
-     "/root/.local/share/openresearch/local-runs/58d2dc26-2a0d-4f71-87f0-f04d8b5226b6/repo/runs/fieldsuite-glm-livebench-gepa-s0-rl/worker/gepa/gepa_state.bin",
-     "/root/.local/share/openresearch/local-runs/272777e8-fc0c-420c-af5b-52dc7b31ee1f/repo/runs/fieldsuite-glm-livebench-gepa-s1-rl/worker/gepa/gepa_state.bin"
-    ]
+    "seed_state": "/root/.local/share/openresearch/local-runs/58d2dc26-2a0d-4f71-87f0-f04d8b5226b6/repo/runs/fieldsuite-glm-livebench-gepa-s0-rl/worker/gepa/gepa_state.bin",
+    "programs": {
+     "mipro": {
+      "path": "/root/.local/share/openresearch/local-runs/bc0e2d9d-c4a7-42e0-adcc-4b4f8ed17a3c/repo/runs/fieldsuite-mipro-m4l/worker/mipro-best-program.pkl",
+      "sha256": "8f75406231d854deb75be34e82e21e2a84a6481fe6f53b1f21be1d627fd17643",
+      "cell": "ptml",
+      "run": "bc0e2d9d-c4a7-42e0-adcc-4b4f8ed17a3c",
+      "output": "fieldsuite-mipro-m4l"
+     },
+     "simba": {
+      "path": "/root/.local/share/openresearch/local-runs/c303b51a-42b9-4af1-919f-8df01a4896b6/repo/runs/fieldsuite-simba-scl/worker/simba-best-program.pkl",
+      "sha256": "6ba49548e47442e5343b7ee3afde62582e63fbcc44c8a6654fb5f0d239883912",
+      "cell": "ptsl2",
+      "run": "c303b51a-42b9-4af1-919f-8df01a4896b6",
+      "output": "fieldsuite-simba-scl"
+     }
+    }
    },
    "natplan": {
     "contract": "fieldsuite-v2-glm-natplan-gepa-s0-npa0-v1.json",
-    "states": [
-     "/root/.local/share/openresearch/local-runs/d24b7220-0dbd-4faf-ba2c-503a940b8e17/repo/runs/fieldsuite-glm-natplan-gepa-s0/worker/gepa/gepa_state.bin",
-     "/root/.local/share/openresearch/local-runs/66045e41-d4f8-43ee-a0e7-96811d7f9b28/repo/runs/fieldsuite-gepa-gmnp/worker/gepa/gepa_state.bin"
-    ]
-   },
-   "pupa": {
-    "contract": "fieldsuite-v2-glm-pupa-gepa-s0-r172-stock-repair-baidu-v1.json",
-    "states": [
-     "/root/.local/share/openresearch/local-runs/9f704ca7-3807-40fb-a6ef-166554b0d48a/repo/runs/fieldsuite-glm-pupa-gepa-s0-r172-stock-rc-bd/worker/gepa/gepa_state.bin",
-     "/root/.local/share/openresearch/local-runs/88b2c16a-3eff-4e13-afaf-d18eebc01f9b/repo/runs/fieldsuite-glm-pupa-gepa-s1-r173-stock/worker/gepa/gepa_state.bin"
-    ]
+    "seed_state": "/root/.local/share/openresearch/local-runs/d24b7220-0dbd-4faf-ba2c-503a940b8e17/repo/runs/fieldsuite-glm-natplan-gepa-s0/worker/gepa/gepa_state.bin",
+    "programs": {
+     "mipro": {
+      "path": "/root/.local/share/openresearch/local-runs/96ab297c-8586-4550-bf20-6e9fc305552c/repo/runs/fieldsuite-mipro-minp/worker/mipro-best-program.pkl",
+      "sha256": "eb4b5d0815d1a128e29bac1a5f0dd6fd190a316f0fc2f73137adaa36d531fd95",
+      "cell": "ptmnp",
+      "run": "96ab297c-8586-4550-bf20-6e9fc305552c",
+      "output": "fieldsuite-mipro-minp"
+     },
+     "simba": {
+      "path": "/root/.local/share/openresearch/local-runs/111d14e4-b7cb-4eb7-9124-a87aa3067042/repo/runs/fieldsuite-simba-sinp/worker/simba-best-program.pkl",
+      "sha256": "a3fa44b8503e0be0cb64f94137c35fa990f869d962c14925f76462b6a65f0119",
+      "cell": "ptsnp",
+      "run": "111d14e4-b7cb-4eb7-9124-a87aa3067042",
+      "output": "fieldsuite-simba-sinp"
+     }
+    }
    },
    "toolhop": {
     "contract": "fieldsuite-v2-glm-toolhop-gepa-s0-tha0-v1.json",
-    "states": [
-     "/root/.local/share/openresearch/local-runs/3ac8aec2-1206-45b3-b287-e6ca0ebb2c77/repo/runs/fieldsuite-glm-toolhop-gepa-s0/worker/gepa/gepa_state.bin",
-     "/root/.local/share/openresearch/local-runs/11d2be59-54bd-4274-a1d3-9484933e06df/repo/runs/fieldsuite-gepa-gmth/worker/gepa/gepa_state.bin"
-    ]
+    "seed_state": "/root/.local/share/openresearch/local-runs/3ac8aec2-1206-45b3-b287-e6ca0ebb2c77/repo/runs/fieldsuite-glm-toolhop-gepa-s0/worker/gepa/gepa_state.bin",
+    "programs": {
+     "mipro": {
+      "path": "/root/.local/share/openresearch/local-runs/9c95f198-7529-46fb-b34a-6ab869e8cfdf/repo/runs/fieldsuite-mipro-mith/worker/mipro-best-program.pkl",
+      "sha256": "62e10df56bd7dfc815a0d56c6a111959cb50003246fe96b176b27ad258ac1f7a",
+      "cell": "ptmth",
+      "run": "9c95f198-7529-46fb-b34a-6ab869e8cfdf",
+      "output": "fieldsuite-mipro-mith"
+     },
+     "simba": {
+      "path": "/root/.local/share/openresearch/local-runs/e31e293b-4480-47ac-849b-2eea253d2c05/repo/runs/fieldsuite-simba-sith/worker/simba-best-program.pkl",
+      "sha256": "e024afb97948e5a35131ccd4ed0de4377e4c2badd79dc62866aa877a741fa395",
+      "cell": "ptsth",
+      "run": "e31e293b-4480-47ac-849b-2eea253d2c05",
+      "output": "fieldsuite-simba-sith"
+     }
+    }
    }
   },
-  "seed_reads": 6,
+  "seed_reads": 1,
   "best_reads": 2,
   "pass_score": 1.0,
+  "n_boot": 2000,
   "threads": {
-   "aime": 6,
-   "lcb": 5,
-   "livebench": 4,
+   "aime": 5,
+   "lcb": 4,
+   "livebench": 3,
    "bfcl": 2,
    "bird": 2,
    "gpqa": 2,
    "natplan": 2,
-   "pupa": 2,
    "toolhop": 2
   },
-  "n_boot": 2000,
-  "min_alignment": 0.3,
+  "s1_reads": "docs/round-r-data/s1",
   "min_tasks": 4,
   "flaky_lb": 0.4,
   "reread_lb": 0.2
  },
  "data_root": "/root/glitchmap-xm-luna",
- "proxy": "http://127.0.0.1:8800",
- "proxy_root": "/root/glitchmap8",
+ "proxy": "http://127.0.0.1:8805",
+ "proxy_root": "/root/glitchmap13",
  "diagnostic_model": "z-ai/glm-5.3-flash",
- "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
+ "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy :8805)"
 }
