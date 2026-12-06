@@ -29,6 +29,9 @@ R6 (frontier judge, docs/SCREENS.md R6) reuses this module on one task: node.jso
   FRONTIER-INDEPENDENT  no code is certified and pass-fire has a bootstrap lower bound >= 10 %
   MIXED                 otherwise
 The any-code AUC is reported, not gated.
+E2 (docs/SCREENS.md E2) reuses it with a second task model: a task's "harvest": true makes fresh base-program
+rollouts on N1's rows first (`harvest`, the proxy serving TASK_MODEL), no "a0" skips the GLM arm, and "min_low_auc": 2
+adapts R1's AUC condition to three tasks.
 R6b (child of R6) completes R6's reads: the task's "reuse_a2" names R6's judgments.jsonl and "tax_strong" R6's
 taxonomy, and only reads missing there are judged; same rule.
 
@@ -169,20 +172,63 @@ def referee_of(cfg, passed, reads):
             "judge_failures": [sum(1 for r in reads if r[j] is None) for j in range(2)]}  # fmt: skip
 
 
+def harvest(cfg: dict, tag: str, ds: str, out: Path) -> Path:
+    """E2: fresh base-program rollouts on N1's taxonomy rows (PARETO[100:300]), exactly as `xm.py harvest` made N1's
+    traces, with the task model the proxy serves (TASK_MODEL; E2: deepseek-v4-flash). Writes adamast-traces.jsonl."""
+    from concurrent.futures import ThreadPoolExecutor
+    from types import SimpleNamespace
+
+    import xm
+    from failure_taxonomy import harvest_traces, write_generation_traces
+
+    from glitchmap.integrations.gepa import segment_dspy_batch
+
+    c = cfg["judgestr"]
+    fsw, dspy, bench, roles = xm.setup(ds)
+    dspy.configure(lm=xm.make_lm(dspy, f"{tag}-{ds}-harvest-task"))
+    rows = xm.splits(roles, 0)["tax"][: c.get("limit") or None]
+    program = bench.make_program()()
+    names, fb = xm.names_map(bench), xm.feedback_fn(bench)
+
+    def one(row):
+        ex = bench.example(row)
+        pred, trace = xm.run_capture(dspy, program, ex)
+        try:
+            s = float(bench.score(ex, pred))
+        except Exception:  # noqa: BLE001 - an unscorable prediction scores 0, as in xm.py harvest
+            s = 0.0
+        return ex, pred, trace, s
+
+    t0 = time.time()
+    with ThreadPoolExecutor(c.get("harvest_threads", 8)) as pool:
+        res = list(pool.map(one, rows))
+    batch = SimpleNamespace(trajectories=[{"example": ex, "prediction": p, "trace": t} for ex, p, t, _ in res],
+                            scores=[s for *_, s in res])  # fmt: skip
+    seg = segment_dspy_batch(batch, names, feedback=fb)
+    hdir = out / "harvest"
+    hdir.mkdir()
+    write_generation_traces(harvest_traces(seg, tasks=[r["inputs"] for r in seg.trajectories]),
+                            hdir / "adamast-traces.jsonl")  # fmt: skip
+    log(f"{ds}: harvest {len(res)} traces in {time.time() - t0:.0f}s, pass rate "
+        f"{sum(s >= 1.0 for *_, s in res) / max(1, len(res)):.3f}")  # fmt: skip
+    return hdir / "adamast-traces.jsonl"
+
+
 def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
     c = cfg["judgestr"]
     spec = c["tasks"][ds]
     out = out_root / ds
     out.mkdir(parents=True, exist_ok=False)
-    tp = _path(spec["traces"])
+    tp = harvest(cfg, tag, ds, out) if spec.get("harvest") else _path(spec["traces"])
     recs = [json.loads(x) for x in tp.read_text(encoding="utf-8").splitlines() if x.strip()]
     n = c.get("limit") or len(recs)
     recs = recs[:n]
     passed = [float(_meta(r)["score"]) >= 1.0 for r in recs]
-    a0_ids, a0_passed, a0_reads = saved_a0(_path(spec["a0"]))
     traces = [_Trace(r) for r in recs]
-    assert a0_ids[:n] == [t.trace_id for t in traces], f"{ds}: A0's trace ids are not the traces' ids"
-    assert a0_passed[:n] == passed, f"{ds}: A0's outcomes are not the traces' outcomes"
+    if spec.get("a0"):
+        a0_ids, a0_passed, a0_reads = saved_a0(_path(spec["a0"]))
+        assert a0_ids[:n] == [t.trace_id for t in traces], f"{ds}: A0's trace ids are not the traces' ids"
+        assert a0_passed[:n] == passed, f"{ds}: A0's outcomes are not the traces' outcomes"
     if spec.get("tax_strong"):
         tax_strong = _path(spec["tax_strong"])
     else:
@@ -208,11 +254,12 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
         for i, r in enumerate(recs):
             fh.write(json.dumps({"i": i, "trace_id": traces[i].trace_id, "passed": passed[i],
                                  "a1": None if a1 is None else a1[i], "a2": a2[i]}) + "\n")  # fmt: skip
-    arms = {"a0_glm_glm": referee_of(cfg, a0_passed[:n], a0_reads[:n])}
+    arms = {"a0_glm_glm": referee_of(cfg, a0_passed[:n], a0_reads[:n])} if spec.get("a0") else {}
     if a1 is not None:
         arms["a1_glm_strong"] = referee_of(cfg, passed, a1)
     arms["a2_strong_strong"] = referee_of(cfg, passed, a2)
-    res = {"ds": ds, "traces": len(recs), "taxonomy_codes": {"glm": k1, "strong": k2},
+    res = {"ds": ds, "traces": len(recs), "traces_path": str(tp), "pass_rate": sum(passed) / max(1, len(passed)),
+           "taxonomy_codes": {"glm": k1, "strong": k2},
            "strong_taxonomy": str(tax_strong), "strong_taxonomy_status": status, "arms": arms}  # fmt: skip
     (out / "result.json").write_text(json.dumps(res, indent=1, default=str))
     print(report(ds, res), flush=True)
@@ -252,7 +299,12 @@ def verdict(arms: dict[str, dict], c: dict, seed: int = 0) -> dict:
     low_auc = [ds for ds, a in arms.items() if a["auc_any_code"] == a["auc_any_code"] and a["auc_any_code"] < 0.70]
     if pf < c["dep_pass_fire"] or len(cert_tasks) >= 2:
         v = "JUDGE-DEPENDENT"
-    elif pf >= c["dep_pass_fire"] and lo >= c["indep_pass_fire_lb"] and len(low_auc) >= 3 and len(cert_tasks) <= 1:
+    elif (
+        pf >= c["dep_pass_fire"]
+        and lo >= c["indep_pass_fire_lb"]
+        and len(low_auc) >= c.get("min_low_auc", 3)
+        and len(cert_tasks) <= 1
+    ):  # E2 (three tasks): min_low_auc 2
         v = "JUDGE-INDEPENDENT"
     else:
         v = "MIXED"
