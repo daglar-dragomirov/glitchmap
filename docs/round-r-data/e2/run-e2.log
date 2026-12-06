@@ -1,0 +1,683 @@
+2026/12/06 16:02:52 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/06 16:04:03 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/06 16:04:24 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/06 16:04:40 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/06 16:05:08 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/06 16:05:28 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/06 16:05:32 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+16:05:47 hotpot: harvest 200 traces in 219s, pass rate 0.605
+traces validated: {'trace_count': 200, 'files': ['/root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/traces.jsonl'], 'formats': {'adamast': 200}, 'empty_trajectories': 0}
+[16:05:49] ======================================================================
+[16:05:49] LLM_Nomos v13.0 - Architectural Risk + Behavioral Signals
+[16:05:49] ======================================================================
+[16:05:49] Model: openai/gpt-6-luna
+[16:05:49] Loading traces...
+[16:05:49]   Successfully normalized 200 traces
+[16:05:49] Loaded 200 traces
+[16:05:49] 
+==================================================
+[16:05:49] Step 1: System Domain Analyzer
+[16:05:57]   Domain: Open-Domain Factual Question Answering
+[16:05:57]   Subdomains: ['biography and public figures', 'music and entertainment', 'film and television', 'sports', 'history and politics', 'geography', 'law', 'science and space']
+[16:05:57]   Error patterns: 6
+[16:05:57] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/draft/step1_domain_info.json
+[16:05:57] 
+==================================================
+[16:05:57] Step 2: Trace Structure Extractor
+[16:05:57]   Extracting agents from trajectories...
+[16:05:57]   Filtered 5 rare agents (appear in <10% of traces): ['and', 'environmental officer', 'general manager', 'grey', 'program manager']
+[16:05:57]   Found 0 unique agents via pattern matching
+[16:05:57]   Classifying agent roles via LLM...
+[16:05:57]   Detecting agent capabilities...
+[16:05:57]     Interaction style: direct_reasoning
+[16:06:08]   Trace format: 8 key fields
+[16:06:08]   Topology: hybrid
+[16:06:08]   Verification: consensus
+[16:06:08] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/draft/step2_structure_info.json
+[16:06:08] 
+==================================================
+[16:06:08] Step 2.5: Trace Signal Extraction
+[16:06:08]   Extracting behavioral signals from all traces...
+[16:06:10]     Truncated: 1/200
+[16:06:10]     Empty output: 0/200
+[16:06:10]     Errors detected: 31/200
+[16:06:10]     Refusal/abandonment: 2/200
+[16:06:10]     Repetition/looping: 200/200
+[16:06:10]     Abrupt endings: 122/200
+[16:06:10] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/draft/step2_5_trace_signals.json
+[16:06:10] 
+==================================================
+[16:06:10] 
+Step 3: Category A Generator
+[16:06:10]   No base codes — fully generated from analysis
+[16:06:10]   Running A-Architectural...
+[16:06:10]   Running A-Empirical...
+[16:06:27]   Architectural stage: 9 codes
+[16:06:27]   Empirical stage: 3 codes
+[16:06:34]   Merged total: 10 codes
+[16:06:34] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/draft/step3_a_codes.json
+[16:06:34] 
+==================================================
+[16:06:34] 
+Step 4: Category B Generator
+[16:06:34]   No base codes — fully generated from analysis
+[16:06:34]   Active roles with agents: []
+[16:06:34]   WARNING: No agents in structure_info — attempting trace-based fallback
+[16:06:34]   WARNING: No agents discovered for any role - B codes will be empty
+[16:06:34] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/draft/step4_b_codes.json
+[16:06:34] 
+==================================================
+[16:06:34] 
+Step 5: Category C Generator
+[16:06:34]   No base codes — fully generated from analysis
+[16:06:34]   Running C-Domain-Seeded...
+[16:06:34]   Running C-Trace-Grounded...
+2026/12/06 16:06:52 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[16:06:55]   Domain-Seeded stage: 12 codes
+[16:06:55]   Trace-Grounded stage: 2 codes
+[16:07:05]   Merged total: 12 codes
+[16:07:05] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/draft/step5_c_codes.json
+[16:07:05] 
+==================================================
+[16:07:05] 
+Step 6: Cross-Category Deduplicator
+16:07:07 ifbench: harvest 200 traces in 297s, pass rate 0.620
+traces validated: {'trace_count': 200, 'files': ['/root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/traces.jsonl'], 'formats': {'adamast': 200}, 'empty_trajectories': 0}
+[16:07:08] ======================================================================
+[16:07:08] LLM_Nomos v13.0 - Architectural Risk + Behavioral Signals
+[16:07:08] ======================================================================
+[16:07:08] Model: openai/gpt-6-luna
+[16:07:08] Loading traces...
+[16:07:08]   Successfully normalized 200 traces
+[16:07:08] Loaded 200 traces
+[16:07:08] 
+==================================================
+[16:07:08] Step 1: System Domain Analyzer
+[16:07:13] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/draft/step6_dedup.json
+[16:07:13] 
+==================================================
+[16:07:13] 
+Step 7: Cross-Category Validator
+[16:07:20]   Domain: General-purpose instruction following and question answering
+[16:07:20]   Subdomains: ['arithmetic and quantitative reasoning', 'algebra and number systems', 'combinatorics and probability', 'programming and algorithms', 'technical migration advice', 'factual and religious questions', 'research summaries', 'translation', 'public relations and communication advice', 'personal and pet-care advice', 'logical inference', 'safety-sensitive request handling', 'format and constraint following']
+[16:07:20]   Error patterns: 8
+[16:07:20] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/draft/step1_domain_info.json
+[16:07:20] 
+==================================================
+[16:07:20] Step 2: Trace Structure Extractor
+[16:07:20]   Extracting agents from trajectories...
+[16:07:21]   Filtered 21 rare agents (appear in <10% of traces): ['address', 'city', 'commitment', 'community', 'date']
+[16:07:21]   Found 0 unique agents via pattern matching
+[16:07:21]   Classifying agent roles via LLM...
+[16:07:21]   Detecting agent capabilities...
+[16:07:21]     Interaction style: code_execution
+[16:07:21]     Tools seen: ['John']
+[16:07:21]   Violations fixed: 0
+[16:07:21] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/draft/step7_validated.json
+[16:07:21] 
+==================================================
+[16:07:21] 
+Step 8: Taxonomy Checker
+[16:07:21]   Checking A codes...
+[16:07:29]   Trace format: 4 key fields
+[16:07:29]   Topology: sequential
+[16:07:29]   Verification: dedicated-checker
+[16:07:29] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/draft/step2_structure_info.json
+[16:07:29] 
+==================================================
+[16:07:29] Step 2.5: Trace Signal Extraction
+[16:07:29]   Extracting behavioral signals from all traces...
+[16:07:30]     Truncated: 3/200
+[16:07:30]     Empty output: 0/200
+[16:07:30]     Errors detected: 24/200
+[16:07:30]     Refusal/abandonment: 13/200
+[16:07:30]     Repetition/looping: 200/200
+[16:07:30]     Abrupt endings: 34/200
+[16:07:30] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/draft/step2_5_trace_signals.json
+[16:07:30] 
+==================================================
+[16:07:30] 
+Step 3: Category A Generator
+[16:07:30]   No base codes — fully generated from analysis
+[16:07:30]   Running A-Architectural...
+[16:07:30]   Running A-Empirical...
+[16:07:31]   A-code overlaps detected: 3
+[16:07:31]   Checking B codes...
+[16:07:31]   Checking C codes...
+[16:07:31]   C-code coverage gaps (missing subdomains): ['music and entertainment', 'film and television', 'sports', 'history and politics', 'geography', 'science and space']
+16:07:41 hover: harvest 200 traces in 334s, pass rate 0.370
+traces validated: {'trace_count': 200, 'files': ['/root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/traces.jsonl'], 'formats': {'adamast': 200}, 'empty_trajectories': 0}
+[16:07:42] ======================================================================
+[16:07:42] LLM_Nomos v13.0 - Architectural Risk + Behavioral Signals
+[16:07:42] ======================================================================
+[16:07:42] Model: openai/gpt-6-luna
+[16:07:42] Loading traces...
+[16:07:42]   Successfully normalized 200 traces
+[16:07:42] Loaded 200 traces
+[16:07:42] 
+==================================================
+[16:07:42] Step 1: System Domain Analyzer
+[16:07:51]   C-code overlaps detected: 5
+[16:07:51]   Found 0 codes with issues
+[16:07:51]   Fixing A-code coverage gaps and overlaps...
+[16:07:52]   Architectural stage: 10 codes
+[16:07:52]   Empirical stage: 4 codes
+[16:07:53]   Domain: Open-domain factual claim verification
+[16:07:53]   Subdomains: ['multi-hop question answering', 'entity linking and disambiguation', 'biographical and historical fact checking', 'film, music, and publishing credits', 'geographic and administrative relationships', 'source-grounded summarization', 'search-query generation']
+[16:07:53]   Error patterns: 9
+[16:07:53] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/draft/step1_domain_info.json
+[16:07:53] 
+==================================================
+[16:07:53] Step 2: Trace Structure Extractor
+[16:07:53]   Extracting agents from trajectories...
+[16:07:53]   Filtered 6 rare agents (appear in <10% of traces): ['and', 'bongiovi', 'chief operating officer', 'general manager', 'one']
+[16:07:53]   Found 0 unique agents via pattern matching
+[16:07:53]   Classifying agent roles via LLM...
+[16:07:53]   Detecting agent capabilities...
+[16:07:54]     Interaction style: direct_reasoning
+[16:07:57]   Merged total: 11 codes
+[16:07:57] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/draft/step3_a_codes.json
+[16:07:57] 
+==================================================
+[16:07:57] 
+Step 4: Category B Generator
+[16:07:57]   No base codes — fully generated from analysis
+[16:07:57]   Active roles with agents: []
+[16:07:57]   WARNING: No agents in structure_info — attempting trace-based fallback
+[16:07:57]     Fallback: 6 agents -> ['solver']
+[16:07:57]   Fallback found roles: ['solver']
+[16:07:57]   Running B-Theoretical...
+[16:07:57]   Running B-Empirical...
+[16:08:06]   Trace format: 7 key fields
+[16:08:06]   Topology: sequential
+[16:08:06]   Verification: none
+[16:08:06] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/draft/step2_structure_info.json
+[16:08:06] 
+==================================================
+[16:08:06] Step 2.5: Trace Signal Extraction
+[16:08:06]   Extracting behavioral signals from all traces...
+[16:08:08]     Truncated: 0/200
+[16:08:08]     Empty output: 0/200
+[16:08:08]     Errors detected: 41/200
+[16:08:08]     Refusal/abandonment: 2/200
+[16:08:08]     Repetition/looping: 200/200
+[16:08:08]     Abrupt endings: 39/200
+[16:08:08] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/draft/step2_5_trace_signals.json
+[16:08:08] 
+==================================================
+[16:08:08] 
+Step 3: Category A Generator
+[16:08:08]   No base codes — fully generated from analysis
+[16:08:08]   Running A-Architectural...
+[16:08:08]   Running A-Empirical...
+[16:08:09]     Changes: ['Merged A.1 and A.10 into A.1, covering premature termination, refusal, and abandonment while distinguishing resource-related interruptions.', 'Merged A.2, A.3, and A.7 into A.2, combining unusable output, handoff loss or corruption, and instruction or output-contract failures.', 'Retained the context-retention, repetition, contradiction, resource-exhaustion, and timeout categories under sequential codes.', 'Added A.8 for materially inaccurate or unsupported results that remain usable-looking and are not otherwise covered.']
+[16:08:09]   Fixing C-code coverage gaps and overlaps...
+[16:08:23]   Theoretical stage: 7 codes
+[16:08:23]   Empirical stage: 4 codes
+[16:08:28]   Architectural stage: 8 codes
+[16:08:28]   Empirical stage: 2 codes
+[16:08:29]   Merged total: 8 codes
+[16:08:29] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/draft/step4_b_codes.json
+[16:08:29] 
+==================================================
+[16:08:29] 
+Step 5: Category C Generator
+[16:08:29]   No base codes — fully generated from analysis
+[16:08:29]   Running C-Domain-Seeded...[16:08:29]   Running C-Trace-Grounded...
+
+[16:08:32]   Merged total: 9 codes
+[16:08:32] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/draft/step3_a_codes.json
+[16:08:32] 
+==================================================
+[16:08:32] 
+Step 4: Category B Generator
+[16:08:32]   No base codes — fully generated from analysis
+[16:08:32]   Active roles with agents: []
+[16:08:32]   WARNING: No agents in structure_info — attempting trace-based fallback
+[16:08:32]   WARNING: No agents discovered for any role - B codes will be empty
+[16:08:32] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/draft/step4_b_codes.json
+[16:08:32] 
+==================================================
+[16:08:32] 
+Step 5: Category C Generator
+[16:08:32]   No base codes — fully generated from analysis
+[16:08:32]   Running C-Domain-Seeded...
+[16:08:32]   Running C-Trace-Grounded...
+[16:08:42] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/draft/step8_final.json
+[16:08:42] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/draft/taxonomy_v13.0_20261206_160842.json
+[16:08:42] 
+======================================================================
+[16:08:42] TAXONOMY GENERATION COMPLETE
+[16:08:42] ======================================================================
+[16:08:42] 
+Category A (System):  8 codes (architectural risk + empirical)
+[16:08:42] Category B (Role):    0 codes (role guidance + capabilities)
+[16:08:42] Category C (Domain):  18 codes (domain-seeded + trace-grounded)
+[16:08:42] ────────────────────────────────────────
+[16:08:42] Total:                26 codes
+[16:08:42] 
+Discovered Roles:
+[16:08:42] Loading taxonomy from: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/taxonomy.input.json
+[16:08:42]   Loaded taxonomy with 26 codes
+[16:08:42] Loading traces from: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/inputs/traces.normalized.jsonl
+[16:08:42]   Successfully normalized 200 traces
+[16:08:42] ======================================================================
+[16:08:42] MATRS v14.1 - Multi-Agent Taxonomy Refinement System
+[16:08:42] ======================================================================
+[16:08:42] Model: openai/gpt-6-luna
+[16:08:42] Annotators: Alpha, Beta, Gamma, Delta (identical at start)
+[16:08:42] Max rounds: 5
+[16:08:42] Traces per round: 5
+[16:08:42] Loaded taxonomy with 26 codes
+[16:08:42] Loaded 200 traces
+[16:08:42] 
+[16:08:42] Pipeline Phases:
+[16:08:42]   1. Error Discovery (independent)
+[16:08:42]   2. Error Reconciliation (deliberative)
+[16:08:42]   3. Failure Typing (A/B/C)
+[16:08:42]   4. Code Assignment (with validation)
+[16:08:42]   5. Code Deliberation (for disagreements)
+[16:08:42] 
+Analyzing taxonomy for overlapping codes...
+[16:08:42]   Detecting overlapping codes in taxonomy...
+[16:08:53]   Domain-Seeded stage: 9 codes
+[16:08:53]   Trace-Grounded stage: 5 codes
+[16:08:59]   Domain-Seeded stage: 13 codes
+[16:08:59]   Trace-Grounded stage: 1 codes
+[16:09:00]   Merged total: 10 codes
+[16:09:00] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/draft/step5_c_codes.json
+[16:09:00] 
+==================================================
+[16:09:00] 
+Step 6: Cross-Category Deduplicator
+[16:09:03]   Merged total: 14 codes
+[16:09:03] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/draft/step5_c_codes.json
+[16:09:03] 
+==================================================
+[16:09:03] 
+Step 6: Cross-Category Deduplicator
+[16:09:04] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/draft/step6_dedup.json
+[16:09:04] 
+==================================================
+[16:09:04] 
+Step 7: Cross-Category Validator
+[16:09:06]     Found 21 overlapping code pairs
+[16:09:06] 
+==================================================
+[16:09:06] Calibration Phase
+[16:09:08]   Violations fixed: 0
+[16:09:08] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/draft/step7_validated.json
+[16:09:08] 
+==================================================
+[16:09:08] 
+Step 8: Taxonomy Checker
+[16:09:08]   Checking A codes...
+[16:09:10] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/draft/step6_dedup.json
+[16:09:10] 
+==================================================
+[16:09:10] 
+Step 7: Cross-Category Validator
+[16:09:15]   Violations fixed: 8
+[16:09:15] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/draft/step7_validated.json
+[16:09:15] 
+==================================================
+[16:09:15] 
+Step 8: Taxonomy Checker
+[16:09:15]   Checking A codes...
+[16:09:17]   A-code overlaps detected: 4
+[16:09:17]   Checking B codes...
+[16:09:17]   Checking C codes...
+[16:09:17]   C-code coverage gaps (missing subdomains): ['film, music, and publishing credits', 'source-grounded summarization', 'search-query generation']
+[16:09:27]   A-code overlaps detected: 6
+[16:09:27]   Checking B codes...
+[16:09:33]   Found 0 codes with issues
+[16:09:33]   Fixing A-code coverage gaps and overlaps...
+[16:09:33]   B-code overlaps detected: 3
+[16:09:33]   Checking C codes...
+[16:09:33]   C-code coverage gaps (missing subdomains): ['combinatorics and probability', 'programming and algorithms']
+[16:09:43]   C-code overlaps detected: 1
+[16:09:43]   Found 0 codes with issues
+[16:09:43]   Fixing A-code coverage gaps and overlaps...
+[16:09:49]     Changes: ['Merged A.3, A.4, A.8, and A.9 into A.3 Execution_Or_Output_Failure, combining unusable or prematurely terminated output with resource-exhaustion and runtime-error interruption.', 'Merged A.6 and A.7 into A.5 Task_Refusal_Or_Instruction_Noncompliance, covering explicit refusal or abandonment and other material instruction violations.', 'Added A.6 Stage_Stall_Or_Timeout to cover hangs and timeouts without evidence of abnormal termination.', 'Added A.7 Required_Stage_Not_Executed to distinguish an omitted stage from a failed interstage payload handoff.', 'Renumbered retained codes after merging; no agent role names are used in code names.']
+[16:09:49]   Fixing C-code coverage gaps and overlaps...
+[16:10:00]     Changes: ['Merged A.1 and A.2 into A.1, incorporating context loss, handoff information loss, and constraint omission or disregard.', 'Merged A.5, A.6, A.8, A.9, and A.10 into A.5, covering premature abandonment, workflow termination, resource exhaustion, runtime exceptions, and interrupted output.', 'Added A.12 for materially incorrect, unsupported, or irrelevant completed responses.']
+[16:10:00]   Fixing B-code coverage gaps and overlaps...
+[16:10:17]     B-code changes: ['Merged B.1 and B.7 into B.1, combining factual, reasoning, grounding, harmful-allegation, and deceptive-claim signals.', 'Merged B.2 and B.3 into B.2, covering both substantive omissions and violations of explicit constraints.', 'Merged B.4 and B.5 into B.3, distinguishing typical-case code failures from relevant edge-case and input-variation failures within one code.', 'Retained the inappropriate-approach and unsafe-medical-guidance codes with clarified boundaries.', 'Added Solver_Communication_Clarity_and_Organization for material presentation-quality gaps not covered by the existing codes.']
+[16:10:17]   Fixing C-code coverage gaps and overlaps...
+[16:10:18] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/draft/step8_final.json
+[16:10:18] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/draft/taxonomy_v13.0_20261206_161018.json
+[16:10:18] 
+======================================================================
+[16:10:18] TAXONOMY GENERATION COMPLETE
+[16:10:18] ======================================================================
+[16:10:18] 
+Category A (System):  7 codes (architectural risk + empirical)
+[16:10:18] Category B (Role):    0 codes (role guidance + capabilities)
+[16:10:18] Category C (Domain):  12 codes (domain-seeded + trace-grounded)
+[16:10:18] ────────────────────────────────────────
+[16:10:18] Total:                19 codes
+[16:10:18] 
+Discovered Roles:
+[16:10:18] Loading taxonomy from: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/agreement/taxonomy.input.json
+[16:10:18]   Loaded taxonomy with 19 codes
+[16:10:18] Loading traces from: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/inputs/traces.normalized.jsonl
+[16:10:18]   Successfully normalized 200 traces
+[16:10:18] ======================================================================
+[16:10:18] MATRS v14.1 - Multi-Agent Taxonomy Refinement System
+[16:10:18] ======================================================================
+[16:10:18] Model: openai/gpt-6-luna
+[16:10:18] Annotators: Alpha, Beta, Gamma, Delta (identical at start)
+[16:10:18] Max rounds: 5
+[16:10:18] Traces per round: 5
+[16:10:18] Loaded taxonomy with 19 codes
+[16:10:18] Loaded 200 traces
+[16:10:18] 
+[16:10:18] Pipeline Phases:
+[16:10:18]   1. Error Discovery (independent)
+[16:10:18]   2. Error Reconciliation (deliberative)
+[16:10:18]   3. Failure Typing (A/B/C)
+[16:10:18]   4. Code Assignment (with validation)
+[16:10:18]   5. Code Deliberation (for disagreements)
+[16:10:18] 
+Analyzing taxonomy for overlapping codes...
+[16:10:18]   Detecting overlapping codes in taxonomy...
+[16:10:34]     Found 15 overlapping code pairs
+[16:10:34] 
+==================================================
+[16:10:34] Calibration Phase
+[16:10:39] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/draft/step8_final.json
+[16:10:39] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/draft/taxonomy_v13.0_20261206_161039.json
+[16:10:39] 
+======================================================================
+[16:10:39] TAXONOMY GENERATION COMPLETE
+[16:10:39] ======================================================================
+[16:10:39] 
+Category A (System):  6 codes (architectural risk + empirical)
+[16:10:39] Category B (Role):    6 codes (role guidance + capabilities)
+[16:10:39] Category C (Domain):  15 codes (domain-seeded + trace-grounded)
+[16:10:39] ────────────────────────────────────────
+[16:10:39] Total:                27 codes
+[16:10:39] 
+Discovered Roles:
+[16:10:39]   solver: 6 agents
+[16:10:40] Loading taxonomy from: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/taxonomy.input.json
+[16:10:40]   Loaded taxonomy with 27 codes
+[16:10:40] Loading traces from: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/inputs/traces.normalized.jsonl
+[16:10:40]   Successfully normalized 200 traces
+[16:10:40] ======================================================================
+[16:10:40] MATRS v14.1 - Multi-Agent Taxonomy Refinement System
+[16:10:40] ======================================================================
+[16:10:40] Model: openai/gpt-6-luna
+[16:10:40] Annotators: Alpha, Beta, Gamma, Delta (identical at start)
+[16:10:40] Max rounds: 5
+[16:10:40] Traces per round: 5
+[16:10:40] Loaded taxonomy with 27 codes
+[16:10:40] Loaded 200 traces
+[16:10:40] 
+[16:10:40] Pipeline Phases:
+[16:10:40]   1. Error Discovery (independent)
+[16:10:40]   2. Error Reconciliation (deliberative)
+[16:10:40]   3. Failure Typing (A/B/C)
+[16:10:40]   4. Code Assignment (with validation)
+[16:10:40]   5. Code Deliberation (for disagreements)
+[16:10:40] 
+Analyzing taxonomy for overlapping codes...
+[16:10:40]   Detecting overlapping codes in taxonomy...
+[16:11:04]     Found 18 overlapping code pairs
+[16:11:04] 
+==================================================
+[16:11:04] Calibration Phase
+[16:11:12]     Discussing 3 borderline error(s)
+[16:12:34]   Calibration complete with 5 anchors
+[16:12:34] 
+==================================================
+[16:12:34] ROUND 1/5
+[16:14:29]     Discussing 1 borderline error(s)
+[16:15:24]     Discussing 5 borderline error(s)
+[16:15:37]   Calibration complete with 4 anchors
+[16:15:37] 
+==================================================
+[16:15:37] ROUND 1/5
+[16:16:26]     Discussing 2 borderline error(s)
+[16:16:52]   Reconciliation Agreement: 0.883
+[16:16:52]   Phase 2 Kappa: 1.000
+[16:16:52]   Coverage: 1.000
+[16:16:52]   Errors identified: 13
+[16:16:52] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/round_1.json
+[16:16:52] 
+==================================================
+[16:16:52] ROUND 2/5
+[16:16:52]     Discussing 3 borderline error(s)
+[16:16:58]   Calibration complete with 5 anchors
+[16:16:58] 
+==================================================
+[16:16:58] ROUND 1/5
+[16:17:48]     Deliberating on 2 error(s) with low agreement
+[16:18:11]     Deliberating on 1 error(s) with low agreement
+[16:18:22]     Deliberating on 2 error(s) with low agreement
+[16:19:15]     Deliberating on 2 error(s) with low agreement
+[16:19:15]     Discussing 2 borderline error(s)
+[16:19:44]   Reconciliation Agreement: 0.967
+[16:19:44]   Phase 2 Kappa: 1.000
+[16:19:44]   Coverage: 0.833
+[16:19:44]   Errors identified: 12
+[16:19:44] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/agreement/round_1.json
+[16:19:44] 
+==================================================
+[16:19:44] ROUND 2/5
+[16:20:09]     Discussing 1 borderline error(s)
+[16:20:39]     Deliberating on 2 error(s) with low agreement
+[16:21:29]   Reconciliation Agreement: 0.983
+[16:21:29]   Phase 2 Kappa: 0.506
+[16:21:29]   Coverage: 0.800
+[16:21:29]   Errors identified: 10
+[16:21:29] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/round_2.json
+[16:21:29] Taxonomy Refinement
+[16:21:29]   Consolidated to 1 unique rules
+[16:21:29]   Applying 4 learned rules
+[16:21:29]   Clarifying 2 low-agreement codes
+[16:21:34]   Made 4 changes
+[16:21:34] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/refined_round_2.json
+[16:21:34] 
+==================================================
+[16:21:34] ROUND 3/5
+[16:21:35]     Deliberating on 2 error(s) with low agreement
+[16:22:22]     Discussing 6 borderline error(s)
+[16:22:49]   Reconciliation Agreement: 0.952
+[16:22:49]   Phase 2 Kappa: 0.661
+[16:22:49]   Coverage: 0.792
+[16:22:49]   Errors identified: 24
+[16:22:49] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/round_1.json
+[16:22:49] Taxonomy Refinement
+[16:22:49]   Consolidated to 1 unique rules
+[16:22:49]   Applying 5 learned rules
+[16:22:49]   Made 0 changes
+[16:22:49] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/refined_round_1.json
+[16:22:49] 
+==================================================
+[16:22:49] ROUND 2/5
+[16:23:38]     Discussing 3 borderline error(s)
+[16:23:48]   Reconciliation Agreement: 0.843
+[16:23:48]   Phase 2 Kappa: 1.000
+[16:23:48]   Coverage: 1.000
+[16:23:48]   Errors identified: 15
+[16:23:48] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/agreement/round_2.json
+[16:23:48] 
+==================================================
+[16:23:48] ROUND 3/5
+[16:24:47]     Deliberating on 2 error(s) with low agreement
+[16:24:52]     Discussing 1 borderline error(s)
+[16:25:20]     Discussing 4 borderline error(s)
+[16:25:29]   Reconciliation Agreement: 0.988
+[16:25:29]   Phase 2 Kappa: 1.000
+[16:25:29]   Coverage: 1.000
+[16:25:29]   Errors identified: 12
+[16:25:29] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/round_3.json
+[16:25:29] 
+==================================================
+[16:25:29] ROUND 4/5
+[16:25:36]     Discussing 1 borderline error(s)
+[16:26:04]     Discussing 1 borderline error(s)
+[16:26:41]     Deliberating on 3 error(s) with low agreement
+[16:27:12]   Reconciliation Agreement: 0.940
+[16:27:12]   Phase 2 Kappa: 1.000
+[16:27:12]   Coverage: 0.867
+[16:27:12]   Errors identified: 15
+[16:27:12] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/round_2.json
+[16:27:12] 
+==================================================
+[16:27:12] ROUND 3/5
+[16:27:32]   Reconciliation Agreement: 0.950
+[16:27:32]   Phase 2 Kappa: 1.000
+[16:27:32]   Coverage: 1.000
+[16:27:32]   Errors identified: 13
+[16:27:32] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/agreement/round_3.json
+[16:27:32] 
+Early stopping: Kappa stable >= 0.75
+[16:27:32] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/agreement/taxonomy_refined_20261206_162732.json
+[16:27:32] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/agreement/shared_knowledge_20261206_162732.json
+[16:27:32] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/agreement/annotator_Alpha_20261206_162732.json
+[16:27:32] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/agreement/annotator_Beta_20261206_162732.json
+[16:27:32] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/agreement/annotator_Gamma_20261206_162732.json
+[16:27:32] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/agreement/annotator_Delta_20261206_162732.json
+[16:27:32] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hover/adamast-strong/artifacts/agreement/summary_20261206_162732.json
+[16:27:32] 
+======================================================================
+[16:27:32] REFINEMENT COMPLETE
+[16:27:32] ======================================================================
+[16:27:32] Final Kappa: 1.000
+[16:27:32] Final Coverage: 1.000
+[16:27:32] Rounds: 3
+[16:27:32] Learned Rules: 1
+[16:27:32] Anchor Examples: 16
+{"status": "accepted", "codes": 19}
+16:27:32 hover: strong AdaMAST generation exit 0 in 1191s
+[16:27:39]     Discussing 1 borderline error(s)
+[16:27:40]     Deliberating on 2 error(s) with low agreement
+[16:28:41]     Deliberating on 4 error(s) with low agreement
+[16:29:47]     Deliberating on 4 error(s) with low agreement
+16:30:20   [failure-judge] judging failed for 1ce8a1a55d8a: ValueError: no JSON object in judge response: '{"occurrences":[{"code":"C.1","component":"summarize1.predict","evidence":"“the film was directed by Sergio Leone, an Italian director (passage [1] and [2]).” The cited passage says “a 1965 Italian-Sp' -- continuing without codes (logged once)
+[16:30:37]   Reconciliation Agreement: 0.863
+[16:30:37]   Phase 2 Kappa: 1.000
+[16:30:37]   Coverage: 1.000
+[16:30:37]   Errors identified: 13
+[16:30:37] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/round_3.json
+[16:30:37] 
+==================================================
+[16:30:37] ROUND 4/5
+[16:30:56]     Deliberating on 2 error(s) with low agreement
+[16:31:03]   Reconciliation Agreement: 0.933
+[16:31:03]   Phase 2 Kappa: 0.210
+[16:31:03]   Coverage: 0.889
+[16:31:03]   Errors identified: 18
+[16:31:03] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/round_4.json
+[16:31:03] Taxonomy Refinement
+[16:31:03]   Consolidated to 1 unique rules
+[16:31:03]   Applying 15 learned rules
+[16:31:03]   Clarifying 2 low-agreement codes
+16:31:07 hover a2: read 1: 200 traces judged now; {'taxonomy_fingerprint': 'bb636109aa8d2dcc', 'taxonomy_codes': 19, 'judge_calls': 200, 'traces_judged': 199, 'judge_failures': 1, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+[16:31:08]   Made 5 changes
+[16:31:08] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/refined_round_4.json
+[16:31:08] 
+==================================================
+[16:31:08] ROUND 5/5
+[16:31:28]     Deliberating on 1 error(s) with low agreement
+[16:31:58]     Deliberating on 2 error(s) with low agreement
+[16:32:25]     Deliberating on 2 error(s) with low agreement
+[16:33:24]     Deliberating on 3 error(s) with low agreement
+[16:34:31]     Deliberating on 1 error(s) with low agreement
+[16:34:42]     Discussing 1 borderline error(s)
+16:34:56 hover a2: read 2: 200 traces judged now; {'taxonomy_fingerprint': 'bb636109aa8d2dcc', 'taxonomy_codes': 19, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+hover: 200 traces, codes glm None / strong 19 (strong taxonomy accepted)
+  a2_strong_strong  fail 125 / pass 74  fires on passes 73%, on failures 88%  AUC any 0.58 n-codes 0.61  certified []  judge failures [1, 0]
+     C.7                                      45/13 lift +0.184 [0.0645, 0.2978] pass-fire 17.6% kappa 0.7542 [0.6453, 0.8509]
+     C.1                                      69/30 lift +0.147 [0.007, 0.2883] pass-fire 40.5% kappa 0.6483 [0.5379, 0.7474]
+     C.4                                      13/1 lift +0.090 [0.0294, 0.1515] pass-fire 1.4% kappa 0.5675 [0.3252, 0.7687]
+[16:35:09]   Reconciliation Agreement: 0.938
+[16:35:09]   Phase 2 Kappa: 1.000
+[16:35:09]   Coverage: 0.850
+[16:35:09]   Errors identified: 20
+[16:35:09] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/round_4.json
+[16:35:09] 
+Early stopping: Kappa stable >= 0.75
+[16:35:09] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/taxonomy_refined_20261206_163509.json
+[16:35:09] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/shared_knowledge_20261206_163509.json
+[16:35:09] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/annotator_Alpha_20261206_163509.json
+[16:35:09] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/annotator_Beta_20261206_163509.json
+[16:35:09] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/annotator_Gamma_20261206_163509.json
+[16:35:09] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/annotator_Delta_20261206_163509.json
+[16:35:09] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/ifbench/adamast-strong/artifacts/agreement/summary_20261206_163509.json
+[16:35:09] 
+======================================================================
+[16:35:09] REFINEMENT COMPLETE
+[16:35:09] ======================================================================
+[16:35:09] Final Kappa: 1.000
+[16:35:09] Final Coverage: 0.850
+[16:35:09] Rounds: 4
+[16:35:09] Learned Rules: 1
+[16:35:09] Anchor Examples: 16
+{"status": "accepted", "codes": 27}
+16:35:09 ifbench: strong AdaMAST generation exit 0 in 1682s
+[16:35:59]     Deliberating on 1 error(s) with low agreement
+16:36:17   [failure-judge] judging failed for 184bf8313ad9: ValueError: no JSON object in judge response: '{"occurrences":[{"code":"B.2","component":"ensure_correct_response_module.predict","evidence":"\\"First repeat the request word for word without change, then give your answer (1. do not say any words o' -- continuing without codes (logged once)
+[16:37:06]     Deliberating on 1 error(s) with low agreement
+[16:37:11]   Reconciliation Agreement: 0.990
+[16:37:11]   Phase 2 Kappa: 0.598
+[16:37:11]   Coverage: 0.950
+[16:37:11]   Errors identified: 20
+[16:37:11] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/round_5.json
+[16:37:11] 
+Early stopping: Kappa not improving
+[16:37:11] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/taxonomy_refined_20261206_163711.json
+[16:37:11] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/shared_knowledge_20261206_163711.json
+[16:37:11] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/annotator_Alpha_20261206_163711.json
+[16:37:11] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/annotator_Beta_20261206_163711.json
+[16:37:11] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/annotator_Gamma_20261206_163711.json
+[16:37:11] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/annotator_Delta_20261206_163711.json
+[16:37:11] Saved: /root/.local/share/openresearch/local-runs/fd7e2e90-a30e-4914-9a34-fcd88dc44b70/repo/runs/judgestr/hotpot/adamast-strong/artifacts/agreement/summary_20261206_163711.json
+[16:37:11] 
+======================================================================
+[16:37:11] REFINEMENT COMPLETE
+[16:37:11] ======================================================================
+[16:37:11] Final Kappa: 0.598
+[16:37:11] Final Coverage: 0.950
+[16:37:11] Rounds: 5
+[16:37:11] Learned Rules: 1
+[16:37:11] Anchor Examples: 18
+{"status": "review_required", "codes": 26}
+16:37:11 hotpot: strong AdaMAST generation exit 0 in 1884s
+16:37:51 ifbench a2: read 1: 200 traces judged now; {'taxonomy_fingerprint': '32e2ae0606a79d5c', 'taxonomy_codes': 27, 'judge_calls': 200, 'traces_judged': 199, 'judge_failures': 1, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+16:38:23   [failure-judge] judging failed for 232f45044d06: ValueError: no JSON object in judge response: '{"occurrences":[{"code":"B.1","component":"ensure_correct_response_module.predict","evidence":"Checking \\(n=1,2,3,4\\) directly gives no square."}]}' -- continuing without codes (logged once)
+16:39:12 hotpot a2: read 1: 200 traces judged now; {'taxonomy_fingerprint': 'ca5c8817412931d6', 'taxonomy_codes': 26, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+16:40:39 ifbench a2: read 2: 200 traces judged now; {'taxonomy_fingerprint': '32e2ae0606a79d5c', 'taxonomy_codes': 27, 'judge_calls': 200, 'traces_judged': 198, 'judge_failures': 2, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+ifbench: 200 traces, codes glm None / strong 27 (strong taxonomy accepted)
+  a2_strong_strong  fail 75 / pass 123  fires on passes 50%, on failures 92%  AUC any 0.71 n-codes 0.70  certified []  judge failures [1, 2]
+     B.2                                      54/22 lift +0.541 [0.4185, 0.6605] pass-fire 17.9% kappa 0.6485 [0.5374, 0.7503]
+     C.13                                     13/13 lift +0.068 [-0.038, 0.17] pass-fire 10.6% kappa 0.8672 [0.7442, 0.9618]
+     B.1                                      21/31 lift +0.028 [-0.0928, 0.1628] pass-fire 25.2% kappa 0.7245 [0.6031, 0.8251]
+16:41:22 hotpot a2: read 2: 200 traces judged now; {'taxonomy_fingerprint': 'ca5c8817412931d6', 'taxonomy_codes': 26, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+hotpot: 200 traces, codes glm None / strong 26 (strong taxonomy review_required)
+  a2_strong_strong  fail 79 / pass 121  fires on passes 44%, on failures 57%  AUC any 0.57 n-codes 0.58  certified []  judge failures [0, 0]
+     A.2                                      6/0 lift +0.076 [0.0241, 0.1392] pass-fire 0.0% kappa 0.6564 [0.2386, 0.9307]
+     C.12                                     34/46 lift +0.050 [-0.0936, 0.192] pass-fire 38.0% kappa 0.8643 [0.7887, 0.928]
+     C.1                                      7/6 lift +0.039 [-0.0308, 0.1078] pass-fire 5.0% kappa 0.712 [0.4479, 0.9114]
+=== GLITCHMAP SCREEN RESULT ===
+node E2  orx run fd7e2e90-a30e-4914-9a34-fcd88dc44b70  config 4eb117d0fb8a
+hotpot: 200 traces, codes glm None / strong 26 (strong taxonomy review_required)
+  a2_strong_strong  fail 79 / pass 121  fires on passes 44%, on failures 57%  AUC any 0.57 n-codes 0.58  certified []  judge failures [0, 0]
+     A.2                                      6/0 lift +0.076 [0.0241, 0.1392] pass-fire 0.0% kappa 0.6564 [0.2386, 0.9307]
+     C.12                                     34/46 lift +0.050 [-0.0936, 0.192] pass-fire 38.0% kappa 0.8643 [0.7887, 0.928]
+     C.1                                      7/6 lift +0.039 [-0.0308, 0.1078] pass-fire 5.0% kappa 0.712 [0.4479, 0.9114]
+hover: 200 traces, codes glm None / strong 19 (strong taxonomy accepted)
+  a2_strong_strong  fail 125 / pass 74  fires on passes 73%, on failures 88%  AUC any 0.58 n-codes 0.61  certified []  judge failures [1, 0]
+     C.7                                      45/13 lift +0.184 [0.0645, 0.2978] pass-fire 17.6% kappa 0.7542 [0.6453, 0.8509]
+     C.1                                      69/30 lift +0.147 [0.007, 0.2883] pass-fire 40.5% kappa 0.6483 [0.5379, 0.7474]
+     C.4                                      13/1 lift +0.090 [0.0294, 0.1515] pass-fire 1.4% kappa 0.5675 [0.3252, 0.7687]
+ifbench: 200 traces, codes glm None / strong 27 (strong taxonomy accepted)
+  a2_strong_strong  fail 75 / pass 123  fires on passes 50%, on failures 92%  AUC any 0.71 n-codes 0.70  certified []  judge failures [1, 2]
+     B.2                                      54/22 lift +0.541 [0.4185, 0.6605] pass-fire 17.9% kappa 0.6485 [0.5374, 0.7503]
+     C.13                                     13/13 lift +0.068 [-0.038, 0.17] pass-fire 10.6% kappa 0.8672 [0.7442, 0.9618]
+     B.1                                      21/31 lift +0.028 [-0.0928, 0.1628] pass-fire 25.2% kappa 0.7245 [0.6031, 0.8251]
+analysis: {"arms": {"a2_strong_strong": {"pooled_pass_fire": 0.5283018867924528, "pooled_pass_fire_lb": 0.4748427672955975, "certified_tasks": [], "low_auc_tasks": ["hotpot", "hover"], "verdict": "JUDGE-INDEPENDENT"}}, "verdict": "JUDGE-INDEPENDENT"}
+cost $2.1723  wall 39.5 min
+=== END ===

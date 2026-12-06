@@ -1821,3 +1821,34 @@ What it says for the paper: the anatomy is not GEPA-specific. Three reflective p
 procedures (GEPA's reflective mutation, MIPROv2's Bayesian instruction/demo search, SIMBA's stochastic introspection)
 gain 3.5–5.6 pp on these tasks, and for each a re-read of the seed produces about three quarters of the apparent
 fixes; the title may say "prompt optimizers".
+
+## E2 — result (run fd7e2e90, node 77f75b79, 40 min, $2.17): **JUDGE-INDEPENDENT**
+
+From the run's result block. Fresh `deepseek-v4-flash-0731` rollouts (Nebius fp8) on N1's 200 rows per task: pass rate
+HotpotQA 0.605, HoVer 0.370, IFBench 0.620 (GLM's N1 traces: 0.560 / 0.475 / 0.780). Luna-built AdaMAST taxonomies
+(26 / 19 / 27 codes; HotpotQA's `review_required`, used as returned, as in R1), Luna judge, two reads.
+
+| task (fail / pass) | fires on passes | on failures | any-code AUC | certified | best near-miss |
+|---|---|---|---|---|---|
+| HotpotQA (79 / 121) | 44 % | 57 % | 0.57 | none | A.2 6/0, lift +0.08 [0.02, 0.14], κ LB 0.24 |
+| HoVer (125 / 74) | 73 % | 88 % | 0.58 | none | C.4 13/1, lift +0.09, κ LB 0.33; C.7 lift +0.18, pass-fire 17.6 % |
+| IFBench (75 / 123) | 50 % | 92 % | 0.71 | none | B.2 54/22, lift +0.54 [0.42, 0.66], pass-fire 17.9 % |
+| **pooled** | **52.8 % [LB 47.5]** | | | **0 of 3** | |
+
+Rule: pooled pass-fire 52.8 % ≥ 15 % with lower bound 47.5 % ≥ 10 %; AUC < 0.70 on 2 of 3 (HotpotQA, HoVer); no task
+with a certified code → **JUDGE-INDEPENDENT**.
+
+What it says: R1's null is not a property of GLM's traces. On a second task-model family the agreement-accepted Luna
+taxonomy still fires on about half of the passing runs, and no code passes the referee. IFBench is again the task
+where codes track outcomes best (AUC 0.71, as R1's 0.77), with B.2 a real-looking signal that fails only on
+pass-fire (17.9 % > 5 %). The paper drops "one task model" from the referee half's limits; it still has one judge
+family (Luna), and R6's frontier judge on one task.
+
+## Round E — outcome (2026-12-06; $10.0 of the ~$15 the venue review asked for)
+
+E1 MIXED ($0.97), E3 MIXED ($4.27), E4 PROMPT-OPTIMIZERS ($2.46), E2 JUDGE-INDEPENDENT ($2.17); smokes $0.33.
+Paper consequences, to be written in the rewrite: (1) the referee's null holds on two task-model families and is
+bounded by how legible the outcome is from a score-blind trace (E1); (2) a prompt optimizer's real gain (4–5 pp)
+survives out of sample, its selection-time score (+12.8 pp) does not, and about half of the real gain sits on rows the
+seed solves sometimes, with a re-read producing about three quarters of the apparent fixes, for GEPA, MIPROv2 and
+SIMBA alike.
