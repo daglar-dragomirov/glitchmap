@@ -547,6 +547,7 @@ MODULES = {
     "reread": "rereadpanel",
     "judgestr": "judgestrength",
     "legibility": "legibility",
+    "optreread": "optpanel",
 }
 
 
