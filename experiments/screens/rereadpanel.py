@@ -204,10 +204,11 @@ def analyze(cfg: dict, results: dict) -> dict:
                 (seed if o["prog"] == "seed" else best).setdefault((ds, o["row"]), []).append(o["score"])
     k = sum(v.get("positive", False) for v in per.values())
     if k < c["min_tasks"] or not seed:
-        return {"per_dataset": per, "tasks_positive": k, "verdict": "NO ANSWER"}
-    v = decide(seed, best, c, cfg["seed"])
-    out = {"per_dataset": per, "tasks_positive": k, "tasks_pooled": sum(x["answer"] for x in per.values()), **v}
-    if c.get("insample_reads"):
+        out = {"per_dataset": per, "tasks_positive": k, "verdict": "NO ANSWER"}
+    else:
+        v = decide(seed, best, c, cfg["seed"])
+        out = {"per_dataset": per, "tasks_positive": k, "tasks_pooled": sum(x["answer"] for x in per.values()), **v}
+    if c.get("insample_reads") and seed:  # reported whatever the verdict: the shrinkage matters most under NO ANSWER
         ins_s, ins_b = load_reads(c["insample_reads"], [ds for ds in per if per[ds]["answer"]])
         out["reported"] = extras(seed, best, ins_s, ins_b, c, cfg["seed"])
     return out

@@ -1635,3 +1635,56 @@ What it says:
   R2's score-aware arm shows the other side: with the outcome in view, codes certify.
 - Limits: one judge (Luna, effort medium); one prompt; HotpotQA's ceiling includes the judge's own world knowledge.
 - Proxy11 stopped; no timer armed.
+
+## E3 — where does the gain sit on rows the optimizer never selected on? (child of S1; `rereadpanel.py` with `"role": "DEV"`; plan and fixed rule, before the run)
+
+Question (venue review, gap 3): S1 measured the gain anatomy on the PARETO rows both GEPA runs selected their best
+program on, so its net gain carries the winner's curse and its anatomy has no out-of-sample number. E3 reads the same
+saved programs on rows neither run ever saw.
+
+Setup:
+- **Tasks and programs.** S1's eight answering tasks (AIME, BFCL, BIRD, GPQA, LCB, LiveBench, NatPlan, ToolHop), the
+  same two saved GEPA states per task, the same seed and best programs (S1's `node.json`, unchanged). PUPA stays out
+  (S1's infrastructure failure; its repair is a separate node).
+- **Rows.** DEV, the first as many rows per task as S1 read on PARETO (45 / 49 / 50 / 45 / 80 / 121 / 50 / 50 = 490).
+  DEV is disjoint from FIT and PARETO on every task (checked on the server; the node asserts it again). DEV was used
+  only for RIDER's reports, never for selection; TEST stays sealed.
+- **Reads.** As S1: seed × 6, each best × 2; fresh calls, cache off, GLM 5.3 Flash on wafer/us through a new proxy
+  (/root/glitchmap12, :8804, cap $6), each task in its own venv; pass = score ≥ 1.0.
+- **Estimator.** Held-out bins from the start (`gain_anatomy(holdout=True)`, the correction of 2026-12-06).
+- **Answer per task.** Out of sample there are no saved per-row scores, so S1's alignment check does not apply; a task
+  answers iff its fresh seed reads are not all zero (an all-zero task is an infrastructure failure, as S1's PUPA).
+
+Decision rule (S1's, held-out estimator, pooled over (task, row) of every answering task; fixed now):
+- **NO ANSWER** (no out-of-sample gain) iff fewer than 4 tasks have a net gain > 0, or the pooled net gain's lower
+  bound ≤ 0.
+- **GENERAL** iff the held-out flaky share's lower bound > 40 % and the re-read share's lower bound > 20 %.
+- **NOT GENERAL** iff the flaky share's upper bound < 40 %.
+- **MIXED** otherwise.
+
+Reported beside the verdict, not changing it (`rereadpanel.extras`, against S1's reads in `docs/round-r-data/s1`):
+the in-sample gain (S1's fresh reads of the same programs) and the out-of-sample gain, the shrinkage between them with
+an interval from independent row bootstraps (the winner's curse, measured); the re-read as rates out of sample
+(apparent fix rate, re-read fix rate, their difference); the held-out flaky share pooled over S1's and E3's 980 rows.
+Self-test: `extras` with S1's reads as both samples returns shrinkage 0, excess fix rate +0.099 [+0.060, +0.133],
+ratio 0.729 and held-out flaky share 0.449 [0.13, 0.75], the numbers of the zero-cost checks and the correction.
+
+What each verdict changes in the paper: NO ANSWER — the optimizer's in-sample gain does not survive on fresh rows; §5
+reports it as selection, and the anatomy paragraph becomes conditional. GENERAL / MIXED / NOT GENERAL — §5 gets the
+out-of-sample anatomy and the measured shrinkage in place of the in-sample one.
+
+Rule power (`docs/round-r-data/e3_rule_power.py`, 100 simulations per scenario at E3's row counts, held-out
+estimator; log beside it):
+- A/A (the in-sample gain does not transfer): NO ANSWER 96 %, GENERAL 1 %;
+- gain on never-solved rows only: NOT GENERAL 93 %, GENERAL 0 %;
+- D1's size (flaky rows +0.25): GENERAL 100 %; half of it (+0.12): GENERAL 97 %;
+- S1's measured size (+4 pp, about half on flaky rows): MIXED 81 %, NO ANSWER 10 %, GENERAL 9 %. At S1's size the
+  anatomy verdict is expected to be MIXED; what E3 adds there is the out-of-sample gain and its shrinkage, which are
+  reported whatever the verdict.
+
+Smoke (3 tasks × 2 DEV rows, $0.07): reads, venvs and the out-of-sample path work (alignment and drift report nan, as
+designed). It caught one defect: with fewer than 4 positive tasks `analyze` returned before the reported numbers,
+which matter most exactly then; they are now computed whatever the verdict.
+
+Cost: 490 rows × 10 reads = 4,900 GLM calls; S1 (6,010 reads including PUPA's failed ones) cost $4.08 → ≈ $3.5–4.5;
+proxy cap $6. Workers: S1's per-task threads (6 + 5 + 4 + 2 × 5 = 25 ≤ 48).
