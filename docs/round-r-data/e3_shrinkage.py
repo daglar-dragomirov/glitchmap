@@ -1,11 +1,11 @@
 """E3 add-on ($0): the winner's curse in three steps, per task and pooled (row-weighted over the 8 tasks).
 
-  saved     GEPA's own in-sample numbers: the saved PARETO mean of each run's best candidate (mean of the two runs)
-            minus the saved seed rows (S1 result.json, drift_seed.saved_mean), i.e. what the optimizer reported
-  fresh-in  S1's fresh re-reads of the same programs on the same PARETO rows (S1 net gain)
-  out       E3's fresh reads on DEV rows no run selected on (E3 net gain)
+saved     GEPA's own in-sample numbers: the saved PARETO mean of each run's best candidate (mean of the two runs)
+          minus the saved seed rows (S1 result.json, drift_seed.saved_mean), i.e. what the optimizer reported
+fresh-in  S1's fresh re-reads of the same programs on the same PARETO rows (S1 net gain)
+out       E3's fresh reads on DEV rows no run selected on (E3 net gain)
 
-    uv run --project . python docs/round-r-data/e3_shrinkage.py
+  uv run --project . python docs/round-r-data/e3_shrinkage.py
 """
 
 import json
@@ -29,5 +29,7 @@ for t in TASKS:
     rows["out"] += fo * e3["rows"]
     n_in += s1["rows"]
     n_out += e3["rows"]
-print(f"pooled: saved in-sample gain {rows['saved'] / n_in:+.3f}; fresh in-sample {rows['fresh'] / n_in:+.3f}; "
-      f"out of sample {rows['out'] / n_out:+.3f}")
+print(
+    f"pooled: saved in-sample gain {rows['saved'] / n_in:+.3f}; fresh in-sample {rows['fresh'] / n_in:+.3f}; "
+    f"out of sample {rows['out'] / n_out:+.3f}"
+)
