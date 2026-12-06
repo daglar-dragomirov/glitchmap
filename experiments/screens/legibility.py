@@ -15,8 +15,10 @@ comparison. Decision rule (fixed before the run, docs/SCREENS.md E1), per task o
   ILLEGIBLE    AUC upper bound < 0.70
   UNRESOLVED   otherwise
 Paper-level:
-  TAXONOMY-DEFICIT  >= 3 of 5 tasks LEGIBLE, and on every LEGIBLE task R1 A2's any-code AUC is below the legibility
-                    AUC's lower bound
+  TAXONOMY-DEFICIT  >= 3 of 5 tasks are LEGIBLE with R1 A2's any-code AUC below the legibility AUC's lower bound
+                    ("deficit tasks"). A first version required this on every LEGIBLE task; its simulation gave
+                    TAXONOMY-DEFICIT only 60 % of the time when every task is clearly legible (true AUC 0.85), because
+                    IFBench's taxonomy AUC (0.77) sits near that ceiling (docs/round-r-data/e1_rule_power_v1.log)
   TRACE-LIMITED     >= 3 of 5 tasks ILLEGIBLE
   MIXED             otherwise, reported per task
 
@@ -191,16 +193,15 @@ def verdict(results: dict, c: dict) -> dict:
     ok = {ds: r for ds, r in results.items() if "error" not in r}
     leg = [ds for ds, r in ok.items() if r["verdict"] == "LEGIBLE"]
     ill = [ds for ds, r in ok.items() if r["verdict"] == "ILLEGIBLE"]
-    below = all(ok[ds].get("r1_a2_auc_any_code", 1.0) < ok[ds]["auc_read1_ci"][0] for ds in leg)
-    if len(leg) >= c["min_tasks"] and below:
+    deficit = [ds for ds in leg if ok[ds].get("r1_a2_auc_any_code", 1.0) < ok[ds]["auc_read1_ci"][0]]
+    if len(deficit) >= c["min_tasks"]:
         v = "TAXONOMY-DEFICIT"
     elif len(ill) >= c["min_tasks"]:
         v = "TRACE-LIMITED"
     else:
         v = "MIXED"
-    return {"verdict": v, "legible": leg, "illegible": ill,
+    return {"verdict": v, "legible": leg, "illegible": ill, "deficit": deficit,
             "unresolved": [ds for ds in ok if ds not in leg and ds not in ill],
-            "taxonomy_below_ceiling_on_all_legible": below,
             "errors": [ds for ds in results if ds not in ok]}  # fmt: skip
 
 

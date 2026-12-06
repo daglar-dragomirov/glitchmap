@@ -1,7 +1,7 @@
 """E1's rule simulated before the node pays (docs/SCREENS.md E1; experiments/screens/legibility.py).
 
 Per task the judge's probability is drawn from a binormal model with a chosen true AUC, rounded to multiples of 10
-(judges answer in round numbers, which makes ties), at E1's task sizes (fail / pass). R1 arm A2's any-code AUCs are
+(judges answer in round numbers, which makes ties), at E1 task sizes (fail / pass). R1 arm A2's any-code AUCs are
 the comparison values the paper-level rule uses. 200 simulations per scenario, 500 bootstrap draws per interval.
 
     uv run --no-project python docs/round-r-data/e1_rule_power.py

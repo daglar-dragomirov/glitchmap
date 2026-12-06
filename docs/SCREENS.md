@@ -1557,3 +1557,50 @@ difference, with the ratio beside them.
 
 Figure: `docs/paper/fig_codes.pdf` — every code of every arm (≥ 3 fires), fire rate on passing runs against failed runs,
 certification region shaded; 148 score-blind codes (1 certified, Sonnet's C.5) and 46 score-aware codes (4 certified).
+
+## E1 — is failure legible from the trace at all? (child of R1; `legibility.py`; plan and fixed rule, before the run)
+
+Question (venue review, gap 1): R1's null has two readings. Either the agreement-accepted taxonomy is the problem, or
+the outcome cannot be read from a score-blind trace at all, and no trace-only code could pass. E1 measures the ceiling.
+
+Setup:
+- **Traces.** R1's: N1's 200 base-program rollouts on HotpotQA, HoVer, IFBench; N3's 150 / 147 on ToolHop / BFCL. No
+  task-model call.
+- **Judge.** GPT-6 Luna through the proxy, reasoning effort medium, exactly as R1's A1/A2 judge; the same score-blind
+  view (`_Trace.render()`, the trajectory only). No taxonomy. One question: the probability (0–100) that the run's
+  final result gets full credit from the task's metric; the judge may use its own knowledge. Two reads per trace;
+  an unparsable answer is asked again up to twice, then recorded as missing.
+- **Measures.** Per task on read 1: legibility AUC (1 − p against failure) with a 2,000-draw bootstrap interval over
+  traces; read-to-read Spearman; AUC of the two-read mean; mean p on passes and on failures; R1 arm A2's any-code AUC
+  on the same traces for the comparison.
+
+Decision rule (fixed now):
+- Per task: **LEGIBLE** iff the AUC's lower bound ≥ 0.70; **ILLEGIBLE** iff its upper bound < 0.70; otherwise
+  **UNRESOLVED**.
+- Paper level: **TAXONOMY-DEFICIT** iff ≥ 3 of 5 tasks are LEGIBLE with R1 A2's any-code AUC below the legibility
+  AUC's lower bound ("deficit tasks"); **TRACE-LIMITED** iff ≥ 3 of 5 tasks are ILLEGIBLE; **MIXED** otherwise,
+  reported per task.
+- What each changes in the paper: TAXONOMY-DEFICIT — the outcome is visible in the trace and the taxonomy does not
+  capture it; the claim stands and gets a ceiling column. TRACE-LIMITED — the claim becomes "on these tasks no
+  trace-only code can be valid"; the referee's null is about the traces, not the taxonomy. MIXED — per-task wording.
+
+Caveat fixed in advance: a judge that knows the answer to a HotpotQA question can score the run without reading the
+trajectory's reasoning. That is part of what "legible to a judge" means here, and the same judge model applied the
+taxonomy in R1; it is stated, not corrected.
+
+Cost: 897 traces × 2 reads ≈ 1,800 Luna calls; R1's Luna judge calls cost $0.0007–0.0013 → ≈ $1.5–2.5; proxy cap $3.5.
+Workers: 5 tasks × 8 threads = 40 (≤ 48).
+
+Rule power (`docs/round-r-data/e1_rule_power.py`, 200 simulations per scenario at E1's sizes, binormal judge scores
+rounded to tens; log beside it). The first paper-level rule ("taxonomy below the ceiling on every LEGIBLE task") gave
+TAXONOMY-DEFICIT only 60 % of the time when every task is clearly legible, because IFBench's taxonomy AUC (0.77) sits
+near that ceiling (`e1_rule_power_v1.log`); it was replaced by the "≥ 3 deficit tasks" rule above before any spend.
+- every task legible (true AUC 0.85): TAXONOMY-DEFICIT 100 %;
+- every task borderline (0.75): MIXED 96.5 %, TAXONOMY-DEFICIT 3.5 %;
+- every task illegible (0.55): TRACE-LIMITED 100 %;
+- QA illegible (0.60), IFBench and tools legible (0.85): MIXED 53 %, TAXONOMY-DEFICIT 47 % (three deficit tasks are
+  then real; the per-task table carries the split);
+- legible (0.90) except IFBench at its taxonomy's level (0.77): TAXONOMY-DEFICIT 100 %.
+
+Smoke (2 × 4 traces, $0.015) caught one defect: the judge tag did not end in "-judge", so the proxy routed the calls to
+GLM; fixed (commit 8731307) and re-smoked on Luna.
