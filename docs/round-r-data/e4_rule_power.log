@@ -1,0 +1,11 @@
+per optimizer, aa      (n=40): NO ANSWER 98 %  MIXED 2 %
+per optimizer, null    (n=40): NOT GENERAL 82 %  MIXED 12 %  NO ANSWER 5 %
+per optimizer, effect  (n=40): GENERAL 100 %
+per optimizer, weak    (n=40): GENERAL 95 %  NO ANSWER 2 %  MIXED 2 %
+per optimizer, s1like  (n=40): MIXED 75 %  NO ANSWER 25 %
+paper level, MIPROv2 aa / SIMBA aa: UNDETERMINED 100 %  PROMPT-OPTIMIZERS 0 %
+paper level, MIPROv2 effect / SIMBA effect: PROMPT-OPTIMIZERS 100 %
+paper level, MIPROv2 weak / SIMBA weak: PROMPT-OPTIMIZERS 95 %  UNDETERMINED 5 %
+paper level, MIPROv2 s1like / SIMBA s1like: PROMPT-OPTIMIZERS 56 %  UNDETERMINED 44 %
+paper level, MIPROv2 effect / SIMBA null: GEPA-ONLY 82 %  PROMPT-OPTIMIZERS 12 %  UNDETERMINED 5 %
+paper level, MIPROv2 weak / SIMBA aa: UNDETERMINED 98 %  PROMPT-OPTIMIZERS 2 %

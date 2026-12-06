@@ -1688,3 +1688,48 @@ which matter most exactly then; they are now computed whatever the verdict.
 
 Cost: 490 rows × 10 reads = 4,900 GLM calls; S1 (6,010 reads including PUPA's failed ones) cost $4.08 → ≈ $3.5–4.5;
 proxy cap $6. Workers: S1's per-task threads (6 + 5 + 4 + 2 × 5 = 25 ≤ 48).
+
+## E4 — is the gain anatomy about GEPA or about prompt optimizers? (child of S1; `optpanel.py`; plan and fixed rule, before the run)
+
+Question (venue review, gap 4): S1's anatomy is GEPA's. The paper may say "reflective prompt optimizers" only if
+MIPROv2 and SIMBA, the two other optimizers RIDER-4D ran on the same tasks, show the same shape.
+
+Setup:
+- **Programs.** Per task the seed-0 MIPROv2 and SIMBA programs saved by RIDER-4D's competitor runs, exactly the rigid
+  forms of the PeachTrees cells (`rigid_from` of ptma/ptsa, ptmb/ptsb, ptmbr/ptsbr, ptmg/ptsg, ptmc/ptsc, ptml/ptsl2,
+  ptmnp/ptsnp, ptmth/ptsth): dspy program states with instructions and demos, sha256-checked on load. The node
+  asserts that each loaded program differs from the seed (a demo or a new instruction).
+- **Rows and reads.** S1's 490 PARETO rows of the eight tasks, in S1's task setup (S1's contracts, GLM 5.3 Flash on
+  wafer/us through a new proxy /root/glitchmap13 :8805, cap $4, cache off, pass = score ≥ 1.0). Each optimizer's
+  program × 2. S1's six seed reads of each row are reused (joined by uid); one fresh seed read per row measures the
+  seed's drift since S1 (|z| > 3 flagged and reported; it does not change the verdict).
+- **In sample, as S1.** MIPROv2 and SIMBA selected their programs on their own validation rows, which include these;
+  E4 compares the shape of the gain with GEPA's in-sample S1, not its size out of sample (that is E3's question).
+
+Decision rule (fixed now). Per optimizer, pooled over (task, row), S1's rule with the held-out estimator:
+- **NO ANSWER** iff fewer than 4 tasks with net gain > 0, or the pooled net gain's lower bound ≤ 0;
+- **GENERAL** iff the held-out flaky share's lower bound > 40 % and the re-read share's lower bound > 20 %;
+- **NOT GENERAL** iff the flaky share's upper bound < 40 %;
+- **MIXED** otherwise.
+
+Paper level: **PROMPT-OPTIMIZERS** iff neither optimizer is NOT GENERAL and both have an answer; **GEPA-ONLY** iff
+either is NOT GENERAL; **UNDETERMINED** otherwise. Reported beside: GEPA's S1 numbers under the same estimator, and
+the re-read as rates per optimizer.
+
+What it changes: PROMPT-OPTIMIZERS lets the title and §5 say "prompt optimizers"; GEPA-ONLY keeps "GEPA" and adds the
+contrast; UNDETERMINED keeps "GEPA" and reports the optimizer without a gain.
+
+Rule power (`docs/round-r-data/e4_rule_power.py`, 40 simulations per scenario and optimizer at E4's sizes, two best
+reads per row; log beside it). Per optimizer: no gain (A/A) NO ANSWER 98 %; gain on never-solved rows only NOT
+GENERAL 82 % (MIXED 12 %); D1's size GENERAL 100 %; half of it GENERAL 95 %; S1's measured size MIXED 75 %, NO ANSWER
+25 %. Paper level: both at D1's size PROMPT-OPTIMIZERS 100 %; both at S1's size PROMPT-OPTIMIZERS 56 %, UNDETERMINED
+44 %; one at D1's size and one with its gain on never rows GEPA-ONLY 82 %, PROMPT-OPTIMIZERS 12 %. PROMPT-OPTIMIZERS
+built on two MIXED verdicts means "not inconsistent with GEPA's shape", and is worded so.
+
+Smoke (3 tasks × 2 rows, $0.06): the saved programs load with their demos (AIME MIPROv2 4, SIMBA 1; LCB 4 / 2; BFCL 0 /
+0 with new instructions of 2,321 / 1,671 characters against the seed's 472), no program carries its own LM (every call
+went through the proxy), S1's seed reads join by uid, and the analysis runs to its verdict. The node now also asserts
+that a loaded program differs from the seed.
+
+Cost: 490 rows × 5 reads = 2,450 GLM calls; MIPROv2's and SIMBA's demos lengthen the prompts → ≈ $1.5–3; proxy cap
+$4. Workers: 5 + 4 + 3 + 2 × 5 = 22, with E3's 25 running: 47 ≤ 48.

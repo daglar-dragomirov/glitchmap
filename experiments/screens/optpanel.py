@@ -70,9 +70,14 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
         if name in cands[0]:
             pred.signature = pred.signature.with_instructions(cands[0][name])
     progs = {"seed": seed_prog} | {opt: load_saved(bench, sp) for opt, sp in spec["programs"].items()}
+    seed_instr = {name: pr.signature.instructions for name, pr in seed_prog.named_predictors()}
     for opt, p in progs.items():
         demos = sum(len(getattr(pr, "demos", []) or []) for _, pr in p.named_predictors())
-        log(f"{ds}: program {opt}: {len(p.named_predictors())} predictors, {demos} demos")
+        changed = sum(pr.signature.instructions != seed_instr.get(name) for name, pr in p.named_predictors())
+        log(f"{ds}: program {opt}: {len(p.named_predictors())} predictors, {demos} demos, {changed} instructions "
+            f"differ from the seed")  # fmt: skip
+        if opt != "seed":
+            assert demos or changed, f"{ds}: {opt}'s saved program loaded as the seed (no demo, no new instruction)"
     jobs = [("seed", r, i) for r in range(c["seed_reads"]) for i in range(n)]
     jobs += [(opt, r, i) for opt in spec["programs"] for r in range(c["best_reads"]) for i in range(n)]
 
