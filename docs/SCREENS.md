@@ -1772,3 +1772,52 @@ analysis ran to a verdict. No defect found.
 Cost: harvest 600 deepseek rollouts ≈ $0.2; three Luna generations ≈ $0.6–1; 1,200 Luna judge calls ≈ $1.2–1.6 →
 ≈ $2–3; proxy cap $4. Workers: 3 × 8 harvest threads, then 3 × 8 judge threads = 24; launched after E3 ends (E4's
 22 running: 46 ≤ 48).
+
+## E3 — result (run dd361c22, node ab21d9dd, 83 min, $4.27): **MIXED**
+
+From the run's result block (held-out estimator). Pooled over the 8 tasks' 490 DEV rows, which no GEPA run selected on:
+
+- **Out-of-sample net gain +4.8 pp [+2.7, +7.0]**, all 8 tasks positive (NatPlan +9.8, ToolHop +9.7, AIME +7.4,
+  GPQA +5.2, BFCL +4.3, BIRD +4.2, LiveBench +2.7, LCB +0.9). In-sample on S1's fresh reads of the same programs:
+  +4.3 pp [+2.2, +6.5]. **Shrinkage −0.5 pp [−3.6, +2.5]**: none between selection rows and fresh rows.
+- Held-out flaky share **55.7 % [29.0, 80.1]** on DEV (S1 in sample: 44.9 % [10.7, 73.5]); pooled over S1 and E3's
+  980 rows **50.6 % [31.0, 68.7]**. Re-read share 0.77 [0.69, 0.86]; as rates, the best program fixes 0.340 of seed
+  failures, another seed read 0.262: **excess +0.078 [+0.045, +0.112]**.
+- Rule: gain lower bound > 0 with 8 positive tasks; flaky lower bound 29 % ≤ 40 %, upper 80 % ≥ 40 % → **MIXED**, as
+  the simulation expected at S1's size (81 %).
+
+The winner's curse, measured (`docs/round-r-data/e3_shrinkage.py`, $0, log beside it): GEPA's own saved in-sample
+numbers (best candidate's PARETO mean − saved seed) give **+12.8 pp**; fresh reads of the same programs on the same
+rows +4.3; fresh rows +4.8. The shrinkage sits in the selection-time scores (one read per candidate, the maximum of
+many), not in the rows: the gain the program really has transfers to rows it never saw. Caveat: the saved scores were
+served by open-inference fp4 / coreweave fp8 and the fresh ones by wafer, and BFCL's and ToolHop's seeds drifted
+(S1), so part of the +12.8 → +4.3 step is serving, not selection.
+
+What it says for the paper: the optimizer's real gain is about 4–5 pp and survives out of sample; about half of it
+(50 % [31, 69] pooled) sits on rows the seed solves only sometimes, and a re-read of the seed alone produces about
+three quarters of the apparent fixes. The headline "the optimizer reports +13 pp, a fresh read finds +4–5" is a
+measured winner's curse of the selection score.
+
+## E4 — result (run d362aa15, node a95fef4f, 63 min, $2.46): **PROMPT-OPTIMIZERS**
+
+From the run's result block. S1's 490 PARETO rows, S1's six seed reads, each optimizer's saved program × 2,
+held-out estimator:
+
+| optimizer | tasks positive | net gain | flaky share (held out) | re-read share | rates: best / re-read / excess | verdict |
+|---|---|---|---|---|---|---|
+| GEPA (S1, two programs × 2) | 7 / 8 | +4.3 pp [+2.3, +6.5] | 44.9 % [10.7, 73.5] | 0.73 [0.65, 0.82] | 0.364 / 0.265 / +0.099 | MIXED |
+| MIPROv2 | 6 / 8 | +3.5 pp [+1.0, +6.1] | 68.8 % [24.4, 132] | 0.77 [0.68, 0.87] | 0.345 / 0.265 / +0.080 | MIXED |
+| SIMBA | 7 / 8 | +5.6 pp [+2.9, +8.3] | 65.9 % [40.06, 93.4] | 0.73 [0.64, 0.83] | 0.365 / 0.265 / +0.100 | GENERAL |
+
+Neither optimizer is NOT GENERAL and both answer → **PROMPT-OPTIMIZERS**. SIMBA's flaky lower bound clears 40 % by
+0.06 pp; the claim is "all three optimizers have the same shape", not "SIMBA is more stabilizing".
+
+Per task: the gains concentrate where GEPA's do (AIME +15.6 / +22.2, ToolHop +12.3 / +18.3, BIRD +11.0 / +5.0); on
+ToolHop, as for GEPA, the gain sits on never-solved rows (re-read share 0.33 / 0.22); MIPROv2 loses on BFCL (−9.2 pp
+[−18.4, −0.3]). BFCL's fresh seed read drifted +14 pp since S1 (z +4.0, flagged; reported, the verdict uses S1's
+reads for both, so a drift in the seed alone would bias BFCL's gain down for both optimizers).
+
+What it says for the paper: the anatomy is not GEPA-specific. Three reflective prompt optimizers with different search
+procedures (GEPA's reflective mutation, MIPROv2's Bayesian instruction/demo search, SIMBA's stochastic introspection)
+gain 3.5–5.6 pp on these tasks, and for each a re-read of the seed produces about three quarters of the apparent
+fixes; the title may say "prompt optimizers".

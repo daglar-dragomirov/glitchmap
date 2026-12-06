@@ -1,0 +1,83 @@
+{
+ "ds": "livebench",
+ "role": "DEV",
+ "rows": 121,
+ "contract": "fieldsuite-v2-glm-livebench-gepa-s0-ml0-repair-ratelimit-v1.json",
+ "states": [
+  "/root/.local/share/openresearch/local-runs/58d2dc26-2a0d-4f71-87f0-f04d8b5226b6/repo/runs/fieldsuite-glm-livebench-gepa-s0-rl/worker/gepa/gepa_state.bin",
+  "/root/.local/share/openresearch/local-runs/272777e8-fc0c-420c-af5b-52dc7b31ee1f/repo/runs/fieldsuite-glm-livebench-gepa-s1-rl/worker/gepa/gepa_state.bin"
+ ],
+ "best_index": [
+  5,
+  11
+ ],
+ "candidates": [
+  13,
+  12
+ ],
+ "anatomy": {
+  "items": 121,
+  "holdout": true,
+  "seed_mean": 0.5330578512396694,
+  "best_mean": 0.5599173553719008,
+  "net_gain": 0.026859504132231406,
+  "net_gain_ci": [
+   -0.0068870523415977955,
+   0.06336088154269973
+  ],
+  "bins": {
+   "never": {
+    "rows": 35.5,
+    "row_share": 0.29338842975206614,
+    "seed": 0.04225352112676056,
+    "best": 0.06572769953051642,
+    "gain_share": 0.2564102564102564
+   },
+   "flaky": {
+    "rows": 47.166666666666664,
+    "row_share": 0.38980716253443526,
+    "seed": 0.5724381625441697,
+    "best": 0.6307420494699647,
+    "gain_share": 0.8461538461538461
+   },
+   "always": {
+    "rows": 38.33333333333333,
+    "row_share": 0.3168044077134986,
+    "seed": 0.9391304347826088,
+    "best": 0.9304347826086957,
+    "gain_share": -0.10256410256410255
+   }
+  },
+  "flaky_share": 0.8461538461538461,
+  "flaky_share_ci": [
+   1.4869058365515488e-16,
+   3.416666666666666
+  ],
+  "never_rows_solved_by_best": 4,
+  "seed_majority_3": 0.54178145087236,
+  "seed_majority_5": 0.5466406489133762
+ },
+ "reread": {
+  "items": 121,
+  "seed_fail_reads": 339,
+  "best_solves": 0.2345132743362832,
+  "reread_solves": 0.20471976401179925,
+  "optimizer_share_pp": 2.9793510324483927,
+  "reread_share": 0.8729559748427667,
+  "reread_share_ci": [
+   0.7053521126760565,
+   1.0558558558558564
+  ]
+ },
+ "mean_score": {
+  "seed": 0.6074942817692941,
+  "best": 0.6297470737972286
+ },
+ "saved_best_mean": [
+  0.7873544246807558,
+  0.8552260573650948
+ ],
+ "alignment": null,
+ "drift_seed": {},
+ "drift_best": {}
+}
