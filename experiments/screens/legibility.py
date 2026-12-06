@@ -4,8 +4,9 @@ R1 found that no code of an agreement-accepted AdaMAST taxonomy tracks outcomes 
 Luna judge (any-code AUC < 0.70 on 4 of 5). That has two readings: the taxonomy is the problem, or the outcome cannot
 be read from the trace without the gold answer, and no trace-only code could pass. This node measures the ceiling:
 the same traces, the same score-blind view (`_Trace.render()`, the trajectory only, as R1's A1/A2 judge saw it), the
-same judge model (GPT-6 Luna through the proxy), and one direct question with no taxonomy: the probability that the
-run's final result is correct. Two reads per trace.
+same judge model (GPT-6 Luna through the proxy; the tag ends in "-judge", which the proxy routes to the strong
+model), and one direct question with no taxonomy: the probability that the run's final result is correct. Two reads
+per trace.
 
 Per task: legibility AUC (probability vs. outcome) with a bootstrap interval over traces, read 1; the read-to-read
 Spearman correlation; the AUC of the mean of the two reads; and R1 arm A2's any-code AUC on the same traces for the
@@ -118,7 +119,7 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
     traces = [_Trace(r) for r in recs]
     passed = [float(_meta(r)["score"]) >= 1.0 for r in recs]
     dspy.configure_cache(enable_disk_cache=False, enable_memory_cache=False)
-    lm = xm.make_lm(dspy, f"{tag}-{ds}-legibility", model=xm.STRONG, max_tokens=c.get("max_tokens", 16384))
+    lm = xm.make_lm(dspy, f"{tag}-{ds}-legibility-judge", model=xm.STRONG, max_tokens=c.get("max_tokens", 16384))
 
     def ask(t: _Trace) -> tuple[float | None, str]:
         for _ in range(c.get("parse_retries", 2) + 1):
