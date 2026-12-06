@@ -1,61 +1,43 @@
 {
- "node": "R1",
+ "node": "E2",
  "mode": "judgestr",
- "question": "GLITCHMAP R1: with GPT-6 Luna as judge (and a Luna-built AdaMAST taxonomy), does any AdaMAST code pass the referee on N1's and N3's traces, or do codes still fire on passing runs (agreement without validity)? Rule: docs/SCREENS.md Round R, R1.",
+ "question": "GLITCHMAP E2: does the referee result hold for a second task-model family? Fresh deepseek-v4-flash base-program rollouts on N1's 200 rows of HotpotQA, HoVer, IFBench; Luna-built AdaMAST taxonomy + Luna judge (arm A2), two reads; R1's rule on three tasks, docs/SCREENS.md E2.",
  "datasets": [
   "hotpot",
   "hover",
-  "ifbench",
-  "toolhop",
-  "bfcl"
+  "ifbench"
  ],
  "seed": 0,
  "judgestr": {
   "tasks": {
    "hotpot": {
-    "traces": "results/xm-20261130/tax/hotpot/adamast-traces.jsonl",
-    "tax_glm": "results/xm-20261130/tax/hotpot/adamast/taxonomy.json",
-    "tax_strong": "results/xm-luna-20261202/tax/hotpot/adamast/taxonomy.json",
-    "a0": "docs/round-n-data/n1/hotpot.jsonl"
+    "harvest": true
    },
    "hover": {
-    "traces": "results/xm-20261130/tax/hover/adamast-traces.jsonl",
-    "tax_glm": "results/xm-20261130/tax/hover/adamast/taxonomy.json",
-    "tax_strong": "results/xm-luna-20261202/tax/hover/adamast/taxonomy.json",
-    "a0": "docs/round-n-data/n1/hover.jsonl"
+    "harvest": true
    },
    "ifbench": {
-    "traces": "results/xm-20261130/tax/ifbench/adamast-traces.jsonl",
-    "tax_glm": "results/xm-20261130/tax/ifbench/adamast/taxonomy.json",
-    "tax_strong": "results/xm-luna-20261202/tax/ifbench/adamast/taxonomy.json",
-    "a0": "docs/round-n-data/n1/ifbench.jsonl"
-   },
-   "toolhop": {
-    "traces": "/root/.local/share/openresearch/local-runs/156a5909-4fb0-4108-afda-8c3fa65504e0/repo/runs/fatetools/toolhop/adamast-traces.jsonl",
-    "tax_glm": "docs/round-n-data/n3/toolhop-adamast/taxonomy.json",
-    "tax_strong": null,
-    "a0": "docs/round-n-data/n3/toolhop.jsonl"
-   },
-   "bfcl": {
-    "traces": "/root/.local/share/openresearch/local-runs/156a5909-4fb0-4108-afda-8c3fa65504e0/repo/runs/fatetools/bfcl/adamast-traces.jsonl",
-    "tax_glm": "docs/round-n-data/n3/bfcl-adamast/taxonomy.json",
-    "tax_strong": null,
-    "a0": "docs/round-n-data/n3/bfcl.jsonl"
+    "harvest": true
    }
   },
+  "arms": [
+   "a2"
+  ],
   "reads": 2,
-  "threads": 4,
+  "threads": 8,
+  "harvest_threads": 8,
   "n_boot": 2000,
   "max_pass_fire": 0.05,
   "min_kappa": 0.6,
   "min_fires": 8,
   "dep_pass_fire": 0.15,
   "indep_pass_fire_lb": 0.1,
+  "min_low_auc": 2,
   "adamast_python": "/root/glitchmap-xm/adamast-venv/bin/python"
  },
  "data_root": "/root/glitchmap-xm-luna",
- "proxy": "http://127.0.0.1:8800",
- "proxy_root": "/root/glitchmap8",
+ "proxy": "http://127.0.0.1:8806",
+ "proxy_root": "/root/glitchmap14",
  "diagnostic_model": "openai/gpt-6-luna",
- "task_model": "none (reads saved traces); judge and taxonomy generator openai/gpt-6-luna (proxy)"
+ "task_model": "deepseek/deepseek-v4-flash-0731 (proxy :8806 TASK_MODEL); judge and taxonomy generator openai/gpt-6-luna"
 }
