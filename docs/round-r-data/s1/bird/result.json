@@ -1,0 +1,104 @@
+{
+ "ds": "bird",
+ "rows": 50,
+ "contract": "fieldsuite-v2-glm-bird-gepa-s0-bra0-v1.json",
+ "states": [
+  "/root/.local/share/openresearch/local-runs/ccc30081-d75c-4c16-91e3-cfe657f86643/repo/runs/fieldsuite-glm-bird-gepa-s0/worker/gepa/gepa_state.bin",
+  "/root/.local/share/openresearch/local-runs/1a0c84e9-dfdd-4d6b-a679-2e13bca00146/repo/runs/fieldsuite-gepa-gmbr/worker/gepa/gepa_state.bin"
+ ],
+ "best_index": [
+  15,
+  18
+ ],
+ "candidates": [
+  32,
+  30
+ ],
+ "alignment": 0.7764584029769391,
+ "anatomy": {
+  "items": 50,
+  "seed_mean": 0.37,
+  "best_mean": 0.455,
+  "net_gain": 0.085,
+  "net_gain_ci": [
+   0.01,
+   0.15333333333333335
+  ],
+  "bins": {
+   "never": {
+    "rows": 20,
+    "row_share": 0.4,
+    "seed": 0.0,
+    "best": 0.1625,
+    "gain_share": 0.7647058823529411
+   },
+   "flaky": {
+    "rows": 21,
+    "row_share": 0.42,
+    "seed": 0.4523809523809524,
+    "best": 0.5357142857142857,
+    "gain_share": 0.411764705882353
+   },
+   "always": {
+    "rows": 9,
+    "row_share": 0.18,
+    "seed": 1.0,
+    "best": 0.9166666666666666,
+    "gain_share": -0.17647058823529413
+   }
+  },
+  "flaky_share": 0.411764705882353,
+  "flaky_share_ci": [
+   -0.7999999999999997,
+   0.85
+  ],
+  "never_rows_solved_by_best": 10,
+  "seed_majority_3": 0.36,
+  "seed_majority_5": 0.3528703703703704
+ },
+ "reread": {
+  "items": 50,
+  "seed_fail_reads": 189,
+  "best_solves": 0.2896825396825397,
+  "reread_solves": 0.15132275132275122,
+  "optimizer_share_pp": 13.835978835978846,
+  "reread_share": 0.5223744292237439,
+  "reread_share_ci": [
+   0.3636363636363637,
+   0.7387978142076499
+  ]
+ },
+ "drift_seed": {
+  "items": 50,
+  "saved_mean": 0.32,
+  "fresh_mean": 0.37,
+  "diff": 0.04999999999999999,
+  "se": 0.03905052254013506,
+  "z": 1.2803925977843538,
+  "flagged": false,
+  "revived_dead": [
+   42,
+   46
+  ]
+ },
+ "drift_best": {
+  "items": 50,
+  "saved_mean": 0.56,
+  "fresh_mean": 0.455,
+  "diff": -0.10500000000000004,
+  "se": 0.04408364035488421,
+  "z": -2.3818359635167163,
+  "flagged": false,
+  "revived_dead": [
+   38
+  ]
+ },
+ "mean_score": {
+  "seed": 0.37,
+  "best": 0.455
+ },
+ "saved_best_mean": [
+  0.56,
+  0.56
+ ]
+}

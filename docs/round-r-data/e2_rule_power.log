@@ -1,0 +1,8 @@
+glm-like  dependent    {'JUDGE-DEPENDENT': 1.0}
+glm-like  independent  {'JUDGE-DEPENDENT': 0.01, 'JUDGE-INDEPENDENT': 0.99}
+glm-like  r1like       {'JUDGE-DEPENDENT': 0.007, 'JUDGE-INDEPENDENT': 0.99, 'MIXED': 0.003}
+glm-like  borderline   {'JUDGE-DEPENDENT': 0.523, 'JUDGE-INDEPENDENT': 0.38, 'MIXED': 0.097}
+weaker    dependent    {'JUDGE-DEPENDENT': 1.0}
+weaker    independent  {'JUDGE-DEPENDENT': 0.003, 'JUDGE-INDEPENDENT': 0.997}
+weaker    r1like       {'JUDGE-DEPENDENT': 0.003, 'JUDGE-INDEPENDENT': 0.997}
+weaker    borderline   {'JUDGE-DEPENDENT': 0.5, 'JUDGE-INDEPENDENT': 0.4, 'MIXED': 0.1}
