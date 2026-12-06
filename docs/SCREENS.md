@@ -1215,3 +1215,392 @@ probability is 0 / uniform 0.15–0.85 / 1 at 30 / 35 / 35 %):
 - D1's size (flaky rows +0.25): GENERAL 100 %; half of it (+0.12): GENERAL 100 %.
 
 Cost: about 6,000 GLM task calls; measured on a smoke before launch.
+
+### R1 — result (run edabb540, node 6b5d1c26, 43 min, $3.92): **JUDGE-INDEPENDENT**
+
+From the run's result block. Pass-fire = passing traces on which any code fires (read 1); AUC = the any-code
+detector's failure AUC. No code was certified on any task in any arm.
+
+| task (fail / pass) | A0 GLM tax + GLM judge | A1 GLM tax + Luna judge | A2 Luna tax + Luna judge |
+|---|---|---|---|
+| HotpotQA (88 / 112) | 37 %, AUC 0.56 | 39 %, 0.58 | 37 %, 0.58 (taxonomy `review_required`) |
+| HoVer (105 / 95) | 88 %, 0.52 | 99 %, 0.51 | 80 %, 0.56 |
+| IFBench (44 / 156) | 26 %, 0.71 | 31 %, 0.74 | 33 %, 0.77 |
+| ToolHop (62 / 86) | 99 %, 0.49 | 90 %, 0.52 | 51 %, 0.65 |
+| BFCL (32 / 115) | 86 %, 0.49 | 69 %, 0.48 | 30 %, 0.58 |
+| **pooled pass-fire** | 61.8 % [LB 58.7] | 60.7 % [57.3] | **43.8 % [39.9]** |
+
+Rule on A2: pooled pass-fire 43.8 % ≥ 15 % with lower bound 39.9 % ≥ 10 %; AUC < 0.70 on 4 of 5 tasks (all but
+IFBench); no task with a certified code → **JUDGE-INDEPENDENT**. A0 and A1 meet the same rule.
+
+What it says:
+- A stronger judge and a stronger taxonomy builder do not make AdaMAST's codes track outcomes on these traces. Luna
+  lowers the rate at which codes fire on passing runs (BFCL 86 → 30 %, ToolHop 99 → 51 %) and raises the AUC a
+  little, but every code still fails pass-fire or test–retest. Best near-misses: IFBench A.3 (30/18, lift +0.57,
+  pass-fire 11.5 %), ToolHop A.6 (23/11, +0.24, 12.8 %).
+- With R2 this separates the two causes. The referee certifies when the judge sees the metric's verdict (R2, IFBench
+  A.8 / A.9 with GLM). It certifies nothing when a score-blind judge, GLM or Luna, applies an agreement-accepted
+  taxonomy. The gap is in what the taxonomy is accepted on (annotator agreement), not in the judge's strength.
+- Limits: one judge family above GLM (GPT-6 Luna, not a frontier model); two reads; HotpotQA's Luna taxonomy was
+  `review_required` and used as returned. R6 (a frontier judge, $6–15) is the owner's decision.
+- Per Fable's plan: JUDGE-INDEPENDENT puts the paper's centre at "agreement is not validity", with the referee as the
+  instrument, and makes R6 worth asking for.
+
+### S1 — result (run 9914786f, node d775b54e, 79 min, $4.08): **GENERAL**
+
+From the run's result block. Pass = full credit. "Saved best" is the PARETO mean the saved GEPA run recorded for its
+best candidate (selected on these rows); "fresh" is this node's re-reads of the same programs.
+
+| task | rows | seed → best (fresh) | net gain [95 % CI] | saved best | rows never / flaky / always | re-read share | seed drift (saved → fresh) |
+|---|---|---|---|---|---|---|---|
+| AIME | 45 | 0.511 → 0.528 | +0.017 [−0.050, +0.089] | 0.667, 0.822 | 7 / 32 / 6 | 0.93 | 0.544 → 0.511 |
+| BFCL | 49 | 0.755 → 0.791 | +0.036 [−0.002, +0.073] | 0.898, 0.898 | 4 / 20 / 25 | 0.94 | 0.878 → 0.755 (z −3.6, flagged) |
+| BIRD | 50 | 0.370 → 0.455 | +0.085 [+0.010, +0.153] | 0.56, 0.56 | 20 / 21 / 9 | 0.52 | 0.320 → 0.370 |
+| GPQA | 45 | 0.667 → 0.683 | +0.017 [−0.054, +0.085] | 0.711, 0.733 | 4 / 22 / 19 | 0.78 | 0.633 → 0.667 |
+| LCB | 80 | 0.579 → 0.537 | −0.042 [−0.085, +0.003] | 0.613, 0.537 | 18 / 33 / 29 | 1.14 | 0.556 → 0.579 |
+| LiveBench | 121 | 0.621 → 0.684 | +0.063 [+0.024, +0.101] | 0.787, 0.855 | 23 / 57 / 41 | 0.74 | 0.645 → 0.621 |
+| NatPlan | 50 | 0.837 → 0.880 | +0.043 [−0.007, +0.103] | 0.94, 0.92 | 0 / 24 / 26 | 0.82 | 0.880 → 0.837 (alignment 0.33) |
+| ToolHop | 50 | 0.577 → 0.720 | +0.143 [+0.045, +0.247] | 0.56, 0.54 | 15 / 10 / 25 | 0.24 | 0.320 → 0.577 (z +4.6, flagged) |
+| PUPA | 111 | — | — | 0.989, 0.973 | — | — | NO ANSWER: infrastructure (below) |
+
+Pooled over the 8 aligned tasks (490 rows): net gain **+4.3 pp [+2.3, +6.5]**; 7 of 8 tasks positive; flaky
+(stabilization) share **66.8 % [41.1, 98.6]** on the 44.7 % of rows the seed solves only sometimes; re-read share
+**72.9 % [64.8, 81.7]**. Rule: gain LB > 0 and ≥ 4 positive tasks; flaky LB 41.1 % > 40 % and re-read LB 64.8 % > 20 %
+→ **GENERAL**.
+
+What it says:
+- D1's anatomy holds outside the three QA tasks: about two thirds of a GEPA gain sits on rows the seed already solves
+  sometimes. The flaky share's lower bound clears the 40 % line by 1.1 pp; the claim is "most", not "nearly all".
+- The re-read share is higher than in D1 (73 % pooled vs 35–58 %): on these tasks a plain re-read of the seed produces
+  about three quarters of what the optimized programs appear to fix. ToolHop is the exception (0.24): its gain sits on
+  never-solved rows (98 % of it), and its seed drifted up by 26 pp since the saved runs (serving change, as in N3).
+- Saved in-sample bests shrink on fresh reads: AIME 0.67 / 0.82 → 0.53, LiveBench 0.79 / 0.86 → 0.68, NatPlan
+  0.94 / 0.92 → 0.88, LCB's best is below its seed. This is the winner's curse of 2610.09239 measured on our runs.
+- Drift flagged on BFCL (seed −12 pp) and ToolHop (+26 pp); both arms were read fresh, so the anatomy is internal.
+- **PUPA is an infrastructure failure, not a result**: its program and metric call an untrusted model and a judge
+  (DeepSeek, from the contract) that this node did not wire through the proxy; every read scored 0. By the rule it
+  is a NO-ANSWER task and drops out. Repair would be a separate node (≈ $0.3).
+
+## Round R — outcome ($9.05 of the $12 cap)
+
+- R2 CALIBRATED ($0.58), R1 JUDGE-INDEPENDENT ($3.92), S1 GENERAL ($4.08); smokes $0.47. No kill criterion fired.
+- Both legs carry: (1) the referee certifies codes when they track outcomes and certifies none of an
+  agreement-accepted, score-blind AdaMAST taxonomy, with GLM or Luna as judge; (2) a reflective prompt optimizer's gain
+  sits mostly on seed-flaky rows, and a re-read of the seed makes most of its apparent fixes, on 8 RIDER tasks.
+- Open: R6 (frontier judge, $6–15) is the owner's decision; PUPA repair; D3.2 (MORPHEN gain anatomy) and the chapter.
+- proxy8 and bm25 stopped.
+
+## D3.2 — MORPHEN's gain anatomy (no run, $0; `docs/round-r-data/d32_morphen_anatomy.py`, log beside it)
+
+Question (docs/GLITCHMAP-NEXT-FABLE-20261205.md D3.2): is MORPHEN's gain over the optimizer's program new capability or
+stabilization? Data: MORPHEN's saved per-item rows (1.0 / 1.1 forms; the 1.0 item rule has no fitted parameter)
+on the PARETO rows of the seed-0 GEPA / MIPROv2 / SIMBA cells of the eight S1 tasks, joined by uid to S1's six fresh
+seed reads (all 1,421 rows join). Gain = pass of MORPHEN's pick − pass of the program.
+
+- Pooled: **+11.5 pp [+9.6, +13.6]**; the three optimizers alike (GEPA +10.8, MIPROv2 +11.3, SIMBA +12.5).
+- **77 % [69, 85] of the net gain sits on the 45 % of rows the seed solves only sometimes.** Of the 200 rows MORPHEN
+  rescues (program fails, pick passes), 150 (75 %) are seed-flaky, 33 (16 %) seed-never, 17 (8 %) seed-always; never
+  rows are 19 % of all rows. Of the 36 regressions, 24 are seed-flaky.
+- By task: AIME +30.4 pp, LCB +17.9, LiveBench +13.0, NatPlan +10.7, GPQA +6.7, BIRD +5.3, ToolHop +2.0, BFCL −3.1.
+- Reading: MORPHEN, like the optimizer (S1), mostly makes the program do reliably what it could do sometimes. This is
+  what a vote over agent forms is expected to do. It supports the dollar-matched self-consistency control that
+  MORPHEN's final analysis already asks for (its Stage 1), and it limits a "new capability" claim to about a sixth of
+  the rescues.
+- Limits: the 1.0 / 1.1 forms, not 1.2; PARETO rows only (the rows S1 re-read); one seed.
+
+## R6 — frontier judge (child of R1; `judgestrength.py` with `"rule": "r6"`; plan and fixed rule, before the run)
+
+Question: R1 found no certifiable code with GLM or GPT-6 Luna as judge. Does a frontier-family judge change that?
+Approved by the owner on 2026-12-05 ("Yes, run R6"), cap $15 outside the round's $12.
+
+Setup (docs/GLITCHMAP-NEXT-FABLE-20261205.md, R6, narrowed to fit the cap):
+- **Task: IFBench only.** It is the task where outcome-tracking codes exist (R2 certified A.8 / A.9 and FM-1.1 /
+  FM-3.3 there with a score-aware judge) and where R1's Luna came closest (C.8: 8 fires on failures / 8 on passes,
+  κ 0.83, missed pass-fire ≤ 5 % by one passing trace). A frontier judge has its best chance here, so this is the
+  strongest single-task test of the claim. Fable's second task (HotpotQA, ≈ $9 more) does not fit under $15.
+- **Data.** N1's 200 IFBench traces (44 fail / 156 pass), outcomes as saved; A0's saved GLM judgments checked against
+  them (same ids, same outcomes).
+- **Model.** `anthropic/claude-sonnet-5.5` ($2 / $10 per Mtok), Anthropic pinned, no extended thinking (as in PS5),
+  through proxy9 (:8801, root /root/glitchmap9, cap $15). Sonnet is the frontier family's middle tier; Opus 5.5
+  ($4 / $20) with its own taxonomy would cost about $20 and does not fit.
+- **A2 only.** A Sonnet-built AdaMAST taxonomy (stock generator, stock agreement gate, on the same 200 traces, so
+  taxonomy and traces match as in R1's A2) + the Sonnet judge, score-blind, two reads. A1 (GLM taxonomy + Sonnet judge)
+  is skipped to fit the cap; R1 showed A1 and A2 agree. A0 is reported beside it.
+- **Referee.** R2's settings: pass-fire ≤ 5 %, κ lower bound ≥ 0.6, ≥ 8 fires.
+
+Decision rule, on A2, in this order (`judgestrength.verdict_one`):
+- **FRONTIER-DEPENDENT** iff a code is certified with a lift lower bound ≥ 0.10, or the pass-fire (passing traces
+  with any code, read 1) < 15 %.
+- **MIXED** iff a code is certified, but only with a lift lower bound < 0.10 — no more than a Luna-like judge reaches
+  by chance (below).
+- **FRONTIER-INDEPENDENT** iff no code is certified and the pass-fire has a bootstrap lower bound ≥ 10 %.
+- **MIXED** otherwise.
+- The any-code AUC is reported, not gated: on one task it cannot separate "codes track outcomes" from "codes fire on
+  most failures and many passes", which the referee's criteria already separate. (R1's three-of-five AUC clause has no
+  one-task analogue.)
+
+Rule power (`docs/round-r-data/r6_rule_power.py`, 200 simulated 12-code taxonomies at 44 / 156, through
+`glitchmap.referee` itself; log beside it):
+- The first draft of the rule counted any certification as DEPENDENT. Its simulation labelled a judge exactly like
+  R1's Luna (code by code, as measured on IFBench) DEPENDENT 30 % of the time: Luna's C.8 sits one passing trace
+  above the pass-fire line. The lift floor was added before any R6 money was spent.
+- Final rule, P(DEPENDENT / INDEPENDENT / MIXED):
+
+| scenario | DEPENDENT | INDEPENDENT | MIXED |
+|---|---|---|---|
+| good: 2 real codes (30 % / 2 %, κ 0.87) + 10 rare noise codes | 97.5 % | 0 | 2.5 % |
+| good-noisy: 1 real code + 11 frequent noise codes (12 % / 5 %) | 75.5 % | 10 % | 14.5 % |
+| borderline: 1 weak code (20 % / 3 %, κ 0.75) + 11 frequent | 14 % | 42 % | 44 % |
+| independent: 12 frequent codes, none real | 0.5 % | 74.5 % | 25 % |
+| luna-replay: R1's Luna on IFBench, code by code | 5.5 % | 70 % | 24.5 % |
+
+  A DEPENDENT verdict is strong evidence for a good judge; INDEPENDENT rules out a judge with one clear real code
+  (≤ 10 %), not a borderline one.
+
+What follows:
+- FRONTIER-INDEPENDENT → §4 of the chapter holds for a frontier-family judge on the task most favourable to it.
+- FRONTIER-DEPENDENT → §4 becomes "agreement is not validity for judges below Sonnet 5.5", and the referee is "a test
+  that a frontier judge passes and weaker judges fail".
+
+Cost: one Sonnet AdaMAST generation on 200 traces ($5.23 in PS5) + 400 judge calls at about 5–6k input / 300–600
+output tokens ≈ $0.016 each ≈ $6.5. **≈ $12, cap $15.**
+
+### R6 — result (run 29af36f6, node 29f04547, 65 min, $15.14): **DEPENDENT ruled out; INDEPENDENT vs MIXED open**
+
+- **The cap cut the second read short.** Sonnet's AdaMAST generation cost $6.90 (553 calls); judge calls cost $0.027
+  each, not the $0.016 estimated. The proxy's $15 cap stopped read 2 after 98 of 200 traces (judge failures
+  [2, 102]). The node's result block therefore has 98 rollouts with both reads (13 fail / 85 pass), not 44 / 156,
+  and its rule output (FRONTIER-INDEPENDENT on 98 rollouts) is below the power the rule was simulated at. It is not
+  taken as the answer.
+- **The Sonnet taxonomy did not pass AdaMAST's own agreement gate**: status `review_required`, final Fleiss κ 0.52
+  [0.41, 0.64] against the 0.75 target (κ history 0.85, 0.97, 0.42, 0.72, 0.52). 28 codes. Used as returned, as R1
+  used Luna's HotpotQA taxonomy.
+- **The full read 1 settles most of it** (`docs/round-r-data/r6_read1_complete.py`, log beside it; $0). The referee
+  computes lift, pass-fire and the fire count on read 1 only; read 2 enters only through κ. On all 198 traces with a
+  read 1 (43 fail / 155 pass):
+  - pass-fire **33.5 %** (lower bound 25.8 %), fail-fire 79.1 %;
+  - the frequent codes fail pass-fire: C.7 29 / 34 (pass-fire 21.9 %), B.1 19 / 25 (16.1 %), C.4 10 / 17 (11.0 %),
+    A.11 10 / 8 (5.2 %);
+  - only two codes pass lift, pass-fire and the fire count, so only κ on a full read 2 could certify them:
+    **B.3** (9 / 7, lift +0.164 [+0.044, +0.297], pass-fire 4.5 %) and **C.5** (7 / 1, lift +0.156 [+0.053, +0.277],
+    pass-fire 0.6 %).
+  - Both lift lower bounds are below the rule's 0.10 floor. **So FRONTIER-DEPENDENT is ruled out on the full
+    data**: even with κ passing, either code gives MIXED. Without it the verdict is FRONTIER-INDEPENDENT.
+- A0 (GLM taxonomy + GLM judge) on the same traces: pass-fire 26 %, no code certified (A.9 and A.8 fail pass-fire and
+  κ), as in N1.
+- **Reading.** A Sonnet 5.5 judge with its own taxonomy, score-blind, on the task most favourable to it, behaves
+  like GLM and Luna: its codes fire on a third of passing runs, and no code tracks outcomes strongly enough to count
+  as DEPENDENT. The remaining question is whether two rare, weakly separating codes (B.3, C.5) are also stable on a
+  re-read. Finishing read 2 on the 102 traces it missed would settle INDEPENDENT vs MIXED for about $2.8 more, over
+  the approved $15; it is the owner's call.
+- proxy9 stopped.
+
+### R6b — completing R6's reads (child of R6; plan and rule, before the run)
+
+Approved by the owner on 2026-12-06 ("Да, дочитать"), about $2.8 over R6's $15; proxy10 (:8802, root
+/root/glitchmap10, cap $3.5). Same traces, same Sonnet taxonomy (R6's, committed in `docs/round-r-data/r6/`), same
+judge settings. Only the reads missing from R6's `judgments.jsonl` are judged (read 1: 2 traces, read 2: 102). The
+missing reads are taken hours after the rest; each read is an independent judge call with the same prompt and model,
+so this does not change what κ measures. Rule: R6's (`verdict_one`, lift floor 0.10), on all traces with both reads.
+From R6's full read 1, DEPENDENT is already ruled out; R6b decides INDEPENDENT (B.3 and C.5 fail κ or another
+criterion) vs MIXED (either is certified).
+
+### R6b — result (run 0efef2bd, node c33b2f60, 2 min, $2.91): **MIXED** (R6 with both reads complete)
+
+- Both reads now cover 198 of 200 traces (43 fail / 155 pass; judge failures [2, 2]).
+- Pass-fire **33.5 %** (lower bound 25.8 %), fail-fire 79 %, any-code AUC 0.73. The frequent codes fail pass-fire:
+  C.7 29 / 34 (21.9 %), B.1 19 / 25 (16.1 %), A.11 10 / 8 (5.2 %, κ 0.39).
+- **One code is certified: C.5** "Refusal_Reasoning_Ignores_Residual_Format_Obligations" (a refusal that drops the
+  task's other format obligations): 7 failures / 1 pass, lift +0.156 [+0.053, +0.277], pass-fire 0.6 %, κ 1.00. Its
+  lift lower bound is below the 0.10 floor, so by the rule the verdict is **MIXED**, not DEPENDENT. B.3 fails κ
+  (0.55 [0.29, 0.75]).
+- A0 (GLM / GLM) on the same traces: no code certified, pass-fire 26 %.
+- **Reading.** A Sonnet 5.5 judge with its own taxonomy, on the task most favourable to it, produces one narrow,
+  stable code that tracks outcomes: it covers 7 of 43 failures (16 %), a specific refusal pattern. Everything
+  frequent still fires on passing runs as often as with GLM or Luna. The rule's simulation gives MIXED to a
+  Luna-like judge 24.5 % of the time and to a borderline good judge 44 %, so MIXED does not separate the two; it is
+  a "partly". The chapter's claim narrows to: agreement-style taxonomies yield no frequent outcome-tracking code with
+  any of the three judges; a frontier-family judge yields at most a narrow one. (The Sonnet taxonomy itself did not
+  pass AdaMAST's agreement gate, κ 0.52; this is not leaned on.)
+- R6 + R6b: $18.05. proxy10 stopped.
+
+## D6 — the referee on a public annotated corpus (no model calls; plan and rule, before the outcomes are computed)
+
+Question (docs/GLITCHMAP-NEXT-FABLE-20261205.md D6): does "agreement-style codes fire on passing runs and do not
+track outcomes" hold on other people's traces, judged by other people's judge? This removes the "your judge, your
+tasks" objection for free.
+
+Corpus: **MAD** (MAST's dataset, `mcemri/MAST-Data` on Hugging Face, CC-BY-4.0): 1,642 multi-agent traces, each with
+binary annotations for MAST's 14 failure modes by the MAST authors' LLM judge (one read). MAD carries no outcome
+field, so outcomes are recovered only where a deterministic checker exists:
+- **AG2 / MMLU** (GPT-4o-mini, 168 traces): question and options matched to `cais/mmlu`; pass = the final
+  `\boxed{}` letter equals the key.
+- **AG2 / GSM-Plus** (Claude, 193; GPT-4o, 30): question matched to `qintongli/GSM-Plus` (test + testmini); pass = the
+  last `\boxed{}` number equals the answer (|Δ| < 1e-6). The 30 GPT-4o traces also carry their own `correct` field;
+  the two are compared and the trace's own field wins.
+- Traces that do not match a key, or have no parsable final answer, count as failures only if the run ended without
+  an answer; otherwise they are excluded and counted. AG2 / Olympiad (expression answers), the code-generation and
+  GAIA / SWE-bench / AppWorld traces (no recoverable outcome) are excluded.
+
+Measures per configuration (system × model × benchmark), with `glitchmap.referee` and no retest (one read, so
+criterion (iii) is untestable and nothing can be fully certified): per code lift with its bootstrap interval,
+pass-fire and fire count; any-code pass-fire with a bootstrap lower bound; any-code AUC.
+
+Rule per configuration with at least 20 passes and 20 failures:
+- **CONTRADICTS** iff a code with ≥ 8 fires has pass-fire ≤ 5 % and a lift lower bound ≥ 0.10 (it tracks outcomes
+  on its one read).
+- **SUPPORTS** iff no such code and the any-code pass-fire ≥ 15 % with a bootstrap lower bound ≥ 10 %.
+- **UNINFORMATIVE** otherwise (codes rarely fire on passes, but none tracks outcomes either).
+Configurations with fewer than 20 passes or failures are reported descriptively. No pooling across systems.
+
+### D6 — result (no model calls, $0; `docs/round-d6/`, logs beside the scripts): **UNINFORMATIVE** by the rule; no contradiction
+
+- **Judge.** MAD's MAST codes come from the MAST authors' LLM annotator, OpenAI o1, validated against expert labels
+  at 94 % accuracy and Cohen's κ 0.77; expert inter-annotator κ 0.88 (opened with `orx paper 2503.13657`). This is
+  a taxonomy and a judge accepted on agreement, from another team, on other systems.
+- **Outcomes recovered** (`d6_mad_outcomes.py`): AG2 / MMLU / GPT-4o-mini 133 pass / 25 fail (10 excluded: 5 with no
+  boxed answer, 5 with no matching key); AG2 / GSM-Plus / Claude 158 / 9 (26 excluded, 20 of them GSM-Plus
+  critical-thinking items with no numeric key); AG2 / GSM-Plus / GPT-4o 4 / 26 (their own `correct` field).
+- **MMLU (the one configuration with ≥ 20 of each): UNINFORMATIVE.** Codes fire on 11.3 % of passes (lower bound
+  6.0 %) and 20.0 % of failures; any-code AUC **0.54**, n-codes AUC 0.55; no code with ≥ 8 fires has a lift lower
+  bound above 0 (the most frequent, 2.6, 4 fail / 8 pass, lift +0.10 [−0.04, +0.25]).
+- **GSM-Plus / Claude (descriptive, 9 failures).** Codes fire on **40.5 %** of passes (lower bound 33.5 %) and 55.6 % of
+  failures; AUC 0.58. 2.6 "reasoning-action mismatch" fires on 41 passes and 4 failures; 1.1 on 28 / 3; 3.3 on 23 / 4.
+- **GSM-Plus / GPT-4o (descriptive, 4 passes).** A selected, mostly failing subset; 3.3 "incorrect verification"
+  fires on 19 of 26 failures and none of 4 passes — too few passes to say anything about pass-fire.
+- **Reading.** On the only configuration the rule can decide, an o1 annotator with κ 0.77 against experts produces
+  codes almost unrelated to the outcome (AUC 0.54). Where passes dominate (GSM-Plus / Claude), the codes fire on two
+  in five passing runs. Nothing contradicts the claim; MMLU does not support it in the strong form either, because
+  the codes there rarely fire at all. Caveat: MAST's modes are meant as causes of failure in multi-agent
+  conversations, and some (step repetition, reasoning-action mismatch) can occur in a run that still ends right; the
+  referee's point is exactly that such a code is not a failure detector.
+
+## Correction to S1 and D1 (2026-12-06, $0): the flaky share carried regression to the mean
+
+Found while drawing the paper's figure. `glitchmap.anatomy.gain_anatomy` binned each row by the seed's reads and
+measured the seed's mean with the same reads. A row binned "never" by its noisy reads then looks improved and a row
+binned "always" looks regressed even when no program changed (regression to the mean). The net gain is unaffected; its
+split by bin is not, and the flaky share was biased.
+
+Fix (in the library, default from now on): `holdout=True` holds each seed read out in turn; the other reads bin the
+row and the held-out read gives the seed's mean. The A/A check (`tests/test_anatomy.py`: "best" drawn from the seed's
+own rate) shows the old estimator moving gain from "always" to "never" and the held-out one moving none.
+`rereadpanel.py` keeps `holdout=False` pinned, as S1 ran.
+
+Recomputed from saved reads, no model calls (`docs/round-r-data/s1_split_half.py`, `d1_holdout.py`, logs beside them):
+
+| panel | flaky share, as reported (same reads) | flaky share, held out [95 % CI] |
+|---|---|---|
+| D1 HotpotQA (6 runs) | 61.0 % | **53.7 % [42.8, 65.6]** |
+| D1 HoVer | 71.3 % | **64.0 % [54.2, 73.6]** |
+| D1 IFBench | 71.3 % | **56.6 % [40.2, 72.6]** |
+| S1 pooled, 8 tasks (490 rows) | 66.8 % [41.1, 98.6] | **44.9 % [11, 73]**; never-solved rows +2.75 of +4.30 pp |
+| S1 without ToolHop | — | 58 % [8, 99] |
+
+Sensitivity: binning S1 on 3 or 4 of the six seed reads (instead of 5) gives 35 % / 41 %; fewer reads move truly
+flaky rows into never / always, so 45 % is the least attenuated held-out value.
+
+What changes:
+- **S1's verdict.** S1 stays answered as GENERAL under the estimator it ran with. Under the held-out estimator the same
+  rule gives **MIXED** (flaky lower bound 11 % < 40 %, upper bound 73 % > 40 %). The claim "about two thirds of a GEPA
+  gain is stabilization" is withdrawn. What holds: about half of the gain sits on rows the seed solves sometimes
+  (54–64 % on the three QA tasks, 45 % pooled over eight RIDER tasks, where ToolHop's and BIRD's never-solved rows
+  carry most of the rest).
+- **Unchanged:** the net gains; the re-read share (73 % [65, 82] in S1, 0.35–0.58 in D1), which never bins on the seed's
+  reads; the winner's curse; MORPHEN's D3.2 split (77 % [69, 85]), whose bins come from reads separate from the scores.
+
+## Zero-cost checks requested by the venue review (2026-12-06, $0; `docs/round-r-data/zero_cost_checks.py`, log beside it)
+
+The venue review (`docs/GLITCHMAP-VENUE-FABLE-20261206.md`, §3) asked for six checks on saved data. R1's and R2's
+judgments were copied from their run directories into `docs/round-r-data/r1`, `r2` for this.
+
+**1. Threshold sensitivity** (gap 5). Certified codes summed over tasks, per arm, as the pass-fire cap goes 5 → 10 →
+15 % with κ lower bound ≥ 0.6, then the same with κ lower bound ≥ 0.4:
+
+| arm | 5 % / 0.6 (the rule) | 10 % / 0.6 | 15 % / 0.6 | 5 % / 0.4 | 10 % / 0.4 | 15 % / 0.4 |
+|---|---|---|---|---|---|---|
+| A0 GLM taxonomy + GLM judge (5 tasks) | 0 | 0 | 0 | 0 | 0 | 1 |
+| A1 GLM taxonomy + Luna judge (5) | 0 | 0 | 0 | 1 | 2 | 2 |
+| A2 Luna taxonomy + Luna judge (5) | 0 | 1 | 2 | 0 | 3 | 5 |
+| S Sonnet taxonomy + Sonnet judge (IFBench) | 1 | 1 | 1 | 1 | 1 | 2 |
+| B AdaMAST + score-aware GLM judge (3 QA) | 2 | 2 | 2 | 6 | 6 | 7 |
+| C MAST + score-aware GLM judge (3 QA) | 2 | 2 | 2 | 3 | 3 | 3 |
+
+Loosening both thresholds threefold lets 0–5 codes per score-blind arm through (A2: IFBench A.3 / C.8, HotpotQA A.4,
+HoVer C.4, ToolHop A.6; BFCL never), against 7 for the score-aware arm on three tasks. The zero is threshold-dependent
+at the margin; the gap between score-blind and score-aware arms is not.
+
+**2. Power per task** (200 simulated taxonomies; a real code at sensitivity 0.30, pass-fire 0.02): κ 0.87 → certified
+95 / 93 / 94 / 93 / 75 % (HotpotQA / HoVer / IFBench / ToolHop / BFCL); κ 0.74 → 65 / 69 / 50 / 56 / 39 %; a null code
+0–1 %. The rule is conservative: a moderately stable real code is missed about half the time on IFBench and BFCL.
+
+**3. Positive control off the selection half** (gap 6). The G5 / G5r signatures were written from half A of their own
+split and selected on half B. Re-certified on half A alone they certify as on B (HotpotQA 3 / 7 of 3 / 8 firing codes,
+HoVer 3 / 4, IFBench 1 / 5; any-code pass-fire 0–8 %). Selection did not make them pass. They still read the metric's
+feedback field, so arm a remains the weak half of the control; arm b (κ < 1, LLM judge) carries R2.
+
+**4. Self-consistency from S1's reads** (gap 13; pass/fail vote, plug-in from the six seed reads; in-sample rows):
+pooled seed 0.614, majority of 3 seed reads 0.626, of 5 0.631, GEPA's best program read once 0.657. Best − maj-5
+= −0.026 [−0.054, −0.001]: on these rows the optimized program beats a five-call vote of the seed, by 2.6 pp. Per task
+the vote is ahead on AIME, LCB and NatPlan, within 2 pp on BFCL and LiveBench, behind on GPQA (−2.7 pp), and far behind
+where the seed is wrong consistently (BIRD 0.320 vs 0.455, ToolHop 0.550 vs 0.720).
+
+**5. The re-read share as rates** (gap 10). On seed-failure reads the best program passes 0.364 of the time and another
+seed read 0.265: the fix rate a re-read does not explain is **+0.099 [+0.062, +0.136]**. The ratio 0.729 [0.648, 0.817]
+is r / a and can exceed 1 (LCB 1.14); its A/A reference (three seed reads as "seed", the other three as "best") is
+1.067 [0.95, 1.21], i.e. a program no better than the seed sits near 1. The paper reports the two rates and the
+difference, with the ratio beside them.
+
+**6. Anatomy without the drift-flagged tasks** (gap 11; held-out bins). All 8 tasks: net +4.30 pp, flaky share 0.45
+[0.11, 0.73]. Without BFCL and ToolHop (391 rows): net +3.11 pp, never +1.71, flaky +1.77, always −0.36, flaky share
+0.57 [−0.10, 1.01]. The split is not stable enough to quote as more than "about half, with wide uncertainty".
+
+Figure: `docs/paper/fig_codes.pdf` — every code of every arm (≥ 3 fires), fire rate on passing runs against failed runs,
+certification region shaded; 148 score-blind codes (1 certified, Sonnet's C.5) and 46 score-aware codes (4 certified).
+
+## E1 — is failure legible from the trace at all? (child of R1; `legibility.py`; plan and fixed rule, before the run)
+
+Question (venue review, gap 1): R1's null has two readings. Either the agreement-accepted taxonomy is the problem, or
+the outcome cannot be read from a score-blind trace at all, and no trace-only code could pass. E1 measures the ceiling.
+
+Setup:
+- **Traces.** R1's: N1's 200 base-program rollouts on HotpotQA, HoVer, IFBench; N3's 150 / 147 on ToolHop / BFCL. No
+  task-model call.
+- **Judge.** GPT-6 Luna through the proxy, reasoning effort medium, exactly as R1's A1/A2 judge; the same score-blind
+  view (`_Trace.render()`, the trajectory only). No taxonomy. One question: the probability (0–100) that the run's
+  final result gets full credit from the task's metric; the judge may use its own knowledge. Two reads per trace;
+  an unparsable answer is asked again up to twice, then recorded as missing.
+- **Measures.** Per task on read 1: legibility AUC (1 − p against failure) with a 2,000-draw bootstrap interval over
+  traces; read-to-read Spearman; AUC of the two-read mean; mean p on passes and on failures; R1 arm A2's any-code AUC
+  on the same traces for the comparison.
+
+Decision rule (fixed now):
+- Per task: **LEGIBLE** iff the AUC's lower bound ≥ 0.70; **ILLEGIBLE** iff its upper bound < 0.70; otherwise
+  **UNRESOLVED**.
+- Paper level: **TAXONOMY-DEFICIT** iff ≥ 3 of 5 tasks are LEGIBLE with R1 A2's any-code AUC below the legibility
+  AUC's lower bound ("deficit tasks"); **TRACE-LIMITED** iff ≥ 3 of 5 tasks are ILLEGIBLE; **MIXED** otherwise,
+  reported per task.
+- What each changes in the paper: TAXONOMY-DEFICIT — the outcome is visible in the trace and the taxonomy does not
+  capture it; the claim stands and gets a ceiling column. TRACE-LIMITED — the claim becomes "on these tasks no
+  trace-only code can be valid"; the referee's null is about the traces, not the taxonomy. MIXED — per-task wording.
+
+Caveat fixed in advance: a judge that knows the answer to a HotpotQA question can score the run without reading the
+trajectory's reasoning. That is part of what "legible to a judge" means here, and the same judge model applied the
+taxonomy in R1; it is stated, not corrected.
+
+Cost: 897 traces × 2 reads ≈ 1,800 Luna calls; R1's Luna judge calls cost $0.0007–0.0013 → ≈ $1.5–2.5; proxy cap $3.5.
+Workers: 5 tasks × 8 threads = 40 (≤ 48).
+
+Rule power (`docs/round-r-data/e1_rule_power.py`, 200 simulations per scenario at E1's sizes, binormal judge scores
+rounded to tens; log beside it). The first paper-level rule ("taxonomy below the ceiling on every LEGIBLE task") gave
+TAXONOMY-DEFICIT only 60 % of the time when every task is clearly legible, because IFBench's taxonomy AUC (0.77) sits
+near that ceiling (`e1_rule_power_v1.log`); it was replaced by the "≥ 3 deficit tasks" rule above before any spend.
+- every task legible (true AUC 0.85): TAXONOMY-DEFICIT 100 %;
+- every task borderline (0.75): MIXED 96.5 %, TAXONOMY-DEFICIT 3.5 %;
+- every task illegible (0.55): TRACE-LIMITED 100 %;
+- QA illegible (0.60), IFBench and tools legible (0.85): MIXED 53 %, TAXONOMY-DEFICIT 47 % (three deficit tasks are
+  then real; the per-task table carries the split);
+- legible (0.90) except IFBench at its taxonomy's level (0.77): TAXONOMY-DEFICIT 100 %.
+
+Smoke (2 × 4 traces, $0.015) caught one defect: the judge tag did not end in "-judge", so the proxy routed the calls to
+GLM; fixed (commit 8731307) and re-smoked on Luna.

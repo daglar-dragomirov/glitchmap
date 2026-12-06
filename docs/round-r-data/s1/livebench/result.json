@@ -1,0 +1,104 @@
+{
+ "ds": "livebench",
+ "rows": 121,
+ "contract": "fieldsuite-v2-glm-livebench-gepa-s0-ml0-repair-ratelimit-v1.json",
+ "states": [
+  "/root/.local/share/openresearch/local-runs/58d2dc26-2a0d-4f71-87f0-f04d8b5226b6/repo/runs/fieldsuite-glm-livebench-gepa-s0-rl/worker/gepa/gepa_state.bin",
+  "/root/.local/share/openresearch/local-runs/272777e8-fc0c-420c-af5b-52dc7b31ee1f/repo/runs/fieldsuite-glm-livebench-gepa-s1-rl/worker/gepa/gepa_state.bin"
+ ],
+ "best_index": [
+  5,
+  11
+ ],
+ "candidates": [
+  13,
+  12
+ ],
+ "alignment": 0.8357152757090622,
+ "anatomy": {
+  "items": 121,
+  "seed_mean": 0.6212121212121212,
+  "best_mean": 0.6838842975206612,
+  "net_gain": 0.06267217630853994,
+  "net_gain_ci": [
+   0.024104683195592284,
+   0.1012396694214876
+  ],
+  "bins": {
+   "never": {
+    "rows": 23,
+    "row_share": 0.19008264462809918,
+    "seed": 0.0,
+    "best": 0.14130434782608695,
+    "gain_share": 0.4285714285714286
+   },
+   "flaky": {
+    "rows": 57,
+    "row_share": 0.47107438016528924,
+    "seed": 0.5994152046783625,
+    "best": 0.7192982456140351,
+    "gain_share": 0.9010989010989011
+   },
+   "always": {
+    "rows": 41,
+    "row_share": 0.33884297520661155,
+    "seed": 1.0,
+    "best": 0.9390243902439024,
+    "gain_share": -0.32967032967032966
+   }
+  },
+  "flaky_share": 0.9010989010989011,
+  "flaky_share_ci": [
+   0.5984251968503936,
+   1.5492957746478875
+  ],
+  "never_rows_solved_by_best": 8,
+  "seed_majority_3": 0.6369758187940007,
+  "seed_majority_5": 0.6453805734108764
+ },
+ "reread": {
+  "items": 121,
+  "seed_fail_reads": 275,
+  "best_solves": 0.3790909090909091,
+  "reread_solves": 0.27999999999999997,
+  "optimizer_share_pp": 9.909090909090914,
+  "reread_share": 0.738609112709832,
+  "reread_share_ci": [
+   0.6252100840336143,
+   0.8656084656084656
+  ]
+ },
+ "drift_seed": {
+  "items": 121,
+  "saved_mean": 0.6446280991735537,
+  "fresh_mean": 0.6212121212121212,
+  "diff": -0.023415977961432466,
+  "se": 0.02180851577445238,
+  "z": -1.0737080048731766,
+  "flagged": false,
+  "revived_dead": [
+   4,
+   21,
+   51,
+   98
+  ]
+ },
+ "drift_best": {
+  "items": 121,
+  "saved_mean": 0.7851239669421488,
+  "fresh_mean": 0.6838842975206612,
+  "diff": -0.10123966942148765,
+  "se": 0.019145510031839178,
+  "z": -5.287906629446019,
+  "flagged": true,
+  "revived_dead": []
+ },
+ "mean_score": {
+  "seed": 0.696158201647657,
+  "best": 0.7615160720448196
+ },
+ "saved_best_mean": [
+  0.7873544246807558,
+  0.8552260573650948
+ ]
+}

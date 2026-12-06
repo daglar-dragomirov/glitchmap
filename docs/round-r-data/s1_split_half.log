@@ -1,0 +1,19 @@
+items 490 (8 tasks); bins from K = 5 seed reads, seed mean from the rest
+pooled                   net +4.30 pp | never +2.75 pp | flaky +1.93 pp | always -0.37 pp
+                         flaky share of net 0.45 [0.11, 0.73]; flaky share of gross positive 0.41 [0.10, 0.62]
+                         sensitivity, bins from 3 reads: flaky share of net 0.35
+                         sensitivity, bins from 4 reads: flaky share of net 0.41
+                         null (a seed read as 'best'): never +0.00 pp | flaky +0.00 pp | always +0.00 pp
+pooled without ToolHop   net +3.16 pp | never +1.55 pp | flaky +1.84 pp | always -0.23 pp
+                         flaky share of net 0.58 [0.08, 0.99]; flaky share of gross positive 0.54 [0.08, 0.78]
+                         sensitivity, bins from 3 reads: flaky share of net 0.45
+                         sensitivity, bins from 4 reads: flaky share of net 0.53
+                         null (a seed read as 'best'): never +0.00 pp | flaky +0.00 pp | always +0.00 pp
+  aime       net  +1.67 | never  +0.56 | flaky  +2.87 | always  -1.76
+  bfcl       net  +3.57 | never  +0.34 | flaky  +2.38 | always  +0.85
+  bird       net  +8.50 | never  +5.83 | flaky  +3.00 | always  -0.33
+  gpqa       net  +1.67 | never  +1.11 | flaky  +1.39 | always  -0.83
+  lcb        net  -4.17 | never  +1.25 | flaky  -3.70 | always  -1.72
+  livebench  net  +6.27 | never  +1.89 | flaky  +4.20 | always  +0.17
+  natplan    net  +4.33 | never  -0.58 | flaky  +2.75 | always  +2.17
+  toolhop    net +14.33 | never +13.25 | flaky  +2.75 | always  -1.67
