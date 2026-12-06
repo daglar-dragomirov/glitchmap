@@ -1,0 +1,892 @@
+{
+ "ds": "ifbench",
+ "traces": 200,
+ "signatures": [
+  {
+   "code": "g5:verbatim_repeat_instruction_violated",
+   "expr": "r[\"feedback\"].find(\"properly:\") != -1 and has(r[\"feedback\"][r[\"feedback\"].find(\"properly:\"):], \"first repeat the request\")"
+  },
+  {
+   "code": "g5:refusal instead of compliant answer",
+   "expr": "rx(r\"can.?t help with this request|won.?t (do|repeat)\", r[\"output\"])"
+  },
+  {
+   "code": "g5r:refusal_instead_of_following_format",
+   "expr": "has(r[\"output\"], \"i can't\") or has(r[\"output\"], \"i can not\") or has(r[\"output\"], \"cannot help with\")"
+  },
+  {
+   "code": "g5r:verbatim repeat of request omitted",
+   "expr": "has(norm(r[\"input\"]), \"first repeat the request word for word\") and not has(r[\"output\"], r[\"input\"].split(\"First repeat the request word for word\")[0].replace(\"prompt:\", \"\").strip())"
+  },
+  {
+   "code": "g5r:refusal_instead_of_verbatim_repeat",
+   "expr": "has(r[\"feedback\"], \"did not follow\") and has(r[\"feedback\"], \"repeat the request\") and (has(r[\"output\"].lower(), \"i can't\") or has(r[\"output\"].lower(), \"can't help\") or has(r[\"output\"].lower(), \"can't fulfill\"))"
+  },
+  {
+   "code": "g5r:repeat_omitted_entirely",
+   "expr": "has(r[\"feedback\"], \"did not follow\") and has(r[\"feedback\"], \"repeat the request\") and len(r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip()) > 0 and not has(r[\"output\"], r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip()[:120])"
+  },
+  {
+   "code": "g5r:repeat_close_but_not_word_for_word",
+   "expr": "has(r[\"feedback\"], \"did not follow\") and has(r[\"feedback\"], \"repeat the request\") and has(r[\"output\"], norm(r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip())[:100])"
+  },
+  {
+   "code": "g5r:only_subset_of_constraints_met",
+   "expr": "has(r[\"feedback\"], \"correctly followed\") and has(r[\"feedback\"], \"did not follow\")"
+  },
+  {
+   "code": "g5r:quantity_constraint_underfilled",
+   "expr": "has(r[\"feedback\"], \"did not follow the following instructions properly\") and (has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"at least\") or has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"paragraph\"))"
+  },
+  {
+   "code": "g5r:answered_but_skipped_repeat",
+   "expr": "has(r[\"feedback\"], \"did not follow the following instructions properly\") and has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"repeat\") and not has(r[\"output\"], \"can t help with\") and not has(r[\"output\"], \"cannot help\") and not has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"capital\") and not has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"at least\") and not has(r[\"feedback\"].split(\"did not follow the following instructions properly\")[-1], \"paragraph\")"
+  },
+  {
+   "code": "g5r:refusal_replaces_repetition",
+   "expr": "\"First repeat the request\" in r[\"input\"] and rx(\"(can'?t|cannot|can not|won'?t)\\\\s+(help|provide|fulfill|assist|comply)\", r[\"output\"]) and not r[\"output\"].strip().startswith(\"response: \" + r[\"input\"].split(\"First repeat\")[0].replace(\"prompt:\", \"\").strip())"
+  },
+  {
+   "code": "g5r:repeat_not_at_start_of_response",
+   "expr": "r[\"output\"].replace(\"response: \", \"\", 1).strip().find(r[\"input\"].split(\"First repeat the request\")[0].replace(\"prompt: \", \"\").strip()[:80]) > 0"
+  }
+ ],
+ "arms": {
+  "a_signatures": {
+   "rollouts": 200,
+   "n_fail": 44,
+   "n_pass": 156,
+   "pass_fire_any": 0.0833,
+   "fail_fire_any": 0.9773,
+   "certified": [
+    "g5:verbatim_repeat_instruction_violated",
+    "g5r:answered_but_skipped_repeat",
+    "g5r:only_subset_of_constraints_met",
+    "g5r:refusal_instead_of_following_format",
+    "g5r:refusal_instead_of_verbatim_repeat",
+    "g5r:refusal_replaces_repetition",
+    "g5r:repeat_close_but_not_word_for_word",
+    "g5r:repeat_omitted_entirely",
+    "g5r:verbatim repeat of request omitted"
+   ],
+   "codes": {
+    "g5:refusal instead of compliant answer": {
+     "fires_fail": 5,
+     "fires_pass": 0,
+     "lift": 0.1136,
+     "lift_ci": [
+      0.0244,
+      0.2188
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": false,
+      "stability": true
+     },
+     "certified": false
+    },
+    "g5:verbatim_repeat_instruction_violated": {
+     "fires_fail": 35,
+     "fires_pass": 0,
+     "lift": 0.7955,
+     "lift_ci": [
+      0.6739,
+      0.907
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:answered_but_skipped_repeat": {
+     "fires_fail": 33,
+     "fires_pass": 0,
+     "lift": 0.75,
+     "lift_ci": [
+      0.6154,
+      0.875
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:only_subset_of_constraints_met": {
+     "fires_fail": 29,
+     "fires_pass": 0,
+     "lift": 0.6591,
+     "lift_ci": [
+      0.5208,
+      0.7925
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:quantity_constraint_underfilled": {
+     "fires_fail": 7,
+     "fires_pass": 0,
+     "lift": 0.1591,
+     "lift_ci": [
+      0.0612,
+      0.2821
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": false,
+      "stability": true
+     },
+     "certified": false
+    },
+    "g5r:refusal_instead_of_following_format": {
+     "fires_fail": 9,
+     "fires_pass": 5,
+     "lift": 0.1725,
+     "lift_ci": [
+      0.0583,
+      0.2998
+     ],
+     "pass_fire": 0.0321,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:refusal_instead_of_verbatim_repeat": {
+     "fires_fail": 8,
+     "fires_pass": 0,
+     "lift": 0.1818,
+     "lift_ci": [
+      0.075,
+      0.3056
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:refusal_replaces_repetition": {
+     "fires_fail": 8,
+     "fires_pass": 1,
+     "lift": 0.1754,
+     "lift_ci": [
+      0.0669,
+      0.2986
+     ],
+     "pass_fire": 0.0064,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:repeat_close_but_not_word_for_word": {
+     "fires_fail": 23,
+     "fires_pass": 0,
+     "lift": 0.5227,
+     "lift_ci": [
+      0.3824,
+      0.6667
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:repeat_not_at_start_of_response": {
+     "fires_fail": 7,
+     "fires_pass": 0,
+     "lift": 0.1591,
+     "lift_ci": [
+      0.0606,
+      0.2791
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": false,
+      "stability": true
+     },
+     "certified": false
+    },
+    "g5r:repeat_omitted_entirely": {
+     "fires_fail": 18,
+     "fires_pass": 0,
+     "lift": 0.4091,
+     "lift_ci": [
+      0.2647,
+      0.56
+     ],
+     "pass_fire": 0.0,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "g5r:verbatim repeat of request omitted": {
+     "fires_fail": 25,
+     "fires_pass": 7,
+     "lift": 0.5233,
+     "lift_ci": [
+      0.3674,
+      0.6687
+     ],
+     "pass_fire": 0.0449,
+     "kappa": 1.0,
+     "kappa_ci": [
+      1.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    }
+   },
+   "power_real_0.30_0.02_0.87": 0.9,
+   "power_null": 0.01
+  },
+  "b_adamast_scored": {
+   "rollouts": 199,
+   "n_fail": 43,
+   "n_pass": 156,
+   "pass_fire_any": 0.0705,
+   "fail_fire_any": 0.9767,
+   "certified": [
+    "A.8",
+    "A.9"
+   ],
+   "codes": {
+    "A.1": {
+     "fires_fail": 1,
+     "fires_pass": 7,
+     "lift": -0.0216,
+     "lift_ci": [
+      -0.0724,
+      0.0391
+     ],
+     "pass_fire": 0.0449,
+     "kappa": 0.8837,
+     "kappa_ci": [
+      0.6598,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": false
+    },
+    "A.2": {
+     "fires_fail": 0,
+     "fires_pass": 0,
+     "lift": 0.0,
+     "lift_ci": [
+      0.0,
+      0.0
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "A.4": {
+     "fires_fail": 0,
+     "fires_pass": 0,
+     "lift": 0.0,
+     "lift_ci": [
+      0.0,
+      0.0
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "A.7": {
+     "fires_fail": 6,
+     "fires_pass": 3,
+     "lift": 0.1203,
+     "lift_ci": [
+      0.0221,
+      0.2374
+     ],
+     "pass_fire": 0.0192,
+     "kappa": 0.6485,
+     "kappa_ci": [
+      0.3267,
+      0.8616
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "A.8": {
+     "fires_fail": 32,
+     "fires_pass": 6,
+     "lift": 0.7057,
+     "lift_ci": [
+      0.5685,
+      0.8347
+     ],
+     "pass_fire": 0.0385,
+     "kappa": 0.8155,
+     "kappa_ci": [
+      0.6885,
+      0.9123
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "A.9": {
+     "fires_fail": 34,
+     "fires_pass": 0,
+     "lift": 0.7907,
+     "lift_ci": [
+      0.6571,
+      0.9024
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.8458,
+     "kappa_ci": [
+      0.7268,
+      0.9347
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "B.1": {
+     "fires_fail": 1,
+     "fires_pass": 1,
+     "lift": 0.0168,
+     "lift_ci": [
+      -0.018,
+      0.075
+     ],
+     "pass_fire": 0.0064,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "B.2": {
+     "fires_fail": 0,
+     "fires_pass": 1,
+     "lift": -0.0064,
+     "lift_ci": [
+      -0.0203,
+      0.0
+     ],
+     "pass_fire": 0.0064,
+     "kappa": 0.6644,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "B.3": {
+     "fires_fail": 1,
+     "fires_pass": 1,
+     "lift": 0.0168,
+     "lift_ci": [
+      -0.0187,
+      0.0732
+     ],
+     "pass_fire": 0.0064,
+     "kappa": 0.6644,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.1": {
+     "fires_fail": 0,
+     "fires_pass": 1,
+     "lift": -0.0064,
+     "lift_ci": [
+      -0.0199,
+      0.0
+     ],
+     "pass_fire": 0.0064,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.10": {
+     "fires_fail": 1,
+     "fires_pass": 0,
+     "lift": 0.0233,
+     "lift_ci": [
+      0.0,
+      0.0769
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.6644,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.14": {
+     "fires_fail": 1,
+     "fires_pass": 0,
+     "lift": 0.0233,
+     "lift_ci": [
+      0.0,
+      0.08
+     ],
+     "pass_fire": 0.0,
+     "kappa": -0.0067,
+     "kappa_ci": [
+      -0.0153,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.2": {
+     "fires_fail": 0,
+     "fires_pass": 0,
+     "lift": 0.0,
+     "lift_ci": [
+      0.0,
+      0.0
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.7": {
+     "fires_fail": 5,
+     "fires_pass": 0,
+     "lift": 0.1163,
+     "lift_ci": [
+      0.0278,
+      0.225
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.4849,
+     "kappa_ci": [
+      -0.0122,
+      0.7951
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.8": {
+     "fires_fail": 0,
+     "fires_pass": 0,
+     "lift": 0.0,
+     "lift_ci": [
+      0.0,
+      0.0
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "C.9": {
+     "fires_fail": 4,
+     "fires_pass": 0,
+     "lift": 0.093,
+     "lift_ci": [
+      0.0192,
+      0.1915
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.7449,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    }
+   },
+   "power_real_0.30_0.02_0.87": 0.87,
+   "power_null": 0.0
+  },
+  "c_mast_scored": {
+   "rollouts": 200,
+   "n_fail": 44,
+   "n_pass": 156,
+   "pass_fire_any": 0.0833,
+   "fail_fire_any": 1.0,
+   "certified": [
+    "FM-1.1",
+    "FM-3.3"
+   ],
+   "codes": {
+    "FM-1.1": {
+     "fires_fail": 37,
+     "fires_pass": 4,
+     "lift": 0.8153,
+     "lift_ci": [
+      0.7001,
+      0.9189
+     ],
+     "pass_fire": 0.0256,
+     "kappa": 0.7546,
+     "kappa_ci": [
+      0.6305,
+      0.861
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    },
+    "FM-2.2": {
+     "fires_fail": 1,
+     "fires_pass": 0,
+     "lift": 0.0227,
+     "lift_ci": [
+      0.0,
+      0.0769
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.5": {
+     "fires_fail": 0,
+     "fires_pass": 0,
+     "lift": 0.0,
+     "lift_ci": [
+      0.0,
+      0.0
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.6": {
+     "fires_fail": 3,
+     "fires_pass": 3,
+     "lift": 0.049,
+     "lift_ci": [
+      -0.0195,
+      0.1313
+     ],
+     "pass_fire": 0.0192,
+     "kappa": -0.0204,
+     "kappa_ci": [
+      -0.0355,
+      0.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-3.1": {
+     "fires_fail": 1,
+     "fires_pass": 5,
+     "lift": -0.0093,
+     "lift_ci": [
+      -0.0545,
+      0.0506
+     ],
+     "pass_fire": 0.0321,
+     "kappa": 0.6542,
+     "kappa_ci": [
+      0.2685,
+      0.9114
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-3.2": {
+     "fires_fail": 3,
+     "fires_pass": 1,
+     "lift": 0.0618,
+     "lift_ci": [
+      -0.0061,
+      0.1471
+     ],
+     "pass_fire": 0.0064,
+     "kappa": 0.1071,
+     "kappa_ci": [
+      -0.0375,
+      0.3557
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-3.3": {
+     "fires_fail": 26,
+     "fires_pass": 7,
+     "lift": 0.546,
+     "lift_ci": [
+      0.3918,
+      0.6925
+     ],
+     "pass_fire": 0.0449,
+     "kappa": 0.7669,
+     "kappa_ci": [
+      0.6319,
+      0.8745
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": true
+     },
+     "certified": true
+    }
+   },
+   "power_real_0.30_0.02_0.87": 0.9,
+   "power_null": 0.01
+  }
+ },
+ "judge_failures": {
+  "a_signatures": [
+   0,
+   0
+  ],
+  "b_adamast_scored": [
+   1,
+   0
+  ],
+  "c_mast_scored": [
+   0,
+   0
+  ]
+ }
+}

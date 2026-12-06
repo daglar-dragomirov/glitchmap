@@ -1,0 +1,218 @@
+% Workshop paper draft (ACL style, anonymous review). Every number is quoted from a run's result block in
+% docs/SCREENS.md or from a script under docs/round-*-data/ and docs/round-d6/; see the chapter draft for the map.
+% Build: latexmk -pdf main.tex   (figure: uv run --no-project --with matplotlib python make_figures.py)
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+
+\title{Agreement Is Not Validity: Certifying Failure Taxonomies Against Outcomes, and What a Prompt
+Optimizer's Gain Is Made Of}
+
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Failure taxonomies for LLM agents are induced from traces and accepted when LLM annotators agree on them; their codes
+are then used as feedback for optimizers. We ask whether the codes track task outcomes at all. We introduce a
+\emph{referee}: a per-code test that a code fires more on failed than on passing runs, rarely on passing runs, and the
+same way on a re-read. On five tasks, no code of an agreement-accepted AdaMAST taxonomy passes it, whether the judge is
+the task model (GLM~5.3~Flash), GPT-6 Luna, or (on one task) Sonnet~5.5, which yields one narrow certified code; codes fire on 26--99\% of passing runs. A positive control shows the referee does
+certify LLM-judged codes when the judge sees the outcome, and on a public corpus (MAD), an o1 annotator with
+expert agreement $\kappa=0.77$ gives codes with failure AUC 0.54. Item history, how often a program solves an item over
+re-reads, predicts which failures an optimizer later fixes far better (AUC 0.84 vs.\ 0.49). The same view decomposes a
+reflective prompt optimizer's gain: on eight tasks, a plain re-read of the seed program reproduces 73\% of the
+optimized program's apparent fixes, and about half of the net gain sits on items the seed already solves sometimes.
+We also report a correction: binning items by the same reads used to measure them inflates that share through
+regression to the mean (67\% $\rightarrow$ 45\%).
+\end{abstract}
+
+\section{Introduction}
+
+Reflective prompt optimizers such as GEPA \citep{agrawal2026gepa} and MIPROv2 \citep{opsahlong2024mipro} read an
+agent's traces, diagnose what went wrong, and propose a better prompt. A growing line of work makes the diagnosis
+explicit: a failure taxonomy, hand-built as in MAST \citep{cemri2025mast} or induced from traces as in AdaMAST
+\citep{cemri2026adamast}, names what went wrong in each trace, and the codes are fed back to the optimizer.
+AdaMAST accepts a taxonomy when independent LLM annotators agree on its codes.
+
+Agreement between annotators is a reliability property. It does not say whether a code tracks the outcome the
+optimizer is paid for. The gap is known for LLM judges and content-analysis codebooks
+\citep{narayanan2026agreement,senger2026codebook,ayyagari2026pinned}; we make it testable per code, for failure
+taxonomies, and measure it.
+
+\paragraph{Contributions.}
+(1) A \emph{referee} that certifies taxonomy codes against outcomes, with a positive control and simulated rule power
+fixed before each paid run (\S\ref{sec:referee}).
+(2) Evidence that agreement-accepted codes do not track outcomes on five tasks across three judge strengths, and on a
+public annotated corpus (\S\ref{sec:validity}).
+(3) A gain anatomy for prompt optimizers built on item history: the re-read share and the split of the net gain by the
+seed's per-item pass rate, with a held-out estimator free of regression to the mean (\S\ref{sec:anatomy}).
+All instruments are in an open library (anonymized for review).
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{History versus trace.} On SWE-bench Verified, a run-independent difficulty score predicts coding-agent
+failure far better than trajectory-based predictors \citep{shi2026hard}. Our history-versus-taxonomy comparison is the
+same phenomenon for induced failure taxonomies and prompt optimization; we do not claim it as new.
+
+\paragraph{Taxonomies and repair.} MAST \citep{cemri2025mast} and AdaMAST \citep{cemri2026adamast} build failure
+taxonomies for multi-agent systems; neither certifies codes against outcomes. \citet{luan2026repair} show that
+re-running a multi-agent system ``repairs'' a share of failures comparable to reflection.
+
+\paragraph{Gain attribution and selection noise.} RLVR sharpens first-try accuracy without widening coverage
+\citep{bangera2026rlvr}; our stabilization share is a prompt-optimization analogue. Harness-evolution gains have been
+split into overfitting and test-time scaling \citep{ding2026harness}; keep-if-better loops, GEPA and MIPROv2 included,
+overstate gains by selection noise \citep{hu2026winners}; related audits question prompt-optimizer gains and their
+attribution \citep{marchenko2026inflated,chen2026simplicity,lumer2026reflective}.
+
+\section{The referee and its controls}
+\label{sec:referee}
+
+For a taxonomy applied by a judge to $n$ runs with known pass/fail outcomes, the referee reports per code:
+\textbf{(i)} lift, the code's firing rate on failures minus its rate on passes, with a bootstrap lower bound above 0;
+\textbf{(ii)} pass-fire, its firing rate on passing runs, at most 5\%;
+\textbf{(iii)} test--retest Cohen's $\kappa$ over two judge reads, with lower bound at least 0.6;
+and at least 8 fires. A code that meets all four is \emph{certified}. Incremental validity over item history is
+reported but never gated, since a perfect failure detector would fail it.
+
+\paragraph{Rule power before money.} Every node's decision rule was simulated before the node was paid for, under an
+A/A null, the hoped-for effect and an oracle. Two earlier rules in the project failed this check after they had cost
+money; the rules below were revised until they passed (e.g., a lift floor of 0.10 was added to the frontier-judge rule
+when the first version labelled a GPT-6-like judge ``judge-dependent'' 30\% of the time).
+
+\paragraph{Positive control.} On 600 traces from HotpotQA \citep{yang2018hotpotqa}, HoVer \citep{jiang2020hover}
+and IFBench \citep{pyatkin2025ifbench}, the referee certifies deterministic trace signatures on all three tasks, and it
+certifies LLM-judged codes when the judge sees the metric's verdict: AdaMAST codes A.8/A.9 and MAST's FM-1.1/FM-3.3 on
+IFBench (A.9: 34 failures, 0 passes, lift $+0.79$, $\kappa=0.85$). The referee can say yes.
+
+\section{Agreement is not validity}
+\label{sec:validity}
+
+\paragraph{Setup.} The task model is GLM~5.3~Flash throughout. Traces: 200 base-program rollouts each on HotpotQA,
+HoVer and IFBench; about 150 each on ToolHop \citep{ye2025toolhop} and BFCL multi-turn \citep{patil2023gorilla}. Each
+task's AdaMAST taxonomy is induced by the stock generator and accepted by its stock agreement gate. Judges are
+score-blind, as in deployment.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccc}
+\toprule
+task (fail/pass) & A0 & A1 & A2 \\
+\midrule
+HotpotQA (88/112) & 37\%, .56 & 39\%, .58 & 37\%, .58 \\
+HoVer (105/95) & 88\%, .52 & 99\%, .51 & 80\%, .56 \\
+IFBench (44/156) & 26\%, .71 & 31\%, .74 & 33\%, .77 \\
+ToolHop (62/86) & 99\%, .49 & 90\%, .52 & 51\%, .65 \\
+BFCL (32/115) & 86\%, .49 & 69\%, .48 & 30\%, .58 \\
+\midrule
+pooled pass-fire & 61.8\% & 60.7\% & 43.8\% \\
+\bottomrule
+\end{tabular}
+\caption{Share of passing runs on which any code fires, and the any-code failure AUC. A0: GLM taxonomy and judge;
+A1: GLM taxonomy, GPT-6 Luna judge; A2: Luna taxonomy and judge. No code is certified in any cell.}
+\label{tab:r1}
+\end{table}
+
+\paragraph{The judge as shipped, and stronger judges.} With the task model as judge, AdaMAST codes fire on 26--88\% of
+passing runs on the QA tasks and 86--99\% on the tool tasks, and no code is certified on any task. Replacing the judge,
+and then also the taxonomy builder, with GPT-6 Luna lowers firing on passing runs (BFCL 86$\rightarrow$30\%, ToolHop
+99$\rightarrow$51\%) but certifies nothing (Table~\ref{tab:r1}); the any-code AUC stays below 0.70 on four of five
+tasks. The rule's simulation labels a good judge ``judge-dependent'' 100\% of the time and agreement without validity
+``judge-independent'' 98\% of the time; the verdict is \textsc{judge-independent}.
+
+\paragraph{A frontier-family judge.} On IFBench, the task most favourable to an LLM judge, Sonnet~5.5 built its own
+taxonomy (28 codes; it missed AdaMAST's agreement gate, Fleiss $\kappa$ 0.52, and was used as returned) and judged the
+same 200 traces twice. Codes fire on 33.5\% of passing runs (lower bound 25.8\%); the frequent codes fail pass-fire.
+One code is certified: a refusal that drops the task's remaining format obligations (7 failures, 1 pass, $\kappa=1.0$,
+lift $+0.16$ with lower bound $+0.05$, under the pre-registered 0.10 floor). Verdict \textsc{mixed}: a frontier-family
+judge finds one narrow outcome-tracking code and nothing frequent.
+
+\paragraph{A public corpus.} MAD \citep{cemri2025mast} carries MAST codes from an o1 annotator validated against
+experts (94\% accuracy, $\kappa=0.77$). We recovered outcomes for AG2 \citep{wu2023autogen} traces on MMLU \citep{hendrycks2021mmlu} and GSM-Plus
+\citep{li2024gsmplus} with deterministic answer checkers. On the one configuration with at least 20 passes and
+20 failures (MMLU, GPT-4o-mini, 133/25), codes fire on 11\% of passes and 20\% of failures, with any-code AUC 0.54 and
+no code with a positive lift lower bound: uninformative by our rule, not contradicting. Where passes dominate (GSM-Plus,
+Claude, 158/9), codes fire on 40.5\% of passing runs.
+
+\paragraph{History does better.} The fraction of re-reads in which a program solves an item predicts which failures
+an optimizer later fixes: on the QA tasks the item's history class (dead/hard/easy) has effect size
+$\varepsilon^2=$ 0.72/0.33/0.32 on whether the optimized program later solves the item, against 0.02/0.05/0.02 for
+AdaMAST's first code (AUC 0.98/0.87/0.85 against 0.46/0.44/0.49); on the tool tasks history reaches AUC 0.84 [0.73, 0.93] against 0.49.
+
+\paragraph{Reading.} With the outcome in view, a weak judge produces certifiable codes; without it, a stronger judge
+applying an agreement-accepted taxonomy does not. The deficit lies mostly in what the taxonomy is accepted on, not in
+judge strength. A taxonomy's codes should be certified against outcomes before they serve as optimizer feedback, and
+the referee table reported beside the agreement $\kappa$.
+
+\section{What a prompt optimizer's gain is made of}
+\label{sec:anatomy}
+
+\paragraph{Measures.} For a seed program read $k$ times per item and an optimized program, the \emph{re-read share}
+is the share of the seed's failures that the optimized program solves (its apparent fixes) which another read of the
+seed also solves. The \emph{gain anatomy} splits the net gain $\overline{\text{best}}-\overline{\text{seed}}$ by the
+seed's per-item pass rate: never, sometimes (flaky), always.
+
+\paragraph{Regression to the mean.} Binning an item by the seed's reads and measuring the seed's mean with the same
+reads moves gain from ``always'' to ``never'' with no program change: an item binned ``never'' by noisy reads looks
+improved when re-read. Our first reports used this estimator. The held-out estimator bins each item by all but one seed
+read and measures the seed on the held-out read, averaging over the choice; on an A/A simulation it moves no gain
+between bins, and on our data it lowers the flaky share from 66.8\% to 44.9\%.
+
+\paragraph{Data.} For eight tasks, AIME, BFCL, BIRD \citep{li2023bird}, GPQA \citep{rein2023gpqa},
+LiveCodeBench \citep{jain2024livecodebench}, LiveBench \citep{white2025livebench}, NATURAL PLAN
+\citep{zheng2024naturalplan} and ToolHop, we took two saved GEPA runs each and re-read, with fresh uncached calls, the
+seed six times and each run's best program twice on every selection row (490 rows). The best programs were selected on
+these rows, so the anatomy describes where their gain sits, not its out-of-sample size.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_anatomy.pdf}
+\caption{Where the gain sits. Contribution of each seed bin to the net gain (pp); bins from held-out seed reads. GEPA
+rows: best program vs.\ seed on the eight tasks; last row: a selection layer over agent forms on the same tasks.}
+\label{fig:anatomy}
+\end{figure}
+
+\paragraph{Results.} Pooled, the net gain is $+4.3$ pp [$+2.3$, $+6.5$], positive on 7 of 8 tasks. A plain re-read of
+the seed reproduces \textbf{72.9\%} [64.8, 81.7] of the best programs' apparent fixes; ToolHop is the exception (0.24).
+\textbf{44.9\%} [11, 73] of the net gain sits on items the seed solves sometimes; items the seed never solves carry
+$+2.75$ of the $+4.30$ pp, concentrated on ToolHop and BIRD (Figure~\ref{fig:anatomy}). Without ToolHop the flaky share
+is 58\%. On three QA tasks with six independent optimizer runs each, the held-out flaky share is 54/64/57\% and the
+re-read share 0.35/0.47/0.58. The saved in-sample scores of the selected programs shrink on fresh reads (AIME 0.67 and
+0.82 $\rightarrow$ 0.53; LiveBench 0.79 and 0.86 $\rightarrow$ 0.68), the winner's curse of \citet{hu2026winners}
+measured on our own runs. A vote over agent forms on the same tasks gains $+11.5$ pp, 77\% of it on seed-flaky items.
+
+\paragraph{Reading.} Most of what a reflective optimizer appears to fix is also fixed by reading the seed again, and
+about half of its net gain turns ``sometimes'' into ``reliably''. Claims of new capability should clear the re-read
+floor, and an optimizer's comparison table should carry a cost-matched self-consistency control.
+
+\section{Conclusion}
+
+Annotator agreement does not make a failure code a failure detector. A per-code referee, a positive control and
+rule-power simulations before each run make the gap measurable, and item history, cheap and model-agnostic, is the
+stronger signal both for predicting fixes and for decomposing an optimizer's gain.
+
+\section*{Limitations}
+
+One task model (GLM~5.3~Flash) and one seed per configuration; one serving provider within a round, with drift between
+saved and fresh reads measured (BFCL $-12$ pp, ToolHop $+26$ pp) and both arms always read fresh. The frontier-family
+judge was tested on one task, with a taxonomy that missed AdaMAST's agreement gate; Opus- or Fable-class judges are
+untested. Two judge reads per trace bound the test--retest criterion's power. The anatomy is in-sample, and its
+held-out estimator bins on five of six reads, which moves a few truly flaky items to never/always (binning on three or
+four reads gives 35\%/41\%). The MAD analysis rests on outcomes we recovered for a subset of traces. The total model
+cost of the evidence was about \$32.
+
+\bibliography{references}
+
+\end{document}

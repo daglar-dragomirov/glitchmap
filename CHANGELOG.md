@@ -2,6 +2,10 @@
 
 ## Unreleased (GLITCHMAP 2: the failure map; 2.1: the task map)
 
+- `anatomy.gain_anatomy(holdout=True)` is the new default: each seed read is held out in turn, the other reads bin the
+  item, so the split by bin is free of regression to the mean. `holdout=False` is the old estimator (same reads bin and
+  measure); it inflated the flaky share (S1 66.8 → 44.9 %, D1 61 / 71 / 71 → 54 / 64 / 57 %; docs/SCREENS.md).
+
 - `glitchmap.anatomy`: `gain_anatomy` (the net gain split by how often the seed already solves the item) and
   `reread_share` (the share of apparent fixes a re-read of the seed also produces); reproduces the second review's
   six-run numbers (61 / 71 / 71 % of the gain on seed-flaky rows; re-read share 0.35 / 0.47 / 0.58).
