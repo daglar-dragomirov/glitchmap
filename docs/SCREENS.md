@@ -2056,3 +2056,32 @@ What holds regardless of that:
 Limits: GAIA only (SWE-bench traces have no recoverable outcome without running their tests); 17 passing traces; outcomes
 from GAIA's scorer on the recorded final answer; TRAIL's category names are used as given (some near-duplicates, e.g.
 "Goal Deviation" / "Goal deviation"). Data stay in `C:\projects\glitchmap-private\e8` (not in this public repository).
+
+## E8b — plan (fixed before any outcome was computed): a second public corpus, MAST's own labels
+
+Why: E8 has 17 passing traces, too few to trust its one certification (36 % false DIAGNOSTIC at that size). A second
+corpus with recoverable outcomes and far more passes tests the same claim on the same 14 modes E5 used.
+
+Data: MAST-Data (Cemri et al., arXiv 2503.13657; `mcemri/MAD`), Magentic-One (GPT-4o) on GAIA: 195 traces, each
+labelled on the 14 MAST modes by the authors' LLM annotator (validated by them against human annotators; their 19-trace
+human-labelled set is too small to use alone). Before outcomes: 170 traces match exactly one GAIA validation question
+(143 distinct tasks, 27 repeated), 178 of 195 carry a `FINAL ANSWER:` line, and no trace contains the gold answer
+(checked for ground-truth / expected-answer / is-correct markers: only file listings and web text). The annotator
+marks at least one mode on 153 of 195 traces. AG2's GSM / MMLU / Olympiad traces are excluded: only 30 of 597 carry an
+outcome field, and its meaning is unclear. Code / SWE traces have no recoverable outcome without running them.
+
+Outcome: GAIA's scorer on the last `FINAL ANSWER:` line; a matched trace without one is scored as no answer (fail).
+
+Rule (`docs/round-r-data/e8b_mast.py`; E8's verdict function unchanged, modes as codes, retest waived):
+MAST-DIAGNOSTIC if a mode is certified (lift LB > 0, pass-fire ≤ 5 %, ≥ 8 fires); MAST-DESCRIPTIVE if none is and
+any-mode pass-fire ≥ 15 % with LB ≥ 10 %; MIXED otherwise; NO ANSWER below 15 passes or 15 failures. Reported beside it:
+per-mode pass-fire and lift, AUC of the number of modes, and the verdict on the first trace per task (sensitivity to
+repeats).
+
+Rule power (`e8b_rule_power.log`, 100 simulations at 170 traces, pass rates 0.25 / 0.35 / 0.45, 14 modes): one real
+detector among descriptive modes → DIAGNOSTIC 87–95 %; all descriptive (pass-fire 0.30, fail-fire 0.40) → DESCRIPTIVE
+100 % (false DIAGNOSTIC 0 %); annotator marking almost nothing → MIXED 93–99 %.
+
+What it changes: MAST-DESCRIPTIVE — the MAST authors' own annotations, on their own corpus, mark failure modes on
+successful runs and no mode separates outcomes; E5's score-blind result is not a property of our judge. MAST-DIAGNOSTIC —
+at least one MAST mode, as its authors apply it, tracks GAIA failure; the paper names it and narrows its claim.
