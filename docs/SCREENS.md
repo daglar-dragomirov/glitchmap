@@ -1886,3 +1886,38 @@ on 3 tasks) → MAST-VALID 100 %; agreement without validity (pass-fire 25 %, AU
 borderline (pass-fire 15 %, one real code, like R2's score-aware MAST) → split 53 / 38 / 9.
 
 Cost: 2 × 1,042 Luna calls ≈ $2–2.5; 2,084 GLM calls ≈ $0.3; proxy cap $5. Workers 5 × 4 = 20.
+
+## E7 — N3 at adequate n (R5 of the second review; child of N3; `fatetools.py` with `"rule": {"kind": "r5"}`; plan and fixed rule, before the run)
+
+Question (docs/GLITCHMAP-NEXT-FABLE-20261205.md R5; venue review E7): N3 found the row's history predicts which failures
+an optimizer fixes (AUC 0.84) and AdaMAST's codes do not (0.49), but on 46 rows; on matched rows without the dead tier
+the history AUC was 0.66 [0.45, 0.84]. Does the comparison hold at about 100 rows?
+
+Setup (all stock, GLM 5.3 Flash on wafer/us for every role, as N3):
+- **New tasks.** BIRD (50 PARETO rows, 2 saved GLM GEPA runs), LCB (80, 3), GPQA (45, 2), NatPlan (50, 2); S1's
+  contracts and venvs. Base program × 3 reads per row (675 rollouts), stock AdaMAST generation on them, stock judge ×2.
+- **Reused.** ToolHop and BFCL: N3's saved judgments (`docs/round-n-data/n3`), same protocol, no call.
+- **Fate.** As N3: unit = (row, saved run) where the run's seed fails the row; outcome = the run's best program solves
+  it; history = solve rate over the other runs' candidates; AdaMAST = −(mean distinct codes over the row's rollouts).
+- **Primary set (fixed in R5).** Matched rows: the fresh base fails the row at least twice in three reads.
+- Alignment check as N3 (per-row correlation of fresh base rate and saved seed ≥ 0.3, else the task drops).
+
+Decision rule (R5, fixed), pooled over aligned tasks, bootstrap over (task, row), 2,000 draws:
+- **HOLDS AT N** iff AUC(history) − AUC(AdaMAST) on matched rows has a lower bound > 0, and AUC(history) on matched rows
+  outside the dead tier (history rate > 5 %) has a lower bound > 0.5;
+- **DOES NOT HOLD** otherwise, with the failing clause named. NO ANSWER if fewer than 10 matched rows or 5 non-dead.
+
+Known before the run (`docs/round-r-data/e7_history_replay.py`, log beside it; $0): the history half is a replay of
+saved data. With S1's six fresh seed reads standing in for the matched filter, the six tasks give 209 matched pairs on
+100 rows (55 non-dead); AUC(history) 0.844 [0.771, 0.904], without the dead tier 0.670 [0.549, 0.779], so the second
+clause is expected to pass. Recomputed on N3's two tasks alone the code reproduces the correction above (0.903 vs
+0.460; no-dead 0.72 [0.48, 0.90]: DOES NOT HOLD at n = 28 rows, which is why E7 exists).
+Rule power (100 simulations on those clusters, AdaMAST's per-row score simulated): AdaMAST unrelated to the outcome
+→ HOLDS AT N 100 %; a weak real AdaMAST signal (AUC ≈ 0.60) → 77 %; AdaMAST as informative as the history → 0 %.
+
+What it changes: HOLDS AT N — §2's "the row's history, not the codes, predicts what an optimizer fixes" stands at
+adequate n on six tasks, including non-QA ones. DOES NOT HOLD — the claim is cut back to the tasks where it holds, or
+to the dead-vs-live split only.
+
+Cost: 675 GLM rollouts + 4 GLM AdaMAST generations + 1,350 GLM judge calls ≈ $2–3; proxy cap $5. Workers 4 × 6 = 24
+(E5 running with 20: 44 ≤ 48).
