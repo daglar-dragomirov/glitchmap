@@ -1,0 +1,722 @@
+[
+ {
+  "item": "E6-001",
+  "task": "hotpot",
+  "kind": "control",
+  "trace_id": "442e3e757200",
+  "code": "C.3",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-002",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "72bbf37260c0",
+  "code": "C.3",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-003",
+  "task": "hover",
+  "kind": "control",
+  "trace_id": "f5f3069ce0f8",
+  "code": "C.5",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-004",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:106#r1",
+  "code": "A.7",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-005",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "2a348891d207",
+  "code": "C.9",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-006",
+  "task": "toolhop",
+  "kind": "control",
+  "trace_id": "toolhop:238#r1",
+  "code": "C.4",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-007",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "d74047b6916a",
+  "code": "C.10",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-008",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:162#r2",
+  "code": "C.4",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-009",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_41#r2",
+  "code": "C.1",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-010",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "df9643403432",
+  "code": "A.3",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-011",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:619#r2",
+  "code": "A.7",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-012",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:162#r0",
+  "code": "A.6",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-013",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "bfacfb712693",
+  "code": "C.1",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-014",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "8b8975af2c47",
+  "code": "A.1",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-015",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "053ca49a00fc",
+  "code": "A.4",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-016",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "701c1f382163",
+  "code": "B.5",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-017",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "125a92623d52",
+  "code": "A.4",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-018",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "88fa413792d1",
+  "code": "C.9",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-019",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_68#r1",
+  "code": "C.3",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-020",
+  "task": "bfcl",
+  "kind": "control",
+  "trace_id": "bfcl:multi_turn_base_68#r0",
+  "code": "C.3",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-021",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "b8f34911a289",
+  "code": "C.8",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-022",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_15#r2",
+  "code": "A.2",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-023",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:584#r0",
+  "code": "A.6",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-024",
+  "task": "ifbench",
+  "kind": "control",
+  "trace_id": "0c7c9d1fc7a9",
+  "code": "A.3",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-025",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "a5a981d1bcfa",
+  "code": "B.5",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-026",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_160#r2",
+  "code": "C.1",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-027",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "9b28903a9fd8",
+  "code": "C.2",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-028",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "9766ced2b717",
+  "code": "A.3",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-029",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "9106c558a29d",
+  "code": "A.4",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-030",
+  "task": "toolhop",
+  "kind": "control",
+  "trace_id": "toolhop:603#r2",
+  "code": "A.7",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-031",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:942#r2",
+  "code": "A.7",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-032",
+  "task": "hover",
+  "kind": "control",
+  "trace_id": "84e62221124e",
+  "code": "C.7",
+  "passed": false,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-033",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_149#r2",
+  "code": "C.3",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-034",
+  "task": "bfcl",
+  "kind": "control",
+  "trace_id": "bfcl:multi_turn_base_178#r1",
+  "code": "A.2",
+  "passed": false,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-035",
+  "task": "bfcl",
+  "kind": "control",
+  "trace_id": "bfcl:multi_turn_base_155#r0",
+  "code": "C.6",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-036",
+  "task": "ifbench",
+  "kind": "control",
+  "trace_id": "77bea4d9d3b2",
+  "code": "C.8",
+  "passed": false,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-037",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "e807754dc779",
+  "code": "C.10",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-038",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:619#r1",
+  "code": "C.4",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-039",
+  "task": "ifbench",
+  "kind": "control",
+  "trace_id": "df4a38c656a4",
+  "code": "A.3",
+  "passed": false,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-040",
+  "task": "toolhop",
+  "kind": "control",
+  "trace_id": "toolhop:582#r0",
+  "code": "C.1",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-041",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:14#r0",
+  "code": "C.1",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-042",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "574029409b30",
+  "code": "C.1",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-043",
+  "task": "hotpot",
+  "kind": "control",
+  "trace_id": "09a5e152835a",
+  "code": "A.4",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-044",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "098048a6df5d",
+  "code": "C.5",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-045",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_48#r2",
+  "code": "C.7",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-046",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "35375c75b6eb",
+  "code": "B.2",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-047",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_152#r1",
+  "code": "A.2",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-048",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "632f85f97494",
+  "code": "B.2",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-049",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "12708ce9a825",
+  "code": "C.3",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-050",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:584#r1",
+  "code": "C.4",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-051",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "0a9d88451d31",
+  "code": "C.5",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-052",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_159#r0",
+  "code": "A.7",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-053",
+  "task": "bfcl",
+  "kind": "control",
+  "trace_id": "bfcl:multi_turn_base_0#r0",
+  "code": "A.2",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-054",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_15#r1",
+  "code": "A.2",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-055",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "05e7e4ec5daf",
+  "code": "C.10",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-056",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "1b4ce7eafffd",
+  "code": "C.3",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-057",
+  "task": "hotpot",
+  "kind": "control",
+  "trace_id": "4a17feaecd69",
+  "code": "C.3",
+  "passed": false,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-058",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "861c5e7ada24",
+  "code": "C.1",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-059",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "4dd06df7e286",
+  "code": "A.3",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-060",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:324#r1",
+  "code": "C.2",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-061",
+  "task": "toolhop",
+  "kind": "control",
+  "trace_id": "toolhop:840#r0",
+  "code": "C.4",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-062",
+  "task": "hover",
+  "kind": "control",
+  "trace_id": "71a5a68c0bd6",
+  "code": "C.10",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-063",
+  "task": "ifbench",
+  "kind": "control",
+  "trace_id": "999a86f00ec9",
+  "code": "A.3",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-064",
+  "task": "hotpot",
+  "kind": "control",
+  "trace_id": "cffe38f13d85",
+  "code": "A.4",
+  "passed": false,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-065",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "99f12b1f0123",
+  "code": "C.3",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-066",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:431#r2",
+  "code": "A.6",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-067",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_152#r0",
+  "code": "C.1",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-068",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_165#r2",
+  "code": "C.6",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-069",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "17c1d1a3f1f5",
+  "code": "C.3",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-070",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "193fe2a1b779",
+  "code": "C.10",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-071",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "4e7c98ec3efc",
+  "code": "C.5",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-072",
+  "task": "hover",
+  "kind": "control",
+  "trace_id": "986c88f983fa",
+  "code": "C.5",
+  "passed": false,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-073",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "be8711d43d87",
+  "code": "C.5",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-074",
+  "task": "ifbench",
+  "kind": "primary",
+  "trace_id": "b152fcf799c8",
+  "code": "B.5",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-075",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "0c197c1a8bbe",
+  "code": "C.3",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-076",
+  "task": "bfcl",
+  "kind": "primary",
+  "trace_id": "bfcl:multi_turn_base_138#r1",
+  "code": "C.6",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-077",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "56966ea8b8a1",
+  "code": "C.15",
+  "passed": true,
+  "fired_in_read2": false
+ },
+ {
+  "item": "E6-078",
+  "task": "hotpot",
+  "kind": "primary",
+  "trace_id": "74ebbe2f68b3",
+  "code": "A.1",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-079",
+  "task": "hover",
+  "kind": "primary",
+  "trace_id": "775422c5204d",
+  "code": "C.4",
+  "passed": true,
+  "fired_in_read2": true
+ },
+ {
+  "item": "E6-080",
+  "task": "toolhop",
+  "kind": "primary",
+  "trace_id": "toolhop:14#r2",
+  "code": "C.1",
+  "passed": true,
+  "fired_in_read2": true
+ }
+]

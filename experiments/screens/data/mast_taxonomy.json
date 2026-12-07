@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "strategy": "fixed",
+ "status": "fixed",
+ "display_name": "MAST (Cemri et al., arXiv 2503.13657), 14 failure modes, definitions paraphrased",
+ "source": "https://www.alphaxiv.org/abs/2503.13657 (verified with orx paper, 2026-12-05)",
+ "codes": [
+  {
+   "id": "FM-1.1",
+   "name": "Disobey_Task_Specification",
+   "description": "The run does not follow a stated constraint or requirement of the task, so the result is wrong or worse than asked.",
+   "category": "A",
+   "severity": "major",
+   "when_to_use": "The run does not follow a stated constraint or requirement of the task, so the result is wrong or worse than asked.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-1.2",
+   "name": "Disobey_Role_Specification",
+   "description": "A component acts outside the responsibility it was given, for example doing another component's job.",
+   "category": "A",
+   "severity": "major",
+   "when_to_use": "A component acts outside the responsibility it was given, for example doing another component's job.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-1.3",
+   "name": "Step_Repetition",
+   "description": "The run repeats work it has already done without need, which wastes steps or introduces errors.",
+   "category": "A",
+   "severity": "major",
+   "when_to_use": "The run repeats work it has already done without need, which wastes steps or introduces errors.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-1.4",
+   "name": "Loss_Of_Conversation_History",
+   "description": "Earlier context is dropped or ignored, and the run continues as if from an older state.",
+   "category": "A",
+   "severity": "major",
+   "when_to_use": "Earlier context is dropped or ignored, and the run continues as if from an older state.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-1.5",
+   "name": "Unaware_Of_Termination_Conditions",
+   "description": "The run does not recognise when the task is complete or should stop, and goes on, or stops at the wrong point.",
+   "category": "A",
+   "severity": "major",
+   "when_to_use": "The run does not recognise when the task is complete or should stop, and goes on, or stops at the wrong point.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-2.1",
+   "name": "Conversation_Reset",
+   "description": "The interaction restarts without reason and the progress made so far is lost.",
+   "category": "B",
+   "severity": "major",
+   "when_to_use": "The interaction restarts without reason and the progress made so far is lost.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-2.2",
+   "name": "Fail_To_Ask_For_Clarification",
+   "description": "Faced with unclear or missing information, the run proceeds on an assumption instead of resolving it.",
+   "category": "B",
+   "severity": "major",
+   "when_to_use": "Faced with unclear or missing information, the run proceeds on an assumption instead of resolving it.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-2.3",
+   "name": "Task_Derailment",
+   "description": "The run drifts away from the goal of the task into irrelevant or unproductive work.",
+   "category": "B",
+   "severity": "major",
+   "when_to_use": "The run drifts away from the goal of the task into irrelevant or unproductive work.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-2.4",
+   "name": "Information_Withholding",
+   "description": "A component has information that later steps need and does not pass it on.",
+   "category": "B",
+   "severity": "major",
+   "when_to_use": "A component has information that later steps need and does not pass it on.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-2.5",
+   "name": "Ignored_Other_Agent_Input",
+   "description": "A component disregards input or recommendations it received from an earlier step.",
+   "category": "B",
+   "severity": "major",
+   "when_to_use": "A component disregards input or recommendations it received from an earlier step.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-2.6",
+   "name": "Reasoning_Action_Mismatch",
+   "description": "What a step reasons it should do and what it actually outputs disagree.",
+   "category": "B",
+   "severity": "major",
+   "when_to_use": "What a step reasons it should do and what it actually outputs disagree.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-3.1",
+   "name": "Premature_Termination",
+   "description": "The run ends before the information needed or the objective is reached, leaving the answer incomplete or wrong.",
+   "category": "C",
+   "severity": "major",
+   "when_to_use": "The run ends before the information needed or the objective is reached, leaving the answer incomplete or wrong.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-3.2",
+   "name": "No_Or_Incomplete_Verification",
+   "description": "The result is not checked, or only partly, so an error goes through undetected.",
+   "category": "C",
+   "severity": "major",
+   "when_to_use": "The result is not checked, or only partly, so an error goes through undetected.",
+   "when_not_to_use": ""
+  },
+  {
+   "id": "FM-3.3",
+   "name": "Incorrect_Verification",
+   "description": "A check is performed but done wrongly, so a wrong intermediate or final result is accepted.",
+   "category": "C",
+   "severity": "major",
+   "when_to_use": "A check is performed but done wrongly, so a wrong intermediate or final result is accepted.",
+   "when_not_to_use": ""
+  }
+ ]
+}

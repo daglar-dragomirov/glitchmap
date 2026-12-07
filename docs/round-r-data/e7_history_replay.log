@@ -1,0 +1,13 @@
+bird     runs 2 pairs 68 matched 60 rows 32 non-dead rows 23  AUC(history) matched 0.833
+lcb      runs 3 pairs 102 matched 70 rows 26 non-dead rows 11  AUC(history) matched 0.723
+gpqa     runs 2 pairs 33 matched 20 rows 12 non-dead rows 10  AUC(history) matched 0.758
+natplan  runs 2 pairs 12 matched 3 rows 3 non-dead rows 3  AUC(history) matched 1.000
+toolhop  runs 2 pairs 68 matched 42 rows 21 non-dead rows 13  AUC(history) matched 0.879
+bfcl     runs 3 pairs 21 matched 14 rows 6 non-dead rows 3  AUC(history) matched 0.924
+pooled matched: 209 pairs, 100 rows, 55 non-dead rows
+AUC(history) matched [95 %]: 0.844 [0.771, 0.904]
+AUC(history) matched, no dead tier: 0.670 [0.549, 0.779]
+(all rows, not the primary set) AUC(history): 0.828 [0.771, 0.878]
+rule power, competitor null : HOLDS AT N 1.000
+rule power, competitor weak : HOLDS AT N 0.770
+rule power, competitor equal: HOLDS AT N 0.000

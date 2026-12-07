@@ -1,0 +1,75 @@
+{
+ "null": {
+  "dead": {
+   "failed_rows": 888,
+   "child_repair_pct": 9.46,
+   "rerun_flip_pct": 1.58,
+   "d_pp": 7.88,
+   "d_ci95": [
+    5.46,
+    10.33
+   ]
+  },
+  "hard": {
+   "failed_rows": 359,
+   "child_repair_pct": 33.15,
+   "rerun_flip_pct": 17.55,
+   "d_pp": 15.6,
+   "d_ci95": [
+    9.86,
+    21.45
+   ]
+  },
+  "easy": {
+   "failed_rows": 66,
+   "child_repair_pct": 56.06,
+   "rerun_flip_pct": 36.36,
+   "d_pp": 19.7,
+   "d_ci95": [
+    5.45,
+    33.33
+   ]
+  },
+  "proposals_paired": 600
+ },
+ "proposals": 600,
+ "completed": {
+  "dead": 300,
+  "hard": 300
+ },
+ "skipped": 0,
+ "repair": {
+  "dead": {
+   "rate_pct": 9.46,
+   "failed_rows": 888
+  },
+  "hard": {
+   "rate_pct": 33.15,
+   "failed_rows": 359
+  },
+  "easy": {
+   "rate_pct": 56.06,
+   "failed_rows": 66
+  },
+  "unknown": {
+   "rate_pct": NaN,
+   "failed_rows": 0
+  }
+ },
+ "ratio_hard_over_dead": 3.504,
+ "ratio_ci95": [
+  2.642,
+  4.762
+ ],
+ "accepted": {
+  "dead": 60,
+  "hard": 108
+ },
+ "ds": "hotpot",
+ "pools": {
+  "dead": 10,
+  "hard": 31,
+  "live": 135
+ },
+ "parents": 22
+}

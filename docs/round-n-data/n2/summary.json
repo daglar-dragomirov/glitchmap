@@ -1,0 +1,204 @@
+{
+ "node": "N2",
+ "question": "GLITCHMAP N2 (P1-null): is P1's hard-vs-dead repair gap the proposer's work or re-roll? P1's harness unchanged, 300 proposals per arm per task, plus a paired null: the unchanged parent read again on the same 3 rows. GLM for task and reflection.",
+ "results": {
+  "hotpot": {
+   "null": {
+    "dead": {
+     "failed_rows": 888,
+     "child_repair_pct": 9.46,
+     "rerun_flip_pct": 1.58,
+     "d_pp": 7.88,
+     "d_ci95": [
+      5.46,
+      10.33
+     ]
+    },
+    "hard": {
+     "failed_rows": 359,
+     "child_repair_pct": 33.15,
+     "rerun_flip_pct": 17.55,
+     "d_pp": 15.6,
+     "d_ci95": [
+      9.86,
+      21.45
+     ]
+    },
+    "easy": {
+     "failed_rows": 66,
+     "child_repair_pct": 56.06,
+     "rerun_flip_pct": 36.36,
+     "d_pp": 19.7,
+     "d_ci95": [
+      5.45,
+      33.33
+     ]
+    },
+    "proposals_paired": 600
+   },
+   "proposals": 600,
+   "completed": {
+    "dead": 300,
+    "hard": 300
+   },
+   "skipped": 0,
+   "repair": {
+    "dead": {
+     "rate_pct": 9.46,
+     "failed_rows": 888
+    },
+    "hard": {
+     "rate_pct": 33.15,
+     "failed_rows": 359
+    },
+    "easy": {
+     "rate_pct": 56.06,
+     "failed_rows": 66
+    },
+    "unknown": {
+     "rate_pct": NaN,
+     "failed_rows": 0
+    }
+   },
+   "ratio_hard_over_dead": 3.504,
+   "ratio_ci95": [
+    2.642,
+    4.762
+   ],
+   "accepted": {
+    "dead": 60,
+    "hard": 108
+   },
+   "ds": "hotpot",
+   "pools": {
+    "dead": 10,
+    "hard": 31,
+    "live": 135
+   },
+   "parents": 22
+  },
+  "hover": {
+   "null": {
+    "dead": {
+     "failed_rows": 873,
+     "child_repair_pct": 3.44,
+     "rerun_flip_pct": 2.52,
+     "d_pp": 0.92,
+     "d_ci95": [
+      -0.59,
+      2.48
+     ]
+    },
+    "hard": {
+     "failed_rows": 440,
+     "child_repair_pct": 26.36,
+     "rerun_flip_pct": 12.95,
+     "d_pp": 13.41,
+     "d_ci95": [
+      9.0,
+      18.2
+     ]
+    },
+    "easy": {
+     "failed_rows": 46,
+     "child_repair_pct": 60.87,
+     "rerun_flip_pct": 47.83,
+     "d_pp": 13.04,
+     "d_ci95": [
+      -3.45,
+      30.0
+     ]
+    },
+    "proposals_paired": 600
+   },
+   "proposals": 600,
+   "completed": {
+    "dead": 300,
+    "hard": 300
+   },
+   "skipped": 0,
+   "repair": {
+    "dead": {
+     "rate_pct": 3.44,
+     "failed_rows": 873
+    },
+    "hard": {
+     "rate_pct": 26.36,
+     "failed_rows": 440
+    },
+    "easy": {
+     "rate_pct": 60.87,
+     "failed_rows": 46
+    },
+    "unknown": {
+     "rate_pct": NaN,
+     "failed_rows": 0
+    }
+   },
+   "ratio_hard_over_dead": 7.672,
+   "ratio_ci95": [
+    5.306,
+    12.321
+   ],
+   "accepted": {
+    "dead": 25,
+    "hard": 105
+   },
+   "ds": "hover",
+   "pools": {
+    "dead": 12,
+    "hard": 49,
+    "live": 118
+   },
+   "parents": 23
+  }
+ },
+ "analysis": {
+  "per_dataset": {
+   "hotpot": {
+    "checks": {
+     "d_hard_ge_min": true,
+     "d_hard_lb_gt_0": true,
+     "d_hard_ge_ratio_x_d_dead": false
+    },
+    "d_hard_pp": 15.6,
+    "d_hard_ci95": [
+     9.86,
+     21.45
+    ],
+    "d_dead_pp": 7.88,
+    "rerun_flip_hard_pct": 17.55,
+    "rerun_flip_dead_pct": 1.58
+   },
+   "hover": {
+    "checks": {
+     "d_hard_ge_min": true,
+     "d_hard_lb_gt_0": true,
+     "d_hard_ge_ratio_x_d_dead": true
+    },
+    "d_hard_pp": 13.41,
+    "d_hard_ci95": [
+     9.0,
+     18.2
+    ],
+    "d_dead_pp": 0.92,
+    "rerun_flip_hard_pct": 12.95,
+    "rerun_flip_dead_pct": 2.52
+   }
+  },
+  "verdict": "FLIP PREDICTION"
+ },
+ "cost_usd": 3.2916,
+ "cost_by_tag": {
+  "ps-N2-hotpot-task": 1.3533,
+  "ps-N2-hover-task": 1.6869,
+  "ps-N2-hotpot-reflect_task": 0.1309,
+  "ps-N2-hover-reflect_task": 0.1205
+ },
+ "wall_s": 6815,
+ "code": {
+  "orx_run": "1992c0e7-c727-49c9-8abc-03fc56274235",
+  "node": "N2"
+ },
+ "config_sha256": "5fe390473748b69fbd9720cff747a43238a109711bc57b32a1749d998e5e356d"
+}

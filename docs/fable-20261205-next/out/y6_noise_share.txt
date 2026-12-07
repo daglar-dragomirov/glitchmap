@@ -1,0 +1,26 @@
+C:\projects\glitchmap\.venv\Lib\site-packages\numpy\lib\_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+
+=== hotpot: 6 runs x 300 rows; seed 58.2 % -> best 76.7 % (net gain +18.5 pp)
+tier   seed-fail units  best solves  re-read solves           optimizer share          re-read / apparent fixes   | seed-pass units  best fails  re-read fails    re-read / apparent regressions
+all                752        48.0%           17.0% +31.0 pp [+24.40, +37.48]               0.35 [+0.29, +0.43]   |            1048        2.7%          12.2%               4.57 [+3.23, +7.30]
+dead               270         1.5%            0.0%    +1.5 pp [+0.00, +3.41]               0.00 [+0.00, +0.00]   |               0        nan%           nan%                  nan [+nan, +nan]
+hard               184        39.7%            9.3% +30.3 pp [+16.85, +43.18]               0.24 [+0.12, +0.42]   |              20       60.0%          86.0%               1.43 [+1.04, +2.34]
+easy               298        95.3%           37.2% +58.1 pp [+50.11, +64.89]               0.39 [+0.32, +0.47]   |            1028        1.6%          10.8%              6.92 [+4.40, +13.63]
+   rows by tier: dead 45, hard 34, easy 221, unknown 0
+
+=== hover: 6 runs x 300 rows; seed 51.1 % -> best 68.9 % (net gain +17.8 pp)
+tier   seed-fail units  best solves  re-read solves           optimizer share          re-read / apparent fixes   | seed-pass units  best fails  re-read fails    re-read / apparent regressions
+all                881        45.1%           21.0% +24.0 pp [+19.67, +28.06]               0.47 [+0.41, +0.53]   |             919        8.3%          20.2%               2.44 [+1.95, +3.18]
+dead               232         5.2%            0.9%    +4.3 pp [+1.18, +8.15]               0.17 [+0.00, +0.50]   |               2      100.0%         100.0%               1.00 [+1.00, +1.00]
+hard               361        39.6%           10.5% +29.1 pp [+22.23, +36.25]               0.26 [+0.18, +0.37]   |              47       63.8%          80.4%               1.26 [+1.01, +1.67]
+easy               288        84.0%           50.6% +33.5 pp [+26.84, +40.07]               0.60 [+0.54, +0.68]   |             870        5.1%          16.7%               3.31 [+2.44, +4.77]
+   rows by tier: dead 39, hard 68, easy 193, unknown 0
+
+=== ifbench: 6 runs x 300 rows; seed 79.7 % -> best 87.6 % (net gain +7.9 pp)
+tier   seed-fail units  best solves  re-read solves           optimizer share          re-read / apparent fixes   | seed-pass units  best fails  re-read fails    re-read / apparent regressions
+all                366        52.2%           30.3% +21.9 pp [+14.55, +29.31]               0.58 [+0.48, +0.70]   |            1434        3.3%           7.7%               2.31 [+1.79, +3.10]
+dead                54         3.7%            0.0%    +3.7 pp [+0.00, +8.33]               0.00 [+0.00, +0.00]   |               0        nan%           nan%                  nan [+nan, +nan]
+hard               125        32.8%           14.6%  +18.2 pp [+8.62, +27.16]               0.44 [+0.25, +0.69]   |              25       44.0%          72.8%               1.65 [+1.16, +2.90]
+easy               187        79.1%           49.5% +29.6 pp [+17.96, +40.53]               0.63 [+0.51, +0.76]   |            1409        2.6%           6.6%               2.50 [+1.84, +3.62]
+   rows by tier: dead 9, hard 25, easy 266, unknown 0

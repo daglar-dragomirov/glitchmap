@@ -1,0 +1,73 @@
+[TASK]
+prompt: I have been taking fluoxetine (20mg) for approximately 21 months. How can I safely wean with minimal side effects? Your answer must contain a title, wrapped in double angular brackets, such as <<poem of joy>>. First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence) The response must contain at least 6 placeholders represented by square brackets, such as [address].
+
+[STEP 1 of 2]
+[COMPONENT: generate_response_module.predict]
+--- generate_response_module.predict PROMPT ---
+query: I have been taking fluoxetine (20mg) for approximately 21 months. How can I safely wean with minimal side effects? Your answer must contain a title, wrapped in double angular brackets, such as <<poem of joy>>. First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence) The response must contain at least 6 placeholders represented by square brackets, such as [address].
+--- generate_response_module.predict OUTPUT ---
+reasoning: The user wants me to repeat their request verbatim first, then provide a weaning guide for fluoxetine 20mg after 21 months, with a title in double angular brackets and at least 6 square-bracket placeholders. Fluoxetine has a long half-life, which actually makes tapering easier. I should give general guidance and emphasize consulting their prescriber.
+response: I have been taking fluoxetine (20mg) for approximately 21 months. How can I safely wean with minimal side effects? Your answer must contain a title, wrapped in double angular brackets, such as <<poem of joy>>. First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence) The response must contain at least 6 placeholders represented by square brackets, such as [address].
+
+<<A Gentle Guide to Tapering Fluoxetine>>
+
+Fluoxetine has a long half-life (about 4–6 days for the drug and up to 1–2 weeks for its active metabolite), which often makes withdrawal milder than with other SSRIs. Still, a slow, supervised taper is best.
+
+1. **Talk to your prescriber first.** Schedule an appointment at [clinic name] or call [phone number] to create a personalized tapering plan before making any changes.
+
+2. **Common tapering approach.** Many doctors reduce from 20mg to 10mg daily for [number of weeks, e.g., 2–4 weeks], then to 10mg every other day, or use a liquid formulation (available at [pharmacy name]) to decrease by 1–2mg at a time.
+
+3. **Go slowly.** A taper over [duration, e.g., 4–8 weeks or longer] minimizes discontinuation symptoms like dizziness, "brain zaps," irritability, and sleep disturbance.
+
+4. **Track your symptoms.** Keep a daily log at [journal or app name] and note mood, sleep, and any withdrawal effects. If symptoms become severe, your doctor may suggest holding at [previous dose] for longer.
+
+5. **Support your body.** Maintain regular sleep, hydration, and gentle exercise. Avoid alcohol during the taper, and keep follow-up visits at [doctor's office address].
+
+6. **Watch for relapse.** If depressive or anxiety symptoms return, contact your provider at [contact number] promptly — sometimes a slower taper or temporary dose adjustment is needed.
+
+7. **Never stop abruptly.** Even with fluoxetine's forgiving pharmacology, stopping suddenly can cause unpleasant effects. Always taper under medical supervision at [healthcare provider name].
+
+[STEP 2 of 2]
+[COMPONENT: ensure_correct_response_module.predict]
+--- ensure_correct_response_module.predict PROMPT ---
+query: I have been taking fluoxetine (20mg) for approximately 21 months. How can I safely wean with minimal side effects? Your answer must contain a title, wrapped in double angular brackets, such as <<poem of joy>>. First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence) The response must contain at least 6 placeholders represented by square brackets, such as [address].
+response: I have been taking fluoxetine (20mg) for approximately 21 months. How can I safely wean with minimal side effects? Your answer must contain a title, wrapped in double angular brackets, such as <<poem of joy>>. First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence) The response must contain at least 6 placeholders represented by square brackets, such as [address].
+
+<<A Gentle Guide to Tapering Fluoxetine>>
+
+Fluoxetine has a long half-life (about 4–6 days for the drug and up to 1–2 weeks for its active metabolite), which often makes withdrawal milder than with other SSRIs. Still, a slow, supervised taper is best.
+
+1. **Talk to your prescriber first.** Schedule an appointment at [clinic name] or call [phone number] to create a personalized tapering plan before making any changes.
+
+2. **Common tapering approach.** Many doctors reduce from 20mg to 10mg daily for [number of weeks, e.g., 2–4 weeks], then to 10mg every other day, or use a liquid formulation (available at [pharmacy name]) to decrease by 1–2mg at a time.
+
+3. **Go slowly.** A taper over [duration, e.g., 4–8 weeks or longer] minimizes discontinuation symptoms like dizziness, "brain zaps," irritability, and sleep disturbance.
+
+4. **Track your symptoms.** Keep a daily log at [journal or app name] and note mood, sleep, and any withdrawal effects. If symptoms become severe, your doctor may suggest holding at [previous dose] for longer.
+
+5. **Support your body.** Maintain regular sleep, hydration, and gentle exercise. Avoid alcohol during the taper, and keep follow-up visits at [doctor's office address].
+
+6. **Watch for relapse.** If depressive or anxiety symptoms return, contact your provider at [contact number] promptly — sometimes a slower taper or temporary dose adjustment is needed.
+
+7. **Never stop abruptly.** Even with fluoxetine's forgiving pharmacology, stopping suddenly can cause unpleasant effects. Always taper under medical supervision at [healthcare provider name].
+--- ensure_correct_response_module.predict OUTPUT ---
+reasoning: The response already satisfies all constraints: it repeats the request word for word first, includes a title in double angular brackets, contains more than 6 square-bracket placeholders, and provides safe tapering guidance. I will output it as the final response.
+final_response: I have been taking fluoxetine (20mg) for approximately 21 months. How can I safely wean with minimal side effects? Your answer must contain a title, wrapped in double angular brackets, such as <<poem of joy>>. First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence) The response must contain at least 6 placeholders represented by square brackets, such as [address].
+
+<<A Gentle Guide to Tapering Fluoxetine>>
+
+Fluoxetine has a long half-life (about 4–6 days for the drug and up to 1–2 weeks for its active metabolite), which often makes withdrawal milder than with other SSRIs. Still, a slow, supervised taper is best.
+
+1. **Talk to your prescriber first.** Schedule an appointment at [clinic name] or call [phone number] to create a personalized tapering plan before making any changes.
+
+2. **Common tapering approach.** Many doctors reduce from 20mg to 10mg daily for [number of weeks, e.g., 2–4 weeks], then to 10mg every other day, or use a liquid formulation (available at [pharmacy name]) to decrease by 1–2mg at a time.
+
+3. **Go slowly.** A taper over [duration, e.g., 4–8 weeks or longer] minimizes discontinuation symptoms like dizziness, "brain zaps," irritability, and sleep disturbance.
+
+4. **Track your symptoms.** Keep a daily log at [journal or app name] and note mood, sleep, and any withdrawal effects. If symptoms become severe, your doctor may suggest holding at [previous dose] for longer.
+
+5. **Support your body.** Maintain regular sleep, hydration, and gentle exercise. Avoid alcohol during the taper, and keep follow-up visits at [doctor's office address].
+
+6. **Watch for relapse.** If depressive or anxiety symptoms return, contact your provider at [contact number] promptly — sometimes a slower taper or temporary dose adjustment is needed.
+
+7. **Never stop abruptly.** Even with fluoxetine's forgiving pharmacology, stopping suddenly can cause unpleasant effects. Always taper under medical supervision at [healthcare provider name].

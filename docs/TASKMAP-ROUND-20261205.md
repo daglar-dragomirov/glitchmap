@@ -19,7 +19,7 @@ G4u-r (ADOPT, 77c13de7)
 
 | node | question | headline |
 |---|---|---|
-| P1 | Is a failure on a hard row repaired more often than on a dead row, with the parent held fixed? | Dead rows were repaired 6.6 % / 3.2 % of the time, hard rows 36 % / 27 % (HotpotQA / HoVer). Ratio CIs: [3.7, 8.8] and [5.6, 14.6]. |
+| P1 | Is a failure on a hard row repaired more often than on a dead row, with the parent held fixed? | Dead rows were repaired 6.6 % / 3.2 % of the time, hard rows 36 % / 27 % (HotpotQA / HoVer). Ratio CIs: [3.7, 8.8] and [5.6, 14.6]. N2 later showed half of this is re-roll; the proposer's own share is +13–16 pp. |
 | P2 | Does a map carried from earlier runs let GEPA read fewer rows without distortion? | Estimates were accurate (rmse 0.67 / 1.66 pp). Throughput was ×1.88 / ×1.49 against a required ×1.6. DEV lower bounds were −3.33 / −8.0 pp. The evaluator consumer is stopped. |
 | A1 | Are the rows no GLM candidate solves defects of the item? | HotpotQA: 30 of 36 are item defects (17 gold-format, 13 ill-posed), so about 10 % of PARETO cannot be scored. HoVer: 18 of 21 are genuine misses of an unnamed bridge entity. IFBench: 3 of 3 have contradictory instructions. |
 | A2 | Does selection change without those rows? | The returned program changed in 0 of 24 saved runs. Defects only rescale scores, so they matter for reporting, not selection. |
@@ -47,3 +47,11 @@ G4u-r (ADOPT, 77c13de7)
 
 1. Is the sampler's +1–2 pp real? That needs more seeds per arm (the standing default is one seed). Alternatively, use a pooled test over many tasks.
 2. HoVer's dead rows are unretrieved bridge entities. That is a target for the program (retrieval), not for the map.
+
+## Corrections (2026-12-05 review and round N)
+
+- "Higher than or equal every time, +1.67 pp": these are four dependent comparisons against two baseline draws, each
+  under one run-to-run standard deviation.
+- "Three nodes in a row failed, so the line stops": the P5 rule could not pass at one seed (A/A pass rate 10.9 %). The
+  line stops because the sampler's expected effect is +0.01 to +0.04 pp.
+- What followed is round N in docs/SCREENS.md: the fate layer and the taxonomy referee (N1 GLITCHMAP WINS, N3 HOLDS).

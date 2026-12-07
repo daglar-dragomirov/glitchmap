@@ -22,6 +22,11 @@ Decision rule (fixed before the run, docs/SCREENS.md N3), pooled over the tasks 
   KILL          AUC(class rate) < 0.70 (GLITCHMAP freezes at 2.1)
   INCONCLUSIVE  otherwise
 
+E7 (docs/SCREENS.md E7; R5 of docs/GLITCHMAP-NEXT-FABLE-20261205.md) reuses it at adequate n: BIRD, LCB, GPQA,
+NatPlan harvested and judged here as N3 did; ToolHop and BFCL from N3's saved judgments ("reuse": {ds: path}, no
+model call); fate pairs carry a fifth field, "matched" (the fresh base fails the row >= matched_min_fails times);
+"rule": {"kind": "r5"} applies analyze_r5.
+
 Called by ps.py when node.json has "mode": "fatetools"; one subprocess per dataset (BFCL in its own venv).
 """
 
@@ -57,10 +62,18 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
     c = cfg["fatetools"]
     out = out_root / ds
     out.mkdir(parents=True, exist_ok=False)
+    if ds in c.get("reuse", {}):  # E7: N3's saved judgments of this task (same stock protocol), no model call
+        src = c["reuse"][ds]
+        recs = [json.loads(x) for x in (REPO / src).read_text(encoding="utf-8").splitlines() if x.strip()]
+        n = 1 + max(r["row"] for r in recs)
+        res = stats(cfg, ds, recs, n) | {"ds": ds, "rows": n, "reused": src}
+        (out / "result.json").write_text(json.dumps(res, indent=1, default=str))
+        print(report(ds, res), flush=True)
+        return res
     xm.CONTRACTS[ds] = c["contracts"][ds]
     fsw, dspy, bench, roles = xm.setup(ds)
     dspy.configure(lm=xm.make_lm(dspy, f"{tag}-{ds}-task"))
-    rows = roles["PARETO"]
+    rows = roles["PARETO"][: c.get("limit") or None]  # limit: smoke only (no saved run then matches n)
     n = len(rows)
     program = bench.make_program()()
     names = xm.names_map(bench)
@@ -127,6 +140,7 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
             recs.append(rec)
             fh.write(json.dumps(rec) + "\n")
     res = stats(cfg, ds, recs, n)
+
     def flat(d):
         return {k: v for k, v in d.items() if not isinstance(v, (list, dict))} if isinstance(d, dict) else d
 
@@ -140,7 +154,7 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
 
 # ------------------------------------------------------------------------------------------- statistics (no model)
 
-BENCH = {"toolhop": "toolhop", "bfcl": "bfcl"}
+BENCH = {"toolhop": "toolhop", "bfcl": "bfcl", "bird": "bird", "lcb": "lcb", "gpqa": "gpqa", "natplan": "natplan"}
 
 
 def saved_runs(ds: str, n: int) -> list[list[list[float]]]:
@@ -178,8 +192,11 @@ def stats(cfg: dict, ds: str, recs: list[dict], n: int, n_boot: int | None = Non
     xs = [base_rate[i] for i in by_row if i in seed_mean]
     ys = [seed_mean[i] for i in by_row if i in seed_mean]
     align = _corr(xs, ys)
+    # E7 (R5): a row is "matched" when the fresh base fails it at least matched_min_fails times over its reads
+    fails = {i: sum(r["score"] < 1 for r in v) for i, v in by_row.items()}
+    min_fails = c.get("matched_min_fails", 2)
     # fate units
-    pairs = []  # (row, class rate, -ncodes, outcome)
+    pairs = []  # (row, class rate, -ncodes, outcome, matched)
     for k, R in enumerate(runs):
         others = [S for j, S in enumerate(runs) if j != k]
         cand = [row for S in others for row in S]
@@ -188,7 +205,7 @@ def stats(cfg: dict, ds: str, recs: list[dict], n: int, n_boot: int | None = Non
         for i in range(n):
             if R[0][i] < 1.0 and i in by_row:
                 rate = sum(1.0 if row[i] >= 1 else 0.0 for row in cand) / len(cand)
-                pairs.append((i, rate, -ncodes[i], int(R[best][i] >= 1.0)))
+                pairs.append((i, rate, -ncodes[i], int(R[best][i] >= 1.0), int(fails[i] >= min_fails)))
     passes = [r for r in ok if r["score"] >= 1]
     fails = [r for r in ok if r["score"] < 1]
     f1 = [int(bool(r["codes"][0])) for r in ok]
@@ -235,6 +252,8 @@ def analyze(cfg: dict, results: dict) -> dict:
     tasks = [ds for ds in cfg["datasets"] if results.get(ds) and "error" not in results[ds] and results[ds]["aligned"]]
     if not tasks:
         return {"verdict": "NO ANSWER", "tasks": []}
+    if rule.get("kind") == "r5":
+        return analyze_r5(cfg, results, tasks)
     clusters: dict[tuple[str, int], list[list]] = {}
     for ds in tasks:
         for p in results[ds]["pairs"]:
@@ -259,6 +278,56 @@ def analyze(cfg: dict, results: dict) -> dict:
             "auc_class_rate_ci": [round(lo_r, 4), round(q([b[0] for b in bs], 0.975), 4)],
             "auc_adamast": round(a_a, 4), "diff": round(a_r - a_a, 4),
             "diff_ci": [round(lo_d, 4), round(q(diffs, 0.975), 4)], "verdict": verdict}  # fmt: skip
+
+
+def analyze_r5(cfg: dict, results: dict, tasks: list[str]) -> dict:
+    """E7 (R5 of docs/GLITCHMAP-NEXT-FABLE-20261205.md; docs/SCREENS.md E7), fixed before the run. Primary set: fate
+    pairs on matched rows (the fresh base fails the row >= matched_min_fails times). Pooled over the aligned tasks,
+    bootstrap over (task, row) clusters:
+      HOLDS AT N      AUC(history) - AUC(AdaMAST) lower bound > 0, and AUC(history) on the matched rows outside the
+                      dead tier (history rate > dead) lower bound > 0.5
+      DOES NOT HOLD   otherwise (the failing clause is reported)"""
+    rule = cfg["fatetools"]["rule"]
+    dead = rule.get("dead", 0.05)
+    clusters: dict[tuple[str, int], list[list]] = {}
+    for ds in tasks:
+        for p in results[ds]["pairs"]:
+            if p[4]:
+                clusters.setdefault((ds, p[0]), []).append(p)
+    keys = sorted(clusters)
+    nd_keys = [k for k in keys if clusters[k][0][1] > dead]
+    if len(keys) < 10 or len(nd_keys) < 5:
+        return {"verdict": "NO ANSWER", "tasks": tasks, "rows": len(keys), "non_dead_rows": len(nd_keys)}
+
+    def aucs(ks):
+        ps = [p for k in ks for p in clusters[k]]
+        y = [p[3] for p in ps]
+        return auc([p[1] for p in ps], y), auc([p[2] for p in ps], y)
+
+    rng = random.Random(cfg.get("seed", 0))
+    nb = cfg["fatetools"].get("n_boot", 2000)
+    a_h, a_a = aucs(keys)
+    bs = [aucs([keys[rng.randrange(len(keys))] for _ in keys]) for _ in range(nb)]
+    diffs = [b[0] - b[1] for b in bs]
+    nd_h = aucs(nd_keys)[0]
+    nd_bs = [aucs([nd_keys[rng.randrange(len(nd_keys))] for _ in nd_keys])[0] for _ in range(nb)]
+    c1, c2 = q(diffs, 0.025) > 0, q(nd_bs, 0.025) > 0.5
+    per_task = {}
+    for ds in tasks:
+        ks = [k for k in keys if k[0] == ds]
+        per_task[ds] = {"rows": len(ks), "pairs": sum(len(clusters[k]) for k in ks)}
+
+    def ci(xs):
+        return [round(q(xs, 0.025), 4), round(q(xs, 0.975), 4)]
+
+    return {"tasks": tasks, "pairs": sum(len(v) for v in clusters.values()), "rows": len(keys),
+            "non_dead_rows": len(nd_keys), "per_task": per_task,
+            "auc_history": round(a_h, 4), "auc_history_ci": ci([b[0] for b in bs]),
+            "auc_adamast": round(a_a, 4), "auc_adamast_ci": ci([b[1] for b in bs]),
+            "diff": round(a_h - a_a, 4), "diff_ci": ci(diffs),
+            "auc_history_no_dead": round(nd_h, 4), "auc_history_no_dead_ci": ci(nd_bs),
+            "clause_diff": c1, "clause_no_dead": c2,
+            "verdict": "HOLDS AT N" if c1 and c2 else "DOES NOT HOLD"}  # fmt: skip
 
 
 if __name__ == "__main__":

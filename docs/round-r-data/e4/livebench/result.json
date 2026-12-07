@@ -1,0 +1,149 @@
+{
+ "ds": "livebench",
+ "rows": 121,
+ "contract": "fieldsuite-v2-glm-livebench-gepa-s0-ml0-repair-ratelimit-v1.json",
+ "programs": {
+  "mipro": {
+   "path": "/root/.local/share/openresearch/local-runs/bc0e2d9d-c4a7-42e0-adcc-4b4f8ed17a3c/repo/runs/fieldsuite-mipro-m4l/worker/mipro-best-program.pkl",
+   "sha256": "8f75406231d854deb75be34e82e21e2a84a6481fe6f53b1f21be1d627fd17643",
+   "cell": "ptml",
+   "run": "bc0e2d9d-c4a7-42e0-adcc-4b4f8ed17a3c",
+   "output": "fieldsuite-mipro-m4l"
+  },
+  "simba": {
+   "path": "/root/.local/share/openresearch/local-runs/c303b51a-42b9-4af1-919f-8df01a4896b6/repo/runs/fieldsuite-simba-scl/worker/simba-best-program.pkl",
+   "sha256": "6ba49548e47442e5343b7ee3afde62582e63fbcc44c8a6654fb5f0d239883912",
+   "cell": "ptsl2",
+   "run": "c303b51a-42b9-4af1-919f-8df01a4896b6",
+   "output": "fieldsuite-simba-scl"
+  }
+ },
+ "drift_seed": {
+  "items": 121,
+  "saved_mean": 0.6212121212121212,
+  "fresh_mean": 0.5867768595041323,
+  "diff": -0.03443526170798894,
+  "se": 0.029916560538849953,
+  "z": -1.1510434718346367,
+  "flagged": false,
+  "revived_dead": [
+   97
+  ]
+ },
+ "per_optimizer": {
+  "mipro": {
+   "anatomy": {
+    "items": 121,
+    "holdout": true,
+    "seed_mean": 0.6212121212121212,
+    "best_mean": 0.6487603305785123,
+    "net_gain": 0.027548209366391182,
+    "net_gain_ci": [
+     -0.01652892561983471,
+     0.07024793388429752
+    ],
+    "bins": {
+     "never": {
+      "rows": 24.333333333333332,
+      "row_share": 0.20110192837465563,
+      "seed": 0.0547945205479452,
+      "best": 0.0547945205479452,
+      "gain_share": 0.0
+     },
+     "flaky": {
+      "rows": 52.5,
+      "row_share": 0.43388429752066116,
+      "seed": 0.6253968253968253,
+      "best": 0.6603174603174603,
+      "gain_share": 0.55
+     },
+     "always": {
+      "rows": 44.166666666666664,
+      "row_share": 0.36501377410468316,
+      "seed": 0.9283018867924528,
+      "best": 0.9622641509433962,
+      "gain_share": 0.45000000000000007
+     }
+    },
+    "flaky_share": 0.55,
+    "flaky_share_ci": [
+     -1.7499999999999998,
+     1.5624999999999998
+    ],
+    "never_rows_solved_by_best": 2,
+    "seed_majority_3": 0.6369758187940007,
+    "seed_majority_5": 0.6453805734108764
+   },
+   "reread": {
+    "items": 121,
+    "seed_fail_reads": 275,
+    "best_solves": 0.3054545454545455,
+    "reread_solves": 0.27999999999999997,
+    "optimizer_share_pp": 2.5454545454545503,
+    "reread_share": 0.9166666666666665,
+    "reread_share_ci": [
+     0.761290322580645,
+     1.1232876712328772
+    ]
+   },
+   "mean_score": 0.7313051134041961
+  },
+  "simba": {
+   "anatomy": {
+    "items": 121,
+    "holdout": true,
+    "seed_mean": 0.6212121212121212,
+    "best_mean": 0.6487603305785123,
+    "net_gain": 0.027548209366391182,
+    "net_gain_ci": [
+     -0.01790633608815427,
+     0.06887052341597795
+    ],
+    "bins": {
+     "never": {
+      "rows": 24.333333333333332,
+      "row_share": 0.20110192837465563,
+      "seed": 0.0547945205479452,
+      "best": 0.03082191780821918,
+      "gain_share": -0.175
+     },
+     "flaky": {
+      "rows": 52.5,
+      "row_share": 0.43388429752066116,
+      "seed": 0.6253968253968253,
+      "best": 0.680952380952381,
+      "gain_share": 0.875
+     },
+     "always": {
+      "rows": 44.166666666666664,
+      "row_share": 0.36501377410468316,
+      "seed": 0.9283018867924528,
+      "best": 0.9509433962264151,
+      "gain_share": 0.30000000000000004
+     }
+    },
+    "flaky_share": 0.875,
+    "flaky_share_ci": [
+     -0.625,
+     2.3
+    ],
+    "never_rows_solved_by_best": 1,
+    "seed_majority_3": 0.6369758187940007,
+    "seed_majority_5": 0.6453805734108764
+   },
+   "reread": {
+    "items": 121,
+    "seed_fail_reads": 275,
+    "best_solves": 0.2927272727272727,
+    "reread_solves": 0.27999999999999997,
+    "optimizer_share_pp": 1.2727272727272778,
+    "reread_share": 0.9565217391304346,
+    "reread_share_ci": [
+     0.8207792207792212,
+     1.1343750000000006
+    ]
+   },
+   "mean_score": 0.7201338278796828
+  }
+ }
+}

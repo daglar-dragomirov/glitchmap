@@ -1,0 +1,378 @@
+{
+ "ds": "ifbench",
+ "traces": 200,
+ "traces_path": "/root/.local/share/openresearch/local-runs/a946afaf-b246-435d-b0e4-7b4c2a163f22/repo/results/xm-20261130/tax/ifbench/adamast-traces.jsonl",
+ "pass_rate": 0.78,
+ "taxonomy_codes": {
+  "glm": 14,
+  "strong": 14
+ },
+ "strong_taxonomy": "/root/.local/share/openresearch/local-runs/a946afaf-b246-435d-b0e4-7b4c2a163f22/repo/experiments/screens/data/mast_taxonomy.json",
+ "strong_taxonomy_status": null,
+ "arms": {
+  "a1_glm_strong": {
+   "rollouts": 200,
+   "n_fail": 44,
+   "n_pass": 156,
+   "pass_fires": 57,
+   "pass_fire_any": 0.3654,
+   "fail_fire_any": 0.6818,
+   "auc_any_code": 0.6582167832167832,
+   "auc_n_codes": 0.6706002331002331,
+   "certified": [],
+   "codes": {
+    "FM-1.1": {
+     "fires_fail": 22,
+     "fires_pass": 31,
+     "lift": 0.3013,
+     "lift_ci": [
+      0.1338,
+      0.4667
+     ],
+     "pass_fire": 0.1987,
+     "kappa": 0.5639,
+     "kappa_ci": [
+      0.433,
+      0.6811
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": false,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-1.3": {
+     "fires_fail": 1,
+     "fires_pass": 1,
+     "lift": 0.0163,
+     "lift_ci": [
+      -0.0183,
+      0.072
+     ],
+     "pass_fire": 0.0064,
+     "kappa": -0.0101,
+     "kappa_ci": [
+      -0.0204,
+      0.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.2": {
+     "fires_fail": 1,
+     "fires_pass": 1,
+     "lift": 0.0163,
+     "lift_ci": [
+      -0.0174,
+      0.0711
+     ],
+     "pass_fire": 0.0064,
+     "kappa": -0.0067,
+     "kappa_ci": [
+      -0.0152,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.6": {
+     "fires_fail": 5,
+     "fires_pass": 8,
+     "lift": 0.0624,
+     "lift_ci": [
+      -0.0292,
+      0.1646
+     ],
+     "pass_fire": 0.0513,
+     "kappa": 0.4236,
+     "kappa_ci": [
+      0.1018,
+      0.7041
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": false,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-3.1": {
+     "fires_fail": 2,
+     "fires_pass": 8,
+     "lift": -0.0058,
+     "lift_ci": [
+      -0.0688,
+      0.0774
+     ],
+     "pass_fire": 0.0513,
+     "kappa": 0.9448,
+     "kappa_ci": [
+      0.7976,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": false,
+      "fires": true,
+      "stability": true
+     },
+     "certified": false
+    },
+    "FM-3.2": {
+     "fires_fail": 3,
+     "fires_pass": 8,
+     "lift": 0.0169,
+     "lift_ci": [
+      -0.0581,
+      0.116
+     ],
+     "pass_fire": 0.0513,
+     "kappa": 0.2304,
+     "kappa_ci": [
+      -0.039,
+      0.4759
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": false,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-3.3": {
+     "fires_fail": 16,
+     "fires_pass": 32,
+     "lift": 0.1585,
+     "lift_ci": [
+      0.0029,
+      0.3154
+     ],
+     "pass_fire": 0.2051,
+     "kappa": 0.5405,
+     "kappa_ci": [
+      0.3978,
+      0.6676
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": false,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    }
+   },
+   "judge_failures": [
+    0,
+    0
+   ]
+  },
+  "a2_strong_strong": {
+   "rollouts": 200,
+   "n_fail": 44,
+   "n_pass": 156,
+   "pass_fires": 47,
+   "pass_fire_any": 0.3013,
+   "fail_fire_any": 0.7273,
+   "auc_any_code": 0.712995337995338,
+   "auc_n_codes": 0.7355769230769231,
+   "certified": [],
+   "codes": {
+    "FM-1.1": {
+     "fires_fail": 32,
+     "fires_pass": 29,
+     "lift": 0.5414,
+     "lift_ci": [
+      0.3899,
+      0.6809
+     ],
+     "pass_fire": 0.1859,
+     "kappa": 0.7622,
+     "kappa_ci": [
+      0.6616,
+      0.8501
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": false,
+      "fires": true,
+      "stability": true
+     },
+     "certified": false
+    },
+    "FM-1.3": {
+     "fires_fail": 0,
+     "fires_pass": 0,
+     "lift": 0.0,
+     "lift_ci": [
+      0.0,
+      0.0
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.2": {
+     "fires_fail": 2,
+     "fires_pass": 4,
+     "lift": 0.0198,
+     "lift_ci": [
+      -0.0382,
+      0.0965
+     ],
+     "pass_fire": 0.0256,
+     "kappa": 0.6564,
+     "kappa_ci": [
+      0.2357,
+      0.9307
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.5": {
+     "fires_fail": 1,
+     "fires_pass": 0,
+     "lift": 0.0227,
+     "lift_ci": [
+      0.0,
+      0.0769
+     ],
+     "pass_fire": 0.0,
+     "kappa": 0.0,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": true,
+      "fires": false,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-2.6": {
+     "fires_fail": 6,
+     "fires_pass": 9,
+     "lift": 0.0787,
+     "lift_ci": [
+      -0.0228,
+      0.1922
+     ],
+     "pass_fire": 0.0577,
+     "kappa": 0.4048,
+     "kappa_ci": [
+      0.1456,
+      0.6341
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": false,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-3.1": {
+     "fires_fail": 1,
+     "fires_pass": 9,
+     "lift": -0.035,
+     "lift_ci": [
+      -0.087,
+      0.0307
+     ],
+     "pass_fire": 0.0577,
+     "kappa": 0.8343,
+     "kappa_ci": [
+      0.6032,
+      1.0
+     ],
+     "criteria": {
+      "lift": false,
+      "pass_fire": false,
+      "fires": true,
+      "stability": true
+     },
+     "certified": false
+    },
+    "FM-3.2": {
+     "fires_fail": 7,
+     "fires_pass": 4,
+     "lift": 0.1334,
+     "lift_ci": [
+      0.0294,
+      0.257
+     ],
+     "pass_fire": 0.0256,
+     "kappa": 0.519,
+     "kappa_ci": [
+      0.2382,
+      0.7673
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": true,
+      "fires": true,
+      "stability": false
+     },
+     "certified": false
+    },
+    "FM-3.3": {
+     "fires_fail": 19,
+     "fires_pass": 34,
+     "lift": 0.2139,
+     "lift_ci": [
+      0.053,
+      0.3737
+     ],
+     "pass_fire": 0.2179,
+     "kappa": 0.7971,
+     "kappa_ci": [
+      0.6954,
+      0.8878
+     ],
+     "criteria": {
+      "lift": true,
+      "pass_fire": false,
+      "fires": true,
+      "stability": true
+     },
+     "certified": false
+    }
+   },
+   "judge_failures": [
+    0,
+    0
+   ]
+  }
+ }
+}

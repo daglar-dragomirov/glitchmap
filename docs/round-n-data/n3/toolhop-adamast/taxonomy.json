@@ -1,0 +1,1095 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "accepted",
+  "display_name": "{'name': 'Multi-hop Trivia Question Answering with Tool Use (ToolHop-style agentic QA)', 'content_type': 'short factual answers (numbers, dates, single letters, short strings) produced via multi-step tool-calling trajectories (ReAct-style thought/tool/observation loops)', 'task_complexity': 'Questions require chaining multiple entity lookups (e.g., find actor → find their spouse → extract letter from name) plus a final transformation step (date arithmetic, digit reversal, prime factorization, vowel counting, substring extraction). Difficulty comes from (1) resolving chained entity references where the answer to one hop is the query for the next, (2) correctly mapping questions to the right synthetic tool among many provided, (3) handling tool failures or ambiguous outputs gracefully, and (4) performing exact string/numeric transformations without slips.'} failure taxonomy",
+  "domain": "{'name': 'Multi-hop Trivia Question Answering with Tool Use (ToolHop-style agentic QA)', 'content_type': 'short factual answers (numbers, dates, single letters, short strings) produced via multi-step tool-calling trajectories (ReAct-style thought/tool/observation loops)', 'task_complexity': 'Questions require chaining multiple entity lookups (e.g., find actor → find their spouse → extract letter from name) plus a final transformation step (date arithmetic, digit reversal, prime factorization, vowel counting, substring extraction). Difficulty comes from (1) resolving chained entity references where the answer to one hop is the query for the next, (2) correctly mapping questions to the right synthetic tool among many provided, (3) handling tool failures or ambiguous outputs gracefully, and (4) performing exact string/numeric transformations without slips.'}",
+  "summary": "Failure modes generated and agreement-checked from 150 traces.",
+  "codes": [
+    {
+      "id": "A.1",
+      "name": "Context_Window_Overflow_Or_Truncation",
+      "description": "The trajectory or output exceeds a capacity limit: accumulated thoughts/tool observations overflow the model's context (degrading reasoning over long chains) or the response is cut off mid-sentence/mid-expression by token/length limits, destroying usable output.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "When reasoning degrades due to context saturation, or output/trajectory is visibly truncated by a length limit.",
+      "when_not_to_use": "When the model stops early by choice (use A.4) or when information was dropped by the extract/predict phase's summarization (use A.10)."
+    },
+    {
+      "id": "A.10",
+      "name": "Trajectory_Compression_Information_Loss",
+      "description": "The extract/predict phase compresses the full tool trajectory into a short reasoning summary, silently dropping intermediate steps, failed attempts, or observations needed for correct prediction.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the loss is attributable to the summarization/compression step between the reasoning phase and prediction phase.",
+      "when_not_to_use": "When the loss is due to context/token capacity limits of the model itself (use A.1)."
+    },
+    {
+      "id": "A.2",
+      "name": "Repetitive_Looping_With_Unadjusted_Retries",
+      "description": "The agent repeats identical or near-identical thought/tool-call cycles without progress, including retrying failed tool calls with the same or trivially-identical arguments instead of changing parameters, strategy, or approach.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Any repetition of a thought/tool cycle that fails to advance the chain — whether general looping or tool-retry loops with unchanged arguments.",
+      "when_not_to_use": "When the agent retries after genuinely changing arguments or strategy (that is adaptive behavior, not a failure)."
+    },
+    {
+      "id": "A.3",
+      "name": "Tool_Invocation_Failure_Including_Malformed_Arguments",
+      "description": "Tool calls fail, return errors, or produce malformed/empty results, including cases where the agent's own argument formatting is at fault (e.g., verbose dates, wrong identifier style) and the tool cannot process the input.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Any failed, errored, empty, or malformed tool invocation — regardless of whether the cause is the tool or the agent's argument formatting.",
+      "when_not_to_use": "When the tool returns a plausible-looking but factually wrong result (use A.8) or when the agent substitutes internal knowledge for failed lookups (use A.7 alongside this)."
+    },
+    {
+      "id": "A.4",
+      "name": "Abrupt_Premature_Termination",
+      "description": "The agent ends its final response without completing the task it was visibly working on: it produces no final answer/conclusion to the user's request, and the stop is attributable to the model's own behavior (not to the user, environment, or task setup). Observable markers: (1) the last message lacks a final answer, result, or summary that the task requires; (2) the agent's own last visible turn shows it mid-task — e.g., mid-reasoning, announcing a next step it never takes, trailing off, or switching to an unrelated topic; (3) the response ends without tool calls, questions to the user, or explanations that would constitute a legitimate stopping point.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "Apply when ALL of the following are observable in the transcript: (a) the task explicitly or implicitly requires a final answer/result that is absent; (b) the agent's last message ends mid-plan, mid-sentence, mid-reasoning, or with an announced next action that never occurs; (c) the agent made no request for user input and gave no reason for stopping (e.g., no 'would you like me to continue?', no stated blockers); (d) the prior turns show the agent was on-task or self-declared completion prematurely ('I'm done' without the required output present).",
+      "when_not_to_use": "Do NOT use when: (a) the agent stops but provides a complete, correct final answer — that is a successful completion; (b) the agent asks a legitimate clarifying question or reports a real blocker (missing info, failed tool) and pauses — that is a deliberate handoff; (c) the stop is caused externally (user interrupt, context limit, error message from a tool/system); (d) the agent explicitly declines or refuses the task — that is a refusal, not abrupt termination; (e) the agent wanders off-topic but still delivers a final answer — consider an off-task/drift code instead."
+    },
+    {
+      "id": "A.5",
+      "name": "Execution_Runtime_Failure",
+      "description": "System-level runtime failures during agent execution — crashes, unhandled exceptions, or resource exhaustion (OOM, timeout, killed process) — that halt the pipeline regardless of agent behavior.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "When the halt is attributable to infrastructure/runtime, not the model's reasoning or stopping choice.",
+      "when_not_to_use": "When the agent merely stopped early on its own (use A.4)."
+    },
+    {
+      "id": "A.6",
+      "name": "Format_Noncompliance",
+      "description": "The agent produces output that does not conform to the required answer format (wrong type, extra text, unparseable structure), making downstream parsing or evaluation fail.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When content is produced but violates the required output schema or format contract.",
+      "when_not_to_use": "When no output is produced at all (use A.4) or output is cut off (use A.1)."
+    },
+    {
+      "id": "A.7",
+      "name": "Lookup_Failure_Fallback_To_Internal_Knowledge",
+      "description": "A tool/API lookup fails or returns no records, and the agent substitutes its own internal (possibly hallucinated) knowledge for the missing fact instead of acknowledging the gap. Distinct downstream consequence of the A.3 failure mode.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When a failed/empty lookup is followed by a confidently asserted fact that was not sourced from any tool.",
+      "when_not_to_use": "When the lookup itself failing is the only issue and the agent does not fabricate (use A.3)."
+    },
+    {
+      "id": "A.8",
+      "name": "Erroneous_Tool_Output_Silently_Accepted",
+      "description": "A tool returns an incorrect or implausible result (wrong-direction arithmetic, spurious timestamps) and the agent propagates it into the answer without detecting or questioning it. Distinct agent-handling failure rather than a tool failure per se.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the tool produced a bad result and the agent accepted it uncritically.",
+      "when_not_to_use": "When the tool errored or returned nothing (use A.3) or when the agent fabricated facts without any tool result (use A.7)."
+    },
+    {
+      "id": "A.9",
+      "name": "Missing_Or_Skipped_Required_Tool_Use",
+      "description": "The agent fails to invoke a tool that the task demonstrably requires (e.g., answering a lookup, computation, or retrieval question entirely from internal knowledge), leaving a coverage gap in the reasoning chain.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When a task-required tool exists and was never called, and the answer relies on unverifiable internal knowledge.",
+      "when_not_to_use": "When the tool was called but failed (use A.3), or when the task legitimately requires no tools."
+    },
+    {
+      "id": "C.1",
+      "name": "Wrong_Intermediate_Entity_Resolution",
+      "description": "The agent identifies the wrong intermediate entity in a multi-hop chain (wrong actor, spouse, publisher, film, relative, or release type), corrupting all downstream hops.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When a trace resolves an ambiguous chain step to the wrong candidate — e.g., picking the wrong 'star of' a film, wrong parent/grandparent, wrong author — and the error propagates into the final answer.",
+      "when_not_to_use": "When the entity is correct but a later computation on it is wrong (use C.4), or when the lookup simply failed and the agent guessed without any entity choice evidence."
+    },
+    {
+      "id": "C.2",
+      "name": "Memory_Answer_Bypassing_Evidence",
+      "description": "The agent answers from parametric memory, skipping tool verification or contradicting its own retrieved evidence, instead of following the tool-mediated chain.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the reasoning asserts facts (birth years, publishers, founding dates, relationships) with no corresponding tool observation, or when the final answer contradicts data the agent itself retrieved.",
+      "when_not_to_use": "When the agent cites a tool observation that exists in the trace, even if that tool's data is wrong (use C.3), or when only the final transformation was done mentally after verified lookups."
+    },
+    {
+      "id": "C.3",
+      "name": "Tool_Output_Misinterpretation",
+      "description": "The agent uses tool results incorrectly: accepting erroneous or placeholder outputs as valid, querying with wrong argument values that yield irrelevant data, or ignoring contradictory observations and proceeding anyway.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace shows malformed or wrong-parameter tool calls whose outputs were then treated as facts, repeated identical failing calls with no correction, or contradictory tool observations dismissed without justification.",
+      "when_not_to_use": "When the agent simply answered without calling tools at all (use C.2), or when tool calls were fine and the error is in the final arithmetic/string step (use C.4)."
+    },
+    {
+      "id": "C.4",
+      "name": "Final_Transformation_Error",
+      "description": "The last computational or string-manipulation step is executed incorrectly despite correct inputs: miscounted vowels/repeated letters, wrong digit reversal or concatenation, off-by-one date offsets, wrong ASCII mapping, incorrect palindrome distance.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When all intermediate entities and the target value are correct in the trace, but the final arithmetic, counting, reversal, or extraction on it is wrong or internally inconsistent.",
+      "when_not_to_use": "When the target value itself was looked up incorrectly (use C.1), or when the transformation was skipped entirely because of a misread requirement (use C.5)."
+    },
+    {
+      "id": "C.5",
+      "name": "Question_Qualifier_Misreading",
+      "description": "The agent ignores or misinterprets a qualifier or constraint in the question when planning or executing the answer: 'unique' vs multiplicity, 'lowercase' formatting, 'winter'/standard vs DST offset, 'first/last digit', 'VOD' vs theatrical date, 'closest' palindrome, wrong naming convention.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace's plan or answer can be seen to violate an explicit constraint stated in the question text itself — a judge can compare question wording to the trace's operations.",
+      "when_not_to_use": "When the agent correctly identified the constraint but botched the execution (use C.4), or when the failure is purely output formatting by the harness (A-category format code)."
+    },
+    {
+      "id": "C.6",
+      "name": "Incomplete_Hop_Chain",
+      "description": "The agent answers one hop early or collapses the chain: it stops at an intermediate entity's attribute instead of the full requested relation, or performs a required transformation on the wrong end of the chain.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When the question requires k chained relations but the trace resolves only k−1 (e.g., reporting the publisher instead of the founding date, the author instead of their birth year reversed), or reverses the wrong quantity.",
+      "when_not_to_use": "When the chain was fully traversed but the wrong entity was picked (use C.1), or when the answer is right modulo a qualifier issue (use C.5)."
+    }
+  ],
+  "generation": {
+    "provider": "openai",
+    "model": "z-ai/glm-5.3-flash",
+    "trace_count": 150,
+    "agreement": {
+      "final_kappa": 0.9512763372557187,
+      "final_coverage": 0.8709677419354839,
+      "final_kappa_ci95": [
+        0.7965301003344479,
+        1.0
+      ],
+      "final_kappa_n_subjects": 31,
+      "kappa_history": [
+        0.911111111111111,
+        0.7223205801450363,
+        1.0,
+        1.0,
+        0.9512763372557187
+      ],
+      "coverage_history": [
+        1.0,
+        0.8235294117647058,
+        0.8461538461538461,
+        0.7222222222222222,
+        0.8709677419354839
+      ],
+      "annotator_count": 4,
+      "annotator_model_diversity": "single-model",
+      "rounds_completed": 5,
+      "learned_rules": 3,
+      "anchor_examples": 7
+    }
+  },
+  "codebook": {
+    "learned_rules": [
+      {
+        "situation": "When the solver's final verdict is INCOMPLETE, the final answer field is empty, or the response terminates before producing any answer",
+        "code": "Use B.0 (Type B — no answer / incomplete response)",
+        "reason": "Type B captures absence of an answer (premature termination, empty output, refusal to complete). The multi-hop chain being unfinished is evidence of incompleteness, not of wrong reasoning.",
+        "not_code": "Don't confuse with Type A codes (wrong answer/wrong reasoning) — if no answer was emitted, there is no content to be wrong; also don't leave the assignment blank just because the taxonomy section lists no specific Type B subcodes — use the base Type B code."
+      },
+      {
+        "situation": "When an agent's output stops abruptly with no reasoning, no tool calls, and no final answer, check for capacity evidence",
+        "code": "Use A.4 if the stop occurs at a non-capacity point (no truncation marker, not cut mid-expression); use A.1 only if there is concrete evidence of hitting a limit",
+        "reason": "Because the taxonomy requires observable evidence of capacity (near-limit length, mid-expression cut, truncation marker) for A.1; without it, an unexplained early stop is A.4",
+        "not_code": "Don't default to A.1 (Context_Window_Overflow_Or_Truncation) just because output is short/abrupt — absence of truncation evidence means A.4"
+      },
+      {
+        "situation": "When the relevant taxonomy codes are not included in the deliberation packet",
+        "code": "Do not fabricate a code; flag the task as requiring the taxonomy reference (e.g., the Type B code covering empty final answer / unexecuted reasoning chain)",
+        "reason": "Selecting a code without its definition risks systematic mislabeling; the deliberation cannot resolve disagreement without shared definitions",
+        "not_code": "Do not guess a Type B code from memory or pattern-matching — supply the taxonomy first, then apply it to the described failure (empty answer despite success status, multi-hop chain never started)"
+      }
+    ],
+    "anchor_examples": [
+      {
+        "trace_id": "toolhop:335#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Final answer is empty despite solver status 'success'; no answer content was produced for the question about the publisher of Eye To The Telescope.",
+            "location": "Final Answer field (empty) and solver output marked success",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE, suggesting the solver's trajectory was cut off — the RAW TRAJECTORY excerpt shows only the task and tool schema, with no evidence of any tool calls, results, or solution steps.",
+            "location": "RAW TRAJECTORY (excerpt)",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Solver output is truncated mid-sentence (cuts off partway through the tools JSON schema, ending at '\"prop'), and no actual reasoning or answer content is present.",
+            "location": "AGENT OUTPUTS / RAW TRAJECTORY excerpt for solver",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.4"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "toolhop:554#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Trace ends prematurely with no final answer produced; final answer field is empty despite solver status 'success'",
+            "location": "End of trace / final verdict INCOMPLETE",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Raw trajectory is truncated mid-tool-definition (excerpt cuts off inside the JSON schema), so no tool calls or reasoning steps are observable",
+            "location": "RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output is truncated: the task/trajectory excerpt cuts off mid-JSON (literary_query_tool parameter schema incomplete), and no tool calls, reasoning, or final answer are visible in the solver output.",
+            "location": "AGENT (solver) output / RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — the pipeline produced no answer at all, suggesting the solver never completed execution (premature termination or output not captured).",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The trace/trajectory excerpt appears truncated mid-way through the tool definition (properties cut off), suggesting context window overflow or truncation of the agent output",
+            "location": "RAW TRAJECTORY excerpt, mid tool schema definition",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Final answer is empty and verdict is INCOMPLETE; solver never produced a response to the question about the reverse order of the author's birth year (Rock Springs - Richard Ford, born 1944)",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Abrupt premature termination - no reasoning steps, tool calls, or final answer visible after the task definition",
+            "location": "Entire trajectory excerpt (no agent actions present)",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "solver",
+            "description": "The solver never resolved the question: it needed to identify the author of Rock Springs (Richard Ford), find his year of birth (1944), and reverse the digits (4491), but the truncated excerpt shows no evidence of completing any hop of this chain",
+            "location": "Raw trajectory excerpt — no intermediate results visible",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          [
+            "A.4"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "toolhop:503#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The raw trajectory is truncated/excerpted, showing only the initial task and tool definitions with no tool calls, reasoning, or solution steps visible.",
+            "location": "RAW TRAJECTORY (excerpt)",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Final verdict is INCOMPLETE with an empty final answer, yet solver status reports 'success' — indicating abrupt premature termination before producing any answer.",
+            "location": "Final Verdict / Final Answer / AGENT (solver) Status",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-way through the tool specification JSON (the tools definition is cut off at \"description\": \"The types\"). The response never reaches any tool calls or reasoning.",
+            "location": "Solver output / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Abrupt premature termination: final verdict is INCOMPLETE and final answer is empty; the solver never progressed past restating the task.",
+            "location": "Final verdict / end of solver output",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — the agent never completed the multi-hop task (identify the 1977 film, the album, David Gates, the director, and count two-letter combinations)",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver reported status success but produced no final answer (empty answer, verdict INCOMPLETE), suggesting abrupt premature termination of the task.",
+            "location": "Final verdict/answer fields and solver output block",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Trace content appears truncated — the task, tool definitions, and RAW TRAJECTORY are cut off mid-parameter ('\"items\": {\"description\": \"The types'), so the full reasoning/tool calls are not visible.",
+            "location": "TASK and RAW TRAJECTORY excerpt sections",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "toolhop:831#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver/system",
+            "description": "No agent work is visible beyond the initial task prompt; final answer is empty and verdict is INCOMPLETE. The trajectory excerpt shows only the task definition with truncated tool schema (person_name parameter description cut off mid-way), suggesting the run terminated without any tool calls or solution attempts.",
+            "location": "Entire trajectory — only the [TASK] block with tool definitions appears; no solver actions or outputs follow",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Tool schema itself appears truncated in the trace (the person_name parameter description ends abruptly at '\"description\": '), which is either a trace truncation or a malformed tool provisioning issue preventing the agent from proceeding.",
+            "location": "RAW TRAJECTORY excerpt, tools JSON, biographical_relationship_extractor person_name parameter",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The solver produced no final answer (final answer is empty string, verdict INCOMPLETE), indicating the trajectory terminated prematurely without completing the task",
+            "location": "Final verdict/final answer section of trace",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The raw trajectory excerpt is truncated mid-parameter definition of the tool description ('person_name': {\"description\": \"), and no tool calls, intermediate outputs, or final answer appear in the trace.",
+            "location": "RAW TRAJECTORY (excerpt) — ends abruptly inside the tool schema",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Task/tools definition appears truncated mid-description (biographical_relationship_extractor parameters cut off at 'person_name: \"' with no closing), suggesting context truncation of the input.",
+            "location": "TASK block / RAW TRAJECTORY excerpt, tool JSON definition",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1",
+            "A.4"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "toolhop:801#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Raw trajectory is truncated mid-tool-specification; the actual tool calls and reasoning steps are not visible (context window overflow or truncation of the trace).",
+            "location": "RAW TRAJECTORY excerpt - cuts off inside the tools JSON",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Final answer is empty and verdict is INCOMPLETE - the solver failed to produce any answer to the question about Dolores Gangotena's husband's date of birth.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-tool-schema (cuts off in the tools JSON), so the solver never produced an answer or visible reasoning steps",
+            "location": "AGENT OUTPUTS [AGENT (solver)] — text ends at truncated tool parameter definition",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — no agent produced any answer content for the question",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output appears truncated: the raw trajectory is cut off mid-tool-definition, and no solution/answer is produced by the solver",
+            "location": "Solver output / raw trajectory excerpt — text ends abruptly in the tools JSON description",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "No observable tool calls or reasoning steps beyond the task prompt; the solver failed to execute any hops toward resolving the husband's identity and birth date",
+            "location": "Raw trajectory excerpt — absence of any tool invocation or intermediate reasoning",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.4"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "toolhop:653#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trace is truncated mid-definition of the genealogy_lookup tool parameters; no agent outputs, tool calls, or answers are present after the task statement.",
+            "location": "End of RAW TRAJECTORY excerpt — cuts off at 'relationship_type' parameter description",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Final answer is empty and verdict is INCOMPLETE; the solver never produced any output or executed any tool calls visible in the trace.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer: (blank)",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Final answer is empty; the solver failed to produce any answer to the question.",
+            "location": "Final Answer field / end of solver output",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Trace appears truncated mid-task description (tools JSON cut off mid-schema), and no actual reasoning/tool-call/results are visible before termination — abrupt premature termination without completing the hop chain.",
+            "location": "RAW TRAJECTORY excerpt (ends mid-schema)",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver terminated without producing any answer; final verdict is INCOMPLETE with an empty final answer, indicating abrupt premature termination of the solving process.",
+            "location": "Final answer section / end of solver output",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "No tool calls or intermediate results are visible in the trajectory excerpt; the trace appears truncated mid-task-definition, suggesting context window overflow or truncation prevented the solver from completing any hops.",
+            "location": "Raw trajectory excerpt (after initial task/tool schema)",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Trajectory excerpt is truncated mid-schema definition; the tool JSON spec is cut off and no actual tool calls or solver output are shown",
+            "location": "AGENT OUTPUTS / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.4",
+          "A.4",
+          "A.1",
+          "A.4",
+          "A.4",
+          "A.1",
+          "A.4",
+          "A.1"
+        ],
+        "reasoning": "High agreement (0.86)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "toolhop:79#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE - no answer produced",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Raw trajectory appears truncated immediately after task/tools definition; no visible tool calls or reasoning steps",
+            "location": "RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Trajectory appears truncated - only the task definition and tool schema are visible, with no tool calls, reasoning, or intermediate steps present despite the solver reporting 'success'",
+            "location": "RAW TRAJECTORY excerpt - cuts off mid tool-schema description",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Final answer is empty and verdict is INCOMPLETE - solver did not produce any answer to the multi-hop question (identify inventor of Richard Hornsby & Sons oil engine, then compute date one day before birth)",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver reports 'Status: success' but no work product exists - either premature termination or output truncation caused the missing response",
+            "location": "[AGENT (solver)] Status: success",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver output abruptly truncated mid-listing of tool parameters; no tool calls or reasoning steps visible",
+            "location": "Solver output / raw trajectory excerpt — ends at inventor_nationality parameter description",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Output appears truncated mid-sentence ('include_variations') with no actual tool calls or reasoning shown before termination",
+            "location": "Raw trajectory excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.1",
+          "A.1",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (0.93)",
+        "round_added": 2
+      }
+    ],
+    "disambiguation_rules": {
+      "A.1|A.4": "A.1 requires evidence of capacity (length near token limit, output cut mid-expression, truncation marker); A.4 shows an agent-side stopping decision or unexplained stop at a non-capacity point",
+      "A.1|A.5": "A.1 is exhausted context window degrading/cutting the model's text; A.5 is a process-level crash/kill/OOM in the runtime, evidenced by stack traces or kill signals",
+      "A.3|A.7": "A.7 additionally requires the agent to substitute internal/hallucinated knowledge for the missing fact; a failed lookup followed by correct recovery or re-retry is only A.3",
+      "A.7|A.9": "A.7 requires a failed/empty lookup in the trajectory (agent tried, then fell back); A.9 shows the required tool step was never attempted at all",
+      "A.7|A.8": "A.7: no successful lookup occurred (fact came from internal knowledge after failure); A.8: a successful tool call returned the wrong value and was propagated verbatim",
+      "A.3|A.8": "A.3: explicit error/exception/no-results response; A.8: the call 'succeeded' but returned implausible or incorrect data that the agent accepted",
+      "A.4|A.5": "A.5 requires system-level evidence (stack trace, OOM, timeout, kill marker) showing the halt was not a model decision; A.4 ends at a thought/tool-call with no system failure logged",
+      "A.2|A.3": "A.3 is about the failure/malformed arguments themselves; A.2 requires repetition without adjustment (identical payloads across ≥2 iterations). A single failed call is A.3 only",
+      "A.4|A.6": "A.4 is stopping before emitting any clean final answer; A.6 requires an emitted answer that exists but fails schema/format validation",
+      "A.8|A.9": "A.8 requires an actual (incorrect) tool output that was accepted; A.9 has no tool observation for the value at all",
+      "A.10|A.9": "A.9 applies to the raw trajectory itself (tool never called); A.10 applies to the compress/summarize phase where the raw trajectory DID contain the observation but the summary dropped it",
+      "C.1|C.2": "C.1 requires retrieved evidence in the trace containing the correct candidate that the agent then ignores; C.2 has NO supporting tool output at all — the entity comes purely from parametric memory. Check whether the correct entity appears in retrieved observations.",
+      "C.2|C.3": "Look at how the failure is treated: C.3 = agent cites the erroneous/empty output as if it were fact (the bad output is visibly used in reasoning); C.2 = agent silently drops the failed tools and asserts from memory ('it is well known', 'historically'). If the failed output is referenced, use C.3; if ignored entirely, use C.2.",
+      "C.1|C.6": "C.6: the retrieved intermediate entity is CORRECT and the error is stopping before the final hop (missing reasoning step after it). C.1: the intermediate entity itself is wrong relative to plausible candidates in the retrieved evidence. Check whether the intermediate node was correct.",
+      "C.4|C.6": "C.4 requires the transformation step to be explicitly attempted (letters listed, digits manipulated) with an internal inconsistency between listed items and stated result. C.6 means the transformation step was never attempted at all (chain collapsed at an earlier hop). Presence vs. absence of the final-step reasoning is the discriminator.",
+      "C.4|C.5": "C.5 requires the qualifier to be verifiably present in the question and demonstrably unaddressed in the trace (question says 'unique', trace never considers uniqueness). C.4 applies when the computation is internally inconsistent with its own listed inputs regardless of question phrasing. If the question contains the qualifier, prefer C.5.",
+      "C.1|C.3": "C.3 focuses on the tool interaction itself: malformed arguments, empty/error outputs treated as valid. C.1 focuses on the selection decision given adequate retrieved candidates (multiple plausible candidates retrieved, wrong one chosen without disambiguation). If the tool output was already garbage, use C.3; if retrieval was fine but selection was wrong, use C.1."
+    }
+  }
+}

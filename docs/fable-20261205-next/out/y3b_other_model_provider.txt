@@ -1,0 +1,27 @@
+C:\projects\glitchmap\docs\fable-20261205-next\y3b_other_model_provider.py:126: RuntimeWarning: Mean of empty slice
+  f"(mean rate on B {100 * rate[b][da].mean():.1f}%, B has {nobs[b]} cand); corr of rates "
+C:\projects\glitchmap\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+=== 1. fate inside one task model (map and fates from the same model's runs, leave-one-run-out)
+   hotpotqa / glm-5.3-flash           runs 17 pairs  2100 fixed  46.1%  AUC 0.957 [0.939, 0.970]  eps2 tier 0.633 [0.556, 0.711]   dead 795 -> 2% / hard 453 -> 40% / easy 852 -> 91%
+   hotpotqa / qwen3-14b               runs  5 pairs  1154 fixed  55.6%  AUC 0.950 [0.931, 0.966]  eps2 tier 0.626 [0.552, 0.696]   dead 356 -> 2% / hard 268 -> 52% / easy 530 -> 93%
+   ifbench / glm-5.3-flash            runs  3 pairs   168 fixed  56.5%  AUC 0.831 [0.737, 0.896]  eps2 tier 0.315 [0.169, 0.479]   dead 34 -> 6% / hard 56 -> 54% / easy 78 -> 81%
+   ifbench / qwen3-14b                runs  5 pairs   717 fixed  47.3%  AUC 0.859 [0.813, 0.895]  eps2 tier 0.346 [0.263, 0.440]   dead 190 -> 5% / hard 362 -> 51% / easy 165 -> 88%
+
+=== 2. serving provider (GLM): map from provider A -> fates on provider B
+hotpotqa (300 rows): gmicloud/fp8: 15 runs, open-inference/fp4: 1 runs, ?: 1 runs
+   map gmicloud/fp8         (158 cand) -> fates on open-inference/fp4   AUC 0.934 (pairs 131); dead on A: 45, solved by >= 1 candidate on B: 3 (mean rate on B 0.8%, B has 8 cand); corr of rates 0.924
+   map open-inference/fp4   (  8 cand) -> fates on gmicloud/fp8         AUC 0.887 (pairs 1844); dead on A: 62, solved by >= 1 candidate on B: 29 (mean rate on B 10.1%, B has 158 cand); corr of rates 0.924
+hover (300 rows): open-inference/fp4: 1 runs, gmicloud/fp8: 2 runs, ?: 1 runs
+   map open-inference/fp4   ( 22 cand) -> fates on gmicloud/fp8         AUC 0.893 (pairs 262); dead on A: 55, solved by >= 1 candidate on B: 28 (mean rate on B 5.0%, B has 44 cand); corr of rates 0.923
+   map gmicloud/fp8         ( 44 cand) -> fates on open-inference/fp4   AUC 0.888 (pairs 149); dead on A: 45, solved by >= 1 candidate on B: 14 (mean rate on B 2.2%, B has 22 cand); corr of rates 0.923
+ifbench (300 rows): open-inference/fp4: 1 runs, gmicloud/fp8: 2 runs
+   map open-inference/fp4   ( 11 cand) -> fates on gmicloud/fp8         AUC 0.830 (pairs 111); dead on A: 19, solved by >= 1 candidate on B: 13 (mean rate on B 18.9%, B has 22 cand); corr of rates 0.862
+   map gmicloud/fp8         ( 22 cand) -> fates on open-inference/fp4   AUC 0.808 (pairs 57); dead on A: 10, solved by >= 1 candidate on B: 1 (mean rate on B 0.9%, B has 11 cand); corr of rates 0.862
+pupa (111 rows): coreweave/fp8: 3 runs, open-inference/fp4: 1 runs, deepinfra/fp8: 2 runs
+   map coreweave/fp8        ( 44 cand) -> fates on open-inference/fp4   AUC 0.684 (pairs 43); dead on A: 0, solved by >= 1 candidate on B: 0 (mean rate on B nan%, B has 20 cand); corr of rates 0.589
+   map coreweave/fp8        ( 44 cand) -> fates on deepinfra/fp8        AUC 0.750 (pairs 51); dead on A: 0, solved by >= 1 candidate on B: 0 (mean rate on B nan%, B has 20 cand); corr of rates 0.887
+   map open-inference/fp4   ( 20 cand) -> fates on coreweave/fp8        AUC 0.539 (pairs 72); dead on A: 2, solved by >= 1 candidate on B: 2 (mean rate on B 31.8%, B has 44 cand); corr of rates 0.589
+   map open-inference/fp4   ( 20 cand) -> fates on deepinfra/fp8        AUC 0.790 (pairs 51); dead on A: 2, solved by >= 1 candidate on B: 2 (mean rate on B 45.0%, B has 20 cand); corr of rates 0.591
+   map deepinfra/fp8        ( 20 cand) -> fates on coreweave/fp8        AUC 0.651 (pairs 72); dead on A: 0, solved by >= 1 candidate on B: 0 (mean rate on B nan%, B has 44 cand); corr of rates 0.887
+   map deepinfra/fp8        ( 20 cand) -> fates on open-inference/fp4   AUC 0.671 (pairs 43); dead on A: 0, solved by >= 1 candidate on B: 0 (mean rate on B nan%, B has 20 cand); corr of rates 0.591

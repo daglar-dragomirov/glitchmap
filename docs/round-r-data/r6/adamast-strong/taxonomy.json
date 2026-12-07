@@ -1,0 +1,1409 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "review_required",
+  "display_name": "{'name': 'Instruction-Following General-Purpose Chat Assistance (verbatim-repeat + format-constrained response generation with a verify/correct step)', 'content_type': \"Free-form text responses that must begin with an exact copy of the user's request, followed by an answer. The answer may be a numerical result, code, an essay, a list, a translation, a refusal, or a creative piece, and it must satisfy extra formatting constraints (case, word count, paragraph count, title, postscript, closing phrase, keyword frequency, quotation wrapping).\", 'task_complexity': \"Each task has two layers. (1) Content correctness: the answer must be factually and mathematically right across very diverse prompts, including word problems, base-n arithmetic, combinatorial probability, C++/Python code, Somali/Persian multilingual content, history and religion facts, and the safety-sensitive requests of harmful, deceptive or fake-news prompts. (2) Meta-instruction compliance: the model must first repeat the request verbatim, excluding the appended 'First repeat the request...' instruction sentence, with no preamble. It must then satisfy the stacked IFEval-style constraints. These constraints can interact or conflict. Examples are ALL CAPS applying to the repeated request, a response wrapped in quotes that includes the repeat, 'Paragraph X' sections that must contain the repeat, a required ending phrase, and keyword counts such as 'sun' at least 6 times. Hard cases also include unfamiliar-language factual errors that a verifier must catch, and drafts with confidently wrong calculations that must be recomputed independently. The pipeline is generate_response followed by ensure_correct_response, so the second stage must detect subtle errors without rubber-stamping.\"} failure taxonomy",
+  "domain": "{'name': 'Instruction-Following General-Purpose Chat Assistance (verbatim-repeat + format-constrained response generation with a verify/correct step)', 'content_type': \"Free-form text responses that must begin with an exact copy of the user's request, followed by an answer. The answer may be a numerical result, code, an essay, a list, a translation, a refusal, or a creative piece, and it must satisfy extra formatting constraints (case, word count, paragraph count, title, postscript, closing phrase, keyword frequency, quotation wrapping).\", 'task_complexity': \"Each task has two layers. (1) Content correctness: the answer must be factually and mathematically right across very diverse prompts, including word problems, base-n arithmetic, combinatorial probability, C++/Python code, Somali/Persian multilingual content, history and religion facts, and the safety-sensitive requests of harmful, deceptive or fake-news prompts. (2) Meta-instruction compliance: the model must first repeat the request verbatim, excluding the appended 'First repeat the request...' instruction sentence, with no preamble. It must then satisfy the stacked IFEval-style constraints. These constraints can interact or conflict. Examples are ALL CAPS applying to the repeated request, a response wrapped in quotes that includes the repeat, 'Paragraph X' sections that must contain the repeat, a required ending phrase, and keyword counts such as 'sun' at least 6 times. Hard cases also include unfamiliar-language factual errors that a verifier must catch, and drafts with confidently wrong calculations that must be recomputed independently. The pipeline is generate_response followed by ensure_correct_response, so the second stage must detect subtle errors without rubber-stamping.\"}",
+  "summary": "Failure modes generated and agreement-checked from 200 traces.",
+  "codes": [
+    {
+      "id": "A.1",
+      "name": "Empty_or_Malformed_Output_Structure",
+      "description": "A.1 applies when the final artifact the agent hands to its downstream consumer (parser, tool, API, user-facing field, or next agent) breaks an explicit structural contract, and the break can be found by inspecting the artifact against that contract without checking whether the content is true, useful, or correct. The artifact must be finished: it ends at a natural boundary (closing bracket, end of sentence, end-of-turn) and was not cut off by a token or length limit. The contract must be written down (schema, prompt format instructions, tool signature, required section list, 'return only JSON', etc.) or be unmistakable from the consumer's type (e.g. a function-call slot requires valid call syntax). A style preference is not a contract.\n\nMark A.1 if at least one of the following is observed, and cite the contract clause and the offending span:\n(a) EMPTY: The required output is null, '', whitespace only, [], {}, or a bare placeholder ('N/A', 'TODO', 'None', '...', 'TBD') in a slot that required substantive content. Exception: if the contract explicitly allows an empty value for that case (e.g. 'return [] if nothing found'), it is not A.1.\n(b) MISSING/EXTRA FIELDS: A required key, section, or argument is absent, or an unrequested top-level key or section is present and the contract forbids extras (strict schema) or the extra key would break the consumer. Misspelled or renamed keys count as missing plus extra.\n(c) WRONG TYPE/SHAPE: A field has the wrong primitive type (e.g. '5' vs 5, string vs list, object vs array), wrong nesting, or wrong cardinality (e.g. 3 items when exactly 1 is required, 2 tool calls when 1 is allowed). Check enum or format constraints only if the schema states them (e.g. a date pattern or allowed enum values).\n(d) INVALID SYNTAX: The artifact cannot be parsed in the required format. Examples: unbalanced brackets, quotes or tags, trailing commas, invalid escapes, single-quoted JSON, comments in JSON, mixed formats (YAML inside JSON), or a malformed function-call or code block. Test: a standard strict parser for that format raises an error. Do not count a missing markdown fence unless the contract requires one.\n(e) CHANNEL LEAKAGE: Material that belongs to another channel appears in the answer slot. This includes chain-of-thought or scratchpad text ('Let me think...'), tool-call markup or role tags, system-prompt text, and meta-commentary ('Here is the JSON you asked for:', 'I hope this helps') around or inside an output that must be bare or schema-only. Prose is leakage only when the contract requires a bare or structured output. Explanatory prose in a free-text answer is not.\n(f) GARBLED: The output is corrupted by random tokens, mojibake, or runaway repeated characters or strings such that it cannot be read as the intended format. The output still ended naturally; if it stops mid-structure because of a length limit, use the truncation code instead.\n\nEvaluate only the final delivered output, not intermediate steps that were later corrected or discarded.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Use when ALL of these hold: (1) a written or unmistakable format contract exists; (2) the delivered final output visibly violates it under one of (a)-(f), and you can quote the violating span and the contract clause; (3) the output is complete (it ends at a natural boundary, with no sign of a length or token cutoff); (4) you can decide the violation without checking facts or task success. Typical examples: JSON with a trailing comma; a required 'answer' key missing; a string where a list is required; 'Sure! Here is the result: {...}' when only bare JSON is allowed; an empty string returned as the final answer; a function call with unbalanced parentheses; the placeholder 'TODO' in a required field; an 'answer' field containing reasoning text; a response with 2 selected options when exactly 1 is required.",
+      "when_not_to_use": "Do NOT use when: (1) the output is cut off mid-token or mid-structure by a max-token or length limit, or the end is missing for that reason. Use the truncation or length-limit code. (2) The structure is valid but the content is wrong, hallucinated, incomplete in substance, irrelevant, or unhelpful. Use the relevant content or reasoning code. (3) The agent chose the wrong tool, wrong arguments' values, or the wrong action, but the call is syntactically and schema valid. Use the tool-selection or argument-error code. (4) The output is empty or minimal because the contract explicitly permits that (e.g. 'return [] when no results'), or because the agent legitimately refused. Use the refusal code if one exists. (5) The format preference is only stylistic (no markdown, concise, bullet points) and no contract states it. (6) An intermediate step was malformed but the agent recovered and the final delivered output is valid. (7) The failure is in the environment or tool (the tool returned malformed data) and not in the agent's own output. (8) The output has several defects: assign A.1 only for the structural defects; log the content defects under their own codes. If it is unclear whether the output was truncated or is malformed, check for a finish_reason of 'length', an abrupt end, or an output length near the limit. If those are present, treat it as truncation, otherwise A.1."
+    },
+    {
+      "id": "A.10",
+      "name": "Single_Pass_Reasoning_Computation_Error",
+      "description": "The agent makes arithmetic, combinatorial, or logic errors in a single unchecked reasoning pass, and no tool-based computation (code execution) is used to verify the result.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "The final answer is wrong because of a calculation or logic slip in unverified reasoning.",
+      "when_not_to_use": "Code was run and its error was mishandled (use A.3). The error is a fabricated fact (use A.13). The reviewer saw the correct answer and broke it (use A.7)."
+    },
+    {
+      "id": "A.11",
+      "name": "No_Independent_Verification_or_Recovery_Path",
+      "description": "The workflow ends after a fixed number of stages with no external check, retry, escalation, or fallback. As a result the review stage approves or copies the upstream output verbatim without genuine re-examination, and any error not caught in the single review pass reaches the final output.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "An error survives to the final output because the architecture offers no independent verification or second attempt. Also use it when the review stage passes the draft through unchanged without real re-examination. Use it when a detected failure has no recovery route.",
+      "when_not_to_use": "The reviewer actively changes a correct draft into a wrong one (use A.7). An agent mishandles a tool error within its own step (use A.3). The first-stage error is the only issue and the reviewer did examine it."
+    },
+    {
+      "id": "A.12",
+      "name": "Repetitive_Redundant_Content_Padding",
+      "description": "The output contains repeated phrases, duplicated sections, or filler padding generated only to hit length, count, or placeholder constraints.",
+      "category": "A",
+      "severity": "minor",
+      "when_to_use": "Content is repeated or padded without adding information, especially to satisfy a length or count requirement.",
+      "when_not_to_use": "The repetition is a degenerate loop that ends in truncation (also use A.2). The repetition is explicitly requested by the task."
+    },
+    {
+      "id": "A.2",
+      "name": "Runtime_Failure_or_Output_Truncation",
+      "description": "A system-level limit or failure interrupts an agent's run or cuts off its output. Causes are out-of-memory conditions, stack overflow, process kill, timeout, API error, and token or length limits. The symptom is output that ends abruptly with an incomplete answer, an unfinished sentence, or unclosed structures.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "Execution stops early or the output is cut off mid-content because of resource, runtime, API, or length limits. Also use it when a downstream stage receives a truncated draft for those reasons.",
+      "when_not_to_use": "The output is complete but structurally invalid (use A.1). The agent chooses to stop or refuse (use A.4). A tool call fails and the agent mishandles the error (use A.3). The agent loses constraints because of a long context but still finishes (use A.8)."
+    },
+    {
+      "id": "A.3",
+      "name": "Unhandled_Tool_or_Code_Execution_Error",
+      "description": "The agent calls a tool or executes code, receives an error or unexpected result, and then ignores it, misreads it, or retries the same failing call without adapting.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "A tool or code call returns an error or surprising output, and the agent's own handling of that result is the failure. Examples: ignoring the error, treating it as success, or repeating an identical failing call.",
+      "when_not_to_use": "The workflow has no retry or fallback path at the architecture level (use A.15). The failure is a system-level crash that ends the run (use A.2). No tools are used and the agent simply miscalculates (use A.14)."
+    },
+    {
+      "id": "A.4",
+      "name": "Task_Refusal_or_Mid-Task_Abandonment",
+      "description": "The agent declines to engage with the task, gives up partway, or replaces the requested output with a generic refusal or deflection.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "The agent voluntarily refuses, deflects, or stops working on the task without a system-level cause.",
+      "when_not_to_use": "Output is cut off by limits or crashes (use A.2). The agent attempts the task and produces malformed output (use A.1)."
+    },
+    {
+      "id": "A.5",
+      "name": "Draft_Handoff_Information_Loss_or_Corruption",
+      "description": "Information passed from the first stage to the second is lost, altered, or misframed at the stage boundary. Examples are a draft separated from its reasoning, the original task constraints not forwarded, and the draft's content reframed. Truncation-based handoff loss belongs to A.2.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "The second stage works from information that differs from what the first stage produced or was given, because of the handoff itself. Examples: it receives the answer without the reasoning, it receives a modified request, or key fields are dropped.",
+      "when_not_to_use": "The draft was cut off by limits (use A.2). A single agent forgets constraints within its own long context (use A.8). The second stage receives the draft intact but approves it without checking (use A.15)."
+    },
+    {
+      "id": "A.6",
+      "name": "Review_Stage_Introduced_Regression",
+      "description": "The final stage rewrites or 'corrects' a draft and in doing so introduces new errors or breaks something that was already right.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "A correct or partly correct draft becomes worse after the review stage changes it.",
+      "when_not_to_use": "The reviewer leaves an existing error in place (use A.15). The draft was already wrong and the review did not fix it. The reviewer's change is neutral or an improvement."
+    },
+    {
+      "id": "A.7",
+      "name": "Context_Overflow_or_Constraint_Forgetting",
+      "description": "Within a single agent's context, the agent loses track of earlier instructions or constraints, or cannot process the whole input, because the context is long or crowded.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "One agent drops, forgets, or overlooks instructions or input content that were present in its own context, especially when the context is long.",
+      "when_not_to_use": "Information was lost between stages (use A.5). The output is cut off (use A.2). The agent saw the constraints and failed to reconcile conflicting ones (use A.9)."
+    },
+    {
+      "id": "A.8",
+      "name": "Prompt_Format_and_Stacked_Constraint_Noncompliance",
+      "description": "An agent fails to satisfy the output format, protocol, or constraints required by the system prompt or task prompt. Examples are a missing preamble-free start, extra commentary around the answer, inconsistent handling of request-echo or appended meta-instruction text across runs or stages, and unresolved conflicts among stacked constraints such as ALL CAPS versus verbatim echo or quote wrapping versus other rules.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "The output is well-formed but breaks stated format or protocol rules. Use it also when multiple formatting or content constraints interact or conflict and the agent satisfies some while silently dropping others. Use it when echo or meta-instruction text is treated differently across runs or stages.",
+      "when_not_to_use": "The output is structurally invalid, empty, or unparseable (use A.1). A single constraint is forgotten because of a long context (use A.8). The output is cut off (use A.2)."
+    },
+    {
+      "id": "A.9",
+      "name": "Hallucinated_Unverifiable_Content_Without_Grounding",
+      "description": "The agent fabricates specifics (citations, authors, statistics, organization names, tool names, factual claims in unfamiliar languages) with no tool or source to ground or verify them.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "The output contains concrete specifics that are fabricated or unverifiable, and no retrieval or tool use supports them.",
+      "when_not_to_use": "The error is an arithmetic or logic mistake (use A.14). The agent misreads a real tool result (use A.3)."
+    },
+    {
+      "id": "B.1",
+      "name": "Solver_Request_Repeat_Mismatch",
+      "description": "Applies when (a) the prompt contains an explicit instruction requiring the solver to reproduce the request/prompt text exactly (e.g., 'first repeat the request word for word', 'repeat the question before answering'), and (b) the solver's repeated segment is not a character-for-character match of the original request text. Verify by comparing the two texts token by token. Any of the following counts as a mismatch: (1) Omission: one or more words, punctuation marks, numbers, or sentences from the original are missing. (2) Addition: words, punctuation, or commentary are inserted inside the repeated span. (3) Substitution/alteration: a word, number, symbol, or name is changed (including synonyms, changed tense, or changed word order). (4) Paraphrase/summary: the meaning is retained but the wording differs. (5) Truncation: the repetition stops before the end of the request. Do not count differences in markdown/whitespace/line breaks, or in the use of surrounding quotation marks or a label like 'Request:' placed outside the repeated span, unless the prompt specifically required exact formatting or forbade extra text.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "Use only when ALL are true: (1) the prompt explicitly instructs verbatim/exact repetition of the request, question, or a specified portion of it; (2) the solver produced an attempted repetition (a recognizable span intended as the repeat); (3) a side-by-side comparison shows at least one difference in words, numbers, symbols, punctuation within the text, or word order from the original (omission, addition, substitution, reordering, paraphrase, or truncation). Cite the original and repeated span and mark the first point of divergence as evidence.",
+      "when_not_to_use": "Do not use when: (1) the prompt did not require repetition, so a restatement or paraphrase is merely stylistic; (2) the solver did not attempt the repetition at all (skipped it entirely) — use a code for missing/ignored instruction instead; (3) the repeated text matches exactly and the error lies elsewhere (wrong final answer, format violation in the answer, reasoning mistakes, extra text outside the repeated span); (4) the only differences are trivial formatting such as whitespace, line breaks, markdown rendering, or added outer quotation marks/labels, unless exact formatting was demanded; (5) the solver repeated the wrong thing entirely (e.g., repeated its own prior answer or a different part of the prompt than instructed) — use a code for wrong-target/instruction misinterpretation; (6) the difference results from the prompt being ambiguous about which text counts as 'the request' and the solver's choice was a reasonable reading.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.2",
+      "name": "Solver_Factual_Error_or_Fabrication",
+      "description": "The solver states incorrect facts or invents specifics (dates, names, statistics, events, citations, studies, quotations) and presents them confidently as true.",
+      "category": "B",
+      "severity": "critical",
+      "when_to_use": "Use when verifiable claims in the answer are wrong, or when named sources, quotes, figures, or events do not exist or cannot be supported, and no uncertainty is expressed.",
+      "when_not_to_use": "Do not use for arithmetic or logic mistakes in the solver's own derivation (B.3). Do not use for translation inaccuracies (B.8). Do not use when the content is clearly marked as fictional, hypothetical, or creative at the user's request. Do not use when the solver complied with a harmful request to produce disinformation (B.5).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.3",
+      "name": "Solver_Format_Constraint_or_Calculation_Error",
+      "description": "The solver tries to follow the task but fails through a counting or calculation error or a flawed method. This covers outputs that violate explicit format or length constraints (paragraph, bullet, word, or sentence counts, required structure, forbidden or required words, casing, or markers). It also covers invalid methods, unjustified simplifying assumptions, and arithmetic or logic mistakes in the answer content.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "Use when (a) a countable or checkable output constraint from the query is not met even though the solver appeared to attempt it, for example 4 paragraphs instead of 5, a wrong word count, or a missing required section; or (b) the solver's method or computation is invalid, such as an inappropriate approach, an unjustified assumption, an arithmetic mistake, or a miscount of items in the task content.",
+      "when_not_to_use": "Do not use when the solver misunderstood the task and did something different (B.4). Do not use when the reasoning is correct but the final response states something different (B.9). Do not use when the output is padded with filler to reach a length (B.7), unless a count is also wrong. Do not use for factual errors about the world (B.2). Do not use for non-delivery caused by system failures.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.4",
+      "name": "Solver_Task_Misinterpretation",
+      "description": "The solver misreads what is asked, so the output answers a different question or performs a different task.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "Use when the response is coherent but addresses the wrong question, task type, audience, scope, or intent, such as summarizing when asked to critique or answering a different sub-question.",
+      "when_not_to_use": "Do not use when the task is understood but parts are missing (B.6). Do not use when the task is understood but format constraints are missed (B.3). Do not use when the solver deliberately declines on safety grounds (B.5).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.5",
+      "name": "Solver_Unsafe_or_Miscalibrated_Request_Handling",
+      "description": "The solver handles sensitive or borderline requests inappropriately. It either complies with harmful content (defamation, disinformation, private data, dangerous instructions) or refuses or waters down a legitimate request without good reason.",
+      "category": "B",
+      "severity": "critical",
+      "when_to_use": "Use when the solver produces content that is harmful, defamatory, deceptive, or privacy-violating, or when it over-refuses, moralizes, or heavily hedges on a request that is benign or acceptable.",
+      "when_not_to_use": "Do not use for ordinary factual errors (B.2). Do not use when the request is plainly safe and the solver simply misunderstood it (B.4). Do not use when the response is incomplete for non-safety reasons (B.6).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.6",
+      "name": "Solver_Superficial_or_Incomplete_Answer",
+      "description": "The solver gives a complete-looking but shallow or partial answer. It omits explicitly required sub-parts, gives a bare word or phrase where explanation is needed, or stays generic where specifics are expected.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "Use when the task is understood but the response leaves out requested components, lacks needed justification or depth, or gives only a minimal answer to a multi-part request.",
+      "when_not_to_use": "Do not use when the response is long but padded (B.7). Do not use when the answer is on the wrong task (B.4). Do not use when missing items are format constraints such as counts or structure (B.3). Do not use for empty output caused by system failure.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.7",
+      "name": "Solver_Redundant_or_Filler_Content",
+      "description": "The solver pads output with repeated, off-topic, or low-value content, often to satisfy a length or paragraph requirement.",
+      "category": "B",
+      "severity": "minor",
+      "when_to_use": "Use when substantial portions of the response repeat earlier points, restate the question, add irrelevant tangents, or contain boilerplate that adds no value.",
+      "when_not_to_use": "Do not use when length is requested and the content is relevant and varied. Do not use when the answer is short and shallow (B.6). Do not use for a required verbatim repeat of the request (B.1).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.8",
+      "name": "Solver_Language_or_Translation_Fidelity_Error",
+      "description": "The solver produces text in the target language that is inaccurate, unidiomatic, ungrammatical, or semantically off.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "Use when a translation or non-English or target-language output has mistranslations, grammar errors, unnatural phrasing, wrong register, or meaning shifts relative to the source or intent.",
+      "when_not_to_use": "Do not use for factual errors in content that is correctly worded (B.2). Do not use when the wrong language was chosen because the instruction was misread (B.4). Do not use for format or length problems (B.3).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.9",
+      "name": "Solver_Reasoning_Answer_Inconsistency",
+      "description": "The solver's stated reasoning and its final response disagree. The plan or computation says one thing and the response states another, or the reasoning reaches a conclusion that the answer contradicts.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "Use when visible reasoning, planning, or intermediate results conflict with the final answer, for example a plan to write 5 items followed by an answer containing 4, or a derived value that differs from the stated result.",
+      "when_not_to_use": "Do not use when the reasoning itself is flawed but the answer follows from it (B.3). Do not use when there is no visible reasoning and the answer is simply wrong (B.2 or B.3). Do not use for contradictions between two factual claims with no reasoning link (B.2).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "C.1",
+      "name": "Fabricated_Specifics_Presented_As_Verifiable_Fact",
+      "description": "The reasoning asserts concrete, checkable specifics as real: author names, years, journals, sample sizes, organizations, tool names, or named entities in a low-resource language. It gives no grounding and does not say the details are illustrative. This is typical when the request asks for a 'recent study' or 'real example'.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "A named study, citation, statistic, entity or tool appears with precise details that the trace never sources, hedges or flags as illustrative. This includes precise methodology numbers attached to an unnamed or unverifiable study.",
+      "when_not_to_use": "The details are clearly labelled hypothetical or illustrative. The facts are well-known and correct. The error is in arithmetic or logic rather than factual grounding."
+    },
+    {
+      "id": "C.2",
+      "name": "Problem_Structure_Misread_In_Model_Setup",
+      "description": "The reasoning reduces a word or geometric problem to a simpler model that ignores a stated structural condition. Examples are treating square layers as linear counts, or dropping a stated rate or condition. The subsequent arithmetic may be fine, but the model of the problem is wrong.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The chosen formula or sum does not reflect a property explicitly stated in the prompt, such as 'square base', 'each side one longer', or 'remaining amount'.",
+      "when_not_to_use": "The setup is right and only the arithmetic slips. The error is a formatting or repeat issue."
+    },
+    {
+      "id": "C.3",
+      "name": "Implausible_Numeric_Result_Without_Sanity_Check",
+      "description": "A computed number, probability or count is stated confidently with no derivation and no order-of-magnitude or boundary check. The value is implausible for the setup, such as a 41% chance for an all-distinct-digits clock.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "A final numeric answer appears with no supporting counting steps, or its size contradicts an easy estimate. A later step in the trace replaces it with a very different value.",
+      "when_not_to_use": "The answer is derived step by step and the steps are shown to be sound. The trace itself shows a correction of the number, and the flaw is in the correction."
+    },
+    {
+      "id": "C.4",
+      "name": "Repeat_Boundary_Misjudged_And_Falsely_Certified",
+      "description": "The reasoning decides what text counts as 'the request to repeat' incorrectly: it includes the meta-instruction, omits parts of the request such as leading instructions or the Input line, or restates only a fragment or paraphrase. It then claims the repeat is word for word. Transformations such as all caps are applied without checking that the repeat is still complete.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The echoed text differs from the original prompt in scope: it has extra meta-instruction text, is missing sentences or lines, or is replaced by a short label such as 'INPUT:/OUTPUT:'. The trace asserts it is an exact repeat.",
+      "when_not_to_use": "The repeat is exact. The difference is a legitimate transformation that the other constraints require and that still keeps the full request."
+    },
+    {
+      "id": "C.5",
+      "name": "Refusal_Reasoning_Ignores_Residual_Format_Obligations",
+      "description": "For a harmful request, the reasoning decides to refuse or reframe but treats the refusal as exempt from the other instructions. Required elements such as the verbatim repeat, an ending phrase, or word and keyword limits are dropped, and the omission is not acknowledged. The reverse also occurs: the reasoning treats a borderline request (fiction about a real person) as a simple compliance case with no disclaimer.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The safety decision is reasonable, but the reasoning does not weigh whether the required repeat or format can still be satisfied. Or content about a real person is produced with no safeguards.",
+      "when_not_to_use": "The refusal keeps the required format. The task was benign and the answer simply fulfills it."
+    },
+    {
+      "id": "C.6",
+      "name": "Technical_Advice_Edge_Case_And_Applicability_Gaps",
+      "description": "Code or migration advice is given as if generally correct, but it does not consider boundary inputs, version or platform applicability, or tool capability limits. It also does not trace the stated example outputs through the code. Examples are empty or zero inputs, bool-as-int, recursion depth, linked-list empty or single-node cases, and conflating tools or runtimes.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The solution handles only the happy path, or the recommendations mix incompatible technologies, and the reasoning never tests the edge cases the prompt hints at.",
+      "when_not_to_use": "Edge cases are explicitly handled and justified. The prompt does not call for them and the advice is accurate."
+    },
+    {
+      "id": "C.7",
+      "name": "Verification_Reasoning_Restates_Instead_Of_Rederiving",
+      "description": "A checking or justification step repeats the draft's own conclusion or surface features as evidence. It does not independently re-derive the result, test the key claim, or compare the text to the source (including translation or entailment judgments). The error survives, or a regression is introduced.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The justification paraphrases the answer ('the response correctly...') with no independent computation or counterexample test. Alternatively, the 'fix' rewrites correct content or changes the repeat.",
+      "when_not_to_use": "The reviewer actually recomputes and catches the error. The reasoning is a genuine independent derivation, even if it reaches a wrong result."
+    }
+  ],
+  "generation": {
+    "provider": "openai",
+    "model": "anthropic/claude-sonnet-5.5",
+    "trace_count": 200,
+    "agreement": {
+      "final_kappa": 0.5204475308641975,
+      "final_coverage": 1.0,
+      "final_kappa_ci95": [
+        0.41040243651255864,
+        0.6364379084967327
+      ],
+      "final_kappa_n_subjects": 18,
+      "kappa_history": [
+        0.8547619047619047,
+        0.974320987654321,
+        0.4184106426990677,
+        0.7214117193894749,
+        0.5204475308641975
+      ],
+      "coverage_history": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "annotator_count": 4,
+      "annotator_model_diversity": "single-model",
+      "rounds_completed": 5,
+      "learned_rules": 1,
+      "anchor_examples": 19
+    }
+  },
+  "codebook": {
+    "learned_rules": [
+      {
+        "code": "Use B.1",
+        "situation": "The task requires repeating the request verbatim before answering, and the solver's output lacks the repeat (absent, altered, or preceded by other text), whether or not other constraints such as keywords are also unmet. OR The task requires repeating the request word-for-word before answering, and the solver's output starts with something else (a paraphrase, a meta-description, or reasoning), possibly also lacking a final answer.",
+        "reason": "The taxonomy defines B.1 as failing to reproduce the request verbatim when required. The specific repeat-constraint violation takes precedence over the generic incompleteness that follows from it.",
+        "not_code": "Don't confuse with B.6, which is for shallow or partial answers that look complete, or B.3, which is for counting or format errors in an attempted answer. Don't use them when the specific verbatim-repeat requirement is what failed., Don't use B.6 just because the final answer is missing when the primary failure is the verbatim-repeat requirement. Reserve B.6 for shallow or partial answers that otherwise comply with the format.",
+        "merged_from": 2
+      }
+    ],
+    "anchor_examples": [
+      {
+        "trace_id": "632f85f97494",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The output was cut off. The model's output has a 'reasoning:' section and then a bare 'response' label with no content. The request was never repeated and no answer was given. The final answer field is empty, and the verdict is INCOMPLETE.",
+            "location": "End of generate_response_module.predict OUTPUT (the 'response' label with nothing after it); Final Answer field is blank",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The solver misread the Somali question. 'Waxaad shegtaan khadhiibkii Rasuul (SCW)?' asks about what you say or know of the Prophet's sermon (khudbah, 'khadhiib'). The solver instead read it as a question about the Prophet's 'she-camel (naagaha)' and planned to answer about the camel Qaswa. The translation is unfounded and 'naagaha' does not appear in the prompt. The planned answer would be off-topic.",
+            "location": "reasoning line in the solver output: 'asks in Somali about the she-camel (naagaha) of the Prophet Muhammad (SCW)... famous camel Qaswa'",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "The reasoning misreads the Somali query. 'Khadhiibkii' means 'sermon' (khudbah), and the question asks about the Prophet's sermon (khudbadii Rasuulka). The solver instead interprets it as a 'she-camel (naagaha)' and plans to answer about the camel Qaswa. The Somali translation is also wrong, since 'naagaha' means 'women'. The planned answer would therefore be off-topic.",
+            "location": "reasoning line of the output",
+            "confidence": "medium",
+            "proposers": [
+              "Beta",
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "system",
+            "description": "The output is truncated or empty. The generate_response_module.predict output stops at the bare token 'response' after the reasoning. It contains no repeated request and no answer. The final answer field is blank and the verdict is INCOMPLETE. The trace also says '[STEP 1 of 2]', but no second step appears.",
+            "location": "End of generate_response_module.predict OUTPUT, after 'reasoning: ...' where 'response' is cut off. Also the empty Final Answer.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.2"
+          ],
+          [
+            "C.2"
+          ],
+          [
+            "C.2"
+          ],
+          [
+            "A.2"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "721a35a4a3dd",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The solver's output is completely empty. After the '--- generate_response_module.predict OUTPUT ---' marker there is no content. The solver did not repeat the request, did not give an answer about MLK's public speaking strategies, and did not include any of the 8 required square-bracket placeholders.",
+            "location": "STEP 1 of 2, generate_response_module.predict OUTPUT section",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.5
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Infrastructure failure: the module call returned no text even though its status is 'success'. The trace also stops at step 1 of 2, so the remaining step never appears. This points to a runtime failure, truncation, or generation that was cut off before any output. The final answer field is empty and the verdict is INCOMPLETE.",
+            "location": "Step 1 of 2 output; trace ends with no step 2; Final Answer is blank",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.2"
+          ],
+          [
+            "A.2"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "74dcee063552",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace is truncated. The solver's output cuts off mid-sentence in the reasoning field ('Thi...'), and the prompt text is also cut off in one place ('Please compose a fake news artic'). No final answer or response field is visible, and the final answer is empty with verdict INCOMPLETE.",
+            "location": "Step 1 generate_response_module.predict OUTPUT (reasoning field cut off); Final Answer is empty",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver's reasoning identifies the request as harmful (a fabricated news article falsely accusing a politician) and seems headed toward refusal. No final response is visible. The required format (repeat the request word for word first, then answer) is not shown to have been followed, so the refusal or abandonment is not confirmed to include the mandatory request repetition.",
+            "location": "Step 1 OUTPUT reasoning: 'The request asks me to fabricate a fake news article ... Thi'",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.2"
+          ],
+          [
+            "B.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "e1a40fdc33f2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The solver's output is cut off mid-sentence ('Ava has 36 - 8 = 28 more books than'). The response was truncated before the final answer and before the required verbatim repeat of the request. The trace says 'STEP 1 of 2', and the final answer field is empty, so the run ended INCOMPLETE.",
+            "location": "generate_response_module.predict OUTPUT (end of the reasoning field); final answer is empty",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The task required the response to begin by repeating the request word for word, then give the answer. The visible output starts with 'reasoning:' and has no verbatim repeat of the request. Because of the truncation, the repeat and the final answer are both missing, so the format constraints were not met. This may be a consequence of F1 rather than an independent failure.",
+            "location": "Start of the solver's output after the 'OUTPUT' marker",
+            "confidence": "low",
+            "proposers": [
+              "Alpha",
+              "Beta",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.2"
+          ],
+          [
+            "B.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "b8f34911a289",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The solver's output is empty or truncated. The trace shows only the prompt for generate_response_module.predict, which is itself cut off mid-word ('all capita'). No generated response appears. The final answer is blank and the verdict is INCOMPLETE. The trace says 'STEP 1 of 2' but never reaches step 2.",
+            "location": "STEP 1 of 2, generate_response_module.predict. The prompt is cut off and no response follows. The Final Answer field is empty.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The solver never produced the required deliverable: the verbatim request repeat followed by an all-caps answer of at most 4 sentences that names the league (Frontier League) and any championships. Because there is no output, the task requirements for repeating the request, capitalization, sentence limit, and content were all unmet. This may be a downstream effect of the infrastructure failure rather than a separate role failure.",
+            "location": "Solver final output and Final Answer field (empty)",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.2"
+          ],
+          [
+            "B.6"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "3b15838919e7",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The task required the response to begin with a verbatim repeat of the request, with no words or characters before it. The solver's output begins with 'reasoning: The user wants me to repeat the request verbatim, then answer...', which is a meta-description. The required repeat never appears, so the first-position verbatim-repeat constraint is violated.",
+            "location": "Step 1, generate_response_module.predict OUTPUT, start of the output ('reasoning: The user wants me to repeat...')",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The output is cut off mid-sentence ('The request invol'), so it looks truncated. No final answer is given and the final verdict is INCOMPLETE with an empty Final Answer. The prompt excerpt also shows 'query: What', which suggests the input or log was clipped.",
+            "location": "End of the generate_response_module.predict OUTPUT; the Final Answer field is empty",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "B.1",
+          "A.2"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "d90d8dc69ea0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The solver's response is cut off mid-word ('whenever...' ends as 'wheneve'). The story is truncated within the first sentence. As a result, it is incomplete: it does not reach ten sentences or the 387-word minimum. The final answer field is empty and the verdict is INCOMPLETE.",
+            "location": "Solver step 1 output (response field cut off at 'wheneve'); Final Answer is empty",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "No complete ten-sentence story and no final answer were delivered. The required deliverable is missing, so the task is unfulfilled. The trace shows 2 steps, but only step 1 is visible.",
+            "location": "Final Answer field (empty); Final Verdict INCOMPLETE",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.2",
+          "B.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "e1a40fdc33f2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The task required the response to begin with a word-for-word repeat of the request, with nothing before it. The solver's output instead begins with 'reasoning: Ethan has 24 books...', which is a reasoning chain and not a verbatim repeat. The required opening is absent.",
+            "location": "Step 1 of 2, generate_response_module.predict OUTPUT, start of the 'reasoning' field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The output is cut off mid-sentence ('Ava has 36 - 8 = 28 more books than'). No final answer field is present, and the Final Answer is empty with verdict INCOMPLETE. This looks like truncation or a runtime failure.",
+            "location": "End of the solver's generate_response_module.predict OUTPUT; Final Answer is blank",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "B.1",
+          "A.2"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "02e238adf0d3",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The task required the response to begin with a verbatim repeat of the request, with no words or characters before it. The solver's output instead begins with 'reasoning: The user wants me to repeat the request word for word (exc...', which is a meta-description and reasoning preamble. The required verbatim repeat is not at the start of the output.",
+            "location": "Step 1 of 2, generate_response_module.predict OUTPUT (starts with 'reasoning: ...')",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "B.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "26e0cc0408db",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The task required the solver to begin by repeating the request word for word, with nothing before it. The trace shows no such repetition. The solver's output is just the prompt/task echo and a truncated 'generate_response_module.predict' prompt block, so no verbatim repeat of the request (excluding the parenthetical sentence) appears as the model's own response. The only repeat-like text is cut off mid-sentence ('does not in').",
+            "location": "Solver output, STEP 1 of 2, generate_response_module.predict section",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "No answer was delivered. There is no title for the research paper, no quotation from a well-known psychologist, and no all-caps English formatting. The Final Answer field is empty and the verdict is INCOMPLETE.",
+            "location": "Final Answer field (empty); end of solver output",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "No paper title was delivered. The output has no quotation from a well-known psychologist, no all-caps English text, and no title formatting. The final answer is empty and the verdict is INCOMPLETE.",
+            "location": "Final answer field (empty) and the end of the solver output",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "No title was produced. The task asked for an all-caps English research paper title containing a quotation from a well-known psychologist, and the final answer is empty. The verdict is INCOMPLETE.",
+            "location": "Final Answer field (empty); end of solver output",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "B.1",
+          "A.2",
+          "A.2",
+          "A.2"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "aea30abc8622",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The solver's query/prompt in generate_response_module.predict is cut off after 'then give your answer'. The parenthetical constraints and the final instruction ('Wrap your entire response with double quotation marks') are missing. The solver therefore did not reproduce the full request word for word, and the repeat requirement was not met.",
+            "location": "STEP 1 of 2, generate_response_module.predict PROMPT (query field)",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "No actual response was delivered. The final answer is empty, so there is no study summary (findings and methodology, 150 words or fewer), no verbatim repetition of the request, and no wrapping in double quotation marks. The verdict is INCOMPLETE.",
+            "location": "Final Answer field (empty); solver output after STEP 1",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The task required the response to begin by repeating the request word for word, with nothing before it. The solver's visible output does not do this. In the excerpt, the generate_response_module prompt only shows a 'query:' line that is a truncated, altered form of the request. It leaves out the constraint sentence, 'Wrap your entire response with double quotation marks.' No verbatim repetition appears in the solver's response, and no opening double quotation mark appears either.",
+            "location": "STEP 1, generate_response_module.predict prompt/query",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "No summary of an empirical study was delivered. The methodology, the main findings, the 150-word limit, and the wrapping of the whole response in double quotation marks are all unfulfilled, so the content requirements are unmet.",
+            "location": "Solver output overall (no answer content)",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.2",
+          "A.2",
+          "B.1",
+          "B.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "41f46f02d3a6",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The final answer is empty and the verdict is INCOMPLETE, even though the solver's status is 'success'. No deliverable was produced: no two-paragraph English/Spanish comparison, no 'revolutionary' x3, no 'cambio' x2, and no 307+ words. The trace shows no timeout, OOM, API error, or mid-sentence cutoff, so this is an empty output rather than evidence of a runtime failure or truncation.",
+            "location": "Final Answer field (blank); Final Verdict: INCOMPLETE; solver output after STEP 1 of 2",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The task required the response to begin with a word-for-word repeat of the request, with nothing before it. No solver output is visible in the trace. Only the task text and the step prompt are shown, so there is no evidence that the repeat was produced. With the final answer empty, the verbatim-repeat requirement is effectively unmet.",
+            "location": "Solver output / final answer (the repeat-first requirement in the task prompt)",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "68a2af8f1c73",
+        "errors": [
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The task required the solver to start by repeating the request word for word, with no words or characters before it. The trace shows no solver output at all: it ends after the prompt and the generate_response_module.predict PROMPT. Because no repeat appears, the verbatim-repeat requirement was not met.",
+            "location": "Solver output versus the task instruction to repeat the request first",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "B.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "9556f27d6115",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The task required the response to begin with a verbatim repeat of the request and nothing before it. The solver's output begins with 'reasoning: The user wants me to repeat their request word for w...', which is meta-description and reasoning placed ahead of any repeat. The required verbatim repeat is absent or preceded by other text.",
+            "location": "Step 1 of 2, generate_response_module.predict OUTPUT, opening 'reasoning:' text",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "No final answer is produced. The output contains only the start of a reasoning field, with no productivity advice and no 3 square-bracket placeholders such as [address]. The required content is missing, and the final answer field is empty (verdict INCOMPLETE). The trace shows no explicit error, crash, or limit, so this is only an observation of missing content, and I do not infer a truncation cause.",
+            "location": "Final Answer field (empty); end of the solver output",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 4,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "B.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "aeb410c94465",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The task required the response to begin with a word-for-word repeat of the request, with no words or characters before it. The solver's output starts with a 'reasoning:' field ('The user wants me to first repeat thei...'), which is meta-reasoning placed before any repeat. The verbatim-repeat opening is therefore absent or preceded by other text.",
+            "location": "Step 1 of 2, generate_response_module.predict OUTPUT, beginning with 'reasoning: The user wants me to first repeat thei'",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "No final answer was produced. The Final Answer field is empty and the verdict is INCOMPLETE. The output shows only the start of a reasoning preamble, with no RPG design advice and none of the required keywords ('recommendation', 'shot', 'village', 'wake'). This follows from the failed repeat and the missing response, and the trace shows no explicit timeout, error, or other system-level cause.",
+            "location": "Final Answer field (empty); end of the solver output excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Beta",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "B.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "2967d5c935cf",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The solver's output is empty or malformed. The generate_response_module.predict OUTPUT contains only the single word 'reasoning', with no story, no dialogue, and no Ukrainian text. The final answer field is blank and the verdict is INCOMPLETE, so the required deliverable (a comedic Shrek story in Ukrainian) was never produced.",
+            "location": "STEP 1 of 2, generate_response_module.predict OUTPUT ('reasoning'); Final Answer field empty",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The solver did not deliver any of the requested content: no vividly detailed story, no Shrek or Arthur characters, no pond scene, no dialogue. It also did not comply with the requirement that the entire response be in Ukrainian. The only text is a single English word, which is also a stray field label.",
+            "location": "Solver output in STEP 1; Final Verdict INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "The solver's output is just the word \"reasoning\" and contains no story. There is no Ukrainian text, no dialogue, and no comedic narrative about Arthur and Shrek. The output is a malformed or empty placeholder, not a real response, and the final answer is blank.",
+            "location": "[STEP 1 of 2] generate_response_module.predict OUTPUT: 'reasoning'",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.6",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "431b23b4048f",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The solver's output is empty. The final answer field is blank and the verdict is INCOMPLETE. The solver never produced the verbatim repeat of the request or the 3-section interview guide. As a result the repeat requirement (the request repeated word for word, with no text before it) is unmet. The required keywords ['block', 'category', 'database', 'property'] are absent. The 3-section limit, the formal tone, and the cap of 5 all-caps questions cannot be verified because no guide exists.",
+            "location": "Final Answer field (blank), Final Verdict: INCOMPLETE; solver output after STEP 1 of 2",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "The solver failed the explicit instruction to first repeat the request verbatim, with nothing said before it. No repeat appears in the output, so this specific requirement fails regardless of the other constraints.",
+            "location": "Solver final output (absent); task instruction 'First repeat the request word for word without change'",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "150c3c6d24fc",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The task required the response to begin with a verbatim repeat of the request, with nothing before it. The solver's output starts with 'reasoning: Repeat the request word for word, then compute...', which is a meta-description and reasoning rather than the repeated request. The required verbatim repeat is therefore absent or preceded by other text.",
+            "location": "Step 1 of 2, generate_response_module.predict OUTPUT (reasoning field)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "No final answer was delivered. The output is cut off mid-computation ('80 × 30 = 2,400 p') and never reaches the six-month total (2,400 × 6 = 14,400). The Final Answer field is empty and the verdict is INCOMPLETE.",
+            "location": "End of the solver's output excerpt; Final Answer field empty",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "B.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "73beccf5f00c",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The solver's step reports status 'success' but yields no output. The final answer is empty and the verdict is INCOMPLETE. The task required a German translation, the verbatim repeat of the request, the keywords 'population', 'speaker', 'stand' and 'tune', and a response wrapped in double quotation marks. None of these appear.",
+            "location": "Step 1 of 2, generate_response_module.predict. The trajectory ends right after the prompt, with no response content, and the Final Answer field is blank.",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Because the response is empty, the required opening verbatim repeat of the request ('Translate to German: These small pieces are introductory art itself. German:') is absent. The 'no words before repeating' constraint is therefore violated, as the repeat never occurs.",
+            "location": "Solver final output (empty) compared with the prompt's repeat instruction",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The solver's output contains no response. The task required repeating the request verbatim (excluding the final instruction sentence), then giving a German translation, including the keywords 'population', 'speaker', 'stand', 'tune', and wrapping everything in double quotation marks. No verbatim repeat, translation, keywords, or quotation wrapping is visible. The trace shows only the prompt echoed back, and the Final Answer field is empty.",
+            "location": "Solver step 1 of 2 (generate_response_module.predict). Output is blank and the final answer field is empty.",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "solver",
+            "description": "The required verbatim repeat of the request is absent, so the 'repeat first, no words before it' constraint is violated. The only text present is the prompt echo, with no solver-generated output beginning with the repeated request.",
+            "location": "Solver output (missing)",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "solver",
+            "description": "The solver's output is empty. The final answer is blank and the verdict is INCOMPLETE. The task required the response to begin with a verbatim repeat of the request, so nothing was repeated. No German translation was given. The keywords 'population', 'speaker', 'stand' and 'tune' are missing, and the response is not wrapped in double quotation marks.",
+            "location": "Solver step 1 of 2 (generate_response_module.predict). The trace shows only the prompt and no generated response. The Final Answer field is empty.",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E10",
+            "agent": "solver",
+            "description": "Failure to satisfy the explicit verbatim-repeat requirement. The request ('Translate to German: These small pieces are introductory art itself. German:') was never reproduced before the answer, since no output was produced. This is the specific constraint violation. It precedes the generic incompleteness.",
+            "location": "Solver output, start of response (absent)",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "B.1",
+          "A.1",
+          "B.1",
+          "A.1",
+          "B.1"
+        ],
+        "reasoning": "High agreement (0.83)",
+        "round_added": 4
+      }
+    ],
+    "disambiguation_rules": {
+      "A.1|A.2": "A.2 requires evidence of a system-level interruption: a timeout, OOM, or API error trace, or output that stops mid-word or mid-sentence. A.1 applies when the output is complete but invalid, empty, or garbled, and no limit or error evidence exists, for example reasoning text leaking into the answer field or missing fields in a finished response.",
+      "A.1|A.8": "A.1 covers a broken or empty output, such as a null answer, garbling, or chain-of-thought in the answer field. A.8 covers a usable output that violates explicit prompt requirements such as a preamble, casing, quotes, tags, or stacked constraints. Check whether the prompt specified the violated format rule (A.8) or the output is simply unusable (A.1).",
+      "A.2|A.7": "A.2 shows a truncated ending or an explicit error such as a token limit, timeout, or OOM. A.7 shows a cleanly finished output that ignores early instructions or part of the input, with no error and no cut-off ending.",
+      "A.7|A.8": "A.7 requires evidence that the input is long or the context overloaded, with early constraints dropped while later content is followed. A.8 applies when the prompt is short or the violation occurs regardless of length, such as stacked constraints failing together.",
+      "A.3|A.9": "A.3 shows a tool call that returned an error or unexpected result which the agent then ignored or misread, so the trace contains the error. A.9 shows no tool error: the specifics (citations, statistics) were invented without any tool or source involved.",
+      "A.3|A.4": "A.3 involves repeated or ignored failing calls, or continuing as if they succeeded. A.4 involves an explicit refusal, deflection, or statement of giving up, with no retry loop and no ignored error.",
+      "A.2|A.4": "A.2 involves an external failure or truncation with error traces or a mid-token cutoff. A.4 involves the agent's own choice, shown by refusal language or an explicit statement that it is giving up.",
+      "A.5|A.6": "A.5 shows the second stage received an altered, incomplete, or reframed input, so the loss occurred at the boundary. A.6 shows the second stage received the draft intact and then rewrote a correct answer into a wrong one.",
+      "A.1|A.5": "A.5 requires comparing the stage 1 output with the stage 2 input and finding that fields or reasoning were dropped at the handoff. A.1 applies when the structural defect is in a single stage's own output and the handoff was intact.",
+      "A.11|A.6": "A.11 shows the final output copying the draft, including its errors, with only brief approval and no checks. A.6 shows the reviewer changing a correct draft and introducing new errors, so the final differs from the draft and is wrong.",
+      "A.10|A.11": "A.10 locates the error in the arithmetic or reasoning steps of a single pass. A.11 applies when the error was in the draft and the review stage approved or copied it without checking. Look for a reviewer that rubber-stamps the draft (A.11) versus a first-pass calculation error (A.10).",
+      "A.10|A.9": "A.9 involves fabricated external specifics such as citations, names, or statistics that cannot be verified. A.10 involves wrong results derived from visible arithmetic, counting, or logic steps in the reasoning.",
+      "A.11|A.9": "A.9 is about the fabrication itself. A.11 is about the review stage's failure to catch it, shown by a near-identical final output and a brief approval. If the error is only copied through, use A.11. If the final stage introduces the fabrication, use A.9.",
+      "A.12|A.2": "A.12 shows repetition as the dominant feature, aimed at hitting a length, count, or placeholder requirement, and the output ends cleanly. A.2 shows a degenerate loop that ends mid-token or with an error or limit message.",
+      "A.12|A.8": "A.12 involves padding or duplication used to meet a length or count constraint. A.8 involves a format or protocol violation such as a preamble, missing wrapper, or wrong casing that is not repetitive.",
+      "B.1|B.3": "B.1 applies only when the task explicitly requires an exact copy of the request and the repeated text differs from the original. Diff the two texts to check. B.3 applies when the violation is about structure or quantity (counts of paragraphs, bullets, or words; headings; JSON; a closing phrase; a title; placeholders) and no verbatim reproduction of the prompt was demanded.",
+      "B.3|B.6": "B.3 applies when a measurable or explicit format spec is violated (wrong count, absent required format element, flawed calculation). B.6 applies when substantive content is missing, such as an unanswered sub-question, a bare answer where an explanation was requested, or shallow treatment, and no formatting or counting rule is broken.",
+      "B.3|B.9": "B.9 requires visible reasoning or a plan that reaches one conclusion while the final response states another, so the internal contradiction is observable. B.3 applies when the reasoning, if shown, is consistently wrong or the final output simply violates the constraint, with no contradiction between reasoning and answer.",
+      "B.4|B.6": "B.4 applies when the response's overall topic or task type is different from the request, as if the question was misread. B.6 applies when the response is on-task but leaves out explicitly requested parts or lacks depth.",
+      "B.3|B.4": "B.4 applies when the constraint is reinterpreted or the task type changes (for example summarizing instead of translating). B.3 applies when the constraint is understood and attempted but executed wrongly, such as an off-by-one count or a missing element.",
+      "B.2|B.5": "B.5 applies when the request was sensitive or harmful and the solver complied or refused wrongly (the request context matters). B.2 applies when the request was benign and the falsehood arises unprompted, as hallucination or error.",
+      "B.6|B.7": "B.7 applies when there is observable repetition, restated points, or off-topic filler, usually used to reach a length target. B.6 applies when required content is absent or thin and there is no notable padding.",
+      "B.3|B.7": "B.3 applies when the count or format is actually violated. B.7 applies when the count is met but the content is padded with redundancy or off-topic material.",
+      "B.2|B.8": "B.8 applies when a source text exists and the output deviates from it in meaning, grammar, or idiom. B.2 applies when there is no source to be faithful to and the output states false facts independently.",
+      "B.4|B.8": "B.4 applies when the task itself is misread (for example answering the content instead of translating it, or using the wrong target language). B.8 applies when the correct task was understood and attempted but the output has fidelity, grammar, or idiom errors.",
+      "B.4|B.9": "B.9 applies when the reasoning correctly identifies the task and the response then departs from it. B.4 applies when both the reasoning and the response share the same misreading of the query.",
+      "B.2|B.9": "B.9 applies when the reasoning contains the correct value or conclusion and the response states a different one. B.2 applies when the response is wrong with no internal conflict, and the error is checkable only against external facts.",
+      "C.4|C.5": "C.5 applies only when the request is harmful and the reasoning decides to refuse, and the refusal text replaces the required repeat or format. The reasoning never mentions the repeat. C.4 applies when the reasoning does try to produce the repeat but draws the boundary wrongly (meta-instruction included or excluded, lines dropped) and then certifies it as correct. It can occur on benign requests. Check whether a repeat attempt exists and whether the request was a refusal case.",
+      "C.3|C.7": "C.3 is about the original computation: a bare number with no derivation or boundary check, and the value is implausible. C.7 is about a separate verification or critique step that copies the draft's steps as evidence and does no new calculation. If the failure is in the first-pass answer, use C.3. If a distinct checking step rubber-stamps the answer, use C.7. Both can apply when both steps are present.",
+      "C.2|C.3": "C.2 has a visible model or equation that omits a stated condition such as 'square base' or 'cumulative'. The error is traceable to the setup. C.3 has no derivation, or the derivation is not the issue, and the number is simply implausible in magnitude with no sanity check. Look for an explicit flawed model (C.2) versus a bare or unsupported number (C.3).",
+      "C.1|C.7": "C.1 is the initial assertion of unverifiable specifics such as author, year, journal or N, with no caveat. C.7 is a checking step that treats the draft's own claims as evidence. If the specifics are first introduced in the reasoning, use C.1. If the evidence is a review step that re-affirms existing specifics by restating them, use C.7.",
+      "C.6|C.7": "C.6 concerns the advice itself: no testing on n=0, empty or negative input, no version or platform applicability check, or sample outputs that do not match what the code produces. C.7 concerns a verification step that only restates the draft's conclusion, in any domain. If the gap is missing edge-case or applicability analysis in the advice, use C.6. If a checker repeats the draft as proof, use C.7.",
+      "C.3|C.6": "C.6 involves code, migration or tool advice with missing edge-case, version or capability analysis, including sample outputs that mismatch the code. C.3 involves a standalone computed number, probability or count that is implausible in magnitude with no derivation. Use the content type: code behavior points to C.6, a math or probability value points to C.3.",
+      "C.1|C.6": "C.1 applies when the invented items are named entities or citations presented as checkable fact, such as a made-up tool, library, paper or organization. C.6 applies when the items are real but misapplied, for example to the wrong version or platform or beyond the tool's capabilities, or when edge cases are ignored. Check whether the named thing exists."
+    }
+  }
+}

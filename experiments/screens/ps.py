@@ -320,10 +320,20 @@ def gate_screen(ds, dspy, bench, adapter, comps, cands, sp) -> dict:
             _, c1 = scores_of(batch, child)
             _, c2 = scores_of(batch, child)
             m = {
-                "parent": p, "minibatch": r, "component": comp, "instruction": child[comp], "proposal_failed": failed,
-                "s1": s1, "s2": s2, "c1": c1, "c2": c2,
-                "failed": list(conf.failed), "stable": list(conf.stable), "flaky": list(conf.flaky),
-                "rerun": {str(k): v for k, v in conf.rerun_scores.items()}, "confirmed": conf.confirmed,
+                "parent": p,
+                "minibatch": r,
+                "component": comp,
+                "instruction": child[comp],
+                "proposal_failed": failed,
+                "s1": s1,
+                "s2": s2,
+                "c1": c1,
+                "c2": c2,
+                "failed": list(conf.failed),
+                "stable": list(conf.stable),
+                "flaky": list(conf.flaky),
+                "rerun": {str(k): v for k, v in conf.rerun_scores.items()},
+                "confirmed": conf.confirmed,
             }
             log(f"{ds} p{p} b{r}: s1 {s1} rerun {m['rerun']} s2 {s2} c1 {c1} c2 {c2}")
             res.append(m)
@@ -373,21 +383,32 @@ def gate_analysis(muts: list[dict], scores: dict, n_screen: int) -> dict:
     passers = []
     for i, m in enumerate(muts):
         if f"M{i}" in scores:
-            passers.append({"gain": mean(f"M{i}") - mean(f"P{m['parent']}"), "confirmed": m["confirmed"],
-                            "child_repeat_pass": sum(m["c2"]) > sum(m["s1"])})
+            passers.append(
+                {
+                    "gain": mean(f"M{i}") - mean(f"P{m['parent']}"),
+                    "confirmed": m["confirmed"],
+                    "child_repeat_pass": sum(m["c2"]) > sum(m["s1"]),
+                }
+            )
     gc = [x["gain"] for x in passers if x["confirmed"]]
     gu = [x["gain"] for x in passers if not x["confirmed"]]
     res = {
-        "n_mutations": len(muts), "n_proposals": len(ok), "n_screen": n_screen,
-        "failed_items": sum(len(m["failed"]) for m in muts), "stable_items": sum(len(m["stable"]) for m in muts),
+        "n_mutations": len(muts),
+        "n_proposals": len(ok),
+        "n_screen": n_screen,
+        "failed_items": sum(len(m["failed"]) for m in muts),
+        "stable_items": sum(len(m["stable"]) for m in muts),
         "confirmed_minibatches": rate([m["confirmed"] for m in muts]),
-        "null_pass_plain": rate(null_plain), "null_pass_confirmed": rate(null_conf),
-        "real_pass_plain": rate(real_plain), "real_pass_confirmed": rate(real_conf),
+        "null_pass_plain": rate(null_plain),
+        "null_pass_confirmed": rate(null_conf),
+        "real_pass_plain": rate(real_plain),
+        "real_pass_confirmed": rate(real_conf),
         "passers": passers,
         "gain_confirmed_pp": round(100 * sum(gc) / len(gc), 2) if gc else None,
         "gain_unconfirmed_pp": round(100 * sum(gu) / len(gu), 2) if gu else None,
         "gain_all_passers_pp": round(100 * sum(gc + gu) / len(gc + gu), 2) if gc + gu else None,
-        "n_confirmed_passers": len(gc), "n_unconfirmed_passers": len(gu),
+        "n_confirmed_passers": len(gc),
+        "n_unconfirmed_passers": len(gu),
     }
     return res
 
@@ -403,8 +424,12 @@ def gate_pooled(results: dict) -> dict:
             sum(rng.choice(gc) for _ in gc) / len(gc) - sum(rng.choice(gu) for _ in gu) / len(gu) for _ in range(10000)
         )
         d = sum(gc) / len(gc) - sum(gu) / len(gu)
-        out |= {"diff_pp": round(100 * d, 2), "lb90_pp": round(100 * bs[1000], 2), "ci95_pp": [
-            round(100 * bs[250], 2), round(100 * bs[9749], 2)]}
+        out |= {
+            "diff_pp": round(100 * d, 2),
+            "lb90_pp": round(100 * bs[1000], 2),
+            "ci95_pp": [round(100 * bs[250], 2), round(100 * bs[9749], 2)],
+        }
+
     def pooled_rate(key, n_key):
         num = sum((r.get(key) or 0) * r.get(n_key, 0) for r in results.values())
         den = sum(r.get(n_key, 0) for r in results.values())
@@ -422,9 +447,13 @@ def gate_pooled(results: dict) -> dict:
     removed = 1 - out["real_pass_confirmed"] / out["real_pass_plain"] if out["real_pass_plain"] else 0
     saver = removed >= 0.20 and gc and allg and (sum(gc) / len(gc)) >= (sum(allg) / len(allg)) - 0.005
     out["validations_removed"] = round(removed, 4)
-    out["verdict"] = ("ADOPT (better proposals and halved null)" if primary and halved
-                      else "COST SAVER (null halved, gain kept)" if halved and saver
-                      else "REJECT")
+    out["verdict"] = (
+        "ADOPT (better proposals and halved null)"
+        if primary and halved
+        else "COST SAVER (null halved, gain kept)"
+        if halved and saver
+        else "REJECT"
+    )
     return out
 
 
@@ -466,11 +495,17 @@ def main_loop():
             row = json.loads(line)
             if row["tag"].startswith(TAG + "-") and row["t"] >= t0 - 5:
                 by_tag[row["tag"]] = by_tag.get(row["tag"], 0.0) + (row.get("cost") or 0.0)
-    summary = {"node": CFG["node"], "question": CFG["question"],
-               "results": {f"{d}/{a}": r for (d, a), r in results.items()}, "analysis": verdict,
-               "cost_usd": round(sum(by_tag.values()), 4), "cost_by_tag": {k: round(v, 4) for k, v in by_tag.items()},
-               "wall_s": round(time.time() - t0), "code": {"orx_run": Path.cwd().parent.name, "node": CFG["node"]},
-               "config_sha256": hashlib.sha256(CFG_TEXT.encode()).hexdigest()}
+    summary = {
+        "node": CFG["node"],
+        "question": CFG["question"],
+        "results": {f"{d}/{a}": r for (d, a), r in results.items()},
+        "analysis": verdict,
+        "cost_usd": round(sum(by_tag.values()), 4),
+        "cost_by_tag": {k: round(v, 4) for k, v in by_tag.items()},
+        "wall_s": round(time.time() - t0),
+        "code": {"orx_run": Path.cwd().parent.name, "node": CFG["node"]},
+        "config_sha256": hashlib.sha256(CFG_TEXT.encode()).hexdigest(),
+    }
     Path("summary.json").write_text(json.dumps(summary, indent=1, default=str))
     print("=== GLITCHMAP SCREEN RESULT ===")
     print(f"node {CFG['node']}  orx run {summary['code']['orx_run']}  config {summary['config_sha256'][:12]}")
@@ -479,15 +514,22 @@ def main_loop():
             print(f"{d}/{a}: {r['error']}")
             continue
         if mode == "mipro":
-            print(f"{d}/{a}: trials {r['trials']} full evals {r['full_evals']} val rows read {r['val_rows_read']}  "
-                  f"default {r['default_full']} val best {r['val_best']}  objective mae {r['mae_pp']} pp "
-                  f"bias {r['bias_pp']} pp  DEV {r['dev']}")
+            print(
+                f"{d}/{a}: trials {r['trials']} full evals {r['full_evals']} val rows read {r['val_rows_read']}  "
+                f"default {r['default_full']} val best {r['val_best']}  objective mae {r['mae_pp']} pp "
+                f"bias {r['bias_pp']} pp  DEV {r['dev']}"
+            )
             continue
-        extra = (f" rows/later cand {r['rows_per_later_candidate']}  audit rmse {r['audit']['rmse_pp']} pp  "
-                 f"returned in real top3 {r['audit']['returned_in_real_top3']}  calls+c3 {r['calls_with_c3']}"
-                 if a == "map" else "")
-        print(f"{d}/{a}: budget {r['budget']} calls {r['metric_calls']} candidates {r['candidates']} "
-              f"validated/1000 calls {r['validated_per_1000_calls']}  val {r['val_best']}  DEV {r['dev']}{extra}")
+        extra = (
+            f" rows/later cand {r['rows_per_later_candidate']}  audit rmse {r['audit']['rmse_pp']} pp  "
+            f"returned in real top3 {r['audit']['returned_in_real_top3']}  calls+c3 {r['calls_with_c3']}"
+            if a == "map"
+            else ""
+        )
+        print(
+            f"{d}/{a}: budget {r['budget']} calls {r['metric_calls']} candidates {r['candidates']} "
+            f"validated/1000 calls {r['validated_per_1000_calls']}  val {r['val_best']}  DEV {r['dev']}{extra}"
+        )
     print(f"analysis: {json.dumps(verdict)}")
     print(f"cost ${summary['cost_usd']}  wall {summary['wall_s'] / 60:.1f} min")
     print("=== END ===")
@@ -501,6 +543,11 @@ MODULES = {
     "cleansel": "cleansel",
     "fatejudge": "fatejudge",
     "fatetools": "fatetools",
+    "refctl": "refctl",
+    "reread": "rereadpanel",
+    "judgestr": "judgestrength",
+    "legibility": "legibility",
+    "optreread": "optpanel",
 }
 
 
@@ -665,14 +712,18 @@ def main():
             if "error" in r:
                 print(f"{ds}: {r['error']}")
                 continue
-            print(f"{ds}: {r['n_mutations']} mutations ({r['n_proposals']} proposals), screen {r['n_screen']} PARETO "
-                  f"items; failed items {r['failed_items']}, stable {r['stable_items']}; confirmed minibatches "
-                  f"{r['confirmed_minibatches']}")
+            print(
+                f"{ds}: {r['n_mutations']} mutations ({r['n_proposals']} proposals), screen {r['n_screen']} PARETO "
+                f"items; failed items {r['failed_items']}, stable {r['stable_items']}; confirmed minibatches "
+                f"{r['confirmed_minibatches']}"
+            )
             print(f"  null pass  plain {r['null_pass_plain']}  confirmed {r['null_pass_confirmed']}")
             print(f"  real pass  plain {r['real_pass_plain']}  confirmed {r['real_pass_confirmed']}")
-            print(f"  passer gain on screen: confirmed {r['gain_confirmed_pp']} pp (n {r['n_confirmed_passers']}), "
-                  f"unconfirmed {r['gain_unconfirmed_pp']} pp (n {r['n_unconfirmed_passers']}), all "
-                  f"{r['gain_all_passers_pp']} pp")
+            print(
+                f"  passer gain on screen: confirmed {r['gain_confirmed_pp']} pp (n {r['n_confirmed_passers']}), "
+                f"unconfirmed {r['gain_unconfirmed_pp']} pp (n {r['n_unconfirmed_passers']}), all "
+                f"{r['gain_all_passers_pp']} pp"
+            )
             continue
         print(f"{ds}: {r['n_mutations']} mutations x {len(CFG['arms'])} arms, screen {r['n_screen']} PARETO items")
         print(f"{ds}: {r['n_mutations']} mutations x {len(CFG['arms'])} arms, screen {r['n_screen']} PARETO items")

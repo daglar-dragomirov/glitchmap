@@ -1,0 +1,16 @@
+items 1421 (task x optimizer x PARETO row)
+pooled                 n 1421  gain +11.54 pp [+9.57, +13.58] | never 269 rows: +33 / -9 | flaky 637 rows: +150 / -24 | always 515 rows: +17 / -3 | flaky share 0.77 [0.69, 0.85]
+  gepa                 n  490  gain +10.82 pp [+7.35, +14.49] | never 91 rows: +11 / -4 | flaky 219 rows: +52 / -11 | always 180 rows: +6 / -1 | flaky share 0.77 [0.62, 0.93]
+  mipro                n  441  gain +11.34 pp [+7.94, +14.97] | never 87 rows: +8 / -3 | flaky 199 rows: +46 / -5 | always 155 rows: +6 / -2 | flaky share 0.82 [0.68, 0.98]
+  simba                n  490  gain +12.45 pp [+8.98, +15.92] | never 91 rows: +14 / -2 | flaky 219 rows: +52 / -8 | always 180 rows: +5 / -0 | flaky share 0.72 [0.59, 0.85]
+  aime                 n  135  gain +30.37 pp [+21.48, +39.26] | never 21 rows: +10 / -2 | flaky 96 rows: +33 / -2 | always 18 rows: +2 / -0 | flaky share 0.76 [0.59, 0.91]
+  bfcl                 n   98  gain -3.06 pp [-9.18, +3.06] | never 8 rows: +0 / -0 | flaky 40 rows: +3 / -5 | always 50 rows: +0 / -1
+  bird                 n  150  gain +5.33 pp [-0.67, +12.00] | never 60 rows: +5 / -4 | flaky 63 rows: +8 / -3 | always 27 rows: +2 / -0 | flaky share 0.62 [0.00, 2.00]
+  gpqa                 n  135  gain +6.67 pp [+0.00, +13.33] | never 12 rows: +1 / -1 | flaky 66 rows: +12 / -4 | always 57 rows: +1 / -0 | flaky share 0.89 [0.40, 1.50]
+  lcb                  n  240  gain +17.92 pp [+12.50, +23.75] | never 54 rows: +6 / -0 | flaky 99 rows: +39 / -4 | always 87 rows: +3 / -1 | flaky share 0.81 [0.67, 0.94]
+  livebench            n  363  gain +12.95 pp [+9.64, +16.53] | never 69 rows: +7 / -1 | flaky 171 rows: +40 / -0 | always 123 rows: +1 / -0 | flaky share 0.85 [0.73, 0.96]
+  natplan              n  150  gain +10.67 pp [+5.33, +16.67] | never 0 rows: +0 / -0 | flaky 72 rows: +13 / -2 | always 78 rows: +5 / -0 | flaky share 0.69 [0.39, 0.91]
+  toolhop              n  150  gain +2.00 pp [-2.67, +7.33] | never 45 rows: +4 / -1 | flaky 30 rows: +2 / -4 | always 75 rows: +3 / -1 | flaky share -0.67 [-4.00, 0.50]
+rescues       200: never 33 (16%)  flaky 150 (75%)  always 17 (8%)
+regressions    36: never 9 (25%)  flaky 24 (67%)  always 3 (8%)
+row shares   never 19%  flaky 45%  always 36%

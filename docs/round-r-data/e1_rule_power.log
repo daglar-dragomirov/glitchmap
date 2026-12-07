@@ -1,0 +1,10 @@
+all legible (true AUC 0.85)                      TAXONOMY-DEFICIT 100.0 %
+                                                 hotpot: L 100 / I 0  hover: L 100 / I 0  ifbench: L 97 / I 0  toolhop: L 97 / I 0  bfcl: L 88 / I 0
+all borderline (0.75)                            MIXED 96.5 %  TAXONOMY-DEFICIT 3.5 %
+                                                 hotpot: L 30 / I 0  hover: L 26 / I 0  ifbench: L 16 / I 0  toolhop: L 24 / I 0  bfcl: L 14 / I 0
+all illegible (0.55)                             TRACE-LIMITED 100.0 %
+                                                 hotpot: L 0 / I 98  hover: L 0 / I 96  ifbench: L 0 / I 87  toolhop: L 0 / I 90  bfcl: L 0 / I 82
+QA illegible 0.60, IFBench / tools 0.85          MIXED 53.0 %  TAXONOMY-DEFICIT 47.0 %
+                                                 hotpot: L 0 / I 77  hover: L 0 / I 79  ifbench: L 95 / I 0  toolhop: L 98 / I 0  bfcl: L 92 / I 0
+legible 0.90 except IFBench at A2's level 0.77   TAXONOMY-DEFICIT 100.0 %
+                                                 hotpot: L 100 / I 0  hover: L 100 / I 0  ifbench: L 36 / I 0  toolhop: L 100 / I 0  bfcl: L 100 / I 0

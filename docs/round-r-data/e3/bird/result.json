@@ -1,0 +1,83 @@
+{
+ "ds": "bird",
+ "role": "DEV",
+ "rows": 50,
+ "contract": "fieldsuite-v2-glm-bird-gepa-s0-bra0-v1.json",
+ "states": [
+  "/root/.local/share/openresearch/local-runs/ccc30081-d75c-4c16-91e3-cfe657f86643/repo/runs/fieldsuite-glm-bird-gepa-s0/worker/gepa/gepa_state.bin",
+  "/root/.local/share/openresearch/local-runs/1a0c84e9-dfdd-4d6b-a679-2e13bca00146/repo/runs/fieldsuite-gepa-gmbr/worker/gepa/gepa_state.bin"
+ ],
+ "best_index": [
+  15,
+  18
+ ],
+ "candidates": [
+  32,
+  30
+ ],
+ "anatomy": {
+  "items": 50,
+  "holdout": true,
+  "seed_mean": 0.3433333333333334,
+  "best_mean": 0.385,
+  "net_gain": 0.04166666666666666,
+  "net_gain_ci": [
+   -0.03333333333333333,
+   0.11666666666666665
+  ],
+  "bins": {
+   "never": {
+    "rows": 20.0,
+    "row_share": 0.4,
+    "seed": 0.05,
+    "best": 0.12083333333333332,
+    "gain_share": 0.68
+   },
+   "flaky": {
+    "rows": 23.833333333333332,
+    "row_share": 0.4766666666666666,
+    "seed": 0.42657342657342656,
+    "best": 0.47202797202797203,
+    "gain_share": 0.52
+   },
+   "always": {
+    "rows": 6.166666666666666,
+    "row_share": 0.12333333333333332,
+    "seed": 0.972972972972973,
+    "best": 0.9054054054054055,
+    "gain_share": -0.2
+   }
+  },
+  "flaky_share": 0.52,
+  "flaky_share_ci": [
+   -2.6666666666666656,
+   2.0
+  ],
+  "never_rows_solved_by_best": 7,
+  "seed_majority_3": 0.337037037037037,
+  "seed_majority_5": 0.3351543209876543
+ },
+ "reread": {
+  "items": 50,
+  "seed_fail_reads": 197,
+  "best_solves": 0.2512690355329949,
+  "reread_solves": 0.1878172588832488,
+  "optimizer_share_pp": 6.345177664974613,
+  "reread_share": 0.7474747474747477,
+  "reread_share_ci": [
+   0.5344978165938862,
+   1.0389610389610393
+  ]
+ },
+ "mean_score": {
+  "seed": 0.3433333333333333,
+  "best": 0.385
+ },
+ "saved_best_mean": [
+  0.56,
+  0.56
+ ],
+ "alignment": null,
+ "drift_seed": {},
+ "drift_best": {}
+}
