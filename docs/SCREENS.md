@@ -2123,7 +2123,7 @@ What it changes:
 
 ## E6 — result ($0; `docs/round-r-data/e6_analyze.py`, `e6_result.log`; labels `docs/e6-human-check/labels-human.xlsx`): **BOTH**
 
-One labeller (file received from the owner as the human labels, 2026-12-07; all 80 rows labelled with evidence,
+One human labeller (confirmed by the owner, 2026-12-07; all 80 rows labelled with evidence,
 MINUTES left empty), blind to outcomes and to which rows are controls. Planned reading from the kit's README (committed
 with the kit, before any label). Share "present" = present / all rows; "unclear" counts as not present (2 rows; the rule
 for them was written after the overall counts were seen, and dropping them changes 61.7 → 63.8 %).
