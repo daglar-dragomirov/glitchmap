@@ -1987,3 +1987,11 @@ What else it shows:
 - Cost $1.22 (smoke $0.21), under the $2–3 estimate.
 
 Data: `docs/round-r-data/e7/<task>/{result.json,judgments.jsonl,adamast/{taxonomy,manifest}.json}`, `run-e7.log`.
+
+## Round E, second part — outcome (2026-12-07; $3.4 with smokes)
+
+E5 NOT ADAMAST-ONLY ($2.02): a fixed hand-made taxonomy (MAST) applied score-blind certifies nothing either, and R2's
+score-aware certification of MAST codes came from the score. E7 HOLDS AT N ($1.22): the row's history beats AdaMAST's
+codes at predicting which failures an optimizer fixes on 104 matched rows of five tasks, also outside the dead tier.
+E6 kit ready (`docs/e6-human-check`, 80 blinded pairs; human labels pending). E8 (TRAIL) needs Hugging Face access the
+owner has to accept. Archived to R2: `index/2026-12-07-e57.json`. Proxies 15 and 16 stopped.
