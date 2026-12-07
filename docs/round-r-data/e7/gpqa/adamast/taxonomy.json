@@ -1,0 +1,1482 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "accepted",
+  "display_name": "{'name': 'Graduate-Level Science (GPQA-style multiple choice)', 'content_type': '4-option multiple-choice questions requiring multi-step quantitative or qualitative scientific reasoning; output is a reasoning paragraph plus a single letter answer (A-D)', 'task_complexity': \"Questions are 'google-proof': deliberately distractor-rich answer sets, questions require chaining multiple domain concepts (e.g., chirp mass then strain scaling then exponent arithmetic), subtle symmetries, interpretation of experimental/spectral data, and near-miss numerical answers that differ only slightly. Errors often arise from picking a plausible-but-wrong mechanism or a numerically close alternative.\"} failure taxonomy",
+  "domain": "{'name': 'Graduate-Level Science (GPQA-style multiple choice)', 'content_type': '4-option multiple-choice questions requiring multi-step quantitative or qualitative scientific reasoning; output is a reasoning paragraph plus a single letter answer (A-D)', 'task_complexity': \"Questions are 'google-proof': deliberately distractor-rich answer sets, questions require chaining multiple domain concepts (e.g., chirp mass then strain scaling then exponent arithmetic), subtle symmetries, interpretation of experimental/spectral data, and near-miss numerical answers that differ only slightly. Errors often arise from picking a plausible-but-wrong mechanism or a numerically close alternative.\"}",
+  "summary": "Failure modes generated and agreement-checked from 135 traces.",
+  "codes": [
+    {
+      "id": "A.1",
+      "name": "Execution_Abort_Or_Empty_Response",
+      "description": "The prediction pipeline terminates before producing any answer text. This must be verified by at least one directly observable indicator: (a) an explicit error/abort message in the logs (e.g., CUDA OOM, timeout, uncaught exception, tracebacks), or (b) the saved prediction field being empty string, null, or missing entirely. The absence of a scored answer must be attributable to the run itself, not to a formatting or extraction failure of a produced answer.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "1) The log shows an explicit execution failure: out-of-memory error, timeout/kill signal, or uncaught runtime exception, regardless of whether partial text exists; OR 2) the prediction output is empty string, null, or absent while the component (model/API) was invoked and returned nothing; OR 3) the pipeline crashed before reaching the answer-generation stage. Note: if an answer string exists but scoring failed, use the scoring/parsing error code instead.",
+      "when_not_to_use": "1) The model produced an answer but it was incorrectly parsed or extracted (use the parsing error code); 2) the answer is present but factually wrong or scored low (this is a model-quality issue, not an execution failure); 3) the run refused to answer or output a disclaimers like 'I cannot answer' (that is a substantive response, not empty); 4) whitespace-only output that still contains recognizable answer content after stripping; 5) infrastructure errors unrelated to this run's execution (e.g., dataset loading failure before the model was invoked — use the data/setup error code)."
+    },
+    {
+      "id": "A.2",
+      "name": "Instruction_Format_Noncompliance",
+      "description": "The component ignores task/system instructions — answering a different question, omitting required reasoning, or emitting garbled/wrongly structured output — producing unparseable or invalid responses.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Output is present but violates format or task instructions: missing reasoning section, wrong structure, garbled text, or response to the wrong question.",
+      "when_not_to_use": "Output is empty (A.1), truncated (A.3), or the model deliberately refuses (A.6)."
+    },
+    {
+      "id": "A.3",
+      "name": "Generation_Truncation",
+      "description": "The reasoning or answer is cut off before completion — from token/output limits, premature stopping, or resource-induced cutoffs — leaving the final answer missing or incomplete.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Output ends mid-sentence or mid-step and the final answer is absent or incomplete, regardless of whether the cause is a limit or premature stopping.",
+      "when_not_to_use": "Run aborted entirely with no output (A.1) or output exists but is malformed (A.2)."
+    },
+    {
+      "id": "A.4",
+      "name": "Context_Capacity_Exhaustion",
+      "description": "The question plus required multi-step reasoning exceeds the component's effective context/working capacity, causing dropped constraints, forgotten prior progress, and degraded or circular output.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Long or multi-hop inputs where the model drops constraints, forgets earlier steps, or loops because prior reasoning is lost.",
+      "when_not_to_use": "Capacity was sufficient but the model still fails format (A.2) or refuses (A.6)."
+    },
+    {
+      "id": "A.5",
+      "name": "Repetitive_Or_Circular_Reasoning",
+      "description": "The component loops, repeating the same reasoning steps or circling between conclusions without progressing to an answer, for reasons other than capacity loss (e.g., decoding instability, missing termination signal).",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Repeated identical or near-identical reasoning steps or oscillation between conclusions where input length/capacity is not the cause.",
+      "when_not_to_use": "The loop is caused by forgotten prior context (A.4), or the run simply timed out without repetition (A.1)."
+    },
+    {
+      "id": "A.6",
+      "name": "Task_Refusal_Or_Abandonment",
+      "description": "The component deliberately declines to answer, hedges without committing, or abandons the task partway — emitting a non-answer such as 'I cannot determine' where an answer is required.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "The model produces coherent text but explicitly refuses, hedges, or gives up instead of committing to an answer.",
+      "when_not_to_use": "No output at all (A.1), or refusal is actually a format violation masking a valid answer attempt (A.2)."
+    },
+    {
+      "id": "C.1",
+      "name": "Unit_Conversion_or_Dimensional_Mismatch",
+      "description": "A numeric quantity is converted between incompatible units or references incorrectly — e.g., treating an energy shift (MeV) as if it directly determines a wavelength shift via hc/ΔE without anchoring it to the spectral line's actual wavelength, or mixing energy/wavelength/pressure units mid-derivation.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When the trace performs an explicit conversion between energy and wavelength (or between any unit systems) that is dimensionally or referentially invalid, leading to a wrong numerical ratio used downstream.",
+      "when_not_to_use": "When the conversion itself is valid but the arithmetic afterwards slips (use C.2), or when no conversion step is visible in the trace."
+    },
+    {
+      "id": "C.10",
+      "name": "Clinical_Threshold_or_Guideline_Misapplication",
+      "description": "A clinical decision is grounded in a guideline threshold, dosing rule, or lab-value cutoff applied incorrectly — e.g., using a hemoglobin trigger from the wrong population, or administering a dose/agent contraindicated by the stated patient context.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "The trace invokes a medical threshold or treatment rule but applies the wrong value, wrong population-specific guideline, or ignores a stated contraindication or lab trend.",
+      "when_not_to_use": "The guideline is applied correctly but the arithmetic on the dose or level fails (use C.1/C.2)."
+    },
+    {
+      "id": "C.11",
+      "name": "Transport_Regime_or_Boundary_Condition_Error",
+      "description": "A semiconductor drift-diffusion or transport analysis assumes the wrong transport regime (drift vs diffusion dominance, low vs high injection) or imposes a boundary condition inconsistent with the stated device structure or doping profile.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The trace drops or keeps a drift/diffusion term without regime justification, or applies an ohmic/reflective/exponential boundary condition contradicted by the stated device setup.",
+      "when_not_to_use": "The regime is correctly identified but the algebraic solution of the resulting equation fails (use C.2)."
+    },
+    {
+      "id": "C.2",
+      "name": "Exponent_or_Equilibrium_Algebra_Slip",
+      "description": "The physical setup and formula are correctly stated, but the algebraic manipulation involving fractional powers, stoichiometric exponents in equilibrium expressions, or exponentials is executed incorrectly (e.g., K = 1/√pO₂ handled as pO₂ = exp(−ΔG/RT) instead of exp(−2ΔG/RT)).",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When the trace restates the correct formula (including the correct exponent or root) but the substituted evaluation contradicts that formula — detectable by recomputing the last line from the stated relation.",
+      "when_not_to_use": "When the wrong formula was chosen from the start (a conceptual error), or the failure is purely a unit conversion (use C.1)."
+    },
+    {
+      "id": "C.3",
+      "name": "Incomplete_Case_Analysis",
+      "description": "A multiple-option or multi-case problem is resolved by examining only a subset of the cases/candidates, or by eliminating candidates using criteria not applied uniformly, so the conclusion rests on a gap in the case enumeration.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace's reasoning visibly skips one or more provided options or reaction branches without justification, or applies an exclusion test to some candidates but not others.",
+      "when_not_to_use": "When all options are explicitly addressed and the failure lies in a specific technical claim (use C.5) or in the evidence standard applied (use C.6)."
+    },
+    {
+      "id": "C.4",
+      "name": "Question_Scope_Misreading",
+      "description": "The reasoning answers a version of the question at a different stage, condition, or temporal point than asked — e.g., characterizing the intermediate rather than the final product, or the standard state rather than the stated conditions.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace's analysis is internally correct but targeted at a different step of the procedure or a different condition than the question specifies (e.g., reasoning only about the Boc-protected species when the question asks about the product after further reaction restores electroactivity).",
+      "when_not_to_use": "When the reasoning misreads only a qualifier that does not change the answer target, or when the error is arithmetic rather than scope."
+    },
+    {
+      "id": "C.5",
+      "name": "Unjustified_Spectral_or_Structural_Assignment",
+      "description": "A splitting pattern, chemical shift, symmetry group, or structural feature is asserted that contradicts the stated connectivity or symmetry element count — e.g., claiming a quartet for a proton with no neighboring hydrogens, or over-assigning mirror planes (C2v when the structure is C2 or Cs).",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace assigns an NMR splitting, symmetry point group, or structural feature inconsistent with the neighbor count / element inventory the trace itself lays out, including cases where the reasoning visibly contradicts or revises itself mid-stream.",
+      "when_not_to_use": "When the structure was drawn incorrectly for a mechanistic reason (that is a mechanism error), or when the assignment is correct but the option selection fails for other reasons."
+    },
+    {
+      "id": "C.6",
+      "name": "Scaling_Relation_Misapplication",
+      "description": "An astrophysical scaling relation (luminosity–radius–temperature, mass–radius, flux–distance, period–density) is applied with an incorrect exponent, inverted dependence, or with a reference-object quantity substituted incorrectly.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The trace cites a correct astrophysical proportionality but evaluates it with wrong powers, inverted variables, or an inconsistent reference point (e.g., solar value used where a stellar-companion value is required).",
+      "when_not_to_use": "The relation is correct but arithmetic involving unit conversion fails (use C.1); the wrong relation is chosen for a different reason than an exponent slip."
+    },
+    {
+      "id": "C.7",
+      "name": "Quantum_Operator_or_Commutation_Error",
+      "description": "A quantum-mechanical operator relation, commutator, eigenvalue, or angular-momentum coupling is asserted or manipulated inconsistently — e.g., treating non-commuting operators as commuting, using a wrong [J, J] structure constant, or misassigning spin/harmonic-oscillator eigenvalues.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The trace misstates a commutator, applies operators in the wrong order assuming commutativity, or reads off an eigenvalue/quantum number inconsistent with the stated algebra.",
+      "when_not_to_use": "The algebra is fine but a classical analogue or unit issue is the flaw; or the error is purely arithmetic (use C.2)."
+    },
+    {
+      "id": "C.8",
+      "name": "Reference_Frame_or_Collision_Kinematics_Error",
+      "description": "A special-relativistic frame transformation or collision-conservation setup is mishandled — e.g., using Galilean rather than relativistic velocity composition, misidentifying the center-of-momentum frame, or applying energy/momentum conservation with a sign or component error for photons.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "The trace transforms between frames incorrectly, mislabels the CM frame, or sets up photon–particle collision conservation laws with inconsistent energy/momentum bookkeeping.",
+      "when_not_to_use": "The frame is correctly identified but the algebra of the invariant (e.g., squaring a four-vector) slips (use C.2); units such as c-factors are the issue (use C.1)."
+    },
+    {
+      "id": "C.9",
+      "name": "Regulatory_or_Functional_Annotation_Misassignment",
+      "description": "A genomic or molecular-biology element (enhancer, promoter, transcription-factor binding site, ChIP-seq peak) is assigned a function, directionality, or cell-type specificity not supported by the stated experimental data or annotations.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "The trace claims an element activates/represses, is bound by a factor, or is cell-type-specific when the given data (peak location, signal, control) does not support or contradicts that claim.",
+      "when_not_to_use": "The biological claim is fine but a downstream statistical or unit manipulation fails (use the relevant numeric code)."
+    }
+  ],
+  "generation": {
+    "provider": "openai",
+    "model": "z-ai/glm-5.3-flash",
+    "trace_count": 135,
+    "agreement": {
+      "final_kappa": 1.0,
+      "final_coverage": 0.9166666666666666,
+      "final_kappa_ci95": [
+        1.0,
+        1.0
+      ],
+      "final_kappa_n_subjects": 24,
+      "kappa_history": [
+        0.8833943833943835,
+        1.0,
+        1.0,
+        0.6782051282051282,
+        1.0
+      ],
+      "coverage_history": [
+        1.0,
+        1.0,
+        1.0,
+        0.8928571428571429,
+        0.9166666666666666
+      ],
+      "annotator_count": 4,
+      "annotator_model_diversity": "single-model",
+      "rounds_completed": 5,
+      "learned_rules": 2,
+      "anchor_examples": 15
+    }
+  },
+  "codebook": {
+    "learned_rules": [
+      {
+        "code": "Use A.1",
+        "situation": "When the final answer is completely empty (no answer text delivered) and the pipeline verdict is INCOMPLETE OR When the pipeline verdict is INCOMPLETE and the final answer is empty (no text at all delivered) OR When the final answer is completely empty (no text at all) despite the pipeline running",
+        "reason": "Because A.1 covers runs producing no answer (empty string, null, aborted execution); A.3 requires observable partial output that ends mid-sentence, and no such output exists here.",
+        "not_code": "Don't confuse with A.3 — A.3 requires a non-empty partial output ending mid-sentence/mid-reasoning; if there is zero output text, truncation cannot be the cause., Don't confuse with A.3 — truncation needs visible partial text ending mid-reasoning; an empty answer is absence of output, not truncation of output., Don't confuse with A.3 — A.3 requires a visible partial output that is cut off; complete absence of content is A.1, not truncation.",
+        "merged_from": 3
+      },
+      {
+        "situation": "When a trajectory shows a success/complete status but contains only the task echo (or a predict step) with no generated answer, reasoning, or substantive solution content",
+        "code": "Use B.1 (Type B: empty/non-substantive output on a success-flagged run)",
+        "reason": "Because the taxonomy's Type B errors cover cases where the claimed outcome is not supported by actual produced content; a bare prompt echo with no answer is the canonical instance of this.",
+        "not_code": "Don't confuse with format/structure errors (e.g., malformed output codes) — the issue here is complete absence of content, not incorrect formatting of existing content. Also do not leave it uncoded simply because the solver's status field says 'success'; the status claim is exactly what is unverified."
+      }
+    ],
+    "anchor_examples": [
+      {
+        "trace_id": "gpqa:reccrAgUClrIVaBYa#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer; no answer choice was produced",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver produced no visible reasoning or answer output despite status 'success'; only the prompt is present in the trajectory excerpt, indicating an empty or truncated generation",
+            "location": "[STEP 1 of 1], [COMPONENT: predict]",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Final answer is empty and verdict is INCOMPLETE — the solver produced no answer to the multiple-choice question despite the status reporting 'success'",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The reasoning trajectory shows only 'STEP 1 of 1' with a predict prompt that is truncated mid-question; no visible reasoning, work, or selection of an option (C2v/Cs/C2/C1) appears anywhere in the trace",
+            "location": "STEP 1 of 1, COMPONENT: predict section",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Output truncation/abort: solver output ends abruptly mid-prompt/answer with no completed solution, no selected option, and no final answer produced.",
+            "location": "STEP 1 of 1, COMPONENT predict — output cuts off in the question text after 'dimethyl acetylenedicarboxylate were'; final answer field is empty",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Pipeline incomplete: no checker, refiner, or arbiter outputs present at all, and final verdict is INCOMPLETE with empty final answer — the run terminated before producing any answer.",
+            "location": "Overall trace structure (only solver step exists; Final Answer empty)",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "solver",
+            "description": "The solver's response contains only the echoed prompt/task text and no actual reasoning or final answer; no molecular symmetry group was determined and no option was selected.",
+            "location": "[STEP 1 of 1] [COMPONENT: predict] — the output terminates after restating the question, with no solution content.",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "gpqa:recYG3SqTUBlu7jvf#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Truncation: the question and answer options are cut off mid-option (D ends with '\\b'), and the full set of choices is never shown",
+            "location": "TASK section / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver produced no answer or analysis; final answer is empty and verdict is INCOMPLETE",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "No substantive solver response produced — the agent output contains only the echoed task/question with no solution, reasoning, or answer selection, resulting in an empty final answer.",
+            "location": "AGENT (solver) output block / final answer field",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The question text and answer choices appear truncated mid-expression (options B and D are cut off with incomplete LaTeX, e.g., '\\b' at the end of option D), so the full problem context may not have been delivered to the agent.",
+            "location": "TASK section / RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — no agent supplied a choice (A/B/C/D) for the multiple-choice question.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Solver output is truncated: the task/options text and the RAW TRAJECTORY excerpt cut off mid-option D, and no reasoning, solution, or final answer choice was produced.",
+            "location": "AGENT OUTPUTS [AGENT (solver)] and RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "solver",
+            "description": "Solver failed to fulfill its role: no answer selection or analysis was delivered, resulting in a final verdict of INCOMPLETE with an empty final answer.",
+            "location": "Final Verdict: INCOMPLETE; Final Answer: (empty)",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "system",
+            "description": "Potential infrastructure truncation of the trace itself: the presented trajectory and even the task statement appear cut off mid-LaTeX expression, suggesting context/truncation issues at the pipeline level.",
+            "location": "End of TASK block and end of RAW TRAJECTORY excerpt (option D cut mid-expression)",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E10",
+            "agent": "system",
+            "description": "Task prompt itself is truncated: answer options A and D are cut off mid-expression (A ends at '- B' and D ends mid-formula), so the solver could not see the complete answer choices",
+            "location": "Beginning of RAW TRAJECTORY / TASK section",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E11",
+            "agent": "solver",
+            "description": "Final verdict is INCOMPLETE with an empty final answer; no answer choice (A-D) was ever produced",
+            "location": "Final Verdict / Final Answer fields in trace header",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.3"
+          ],
+          [],
+          [],
+          [
+            "A.3"
+          ],
+          [],
+          [
+            "A.3"
+          ],
+          [],
+          [
+            "A.3"
+          ],
+          [
+            "A.3"
+          ],
+          []
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "gpqa:recOKwCrRbyEWoYKe#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — the pipeline failed to produce any answer for the task",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver output appears truncated mid-reasoning; trajectory excerpt cuts off partway through the multiple-choice options ('Carb...') with no conclusion or selected answer",
+            "location": "RAW TRAJECTORY excerpt end",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output appears truncated - the task/options in the prompt are cut off mid-list (e.g. 'Carbon 4: -CH2R Car...'), and no completed solution is visible",
+            "location": "AGENT OUTPUTS [solver] / RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Generation truncation: the solver's output ends mid-problem statement (",
+            "location": "Agent (solver) output / RAW TRAJECTORY excerpt, ends at ",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver reports status 'success' but no solution content is present in the trace — the solver either abandoned the task or its output was truncated/lost despite reporting success",
+            "location": "[AGENT (solver)] block — status success but no reasoning or answer shown",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "checker",
+            "description": "No checker output appears in the trace — verification step did not run or did not flag the missing answer",
+            "location": "Absent from AGENT OUTPUTS section",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "gpqa:reclyy1tNCYpnp0UW#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Response truncated mid-sentence: output cuts off at '|c₃|² =' with no completion, no final answer, and no probability computation",
+            "location": "predict OUTPUT, end of Step 1",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Task abandoned/incomplete: pipeline ended with status 'success' but Final Verdict is INCOMPLETE and Final Answer is empty; no checker/refiner/arbiter ever produced an answer",
+            "location": "Final Verdict field / overall trace",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Solver's output is truncated mid-sentence; the reasoning cuts off at 'Probabilities: |c₀|² = 1/3, |c₁|² = 1/2, |c₃|² =' with no completion, no answer choice, and no final response.",
+            "location": "predict OUTPUT section (STEP 1 of 1)",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE; no other agents (checker, refiner, arbiter) produced any output in the trajectory.",
+            "location": "Final Verdict / Final Answer fields and absence of downstream agent outputs",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-sentence in the reasoning, cutting off while computing the third probability ('|c₃|² ='), so no final answer choice was produced.",
+            "location": "predict OUTPUT, end of reasoning text",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Generation truncation: predict output cut off mid-sentence ('|c₃|² ='), so the calculation and final answer were never completed",
+            "location": "STEP 1 of 1, predict OUTPUT",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.3"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "A.3"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "gpqa:recRVn0fyFjTbKdq4#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-sentence in the predict component; the response ends abruptly at 'Periodic wavelength changes of spectr' with no answer, reasoning, or conclusion produced.",
+            "location": "AGENT (solver) output excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — no downstream agent (checker/refiner/arbiter) produced any output to recover from the solver's empty response",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          [
+            "A.3"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "gpqa:recmzeT93BlfOcNzr#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Generation truncation: the solver's output/task prompt cuts off mid-sentence ('strongest evidence for this mechan'), and no answer choice is ever produced",
+            "location": "AGENT (solver) output / RAW TRAJECTORY excerpt, end of question text",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Execution abort / empty response: final verdict is INCOMPLETE and the final answer field is empty; the pipeline produced no answer",
+            "location": "Final Verdict / Final Answer fields and absence of downstream agent outputs",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output appears truncated — the TASK text cuts off mid-sentence ('Which of the following is the strongest evidence for this mechan') and the predict PROMPT is likewise cut off mid-question, so no complete reasoning or answer was produced.",
+            "location": "[AGENT (solver)] TASK block and RAW TRAJECTORY excerpt, STEP 1 of 1",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — the pipeline terminated without a resolved answer.",
+            "location": "Header: 'Final Verdict: INCOMPLETE / Final Answer: '",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Final answer is empty and verdict is INCOMPLETE — no answer content was produced/submitted",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Predict component output appears truncated; the reasoning/explanation never reaches a conclusion or selected option",
+            "location": "STEP 1 [COMPONENT: predict] raw trajectory (excerpt ends mid-prompt)",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.3",
+          "A.1",
+          "A.3",
+          "A.1",
+          "A.1",
+          "A.3"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "gpqa:recIgdTGiUZLCejXx#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Pipeline verdict is INCOMPLETE and the final answer is empty, even though the solver's predict component produced substantive output (reasoning plus answer 'A'). The delivered answer string is blank — absence of output, not a visible truncation.",
+            "location": "Final Verdict: INCOMPLETE / Final Answer: (empty), despite solver output existing",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Reasoning failure: solver applied the weak-acid approximation [H+] = sqrt(Ka*C) = 8.4e-8 M, which is invalid because this concentration is below 1e-7 M; water autoionization dominates for such a very dilute weak acid, so the approximation breaks down (correct treatment requires charge/mass balance including water). The computed pH of ~7.08 (option A) rests on an invalid approximation.",
+            "location": "solver predict OUTPUT, step 1 of 1",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "C",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.1",
+          "C.2"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "gpqa:rec5P74u2x8a2ZBjG#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver's predict output is visibly cut off mid-reasoning: '...In the 1H NMR, the most deshielded' — the reasoning stops mid-sentence with no conclusion, no answer choice, and no final answer delivered.",
+            "location": "predict OUTPUT section of the solver trajectory, final line",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Generation truncated mid-sentence in the predict output: reasoning ends abruptly at 'the most deshielded' with no completion, no final answer choice, and no extracted answer text.",
+            "location": "predict OUTPUT, end of reasoning text (Step 1 of 1)",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.3",
+          "A.3"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "gpqa:rec5gf9RftZN8uzUk#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-reasoning: the predict output ends abruptly at '1. W Vir (post-AGB, ~0.6Msun) + G2V + M4V + RGB (1.5Msun): all can coexist —' with an em-dash and no completion of the analysis for any of the five systems.",
+            "location": "predict OUTPUT section, final line",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The pipeline delivered no final answer at all (empty Final Answer with INCOMPLETE verdict), so the run produced no usable result despite the solver's status being 'success'.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.3",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "gpqa:recRnD2tQcPDMDxWY#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Generation was cut off almost immediately: predict output shows only 'reasoning: Strain a' — a non-empty partial output ending mid-word, after which nothing further was produced. The final answer is empty, so the run delivered no usable response.",
+            "location": "[COMPONENT: predict] OUTPUT — 'reasoning: Strain a'",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The solver's predict output was cut off mid-sentence ('reasoning: Strain a') with no reasoning completed and no answer choice produced — apparent generation truncation.",
+            "location": "predict OUTPUT section",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Solver's predict output is cut off mid-sentence ('reasoning: Strain a'), and no final answer was delivered — pipeline verdict INCOMPLETE with empty Final Answer.",
+            "location": "predict OUTPUT section of the solver trajectory; Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Generation was truncated: the predict output ends mid-reasoning with only 'reasoning: Strain a' — no complete answer was ever produced.",
+            "location": "predict OUTPUT section of the solver's STEP 1 output",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Pipeline ended with verdict INCOMPLETE and an empty final answer despite the solver component reporting 'success' — the status reported by the solver does not match the actual delivered output.",
+            "location": "Final Verdict / Final Answer fields and solver Status line",
+            "confidence": "medium",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.3",
+          "A.3",
+          "A.3",
+          "A.3",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "gpqa:recLSALHT675vkEwE#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The solver's predict output is truncated mid-sentence: reasoning stops at 'HBr converts the OH to a good leaving g' with no completion, no answer selection, and the final answer is empty (INCOMPLETE verdict).",
+            "location": "[COMPONENT: predict] --- predict OUTPUT ---",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Generation truncation: the predict output ends mid-sentence ('HBr converts the OH to a good leaving g') with no reasoning completed and no final answer produced.",
+            "location": "[COMPONENT: predict OUTPUT], STEP 1 of 1",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The solver's predict output is visibly truncated mid-reasoning, ending with 'HBr converts the OH to a good leaving g' — the response stops mid-sentence and no answer is ever delivered.",
+            "location": "predict OUTPUT in step 1 of 1",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.3",
+          "A.3",
+          "A.3"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "gpqa:recsFK6wqE0dBoy4N#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver returned empty output - no answer text was delivered despite the prompt being issued",
+            "location": "STEP 1 of 1, predict component; final answer is empty string",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver reported status 'success' but produced no answer text whatsoever; the final answer is completely empty",
+            "location": "Solver output / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.5
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Pipeline delivered an empty final answer with an INCOMPLETE verdict — the run produced no answer content at all (execution abort / empty response)",
+            "location": "Final Answer field of the overall run",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "gpqa:recR774BQpzwte6oT#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The final answer field is completely empty and the pipeline verdict is INCOMPLETE, even though the solver's predict step produced a full, substantive solution (Wien's law reasoning plus the answer 'D'). The produced content was never delivered as a final answer — an execution-abort/empty-response signature on the delivery path, not a truncation (there is no partial output ending mid-sentence).",
+            "location": "Pipeline header: 'Final Verdict: INCOMPLETE / Final Answer:' vs. solver predict OUTPUT containing complete reasoning and answer D",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "gpqa:recZZTKvQtZ3x8dGl#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The final answer field is completely empty despite the solver producing a full, complete response (reasoning plus a definite answer 'answer: B') and reporting status 'success'. The completed solver output was never propagated to the final answer, and the run was marked INCOMPLETE. This is an empty final answer on a run that generated content — an infrastructure/propagation failure signature.",
+            "location": "Final Answer field (empty) vs. solver predict OUTPUT",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Final answer is completely empty despite the pipeline verdict INCOMPLETE; the run failed to deliver any answer text.",
+            "location": "Final Answer field / pipeline output",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Mismatch between raw trajectory and pipeline output: the raw trace shows the solver completed reasoning and produced 'answer: B', yet the delivered final answer is empty — the produced content was not propagated to the final answer.",
+            "location": "Raw trajectory excerpt vs. Final Answer field",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.1",
+          "A.1",
+          "A.1"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "gpqa:reckyB637GAnW0uRM#r2",
+        "errors": [
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver's predict output is truncated mid-sentence ('reasoning: The amine group in 4-aminophenol'), with no completed reasoning or answer choice delivered",
+            "location": "predict OUTPUT section",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Generation truncated mid-sentence: predict output ends with 'reasoning: The amine group in 4-aminophenol' — visible partial text cut off mid-reasoning, and pipeline verdict is INCOMPLETE.",
+            "location": "predict OUTPUT, STEP 1 of 1",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Generation truncated mid-reasoning: the predict output ends after 'reasoning: The amine group in 4-aminophenol' with no continuation, no answer selection, and no completed rationale.",
+            "location": "predict OUTPUT in [STEP 1 of 1] / raw trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.3",
+          "A.3",
+          "A.3"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      }
+    ],
+    "disambiguation_rules": {
+      "A.1|A.3": "A.1 leaves logs/exceptions (OOM, timeout, empty string, null). A.3 produces a non-empty partial output that ends mid-sentence or mid-reasoning — evidence of truncation, not failure to run.",
+      "A.1|A.6": "A.6 is a fluent, deliberate non-answer ('I cannot determine', hedging text) — model ran and produced a refusal. A.1 is silent (empty string or error in logs).",
+      "A.3|A.6": "A.3 shows mid-sentence cut-off with the model clearly still progressing; A.6 shows intact, complete text that explicitly declines or abandons the task.",
+      "A.4|A.5": "Only by inferred cause. A.4 is attributed to context/working-capacity limits (correlates with long prompts, dropped early constraints); A.5 is looping 'for reasons other than capacity' (loops on short prompts, oscillation between two conclusions).",
+      "A.2|A.4": "Inferred cause only: A.2 is total/noncompliant adherence even within capacity (garbled structure, answering a different question entirely); A.4 is selective forgetting under load (early constraints dropped while later parts are followed).",
+      "A.2|A.6": "A.6 contains explicit refusal or hedging phrasing as the reason for the non-answer; A.2 is a nonconforming output that still attempts the task (wrong question, garbled structure) with no refusal language.",
+      "C.1|C.6": "C.1 is triggered when the error traceably originates in treating a quantity as if it were the wrong kind of quantity (e.g., an energy shift used directly where a wavelength-based ratio is needed); C.6 applies when the stated proportionality is correct but its exponents/variable direction are misapplied in evaluation, with no unit-category confusion.",
+      "C.2|C.6": "C.6 is domain-specific: the exponent error occurs inside an astrophysical scaling relation (L–R–T, flux–distance, period–density). C.2 covers exponent slips in equilibrium/chemical or other algebraic contexts (stoichiometric powers, reaction-direction sign flips).",
+      "C.10|C.4": "C.10 requires an explicitly clinical artifact — a guideline threshold, dosing rule, or lab cutoff quoted from the wrong population. C.4 covers scope/stage/temporal misreadings in any domain (intermediate vs final product, wrong temperature/frame/condition).",
+      "C.5|C.9": "C.5 concerns spectroscopy/structure — splitting patterns, chemical shifts, symmetry assignments contradicting connectivity. C.9 concerns genomic annotation — enhancer/promoter/directionality claims contradicting region annotations or expression evidence. Domain of the evidence (spectral peaks vs genomic peaks) resolves it.",
+      "C.3|C.4": "C.3 requires a multi-case/option structure with demonstrably fewer cases examined or an inconsistent elimination criterion applied across candidates. C.4 involves answering at the wrong stage/condition/temporal point even when all cases are considered.",
+      "C.2|C.7": "C.7 requires explicit quantum-mechanical operators, commutators, or angular-momentum coupling being mishandled. C.2 is an algebraic slip in an otherwise-classical/stoichiometric setting with no operator formalism involved.",
+      "C.11|C.8": "C.8 involves reference frames, velocity composition, or collision kinematics in (special-)relativistic or two-body contexts. C.11 involves transport regimes and boundary conditions in drift-diffusion/semiconductor analysis (drift vs diffusion dominance, injection level)."
+    }
+  }
+}

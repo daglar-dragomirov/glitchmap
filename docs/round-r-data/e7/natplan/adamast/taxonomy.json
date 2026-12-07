@@ -1,0 +1,1695 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "review_required",
+  "display_name": "{'name': 'Constraint Satisfaction Planning (Natural Language Planning Problems)', 'content_type': 'Itinerary schedules / meeting timelines with day-by-day or minute-by-minute narration', 'task_complexity': 'Combinatorial scheduling under hard constraints: flight connectivity graphs (only direct flights allowed), fixed-duration stays, time-window events (conferences, weddings, meetings) that pin cities/people to specific intervals, and shared flight days (flights occur on a transition day counted in both stays), which make total day-count arithmetic nontrivial. Meeting tasks additionally require optimizing count/duration of meetings within travel-time and availability windows.'} failure taxonomy",
+  "domain": "{'name': 'Constraint Satisfaction Planning (Natural Language Planning Problems)', 'content_type': 'Itinerary schedules / meeting timelines with day-by-day or minute-by-minute narration', 'task_complexity': 'Combinatorial scheduling under hard constraints: flight connectivity graphs (only direct flights allowed), fixed-duration stays, time-window events (conferences, weddings, meetings) that pin cities/people to specific intervals, and shared flight days (flights occur on a transition day counted in both stays), which make total day-count arithmetic nontrivial. Meeting tasks additionally require optimizing count/duration of meetings within travel-time and availability windows.'}",
+  "summary": "Failure modes generated and agreement-checked from 150 traces.",
+  "codes": [
+    {
+      "id": "A.1",
+      "name": "Degenerate_Repetitive_Output",
+      "description": "The single LLM enters a pathological repetition loop, regenerating the same phrases, itineraries, or reasoning fragments instead of progressing toward a complete plan.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the model's output contains verbatim or near-verbatim repeated blocks and the response fails to advance toward a solution.",
+      "when_not_to_use": "When repetition is intentional (e.g., a repeated template header per day) and the content still progresses."
+    },
+    {
+      "id": "A.2",
+      "name": "Runtime_Resource_Exhaustion_And_Crash",
+      "description": "The inference run fails at the system/runtime level — memory exhaustion (OOM), uncaught runtime exceptions, or generic 'error::' signals — producing an error trace, partial output, or no output at all, with no recovery or retry mechanism.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "When the pipeline fails with a system-level crash, OOM error, runtime exception, or 'error::' trace instead of (or in place of) a plan, whether output is missing or partially truncated.",
+      "when_not_to_use": "When the model itself produces a well-formed but wrong or incomplete answer (use A.3, A.5, or content codes instead)."
+    },
+    {
+      "id": "A.3",
+      "name": "Format_Noncompliance",
+      "description": "The model fails to follow the prompt template's output requirements (e.g., missing 'SOLUTION:' prefix, itinerary not in the required format), making output unparseable or unusable by downstream steps.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the content may be present but the required structural markers, delimiters, or format conventions are missing or malformed.",
+      "when_not_to_use": "When the output is structurally fine but the plan content is wrong (use reasoning or constraint codes)."
+    },
+    {
+      "id": "A.4",
+      "name": "Internal_Reasoning_Answer_Contradiction",
+      "description": "The model's final answer field contradicts or abandons conclusions established earlier in its own reasoning (e.g., the reasoning selects a valid itinerary but the answer field reports a different or invalid one).",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the reasoning trace and the final answer disagree — the answer silently overrides, forgets, or reverses an earlier conclusion.",
+      "when_not_to_use": "When reasoning itself was flawed and the answer consistently reflects that flawed reasoning (use A.8)."
+    },
+    {
+      "id": "A.5",
+      "name": "Premature_Termination_Without_Answer",
+      "description": "Apply this code only when ALL of the following observable conditions are met: (1) The LLM emits a message or state that ends the interaction/pipeline from its side — it makes no further tool calls, no further sub-tasks, and expects no further turns; (2) The final output is objectively incomplete relative to the task's stated goal — it omits one or more explicitly required steps, deliverables, or sub-questions (verifiable by comparing the output to the task spec); (3) The incompleteness is accompanied by one or more of these signals: explicit abandonment language ('I can't continue', 'this is beyond my capabilities'), self-directed unanswerable questions posed instead of answering ('What if X?'), or explicit deferral ('I leave this to the user', 'next step would be to...') without performing that step.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "The model's last action ends the pipeline; the output lacks required components of the task spec; and the model either states it is stopping, asks itself a question it does not answer, or defers remaining work without doing it.",
+      "when_not_to_use": "Do not use if: the output is complete per the task spec (even if unhelpful or wrong — consider a different code, e.g., wrong answer or low-quality answer); the model asks a clarifying question of the USER and is awaiting a response (that is not termination); the model continues in a later turn or tool call (pipeline did not end); the incompleteness was caused by an external interruption (timeout, human stop) rather than the model's own output; or the model's stopping is legitimate because the task was already fulfilled or the task was impossible to complete as specified (consider an 'impossible task' code if one exists)."
+    },
+    {
+      "id": "A.6",
+      "name": "Context_Overload_Information_Loss",
+      "description": "The model output demonstrably violates at least one explicit, objectively checkable constraint from the prompt, AND the constraint was clearly stated within the provided context window (verifiable by re-reading the prompt), AND the violation is not explainable by any other failure mode (e.g., wrong computation, misunderstanding, deliberate trade-off). Observable forms include: (1) dropping a hard constraint — outputting an itinerary with a connecting flight when 'direct flights only' was specified, an event outside a stated date window, a hotel above a stated budget, or a missing required item (visa stop, category filter like 'museums only'); (2) truncating required structure — omitting cities, days, or exemplar-template fields required by the prompt when the input is long; (3) dropping one of several competing constraints stated simultaneously, while satisfying others (e.g., meets budget and date window but ignores flight category). Diagnosis requires annotators to check the constraint list against the output line-by-line.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "Use ONLY when: (a) the violated constraint is explicitly stated in the prompt — not inferred, implied, or a 'reasonable' default; (b) the constraint is binary/checkable (dates, budget, direct-only, category, required fields/cities), so agreement is possible; (c) the prompt-plus-output plausibly approached context limits (long multi-city itinerary, long exemplar template, many constraints) OR the constraint was stated far from the end of the prompt and dropped; (d) no other code explains it better — if the model saw the constraint and reasoned incorrectly about it, use the reasoning/incorrect-computation code instead; if the constraint was never in the prompt, use the appropriate other code.",
+      "when_not_to_use": "Do NOT use when: (a) the constraint was never explicitly stated or was ambiguous in the prompt; (b) the model addressed the constraint but computed wrong values (arithmetic/date errors) — that is incorrect computation; (c) the model acknowledged the constraint and explained a trade-off ('no direct flights available, so I chose the shortest connection') — that is constraint relaxation with justification, use the trade-off/unfulfillable code; (d) the failure is a formatting/style issue rather than a content constraint; (e) the output is a hallucinated or invented detail rather than a dropped one — use the hallucination code; (f) you cannot point to a specific sentence in the prompt that establishes the violated constraint."
+    },
+    {
+      "id": "A.7",
+      "name": "FewShot_Exemplar_Contamination",
+      "description": "The fixed prompt template's in-context TASK/SOLUTION exemplars leak into or dominate generation: the model copies exemplar cities, durations, day counts, or structure instead of solving the actual task instance.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When output content substantially overlaps with the few-shot exemplar rather than the given task (copied city names, day counts, or example-specific values).",
+      "when_not_to_use": "When the model legitimately follows the exemplar's format while using task-specific content (that is correct behavior)."
+    },
+    {
+      "id": "A.8",
+      "name": "Unverified_Reasoning_Error_Propagation",
+      "description": "Because the pipeline has no separate verification/checking stage, errors made during self-reasoning (arithmetic, constraint checks, route feasibility) propagate unchecked into the final answer.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the reasoning trace contains a detectable arithmetic, scheduling, or feasibility error that flows unchanged into the final answer.",
+      "when_not_to_use": "When the answer contradicts the reasoning (use A.4), or when a constraint is dropped rather than miscalculated (use A.6)."
+    },
+    {
+      "id": "A.9",
+      "name": "Task_Requirement_Misinterpretation",
+      "description": "The model misreads or misinterprets the task's intent or requirements despite having full context — optimizing the wrong objective, treating a soft preference as hard (or vice versa), or solving a different problem than asked.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the output is coherent and complete but solves the wrong problem or inverts constraint priorities, and the correct interpretation is evident from the prompt.",
+      "when_not_to_use": "When the requirement was present but simply lost from attention (use A.6), or when the misinterpretation stems from copied exemplar framing (use A.7)."
+    },
+    {
+      "id": "C.1",
+      "name": "Itinerary_Day_Counting_Error",
+      "description": "Merged C.1+C.2: Day-count arithmetic in an itinerary is wrong — an inclusive day range 'Day X-Y: Visit for N days' is labeled with N ≠ Y − X + 1, a duration stated in reasoning conflicts with the day-block labels, or the total trip day count does not equal the sum of stay durations minus flight/transition days.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Any natural-language itinerary where a day range label, a stated duration, or the total trip length violates inclusive-range or flight-day arithmetic.",
+      "when_not_to_use": "Do not use for meeting-scheduling time arithmetic (use C.4) or for event windows falling outside a stay (use C.3)."
+    },
+    {
+      "id": "C.2",
+      "name": "Event_Window_Not_Contained_In_Stay",
+      "description": "A fixed event window (conference, wedding, show, friend/relative visit) is not fully contained within the scheduled stay for its city — the stay starts after, ends before, or the city is placed on the wrong days.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When a stated window 'day X to day Y in city C' overlaps incorrectly with C's scheduled interval, including boundary failures (stay covers X+1..Y but not day X).",
+      "when_not_to_use": "When the event window is covered but durations/day totals are wrong (C.1/C.2), or when the reasoning claims windows are satisfied and the issue is internal contradiction only (C.7)."
+    },
+    {
+      "id": "C.3",
+      "name": "Travel_Time_Arithmetic_Or_Direction_Error",
+      "description": "In meeting-scheduling tasks, arrival times are computed wrongly: travel minutes added incorrectly, an asymmetric travel time used in the wrong direction, an AM/PM conversion botched, or travel time omitted before computing an arrival.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When arrival ≠ previous end + travel minutes, or a listed 'A to B: t' value is applied to a B→A movement, or a time like 12:55PM + 10 min is rendered as 3:05PM.",
+      "when_not_to_use": "When arithmetic is fine but the meeting falls outside the availability window (C.6), or the meeting is shorter than the minimum (C.6)."
+    },
+    {
+      "id": "C.4",
+      "name": "Availability_Window_Or_Minimum_Duration_Violation",
+      "description": "A scheduled meeting starts before the person's window opens, ends after it closes, or is shorter than the stated minimum duration — i.e., the meeting itself violates the person's constraints regardless of travel arithmetic.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When a meeting's [start, end] is not fully inside the person's availability window, or its length is below the stated minimum, even if all arrivals are arithmetically correct.",
+      "when_not_to_use": "When the failure is in computing arrival times (C.5), or when the schedule is valid but suboptimal in the number of friends met."
+    },
+    {
+      "id": "C.5",
+      "name": "Meeting_Task_Wrong_Instance_Or_Missing_Person",
+      "description": "In meeting-scheduling tasks, the schedule addresses constraints from a different problem instance than the one asked (names, districts, or windows mismatching the task), or omits friends/goals the task requires without justification.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the emitted schedule references people or locations not in the task's constraints, drops someone the task requires meeting, or solves the example problem shown in the prompt instead of the target one.",
+      "when_not_to_use": "When the correct people are scheduled but their windows or travel times are wrong (C.5/C.6)."
+    },
+    {
+      "id": "C.6",
+      "name": "Suboptimal_Or_Incomplete_Search",
+      "description": "Code C.6 (Suboptimal_Or_Incomplete_Search): The model's answer exhibits AT LEAST ONE of the following two observable defects in a task requiring optimization over multiple valid schedules/routes/assignments:\n\n(1) SUBOPTIMAL OUTCOME: A feasible alternative explicitly satisfying ALL stated constraints is present in the problem context (or demonstrably derivable from given constraints), yet the model's final answer selects a schedule/plan that achieves a strictly lower value of the stated objective (e.g., meets fewer friends, shorter/longer route, fewer tasks) than that alternative. The better alternative must be checkable by the annotator using only the problem statement.\n\n(2) INCOMPLETE ENUMERATION: The model never generates or verifies more than one candidate solution path. Observable markers: it commits to the first schedule it constructs without stating or testing any alternative; it asserts optimality/feasibility without checking a second candidate; or it converts a multi-option problem into one fixed sequence (e.g., greedily fixing one meeting time and never revisiting that choice). A statement like 'this is optimal' with zero enumerated alternatives counts as incomplete enumeration.\n\nAnnotators must cite the specific constraint(s) and the specific better alternative (for defect 1) or the point where a second candidate should have been considered (for defect 2).",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Use when BOTH apply: (a) the task has a clearly stated objective function and at least two or more constraint-satisfying alternatives are derivable from the problem statement; AND (b) one of the two defects above is verifiable. For defect (1), you must be able to write down the concrete better schedule and verify it against every constraint. For defect (2), the model must have made an irreversible single-path commitment while the problem structure permits branching (multiple candidate times, orderings, or pairings that the model never compared).",
+      "when_not_to_use": "Do NOT use when: (a) the chosen solution is optimal, or no better alternative can be verified from the problem statement alone (if you cannot construct the better schedule, use a reasoning-error code instead, e.g., constraint violation); (b) the model enumerates multiple candidates and simply evaluates one incorrectly — that is a calculation/verification error, not incomplete search; (c) the problem is genuinely single-solution (unique feasible schedule), so no search over alternatives is possible; (d) the model explicitly enumerates all candidate schedules but rejects the correct one due to an arithmetic or logical mistake — that is a different code; (e) the failure is due to the model misunderstanding the objective or constraints themselves (use a problem-misinterpretation code)."
+    }
+  ],
+  "generation": {
+    "provider": "openai",
+    "model": "z-ai/glm-5.3-flash",
+    "trace_count": 150,
+    "agreement": {
+      "final_kappa": 0.7333333333333334,
+      "final_coverage": 1.0,
+      "final_kappa_ci95": [
+        0.4666666666666667,
+        1.0
+      ],
+      "final_kappa_n_subjects": 10,
+      "kappa_history": [
+        0.822333916083916,
+        0.7714285714285712,
+        0.6540337270109879,
+        -0.043478260869567936,
+        0.7333333333333334
+      ],
+      "coverage_history": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "annotator_count": 4,
+      "annotator_model_diversity": "single-model",
+      "rounds_completed": 5,
+      "learned_rules": 1,
+      "anchor_examples": 22
+    }
+  },
+  "codebook": {
+    "learned_rules": [
+      {
+        "code": "Use A.6 (Context_Overload_Information_Loss)",
+        "situation": "When the error is that the task prompt/specification itself is truncated or incomplete (information cut off before reaching the model) OR When a model produces an empty/missing final answer and the evidence indicates it never received or attended to the task specification",
+        "reason": "Because the taxonomy defines A.6 as losing or ignoring parts of the task specification — a truncated prompt is the clearest case of specification information being lost.",
+        "not_code": "Don't confuse with A.5 (Premature_Termination_Without_Answer) — A.5 requires the model to have received the full task and then chosen to stop early. If the information never reached the model, the fault is specification loss (A.6), not premature model termination., Don't confuse with A.5 (Premature_Termination_Without_Answer), which requires the model to control/own termination and actively stop before producing an answer — absence of the task spec is information loss, not early stopping. Also don't use A.3/A.9 when the spec was never processed at all.",
+        "merged_from": 2
+      }
+    ],
+    "anchor_examples": [
+      {
+        "trace_id": "natplan:trip_planning_example_857#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Premature termination without an answer: solver status reports 'success' but the final answer is empty and the verdict is INCOMPLETE. The output appears truncated mid-task description (cuts off at 'You would like to visit Frankfurt') with no itinerary solution produced.",
+            "location": "Final answer field (empty) and end of raw trajectory excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Possible output truncation / incomplete trajectory capture: the visible trace ends abruptly mid-sentence within the task prompt, so no solver reasoning, checker, refiner, or arbiter outputs are visible. This could be an infrastructure truncation (A.2/A.5-style) rather than the solver alone.",
+            "location": "End of RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The provided task/question text is truncated mid-word ('You would like to visit Frankfurt '), indicating possible context/input truncation (A.6) that would prevent any solver from seeing the full problem (missing remaining cities, day counts, and flight list)",
+            "location": "TASK/question field",
+            "confidence": "medium",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Final answer is empty despite solver reporting 'success' — the solver's substantive output (itinerary) is absent from the trace, suggesting the response was lost, truncated, or not captured.",
+            "location": "AGENT OUTPUTS section / Final Answer field",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.6"
+          ],
+          [
+            "A.5"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "natplan:trip_planning_example_250#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is truncated/prematurely terminated mid-sentence ('**Day') with no trip plan provided; final answer is empty and verdict is INCOMPLETE",
+            "location": "End of RAW TRAJECTORY excerpt, after 'Here is the trip plan...'",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver output is truncated immediately after starting the answer ('Day ') — no itinerary is provided at all",
+            "location": "RAW TRAJECTORY excerpt, after 'SOLUTION: Here is the trip plan...'",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE — no downstream agent produced a completed or corrected plan",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Output terminates prematurely right after starting the answer ('**Day'); no complete trip plan is produced — the raw trajectory cuts off before any itinerary content",
+            "location": "End of RAW TRAJECTORY excerpt / solver output",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Final answer is empty; final verdict is INCOMPLETE — no cities, durations, or flights are ever specified",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Output is truncated mid-sentence — the solution stops at '**Day ' with no itinerary provided",
+            "location": "Solver raw trajectory excerpt, immediately after 'SOLUTION: Here is the trip plan...'",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "natplan:trip_planning_example_1321#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver produced no answer/output despite status 'success' — final answer is empty and verdict is INCOMPLETE, indicating premature termination without a solution",
+            "location": "AGENT (solver) output / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Premature termination without a final answer: solver status is 'success' but the final verdict is INCOMPLETE and the final answer is empty.",
+            "location": "Solver agent output / final verdict summary",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Truncation of the solver output: the raw trajectory excerpt cuts off mid-sentence ('You want to spend 5 days in Istanbu'), suggesting output truncation or context limitation.",
+            "location": "Raw trajectory excerpt of solver output",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver output appears truncated mid-sentence (task excerpt cuts off at 'Istanbu...'), and no itinerary/solution is produced.",
+            "location": "Raw trajectory excerpt / solver output",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — the pipeline terminated without any answer.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "solver",
+            "description": "Trace ends with Final Verdict: INCOMPLETE and an empty Final Answer; the solver did not produce any itinerary.",
+            "location": "Final verdict/answer section of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5",
+            "A.6"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "natplan:meeting_planning_example_94#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "After producing a correct solution to the given problem (meet Kimberly 11:45AM-1:00PM at The Castro), the output continues into an entirely different, unrelated problem (Embarcadero/Russian Hill) that was never part of the task, and no final answer is delivered.",
+            "location": "End of RAW TRAJECTORY excerpt, immediately after the Kimberly solution",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty Final Answer despite the solver having effectively solved the problem; the solution was never surfaced as the answer.",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Premature termination: solver solved the Kimberly example correctly, but output is truncated mid-sentence during the second ('Embarcadero to Russian Hill') example - 'CONSTRAINTS: You a' cuts off abruptly, and no final answer for the actual task is produced",
+            "location": "RAW TRAJECTORY excerpt, after the Kimberly solution paragraph",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output terminates prematurely without a proper concluding answer format; the solution text ends mid-stream and is followed by unrelated text from a different problem (Embarcadero/Russian Hill)",
+            "location": "End of RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Context contamination: content of a different problem instance appears interleaved in the output trajectory",
+            "location": "After 'CONSTRAINTS: You a' — text switches to Embarcadero/Russian Hill problem",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Final answer is empty and final verdict is INCOMPLETE - the solver's output ends mid-solution (text cut off at 'You meet Kimberly for 75 minutes from 11:45AM to 1:00PM' with no closing/verdict format)",
+            "location": "RAW TRAJECTORY excerpt / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "solver",
+            "description": "Output appears truncated - a second, unrelated problem (Embarcadero/Russian Hill) begins immediately after the first solution, suggesting context contamination or continuation into unrelated content rather than a complete answer to the posed problem",
+            "location": "End of RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.7"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.7"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5",
+            "A.7"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "natplan:meeting_planning_example_557#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Premature termination without providing any answer - final answer is empty despite the task requiring a meeting schedule solution",
+            "location": "Final Verdict: INCOMPLETE, Final Answer is empty",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer; no schedule was ever produced or reported.",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Output truncated mid-sentence while listing travel distances (ends at 'Russian Hill ' with incomplete distance matrix)",
+            "location": "RAW TRAJECTORY excerpt, end of task echo",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Premature termination: task marked 'success' but final verdict is INCOMPLETE with empty final answer; no solution schedule produced",
+            "location": "Final Verdict / AGENT OUTPUTS header",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Pipeline ended with an empty final answer despite solver reporting status 'success' - the final answer field is blank, indicating premature termination without delivering a schedule.",
+            "location": "Final Verdict: INCOMPLETE / Final Answer: (empty), at end of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ],
+          [
+            "A.5"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "natplan:trip_planning_example_490#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver terminated without producing a final answer; final answer is empty and verdict is INCOMPLETE",
+            "location": "Final output / end of solver trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Premature termination without an answer: solver reports status 'success' but the final answer is empty and the overall verdict is INCOMPLETE — no itinerary was produced.",
+            "location": "Final verdict/final answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The solver failed to produce any final answer; final answer is empty and verdict is INCOMPLETE, indicating premature termination without a solution",
+            "location": "Final Verdict / Final Answer fields; solver output ends at task statement excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.5",
+          "A.5",
+          "A.5"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "natplan:trip_planning_example_878#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task prompt is truncated mid-sentence ('You would like to visit Frankfurt ' cuts off before the full specification, flight info, and actual query are provided). The solver never received the complete task specification.",
+            "location": "TASK section of the solver input / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — no itinerary was produced, consistent with the missing specification.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The task specification/input prompt is truncated mid-sentence — the question text cuts off at 'You would like to visit Frankfurt ' in the solver's [TASK] block, before the flight information and remaining constraints are shown. Information was lost before reaching the model.",
+            "location": "AGENT (solver) [TASK] block",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "natplan:meeting_planning_example_919#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Task prompt is truncated mid-sentence: the distance list cuts off at 'Fisherman's Wharf to Haig' in the AGENT OUTPUT block, and friend availability windows/durations appear entirely missing from the specification shown to the solver. The task specification never reached the model in full.",
+            "location": "AGENT (solver) [TASK] section, ends at 'Fisherman's Wharf to Haig'",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Final verdict is INCOMPLETE with an empty final answer; the solver produced no schedule or solution output at all.",
+            "location": "Final Verdict / Final Answer fields at end of trace; solver status marked 'success' but no answer content present",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.5"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "natplan:trip_planning_example_1594#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task specification is truncated mid-sentence: the prompt cuts off after 'You would like to' with the actual target task constraints never reaching the solver, resulting in an empty final answer (INCOMPLETE verdict)",
+            "location": "TASK block in solver input / raw trajectory excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The task prompt is truncated mid-sentence — the question text cuts off at 'You would like to' with the remaining constraints (and likely flight details) never delivered to the model. Observable truncation of the input specification.",
+            "location": "RAW TRAJECTORY excerpt / TASK section, ends mid-list",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — no itinerary was produced. Given the truncated specification, this appears to stem from the model receiving an incomplete task rather than choosing to stop early.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "natplan:meeting_planning_example_289#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task specification delivered to the solver is truncated - the travel distance list cuts off mid-line ('Haight-Ashbury to Union Sq') in the AGENT OUTPUT, and in the raw trajectory the constraints cut off mid-sentence ('You'd like to meet Helen for '). The solver never received the complete problem (Helen's minimum duration, possibly additional constraints and the full question).",
+            "location": "AGENT (solver) [TASK] block and RAW TRAJECTORY [TASK] block",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "No solution/answer produced — final answer is empty and verdict is INCOMPLETE despite solver status 'success'.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.5"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "natplan:trip_planning_example_1594#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task prompt/specification is truncated mid-sentence — the question cuts off at 'You would like to' and never delivers the full constraints (remaining cities, durations, and final request). The solver received an incomplete specification.",
+            "location": "[TASK] section of solver input (raw trajectory excerpt)",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "natplan:meeting_planning_example_934#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Task specification is truncated — the prompt cuts off mid-list (travel distances end at 'Mission District' with no continuation). The friend/person constraints, availability windows, and minimum meeting durations — essential to solving the problem — were never delivered to the solver.",
+            "location": "[AGENT (solver)] TASK section, cut off at 'Mission District' in the travel distances list",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Final answer is empty — the solver returned no schedule/itinerary at all (Final Verdict: INCOMPLETE, Final Answer: blank).",
+            "location": "Final Verdict and Final Answer fields at end of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "natplan:meeting_planning_example_841#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Task prompt/specification is truncated — the question text cuts off mid-list ('Russian H' in the solver TASK block, and 'Financial Distric' in the raw trajectory), so the full problem (meeting availability windows, durations, friends list) never reached the model.",
+            "location": "AGENT (solver) TASK text — ends abruptly at 'Marina District to Russian H...' and 'Financial Distric...'",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The task specification received by the solver is truncated (travel distance list cut off mid-item: 'Financial Distric' and later 'Russian H'), so the model never received the full problem including availability constraints and people details. Consequently, no final answer was produced (empty final answer, verdict INCOMPLETE).",
+            "location": "AGENT (solver) TASK section and RAW TRAJECTORY excerpt; Final Answer is empty",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Final answer is empty — solver reports 'Status: success' but no substantive answer/schedule output is present; verdict is INCOMPLETE.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver produced no final answer despite status 'success' (empty output), consistent with never receiving the complete task specification",
+            "location": "Final Answer field (empty) and solver AGENT OUTPUT",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6",
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "natplan:meeting_planning_example_934#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task specification is truncated mid-sentence — the travel distances list cuts off at 'Sunset District to The Ca' (and later 'Mission District' begins a block that is also cut off). The friend/meeting details (names, locations, availability windows, minimum durations) appear to be missing entirely, so the solver never received the full problem.",
+            "location": "AGENT (solver) TASK section and RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Final answer is empty despite solver status 'success' — no itinerary was produced (verdict: INCOMPLETE).",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "natplan:meeting_planning_example_687#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task specification is truncated: the problem text cuts off mid-sentence/mid-list ('Nob Hill t' in the solver's TASK block; 'Union Square to Nort' in the raw trajectory excerpt). Critically, the entire scheduling-relevant content is missing: there are no friend identities, meeting locations, availability windows, or minimum durations. The model never received the information needed to solve the meeting planning problem.",
+            "location": "Solvers [TASK] block and RAW TRAJECTORY excerpt — both end mid-line",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver's final answer is empty — verdict INCOMPLETE with Final Answer: ''. No schedule or itinerary was produced at all, plausibly as a downstream consequence of the incomplete/truncated task specification.",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "natplan:meeting_planning_example_317#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task prompt/specification is truncated — the [TASK] block is cut off mid-way (the travel distances section ends abruptly and the CONSTRAINTS section, which would contain friend availability windows and meeting durations, is empty). The solver never received the full problem specification, and consequently produced no final answer (Final Verdict: INCOMPLETE, Final Answer: empty).",
+            "location": "AGENT (solver) [TASK] block and RAW TRAJECTORY excerpt — specification text terminates after 'Alamo Square to Russian H' in the agent's received task; CONSTRAINTS header present but content missing",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Empty/missing final answer — the solver returned no solution despite status 'success', which is a downstream symptom of the incomplete specification it received.",
+            "location": "AGENT (solver) output; Final Verdict: INCOMPLETE; Final Answer: empty",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The task specification is truncated: the problem text ends abruptly at 'CONSTRAINTS' with no availability windows, meeting durations, or friend list provided. The solver never received the full problem, so it cannot produce a meaningful schedule; final answer is empty.",
+            "location": "AGENT (solver) TASK block — ends abruptly after 'CONSTRAINTS'",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The task specification is truncated: the travel distance list cuts off mid-entry ('Alamo Square to Russian H' in the AGENT OUTPUTS excerpt), and the 'CONSTRAINTS' heading is followed by nothing — the friend list, availability windows, and minimum meeting durations were never delivered.",
+            "location": "AGENT OUTPUTS (solver) [TASK] section",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6",
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "natplan:meeting_planning_example_337#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task prompt was truncated mid-way through the specification — the [TASK] section in the AGENT OUTPUT cuts off at 'Sunset District to Russ...' and the RAW TRAJECTORY cuts off at 'Financial District to Russian H...'. The friend meeting constraints (people, locations, availability windows, minimum durations) were never delivered, and no final answer was produced (Final Answer empty, verdict INCOMPLETE).",
+            "location": "AGENT (solver) output [TASK] section end; end of RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "The task prompt is truncated mid-specification — the travel distances list cuts off ('Russian H') and the friend/availability constraints (the people to meet, their locations, windows, durations) are entirely absent from what the solver received. Status reported 'success' but the final answer is empty, consistent with the solver never receiving the full task specification.",
+            "location": "AGENT (solver) [TASK] block — text ends mid-list at 'Sunset District to Suns...'; RAW TRAJECTORY also cut at 'Russian H'",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "natplan:trip_planning_example_94#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task specification itself is truncated — the problem text cuts off mid-sentence in the few-shot example ('You are going to attend a wedding in'), so the actual target question, its constraints, cities, and flight information never reached the solver. The full problem content is missing from the prompt.",
+            "location": "[TASK] section and RAW TRAJECTORY excerpt — text ends abruptly at 'You are going to attend a wedding in' / 'Fly from Be'",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "No answer was produced — Final Verdict is INCOMPLETE with an empty Final Answer. Per the learned rule, this stems from the solver never receiving/attending to the full task specification rather than the solver choosing to stop early.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "natplan:trip_planning_example_774#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Task prompt is truncated mid-sentence (cut off in the few-shot exemplar, 'Pragu'), and the actual question constraints never reach the solver. The solver never received the full task specification.",
+            "location": "TASK section / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final answer is completely empty; verdict is INCOMPLETE. This is consistent with the model never having received the full task specification rather than choosing to stop early.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver produced a completely empty final answer (status 'success' but Final Answer is blank), consistent with the model never receiving the full task specification.",
+            "location": "Solver final output / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "natplan:trip_planning_example_248#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Task prompt is truncated mid-sentence ('During day 2 and day 7, you have to atte') — the actual trip-planning constraints never reached the solver; the RAW TRAJECTORY shows the full content was cut off before the example solution, and no actual target task specification is present.",
+            "location": "[TASK] section / RAW TRAJECTORY, both end abruptly mid-sentence",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "The task specification the solver received is truncated/incomplete: the prompt contains the generic instructions and a complete few-shot example, but the concrete instance's constraints (which cities, trip length, event windows) are cut off and never appear. The solver's status is 'success' yet the final answer is empty, consistent with the actual task instance never reaching the model.",
+            "location": "TASK block in agent output and RAW TRAJECTORY excerpt — prompt ends after the exemplar portion with no instance-specific constraints",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "natplan:meeting_planning_example_526#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task specification itself appears truncated: the [TASK] block cuts off mid-list ('Bayview to Fishe' in the status line; the raw trajectory repeats the same truncation), and none of the friend/meeting constraints (names, locations, availability windows, minimum durations) are present. The model never received the complete problem specification.",
+            "location": "[AGENT (solver)] [TASK] section and RAW TRAJECTORY excerpt — text cuts off before the meeting constraints",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Empty final answer: the pipeline's final answer is blank and the verdict is INCOMPLETE, despite the solver reporting status 'success'. No schedule or itinerary was produced.",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 4,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.5"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      },
+      {
+        "trace_id": "natplan:trip_planning_example_332#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task specification is truncated mid-sentence. The task section ends abruptly at 'During day 2 and day 7, you have to atte' — the question text is cut off before the full task (including the actual target trip instance, its constraints, and flight details) reaches the solver.",
+            "location": "TASK section at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 4,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Final answer is empty; the verdict is INCOMPLETE. However, since the task specification itself was cut off before reaching the model, this empty output is downstream of the specification loss rather than an independent early stop.",
+            "location": "Final Answer / Final Verdict fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.6",
+          "A.6"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      }
+    ],
+    "disambiguation_rules": {
+      "A.1|A.5": "A.1 shows measurable n-gram/sentence repetition and cycling intermediate states; A.5 shows termination markers ('I cannot', 'to be continued', unanswered question) with no repetition pattern.",
+      "A.3|A.9": "A.3 is purely format/template compliance (checkable by string/schema comparison); A.9 requires showing the model optimized the wrong objective or reinterpreted a constraint's meaning while possibly formatting correctly.",
+      "A.4|A.8": "A.4 is internal inconsistency (answer contradicts the model's own earlier conclusions within the trace); A.8 requires the error to propagate through unverified arithmetic/feasibility steps — the reasoning is internally consistent but wrong.",
+      "A.6|A.9": "A.6 is silent omission — the constraint never appears in reasoning or output (especially mid-prompt items, lost-in-the-middle); A.9 shows the constraint was processed but misinterpreted (weaker/stronger reading appears in reasoning).",
+      "A.6|A.8": "A.6: the constraint was never attended to at all; A.8: reasoning explicitly addresses the constraint but with a flawed calculation/feasibility check that was never re-verified.",
+      "A.2|A.5": "A.2 leaves system-level evidence (error:: tokens, OOM messages, stack traces); A.5's truncation is model-emitted content with no runtime error signature.",
+      "A.3|A.7": "A.7 is established by string-matching real exemplar content (cities, durations, day counts) in the output; A.3 is a missing/malformed schema regardless of content source.",
+      "C.1|C.2": "C.1 requires the day-count arithmetic to be wrong: recompute N from the range and N ≠ Y − X + 1 (or summed durations ≠ trip length). If the day labels are internally consistent but a fixed event window extends beyond the stay, it's C.2.",
+      "C.2|C.4": "C.4 is about a person's availability window / minimum duration in meeting-scheduling tasks (check window_open ≤ start ≤ end ≤ window_close and end − start ≥ minimum). C.2 is about a fixed event window being contained within the city stay in itinerary tasks. Task type and the constraint source (stay block vs. person's availability) differentiate them.",
+      "C.3|C.4": "C.3 is a travel-time computation error (arrival = previous end + travel minutes is wrong, or asymmetric travel time applied in the wrong direction). C.4 is a violation of the stated availability window or minimum duration, even when all travel arithmetic is correct.",
+      "C.5|C.6": "C.5 is an identity/instance error: names, districts, or windows from a different problem instance, or a required attendee silently missing. C.6 keeps the correct instance but produces an inferior or incomplete schedule (fewer friends met than a feasible alternative). Check whether every emitted constraint value exists in the task: if not, C.5.",
+      "C.4|C.6": "C.4 requires an actual hard-constraint violation (outside window or below minimum duration) — a provable infeasibility. C.6 means every constraint is satisfied but the objective is worse than a feasible alternative. If no constraint is violated yet a better schedule exists, it's C.6."
+    }
+  }
+}

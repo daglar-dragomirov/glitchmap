@@ -1,0 +1,2351 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "accepted",
+  "display_name": "{'name': 'Text-to-SQL / Database Query Generation', 'content_type': 'Natural language question → SQL query (SQLite), often with a short reasoning preamble and numeric/aggregate answers', 'task_complexity': \"Tasks require: (1) correctly interpreting ambiguous or multi-step natural-language questions, (2) joining 2–10+ tables with correct foreign-key paths, (3) handling messy data types (TEXT columns storing numbers, NULL vs empty-string semantics), (4) respecting subtle business rules from evidence hints (e.g., label '+' = carcinogenic), (5) exact output-format requirements (rounding, tie-breaking, LIMIT n, including all groups), and (6) set-logic correctness (exclusive memberships, NOT EXISTS vs IN)\"} failure taxonomy",
+  "domain": "{'name': 'Text-to-SQL / Database Query Generation', 'content_type': 'Natural language question → SQL query (SQLite), often with a short reasoning preamble and numeric/aggregate answers', 'task_complexity': \"Tasks require: (1) correctly interpreting ambiguous or multi-step natural-language questions, (2) joining 2–10+ tables with correct foreign-key paths, (3) handling messy data types (TEXT columns storing numbers, NULL vs empty-string semantics), (4) respecting subtle business rules from evidence hints (e.g., label '+' = carcinogenic), (5) exact output-format requirements (rounding, tie-breaking, LIMIT n, including all groups), and (6) set-logic correctness (exclusive memberships, NOT EXISTS vs IN)\"}",
+  "summary": "Failure modes generated and agreement-checked from 150 traces.",
+  "codes": [
+    {
+      "id": "A.1",
+      "name": "Prompt_Context_Truncation",
+      "description": "The composed prompt is truncated or incomplete at handoff — schema DDL marked '[TRUNCATED]', missing evidence hints, or omitted question parts — degrading the generator's ability to produce correct SQL.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the TaskComposer's handoff visibly omits or truncates schema, question, or evidence content.",
+      "when_not_to_use": "When the generator receives a complete prompt but fails for its own reasons (use A.2–A.6)."
+    },
+    {
+      "id": "A.2",
+      "name": "Format_Noncompliance",
+      "description": "The generator fails to adhere to the required output structure (reasoning/answer pairing, SQL-only answer, required syntax like LIMIT/rounding placeholders), producing outputs that cannot be parsed or evaluated.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When a complete response is produced but violates the mandated output format.",
+      "when_not_to_use": "When no complete response is produced at all (use A.6)."
+    },
+    {
+      "id": "A.3",
+      "name": "Self_Contradiction_Between_Reasoning_and_Answer",
+      "description": "The generator's final SQL contradicts its own earlier reasoning within the same trace (e.g. reasoning resolves a constraint, the SQL ignores it), indicating internal inconsistency.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When both reasoning and answer exist but conflict with each other.",
+      "when_not_to_use": "When the trace is incomplete or lacks a final answer."
+    },
+    {
+      "id": "A.4",
+      "name": "Incomplete_or_Degenerate_Generation",
+      "description": "Apply this code when the final output fails one or more of these observable completeness tests: (1) NO ANSWER: the output is empty, a bare refusal ('I can't help with that'), or a meta-statement about the task ('That's a complex question...') without addressing it; (2) OFF-TOPIC: the output answers a question other than the one asked, with no surface-level connection to the requested task; (3) REPETITIVE LOOPING: the same phrase, sentence, or reasoning step appears 3+ consecutive times with no new content; (4) TRUNCATION: the output ends mid-sentence, mid-list, or mid-reasoning step (e.g., ends with an unclosed bracket, 'and then', or an incomplete tool call) and no concluding statement or answer was delivered. Only judge the final output text itself — do not infer intent or cause.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "Use when the output is empty, refuses, answers a different question, repeats content 3+ consecutive times, or cuts off mid-sentence/mid-action without delivering a final answer or natural conclusion. One code per output; if multiple sub-failures occur, use this single code.",
+      "when_not_to_use": "Do NOT use when: (a) the refusal is on-topic and justified (e.g., declines a harmful request, offers alternatives) — use the appropriate refusal code if separate, or no error; (b) the output is verbose but complete and answers the question; (c) repetition appears 1–2 times for rhetorical or structural purposes; (d) the output ends after a complete, self-contained answer even if abruptly (a clean final answer exists); (e) the failure is low quality content (hallucination, wrong answer) rather than missing/degenerate form — use the corresponding content codes."
+    },
+    {
+      "id": "A.5",
+      "name": "Rate_Limit_API_Errors",
+      "description": "External API calls fail with rate-limit or transport errors (HTTP 429), preventing the generating agent from executing or completing its turn. The resulting missing/abandoned response is a downstream symptom annotated here, not double-coded as A.6.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When the trace or logs show the root cause is an infrastructure-level API failure (429, transport error).",
+      "when_not_to_use": "When the model itself terminates, loops, or refuses — that is A.6."
+    },
+    {
+      "id": "A.6",
+      "name": "Missing_External_Verification_Feedback",
+      "description": "The revision loop regenerates solutions over rounds (#r0–#r2) without any in-trace verification or feedback signal, so the system cannot confirm whether revisions improved correctness.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "When regeneration rounds occur with no validator feedback present in the trace.",
+      "when_not_to_use": "When a feedback signal exists but is erroneous (that is a validator quality issue, not absence of feedback)."
+    },
+    {
+      "id": "A.7",
+      "name": "Unbounded_Input_Overflow",
+      "description": "The model produces an output that is missing, incomplete, or incomplete relative to the task instructions, AND there is observable evidence in the prompt or context window that required input content was not visible to the model — e.g., instructions reference content ('as described above', 'per the list', 'the provided table') that does not actually appear anywhere in the available input, or input sections begin/end mid-sentence or mid-structure without any truncation marker. The annotator must be able to point to a specific missing referent in the input that the output treats as present.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Apply ONLY when all of the following observable criteria hold: (1) the output references, summarizes, or relies on content (instructions, data, lists, prior text) that cannot be located in the visible input; (2) the input shows physical signs of silent dropping — sentences or structures that start/end abruptly, section numbering gaps, references to non-existent sections, or an instruction-to-context ratio implying content was omitted (e.g., instruction says 'answer all 10 questions' but only 6 appear); (3) there is NO explicit truncation marker such as '[TRUNCATED]', '...', or 'content omitted' (that would be A.1); (4) the failure is on the input side — the model did not receive the content — rather than the model failing to use content it did receive.",
+      "when_not_to_use": "Do NOT use if: (1) any explicit truncation or omission marker is present in the input (this is A.1, visible truncation); (2) the input appears complete and the omission originates in the model's generation (hallucination, skipping instructions, partial output) — this is an output-side failure (A.6 territory); (3) the missing content is ambiguous or the annotator cannot identify a specific referent that should have been in the input; (4) the output is incomplete but the input contains all referenced content — check instruction-following codes instead; (5) the input is merely long — length alone without evidence of a missing referent does not qualify."
+    },
+    {
+      "id": "C.1",
+      "name": "Integer_Division_Truncation",
+      "description": "Computing a percentage, ratio, or average with integer operands so the fractional part is truncated (e.g., omitting 100.0 or *1.0), producing 0 or a wrong rounded value.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Trace computes COUNT(subset)/COUNT(total), SUM/COUNT, or per-group averages without any explicit float promotion (no 100.0, *1.0, CAST AS REAL) where the question asks for rounded percentage or non-integer ratio.",
+      "when_not_to_use": "The reasoning already uses 100.0 / *1.0 / CAST, or the operands are genuinely REAL columns and truncation cannot occur."
+    },
+    {
+      "id": "C.10",
+      "name": "Missing_Rounding_or_Format_Compliance",
+      "description": "The query omits required rounding/formatting (ROUND to N decimals), required label transformations (e.g., 'F'→'female'), or required column/output ordering, violating the output specification though the underlying numbers may be right.",
+      "category": "C",
+      "severity": "minor",
+      "when_to_use": "Question specifies 'round to two decimal places' / label renaming / ordering, and the trace's SQL omits ROUND, the label mapping, or the required output columns.",
+      "when_not_to_use": "Rounding/labels are correctly applied, or the question imposes no output formatting requirement."
+    },
+    {
+      "id": "C.11",
+      "name": "Incomplete_Unfinished_Query_Construction",
+      "description": "The reasoning reaches an internally inconsistent or incomplete SQL plan — abandoned mid-construction, containing placeholder comments ('-- no, use union'), invalid syntax, or contradictory clauses — so the query cannot implement the stated reasoning.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "The generated SQL is syntactically incomplete, contains self-revision artifacts, placeholder text, or clauses that contradict the reasoning text.",
+      "when_not_to_use": "The SQL is complete and consistent with the reasoning; any flaws belong to other C codes or A codes (if the failure is about termination/format rather than query semantics)."
+    },
+    {
+      "id": "C.12",
+      "name": "Date_Text_Parsing_Error",
+      "description": "The reasoning mishandles date/text formats — wrong SUBSTR/LIKE/strftime patterns, misaligned offsets, or comparing formatted strings incorrectly — so the temporal or textual filter selects the wrong rows.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Reasoning filters or extracts year/month from a date string but the pattern used (LIKE '2013%', SUBSTR positions, GLOB, strftime format) does not match the column's actual format.",
+      "when_not_to_use": "When the date pattern matches the schema's example values exactly."
+    },
+    {
+      "id": "C.13",
+      "name": "Set_Exclusivity_Logic_Inversion",
+      "description": "The reasoning nests exclusive-membership logic incorrectly — e.g., NOT IN of a NOT IN, or confusing NOT EXISTS with NOT IN — returning the complement or wrong exclusive set.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Question involves entities defined by exclusive possession ('only by heroes who...', 'contain no fluorine', 'held by at least one') and the reasoning's subquery nesting or negation does not match that logic.",
+      "when_not_to_use": "When negation structure in the SQL matches the stated exclusivity; use C.9 for quantifier subtleties with NULLs inside NOT IN."
+    },
+    {
+      "id": "C.14",
+      "name": "Quantifier_Scope_Confusion",
+      "description": "The reasoning confuses existential and universal quantification — e.g., 'at least one record satisfying P' vs 'all records satisfy P' vs 'no record satisfies P' — or mishandles how per-entity conditions aggregate over multiple rows.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "A condition must hold over a set of related rows (any/all/none) and the reasoning applies it at the wrong level (row-level filter where an EXISTS/aggregate over the entity is required, or vice versa).",
+      "when_not_to_use": "When the failure is purely wrong nesting of NOT IN (use C.8); when it's a NULL-handling issue (C.4)."
+    },
+    {
+      "id": "C.15",
+      "name": "Unjustified_Schema_Assumption",
+      "description": "The reasoning asserts a column meaning, table relationship, or data property (e.g., 'NULL excluded automatically', 'x means y', 'power is a fixed number') without support from the schema, examples, or evidence — an unsupported logical leap.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Trace contains a confident claim about schema semantics that is neither derivable from the schema/comments/evidence nor verified within the reasoning.",
+      "when_not_to_use": "When the claim is directly supported by a schema comment or evidence field; use C.3 when the evidence contradicts the claim."
+    },
+    {
+      "id": "C.2",
+      "name": "Evidence_Encoding_Ignored",
+      "description": "The reasoning contradicts or ignores semantics explicitly supplied in the evidence hint (coded values, label mappings, special symbols like '+'/'-'), using wrong filter values or literal values.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "An evidence field exists defining an encoding, and the SQL filters on a different value, wrong operator, or maps coded values incorrectly.",
+      "when_not_to_use": "No evidence hint is provided, or the SQL correctly applies the encoding described in the evidence."
+    },
+    {
+      "id": "C.3",
+      "name": "Null_vs_Empty_Conflation",
+      "description": "Treating NULL and empty-string '' as interchangeable or testing only one of them, so rows with the other value are wrongly included/excluded in counts or filters.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Trace filters a TEXT column with coded/possibly-empty values (e.g., k_symbol, race, RNP) using only IS NULL, only != '', or = '', when the question/evidence suggests both forms may occur.",
+      "when_not_to_use": "The column is defined as NOT NULL, or the trace explicitly handles both cases (IS NULL OR = ''), or the question unambiguously means only one form."
+    },
+    {
+      "id": "C.4",
+      "name": "Tie_Breaker_Omission",
+      "description": "Selecting a MAX/MIN/top-N winner via LIMIT or single-row semantics without a secondary ORDER BY key, so the returned row is nondeterministic when ties exist; or silently collapsing tied rows to one answer when the question implies all winners.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Trace uses ORDER BY ... LIMIT n, or returns a single extreme row, where the extreme value can be shared and no secondary sort key (name, id, date) is specified.",
+      "when_not_to_use": "A secondary ORDER BY key is present, or the question itself defines a tie-breaking rule that is followed, or values are provably unique (aggregated per primary key)."
+    },
+    {
+      "id": "C.5",
+      "name": "Text_Numeric_Miscomparison",
+      "description": "Comparing or ordering TEXT-typed numeric columns lexicographically instead of casting to REAL/INTEGER, yielding wrong min/max/order (e.g., '10' < '9'), or reasoning that string comparison is valid.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Schema shows a numeric quantity stored as TEXT (q3 times aside, CRP, RNP, power, alt-like columns) and the SQL compares/sorts it without CAST, or asserts string MIN is correct.",
+      "when_not_to_use": "CAST AS REAL/INTEGER is applied before comparison, or the value is a genuinely non-numeric string where lexicographic order is intended (e.g., 'm:ss.mmm' time format used consistently for equality of identical format)."
+    },
+    {
+      "id": "C.6",
+      "name": "Wrong_Foreign_Key_Path",
+      "description": "Traversing the schema through a wrong table or wrong FK link (joining entities that shouldn't be connected, or missing a required intermediate table), producing a semantically different query than the question asks.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Trace joins tables on a relationship inconsistent with the declared FOREIGN KEYs (e.g., joining trans→client directly skipping disp, or matching on a name rather than id when an id path exists), or selects a column from the wrong table per the schema comments.",
+      "when_not_to_use": "The join path follows declared FKs correctly and the chosen table holds the requested attribute per schema comments."
+    },
+    {
+      "id": "C.7",
+      "name": "Unpivot_Union_Slot_Omission",
+      "description": "In pivoted wide-column layouts (e.g., home_player_1..11 / away_player_1..11), the UNION-of-slots unpivot misses slots, fails to dedupe correctly, or mishandles NULL slots, so the entity set is incomplete or inflated.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "Trace attempts to unpivot multiple parallel columns via UNION/UNION ALL but omits some slot columns, includes NULLs, or the surrounding aggregation double-counts entities appearing in multiple slots.",
+      "when_not_to_use": "All slot columns are included, NULLs filtered, and DISTINCT entity counting is applied where the question counts unique entities."
+    },
+    {
+      "id": "C.8",
+      "name": "Correlated_Subquery_Scoping_Error",
+      "description": "In a CTE or correlated subquery, the inner reference binds to the wrong table alias or fails to correlate (missing correlated predicate, self-join alias shadowing), so the inner query computes over the wrong rows — e.g., MAX over all rows instead of per-group.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Trace uses a correlated subquery whose WHERE clause lacks the correlation predicate linking inner and outer tables, or reuses an alias such that inner and outer scopes are confused.",
+      "when_not_to_use": "The correlation predicate is present and aliases are unambiguous, or the subquery is intentionally uncorrelated and reasoning states so correctly."
+    },
+    {
+      "id": "C.9",
+      "name": "Derivation_Drift_From_Question",
+      "description": "The stated reasoning plan itself misinterprets the question's intent — the derivation computes a different quantity than asked (wrong numerator/denominator, subtracting when comparing, counting when averaging) even if the SQL faithfully implements that wrong plan.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "Reading the question and the 'reasoning:' text, the plan answers a different question — e.g., computes a difference where a ratio is asked, sums season-final points where total points across races is asked, divides by the wrong population.",
+      "when_not_to_use": "The reasoning plan matches the question's asked quantity; errors belong to codes C.1–C.12 instead."
+    }
+  ],
+  "generation": {
+    "provider": "openai",
+    "model": "z-ai/glm-5.3-flash",
+    "trace_count": 150,
+    "agreement": {
+      "final_kappa": 1.0,
+      "final_coverage": 1.0,
+      "final_kappa_ci95": [
+        1.0,
+        1.0
+      ],
+      "final_kappa_n_subjects": 23,
+      "kappa_history": [
+        0.7226284035881559,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "coverage_history": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "annotator_count": 4,
+      "annotator_model_diversity": "single-model",
+      "rounds_completed": 4,
+      "learned_rules": 1,
+      "anchor_examples": 24
+    }
+  },
+  "codebook": {
+    "learned_rules": [
+      {
+        "situation": "When the solver's output is truncated/incomplete or the final answer is empty, decide between A.4, A.1, and A.7",
+        "code": "Use A.4 by default; only use A.1 if explicit truncation artifacts (e.g., '[TRUNCATED]', ellipsis) are injected into the composed prompt at handoff; only use A.7 if token count shows the prompt at/above the context limit with silent crowding-out",
+        "reason": "A.4 covers degenerate/incomplete generation by the model itself; A.1 and A.7 are both causes rooted in the *input* prompt, each requiring distinct observable evidence (markers vs. token-limit measurement)",
+        "not_code": "Don't confuse with A.1 (needs explicit truncation markers at handoff) or A.7 (needs measured context-limit overflow with silent crowding-out); absence of both markers and token-limit evidence means the failure is the generator's, not the prompt's"
+      }
+    ],
+    "anchor_examples": [
+      {
+        "trace_id": "bird:341#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Prompt/context truncation: the db_schema is cut off mid-definition (colour table truncated, then the excerpt itself stops mid-schema with 'publisher_name' cut off); the full task/prompt is incomplete.",
+            "location": "TASK section of solver trace / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Gamma",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Incomplete or degenerate generation: the final answer is empty, and the final verdict is INCOMPLETE — no SQL query or answer text was produced.",
+            "location": "Final Answer / Final Verdict fields; end of solver output",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Incomplete or degenerate generation: solver status is 'success' but no SQL query or answer content appears in the output; the visible output consists only of the (truncated) task echo",
+            "location": "[AGENT (solver)] output",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Solver output contains no actual solution — no SQL query, reasoning, or answer was produced despite status 'success'",
+            "location": "AGENT (solver) output block",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE, indicating the pipeline ended without any completed candidate answer from any agent",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "solver",
+            "description": "Solver's AGENT OUTPUT is truncated mid-schema (cut off at 'CREATE TABLE `colour` ( `id` INTEGER, -- the unique'), and the schema itself is incomplete in the task — the full problem/schema may have been truncated before the solver could produce a solution",
+            "location": "AGENT (solver) output / RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1",
+            "A.7"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "bird:268#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output contains only the beginning of the DB schema and no actual SQL solution or reasoning; output is degenerate/incomplete despite 'success' status.",
+            "location": "[AGENT (solver)] Status: success — output cuts off at schema text ('lat' RE...)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final verdict INCOMPLETE with empty Final Answer — pipeline ended without any result, and no checker/refiner/arbiter outputs appear to catch or correct the truncation",
+            "location": "Final Verdict: INCOMPLETE; Final Answer: (empty)",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Generation ended without producing a final answer — final answer is empty and verdict is INCOMPLETE",
+            "location": "Overall trace: 'Final Verdict: INCOMPLETE', 'Final Answer: <empty>'",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — no SQL query was produced or retained in the final output",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-content — the AGENT OUTPUT ends abruptly at '`lat` RE' with no SQL query or answer produced",
+            "location": "AGENT (solver) section / end of raw trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "solver",
+            "description": "Despite Status: success, the solver produced no usable answer (empty final answer), contradicting the success status",
+            "location": "AGENT (solver) status line and Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.4",
+            "A.7"
+          ],
+          [
+            "A.4",
+            "A.6"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4",
+            "A.7"
+          ],
+          [
+            "A.4"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "bird:427#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Task prompt/schema appears truncated mid-definition (schema text cuts off at 'Symptoms' column and the raw trajectory excerpt ends abruptly, suggesting incomplete context)",
+            "location": "TASK block / RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Final answer is empty — no SQL was produced despite status 'success'",
+            "location": "Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Final verdict INCOMPLETE — pipeline terminated without a valid answer",
+            "location": "Final Verdict field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Incomplete generation: final verdict is INCOMPLETE with an empty final answer; no SQL query was produced or retained in the trace",
+            "location": "Final Verdict / Final Answer fields, and the RAW TRAJECTORY excerpt (which contains only the task prompt, no solution content)",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Trajectory appears truncated or only partially recorded: the 'excerpt' shows only the task/schema prompt with no solver reasoning, tool calls, or outputs, suggesting possible unbounded input or truncation during capture",
+            "location": "RAW TRAJECTORY (excerpt) section",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Incomplete/degenerate generation: final answer is empty and the run is marked INCOMPLETE, meaning the solver failed to produce any final SQL answer",
+            "location": "Final verdict / final answer fields; end of solver output",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE — no solution was produced or delivered despite solver reporting 'success'",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "solver",
+            "description": "Solver's visible output is an incomplete/degenerate generation: it ends mid-schema ('`ANA Pattern` TEXT, -- patte') with no SQL query or reasoning produced",
+            "location": "AGENT (solver) output block, truncated at schema description",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E10",
+            "agent": "solver",
+            "description": "Possible unbounded input overflow / prompt context truncation: the task schema (Examination table) is cut off mid-comment ('Symptoms' example truncated), suggesting the prompt or solver context was truncated",
+            "location": "RAW TRAJECTORY excerpt, end of db_schema block",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1",
+            "A.7"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.1",
+            "A.7"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.7",
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "bird:175#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Task prompt/schema appears truncated — the db_schema cuts off mid-comment ('heading accurac')",
+            "location": "TASK input / db_schema definition",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — no complete solution was produced",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Trace ends with verdict INCOMPLETE and an empty final answer; the solver output shown is just the raw task/schema text with no actual solution generated",
+            "location": "Final Verdict / Final Answer fields; solver output",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver produced no answer; final answer is empty and verdict is INCOMPLETE — generation was incomplete/degenerate with no SQL solution delivered.",
+            "location": "Solver output / Final Answer field (empty)",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Task/schema context appears truncated mid-definition (schema cuts off at 'heading_accuracy' comment), suggesting prompt/context truncation or unbounded input overflow preventing the solver from seeing the full problem.",
+            "location": "TASK/db_schema section of the trace",
+            "confidence": "medium",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Incomplete generation: solver produced no final answer or SQL, trajectory shows no usable solution",
+            "location": "solver trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1",
+            "A.7"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.1",
+            "A.7"
+          ],
+          [
+            "A.4"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "bird:272#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Schema/context truncation: the db_schema shown ends mid-line ('lat' RE...) and the SQL content appears cut off, so the solver likely never received the full schema.",
+            "location": "AGENT (solver) TASK / db_schema section",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Incomplete generation: solver output is truncated mid-schema description and contains no SQL query, no solution, and no reasoning content.",
+            "location": "AGENT (solver) output block",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty Final Answer — no downstream agent (checker/refiner/arbiter) produced any output either.",
+            "location": "Final Verdict / Final Answer fields and AGENT OUTPUTS section",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-schema — the trajectory excerpt ends abruptly inside the constructors table definition, indicating the prompt/input was cut off or generation truncated before producing a solution.",
+            "location": "RAW TRAJECTORY excerpt, ends during db_schema construction definitions",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "No final answer was produced; verdict is INCOMPLETE with an empty final answer, consistent with degenerate/incomplete generation.",
+            "location": "Final Verdict / Final Answer fields and absent solution in trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Task prompt appears truncated (schema excerpt cut off mid-definition), consistent with context truncation",
+            "location": "TASK header / db_schema presentation",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Task/schema context appears truncated mid-definition ('lat' RE...) in the solver output excerpt, suggesting truncation of input or output context",
+            "location": "Agent (solver) output / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E9",
+            "agent": "solver",
+            "description": "Solver produced no SQL solution/answer; output is degenerate/incomplete, consisting only of echoed schema",
+            "location": "Agent (solver) output",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1",
+            "A.7"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.4"
+          ],
+          [
+            "A.1",
+            "A.7"
+          ],
+          [
+            "A.1",
+            "A.7"
+          ],
+          [
+            "A.4"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "bird:496#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver returned an empty final answer despite status 'success'; the output is incomplete/degenerate with no SQL query produced",
+            "location": "AGENT OUTPUTS section — solver's final answer is empty, verdict INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver produced no SQL query or final answer; output consists only of echoed task/schema text and status 'success' despite empty result",
+            "location": "AGENT (solver) output / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output is incomplete: trajectory cuts off mid-schema (schema description truncated at 'bond_id TEXT -- bond id represe'), and the final answer is empty with verdict INCOMPLETE",
+            "location": "Solver agent output / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver output is incomplete/degenerate — it merely echoes the beginning of the task prompt (schema definitions) and contains no actual solution, SQL, or final answer; final answer is empty.",
+            "location": "AGENT (solver) output / RAW TRAJECTORY excerpt — output consists only of '[TASK] db_schema...' schema echo",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "bird:298#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is degenerate/incomplete: only the schema header echoes back and no solution or reasoning follows; final answer is empty (verdict INCOMPLETE)",
+            "location": "AGENT (solver) output / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Final answer is empty and the trajectory is degenerate/incomplete — the schema text appears cut off mid-definition ('PRIMARY KEY (`even') and no SQL query or composed answer was produced despite status 'success'",
+            "location": "Final Answer field / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The solver's generated output is empty/incomplete — no SQL answer was produced despite status 'success'.",
+            "location": "AGENT (solver) output; Final Answer is empty; Final Verdict: INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "bird:95#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Final answer is empty; verdict INCOMPLETE — solver produced no usable SQL answer despite status 'success'",
+            "location": "Final Verdict / Final Answer section; solver output shows only schema preamble before cutoff",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver produced incomplete/degenerate output: the final verdict is INCOMPLETE and the final answer is empty, indicating generation stopped before producing a usable solution",
+            "location": "Solver output / final answer section",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "bird:204#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is empty/incomplete — status 'success' but the composed final answer yields an empty Final Answer, and the visible trajectory cuts off mid-schema (client table definition truncated mid-comment, 'bi...'). No explicit truncation artifacts like '[TRUNCATED]' or ellipsis markers are injected into the prompt itself.",
+            "location": "AGENT OUTPUTS (solver) and RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver output is empty/incomplete — no SQL query or answer was produced despite 'success' status",
+            "location": "Solver output (final answer field is empty)",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output is incomplete/degenerate: no final SQL answer was produced, final answer is empty and verdict is INCOMPLETE",
+            "location": "Solver agent output / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "bird:313#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is incomplete/degenerate: the composed prompt's schema text cuts off mid-field ('PRIMARY KEY (`even'), and the solver produced no usable final answer (final answer empty, verdict INCOMPLETE).",
+            "location": "Agent (solver) output and raw trajectory excerpt; task/schema section",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer; no downstream agent (checker/refiner) produced any output to complete the pipeline",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output is incomplete/empty — status 'success' but no final SQL answer produced; the response appears cut off mid-generation after echoing the task/schema",
+            "location": "Solver output / raw trajectory excerpt — response ends abruptly within the schema text",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver produced empty/incomplete final answer despite reporting status 'success'; output contains only the task echo (schema definition) and no solution",
+            "location": "Solver output / raw trajectory — output ends mid-schema description with no generated answer",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output is degenerate/incomplete: it merely echoes the schema definition and contains no actual solution, query, or final answer",
+            "location": "AGENT OUTPUTS section, solver output",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "bird:271#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is empty/incomplete — final answer is blank and verdict is INCOMPLETE despite status 'success'. The solver response cuts off after only the beginning of the schema echo, with no SQL query or answer generated.",
+            "location": "AGENT (solver) output / RAW TRAJECTORY — ends abruptly within the db_schema listing, no SQL or answer produced",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "bird:313#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is empty/incomplete — final answer is blank despite status 'success', indicating degenerate or incomplete generation with no SQL produced",
+            "location": "Final Verdict / solver output section",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output appears incomplete/degenerate — the final answer is empty and the trace ends mid-schema with no generated SQL or reasoning visible",
+            "location": "Agent output / raw trajectory — final answer is empty, verdict INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver output is degenerate/incomplete: it terminates mid-way through the schema text (cut off at '`n' after the 'type' column) with no SQL query, no reasoning, and no final answer produced.",
+            "location": "AGENT (solver) output / RAW TRAJECTORY — ends inside the db_schema block",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "bird:137#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver reported 'success' but the final answer is empty and the overall verdict is INCOMPLETE — no usable SQL output was produced despite the solver claiming completion.",
+            "location": "solver output / final answer field",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver produced an empty/incomplete answer despite status 'success' — no SQL query or final answer is present in the output, only the echoed task/schema text. Final verdict is INCOMPLETE with empty final answer.",
+            "location": "Solver output section / final answer field",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output is incomplete/degenerate — the task contains only the raw schema with no actual question text and no SQL solution was generated",
+            "location": "[AGENT (solver)] output — only db_schema echoed, no response",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "bird:438#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver produced no final answer despite status 'success'; final verdict INCOMPLETE with empty final answer — degenerate/incomplete generation",
+            "location": "Final verdict 'INCOMPLETE', Final Answer field empty; solver output shows only task/schema echo",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver output is degenerate/incomplete: it only echoes the task schema header and produces no SQL or final answer; final answer is empty and verdict is INCOMPLETE.",
+            "location": "AGENT (solver) output / Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "bird:281#r0",
+        "errors": [
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver produced no substantive output despite status 'success' — no SQL query, no reasoning trace, and the final answer is empty; the generation is degenerate/incomplete.",
+            "location": "AGENT (solver) output — Status: success with no generated content; Final Answer empty",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output is incomplete/degenerate — the schema definition is cut off mid-line ('`lat` RE') and no SQL query or final answer is produced; final answer is empty.",
+            "location": "AGENT (solver) output / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver status reports 'success' despite producing no answer — status flag inconsistent with actual output.",
+            "location": "AGENT (solver) status field",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output is incomplete — the composed answer ends mid-schema description with no actual SQL query or final answer produced",
+            "location": "Agent output, ends at '`lat` RE' / raw trajectory excerpt ends at constructor table definition",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE — no downstream output delivered despite solver status 'success'",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Solver returned an empty final answer despite status 'success'; no SQL query was produced (degenerate/incomplete generation)",
+            "location": "Final Answer field and AGENT (solver) output — output ends after the task/schema excerpt with no generated query",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Final verdict recorded as INCOMPLETE with empty final answer — pipeline delivered no usable result",
+            "location": "Final Verdict / Final Answer header of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "bird:438#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Final answer is empty despite solver reporting 'success' — the composed output contains no answer text; generation is incomplete/degenerate.",
+            "location": "Final Verdict: INCOMPLETE / Final Answer: (empty), solver output",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output is incomplete/degenerate — the generation cuts off mid-schema description without producing any SQL answer",
+            "location": "Solver RAW TRAJECTORY excerpt, ends abruptly after schema fields",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Final answer is empty (INCOMPLETE verdict) — no composed answer was delivered downstream",
+            "location": "Final Verdict / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver produced no substantive output (empty/degenerate generation): despite 'success' status, no reasoning steps or answer content appears anywhere in the trace.",
+            "location": "Solver trajectory excerpt - no generated content after the TASK prompt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "bird:125#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is incomplete/degenerate: the agent output ends mid-schema (schema definition cut off in the middle of the comments table), no SQL query or final answer was produced despite status 'success'. Final verdict is INCOMPLETE and final answer is empty.",
+            "location": "AGENT (solver) output and RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "bird:237#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — the solver failed to produce a complete response (degenerate/incomplete generation)",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Gamma",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output incomplete/degenerate: the run ended with final verdict INCOMPLETE and an empty final answer, with no usable SQL produced",
+            "location": "Final verdict/final answer fields; solver trajectory excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "bird:387#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver status reports 'success' but the output consists only of the echoed task/schema and contains no SQL query, reasoning, or final answer — the generation is incomplete/degenerate",
+            "location": "AGENT (solver) output — ends immediately after schema excerpt with no solution content",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Pipeline produced an empty final answer with verdict INCOMPLETE despite solver reporting 'success' — no downstream agent (checker/refiner/arbiter) output appears to catch or repair the empty solver response",
+            "location": "Final Verdict / Final Answer fields at end of trace",
+            "confidence": "medium",
+            "proposers": [
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Final answer is empty and verdict is INCOMPLETE — the solver produced no usable output (incomplete/degenerate generation).",
+            "location": "Final verdict/final answer section; solver output shows task prompt but no completed answer",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The RAW TRAJECTORY excerpt shows only the task/db_schema prompt content with no visible reasoning, SQL generation, or verification steps from the solver.",
+            "location": "RAW TRAJECTORY (excerpt)",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver output is empty/incomplete — status marked 'success' but no actual answer or solution content generated",
+            "location": "Agent (solver) output section",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "bird:293#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is incomplete: after starting to emit the task/schema, generation stops mid-way (schema cut off at 'examp'), and no SQL query or final answer was produced despite Status: success.",
+            "location": "Agent (solver) output and raw trajectory excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE, indicating the overall pipeline terminated without any candidate answer being produced or downstream-checked",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Gamma",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver produced no actual solution — output consists only of the echoed task/db_schema with no SQL query, reasoning, or final answer generated",
+            "location": "AGENT (solver) output / RAW TRAJECTORY excerpt — content stops mid-schema echo",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver output is empty/truncated — despite 'Status: success', no SQL query or answer content is present; the trajectory cuts off mid-schema (the task prompt itself ends abruptly at '`lat` REAL...' excerpt boundary)",
+            "location": "AGENT (solver) output section / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output is incomplete/degenerate — only echoes the task prompt (db_schema fragment) and produces no SQL query or final answer; final answer is empty",
+            "location": "AGENT (solver) output and RAW TRAJECTORY — output stops mid-schema after echoing the prompt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Pipeline ended with INCOMPLETE verdict and empty final answer — no downstream agent (checker/refiner/arbiter) output present to salvage or flag the failure",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "bird:245#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is incomplete: status 'success' but no solution, SQL query, or final answer was produced — the trace cuts off after the schema and yields an empty final answer.",
+            "location": "Solver output / final answer (empty)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Final answer is empty; verdict INCOMPLETE with no solution delivered downstream",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The solver's final answer is empty — no SQL query or answer content was produced, despite status being 'success'. This is an incomplete/degenerate generation failure.",
+            "location": "Final Verdict: INCOMPLETE / Final Answer field (empty); solver output block",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output is degenerate/incomplete: it merely echoes the beginning of the task prompt (db_schema) and produces no SQL query or answer",
+            "location": "AGENT (solver) output block",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      },
+      {
+        "trace_id": "bird:362#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is incomplete: the RAW TRAJECTORY cuts off mid-schema ('`publisher_name`' with no closing quote/parenthesis), no SQL query or final answer was ever produced, and the Final Answer field is empty",
+            "location": "End of RAW TRAJECTORY excerpt / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — no downstream agent output or aggregation result is present in the trace",
+            "location": "Trace header (Final Verdict / Final Answer)",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Gamma",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output is essentially empty/degenerate - it contains only the task/schema echo and no SQL solution or final answer",
+            "location": "AGENT (solver) output section",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver produced no usable answer; output appears truncated/incomplete — only the task prompt and partial schema are shown, no SQL query or final answer generated",
+            "location": "Solver output / raw trajectory excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver produced no final answer; output is empty despite status 'success', resulting in an INCOMPLETE verdict",
+            "location": "Final Answer field and solver output section of trace",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Trajectory excerpt itself is incomplete — the schema prompt is cut off mid-definition ('CREATE TABLE `colour` (`id` INTEGER, -- the unique') in the agent output block, with no solution attempt, SQL generation, or reasoning visible",
+            "location": "RAW TRAJECTORY excerpt within solver output",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      },
+      {
+        "trace_id": "bird:245#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is incomplete/truncated — the trajectory cuts off mid-schema ('`lat` RE'), and the final answer is empty, with verdict INCOMPLETE",
+            "location": "AGENT (solver) output and RAW TRAJECTORY excerpt both end abruptly partway through the db_schema/task text",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE, indicating the pipeline ended without any usable solution being produced or surfaced",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-schema (cuts off at 'lat REAL...' schema definition), producing no SQL query or answer; status claims 'success' despite incomplete output",
+            "location": "AGENT (solver) output / raw trajectory excerpt, immediately after [TASK] db_schema section",
+            "confidence": "high",
+            "proposers": [
+              "Beta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      },
+      {
+        "trace_id": "bird:344#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Final answer is empty and the verdict is INCOMPLETE; the solver produced no usable SQL/query output for the task",
+            "location": "Final verdict/answer and solver agent output",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma",
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver's raw trajectory is itself cut off mid-text (e.g., publisher schema line ends without completion), showing degenerate/truncated generation by the model",
+            "location": "RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver output is incomplete/degenerate — the trajectory cuts off mid-schema (schema definition truncated at 'publisher_name') and no SQL query or final answer was produced.",
+            "location": "Raw trajectory excerpt — schema definition ends abruptly; no generated query or answer follows",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output ends abruptly mid-schema (trails off at 'publisher_name' with no reasoning, query, or answer generated)",
+            "location": "End of RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 5
+      }
+    ],
+    "disambiguation_rules": {
+      "A.1|A.7": "A.1 shows explicit truncation artifacts injected at handoff ('[TRUNCATED]' markers, ellipsis) while the prompt is still within the token budget. A.7 shows the prompt/dataset itself exceeds the model context limit (token count at/above limit) with silent content crowding-out and no truncation marker.",
+      "A.3|A.4": "A.3 requires a complete final answer that contradicts earlier reasoning (constraint resolved in reasoning but absent from SQL). A.4 shows generation failure (mid-sentence/mid-query termination, repeated n-gram loops, token budget exhausted) with no complete answer at all.",
+      "A.2|A.4": "A.2 is about structural noncompliance of an otherwise complete response (missing reasoning/answer delimiter, wrong output format). A.4 means generation itself collapsed (looping, declined, went off-topic, ran out of budget) — nothing well-formed was ever produced.",
+      "A.4|A.5": "A.5 shows an external cause in logs: HTTP 429, rate-limit error strings, or transport/timeout exceptions raised by the client. A.4 shows an internal cause: degenerate repetition (loop signatures), decline/off-topic text, or token budget exhaustion with no API errors.",
+      "A.4|A.6": "A.6 is observable as multiple revision rounds with identical or unguided prompts and no validator verdict, score, or error message between rounds — the repetition is across separate rounds. A.4's repetition is within a single generation (repeated n-grams/steps until budget exhaustion).",
+      "A.2|A.6": "A.2 is a single-generation format failure (missing delimiter, prose instead of SQL). A.6 requires evidence of a multi-round revision loop lacking verification/feedback between rounds; the format issue itself is incidental.",
+      "C.1|C.10": "C.1 is about the expression lacking float coercion (no CAST/*1.0) even though rounding exists; C.10 is about the missing ROUND/format step itself. If the SQL has ROUND(x/y) without casting, the root cause is C.1; if it has x*1.0/y with no ROUND, it's C.10.",
+      "C.15|C.3": "C.3 is the observable omission of one of the paired tests in SQL; C.15 is when the reasoning text explicitly asserts a data property ('NULL excluded automatically', 'empty strings never occur') that is unjustified. If the reasoning makes the unsupported claim, use C.15; if it silently writes a partial filter, use C.3.",
+      "C.13|C.14": "C.13 focuses on nesting errors of exclusive membership (double negation, NOT IN vs NOT EXISTS confusion visible in the SQL structure); C.14 is about the reasoning confusing existential vs universal quantification even when the SQL structure is a valid EXISTS/join. If the SQL shows doubled/misplaced negation operators, use C.13; if the reasoning text contradicts itself on 'all vs any' while SQL uses correct operators, use C.14.",
+      "C.12|C.5": "C.5 involves numeric-looking text compared without CAST; C.12 involves date-like text parsed/matched with wrong SUBSTR/LIKE/strftime patterns or date-string format mismatch. If the values are pure numbers, use C.5; if they are dates/timestamps with format patterns, use C.12.",
+      "C.15|C.6": "C.6 is an observable join-path error (missing intermediate table, join on non-FK columns in the SQL); C.15 is an unsupported assertion in the reasoning about what a column/table means. If the join structure itself is wrong, use C.6; if the join is plausible but the meaning claim is unbacked, use C.15.",
+      "C.10|C.9": "C.9 means the reasoning plan computes a different quantity than asked (derivation itself is wrong in kind — ratio vs difference); C.10 means the correct quantity is computed but the presentation step (ROUND/REPLACE/ordering) is missing. If the underlying number would still be wrong after formatting fixes, use C.9.",
+      "C.8|C.9": "C.8 is mechanically detectable in the SQL (alias shadowing or missing correlation predicate); C.9 lives in the reasoning text's misinterpretation of intent. If the SQL defect alone explains the wrong rows, use C.8; if the plan was already the wrong quantity before SQL construction, use C.9.",
+      "C.11|C.7": "C.7 is a complete-but-underspecified unpivot (too few slots, missing NULL filter) with otherwise valid syntax; C.11 is an incomplete or internally inconsistent query abandoned mid-construction (placeholders, '-- no', unbalanced clauses). If the query is syntactically complete but omits slots, use C.7; if construction is abandoned/incomplete, use C.11.",
+      "C.15|C.2": "C.2 requires an explicit evidence hint that was contradicted/ignored in the SQL; C.15 requires that no evidence exists and the reasoning invented the mapping. If the evidence field contradicts the SQL, use C.2; if the reasoning simply asserts a semantic with no backing, use C.15."
+    }
+  }
+}

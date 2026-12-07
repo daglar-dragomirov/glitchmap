@@ -1951,3 +1951,39 @@ What it says:
 - A Luna judge fires less than GLM on tool traces (ToolHop 86 → 44 %, BFCL 91 → 52 %), as in R1.
 
 Data: `docs/round-r-data/e5/<task>/{result.json,judgments.jsonl}`, `run-e5.log`.
+
+## E7 — result (run 38656dcd, node 19f9b132, 111 min, $1.22): **HOLDS AT N**
+
+From the run's result block. New tasks: base program × 3 reads on every PARETO row, stock GLM AdaMAST taxonomy and judge
+× 2; ToolHop / BFCL from N3's judgments.
+
+| task | rollouts, pass rate | AdaMAST taxonomy (gate) | fires on passes / fails | alignment | fate pairs | AUC history / AdaMAST (all pairs) |
+|---|---|---|---|---|---|---|
+| BIRD | 149, 0.39 | accepted, 22 codes (κ 1.00) | 81 % / 90 % | 0.77 | 68 | 0.851 / 0.568 |
+| LCB | 232, 0.53 | review_required, 19 (κ 0.19) | 23 % / 85 % | 0.77 | 102 | 0.785 / 0.637 |
+| GPQA | 134, 0.64 | accepted, 17 (κ 1.00) | 17 % / 60 % | 0.76 | 33 | 0.831 / 0.665 |
+| NatPlan | 149, 0.86 | review_required, 15 (κ 0.73) | 93 % / 86 % | **0.22: no answer** | 12 | 0.852 / 0.426 |
+| ToolHop (N3) | 149, 0.58 | accepted, 16 | 99 % / 97 % | 0.63 | 68 | 0.800 / 0.546 |
+| BFCL (N3) | 142, 0.78 | accepted, 32 | 86 % / 84 % | 0.74 | 21 | 0.966 / 0.322 |
+
+Primary set, pooled over the five aligned tasks (matched rows: the fresh base fails ≥ 2 of 3): 225 pairs on **104
+rows** (60 outside the dead tier; BIRD 30, LCB 33, GPQA 13, ToolHop 20, BFCL 8):
+- AUC(history) **0.829 [0.751, 0.891]**; AUC(AdaMAST) **0.481 [0.382, 0.595]**;
+- difference **+0.348 [+0.217, +0.466]** → first clause passes;
+- AUC(history) without the dead tier **0.693 [0.583, 0.792]** → second clause passes (lower bound > 0.5).
+
+**HOLDS AT N.** N3's comparison holds at about twice N3's rows and on three more task types (SQL, code, science QA): the
+row's history predicts which failures a GEPA run fixes, also among rows that are not dead; the AdaMAST codes do not
+(AUC at chance). NatPlan drops out by the alignment check (its fresh base pass rate 0.86 vs saved order, corr 0.22),
+as in S1, where its alignment was 0.33.
+
+What else it shows:
+- **Where codes are selective, they separate passes from failures but still do not predict fixes.** On LCB and GPQA the
+  stock taxonomy fires on 17–23 % of passes and 60–85 % of failures, the most selective AdaMAST ever measured here,
+  yet AUC(AdaMAST) for fixability is 0.64–0.67 against the history's 0.79–0.83. Telling a failure apart is not the
+  same as telling which failure an optimizer will fix.
+- AdaMAST's own gate accepted the taxonomies that fire on 81 % of BIRD's passes (κ 1.00) and flagged LCB's, which is
+  the selective one (κ 0.19): the gate again measures agreement, not validity (N3, R1).
+- Cost $1.22 (smoke $0.21), under the $2–3 estimate.
+
+Data: `docs/round-r-data/e7/<task>/{result.json,judgments.jsonl,adamast/{taxonomy,manifest}.json}`, `run-e7.log`.

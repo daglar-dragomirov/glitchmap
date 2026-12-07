@@ -1,0 +1,150 @@
+{"read": 0, "row": 0, "uid": "natplan:trip_planning_example_857", "trace_id": "natplan:trip_planning_example_857#r0", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 0, "row": 1, "uid": "natplan:trip_planning_example_250", "trace_id": "natplan:trip_planning_example_250#r0", "score": 1.0, "codes": [["A.9", "C.1"], ["A.9"]]}
+{"read": 0, "row": 2, "uid": "natplan:trip_planning_example_1321", "trace_id": "natplan:trip_planning_example_1321#r0", "score": 1.0, "codes": [["A.9", "A.9"], ["A.9"]]}
+{"read": 0, "row": 3, "uid": "natplan:meeting_planning_example_94", "trace_id": "natplan:meeting_planning_example_94#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 4, "uid": "natplan:meeting_planning_example_557", "trace_id": "natplan:meeting_planning_example_557#r0", "score": 1.0, "codes": [["C.5", "C.5", "C.4"], ["C.5", "C.5"]]}
+{"read": 0, "row": 5, "uid": "natplan:meeting_planning_example_282", "trace_id": "natplan:meeting_planning_example_282#r0", "score": 1.0, "codes": [["C.5"], ["C.5", "C.5", "C.5"]]}
+{"read": 0, "row": 6, "uid": "natplan:trip_planning_example_172", "trace_id": "natplan:trip_planning_example_172#r0", "score": 1.0, "codes": [["A.9", "C.1"], ["A.9"]]}
+{"read": 0, "row": 7, "uid": "natplan:trip_planning_example_418", "trace_id": "natplan:trip_planning_example_418#r0", "score": 1.0, "codes": [["A.9", "A.9"], ["A.9"]]}
+{"read": 0, "row": 8, "uid": "natplan:meeting_planning_example_526", "trace_id": "natplan:meeting_planning_example_526#r0", "score": 1.0, "codes": [["C.5", "A.7", "C.6"], ["C.5", "A.7"]]}
+{"read": 0, "row": 9, "uid": "natplan:trip_planning_example_94", "trace_id": "natplan:trip_planning_example_94#r0", "score": 1.0, "codes": [["A.9", "C.1", "A.8"], ["A.9", "C.1", "C.1"]]}
+{"read": 0, "row": 10, "uid": "natplan:trip_planning_example_1594", "trace_id": "natplan:trip_planning_example_1594#r0", "score": 1.0, "codes": [["A.8", "C.5"], ["A.9", "A.9", "A.9"]]}
+{"read": 0, "row": 11, "uid": "natplan:meeting_planning_example_289", "trace_id": "natplan:meeting_planning_example_289#r0", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 0, "row": 12, "uid": "natplan:trip_planning_example_435", "trace_id": "natplan:trip_planning_example_435#r0", "score": 0.0, "codes": [["A.9"], ["A.9", "C.1"]]}
+{"read": 0, "row": 13, "uid": "natplan:meeting_planning_example_934", "trace_id": "natplan:meeting_planning_example_934#r0", "score": 1.0, "codes": [["C.5", "C.5", "C.6"], ["C.5", "C.5", "C.5", "A.8"]]}
+{"read": 0, "row": 14, "uid": "natplan:meeting_planning_example_919", "trace_id": "natplan:meeting_planning_example_919#r0", "score": 0.0, "codes": [[], ["C.5", "C.5"]]}
+{"read": 0, "row": 15, "uid": "natplan:meeting_planning_example_162", "trace_id": "natplan:meeting_planning_example_162#r0", "score": 1.0, "codes": [["C.5"], ["C.5", "C.5"]]}
+{"read": 0, "row": 16, "uid": "natplan:meeting_planning_example_841", "trace_id": "natplan:meeting_planning_example_841#r0", "score": 1.0, "codes": [["C.5", "C.5"], ["C.5", "C.5", "A.7", "C.3"]]}
+{"read": 0, "row": 17, "uid": "natplan:meeting_planning_example_221", "trace_id": "natplan:meeting_planning_example_221#r0", "score": 0.0, "codes": [["C.5", "C.5"], ["C.5"]]}
+{"read": 0, "row": 18, "uid": "natplan:trip_planning_example_332", "trace_id": "natplan:trip_planning_example_332#r0", "score": 1.0, "codes": [["A.9"], ["A.9", "C.1"]]}
+{"read": 0, "row": 19, "uid": "natplan:meeting_planning_example_337", "trace_id": "natplan:meeting_planning_example_337#r0", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 0, "row": 20, "uid": "natplan:trip_planning_example_248", "trace_id": "natplan:trip_planning_example_248#r0", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 0, "row": 21, "uid": "natplan:trip_planning_example_1232", "trace_id": "natplan:trip_planning_example_1232#r0", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 0, "row": 22, "uid": "natplan:meeting_planning_example_626", "trace_id": "natplan:meeting_planning_example_626#r0", "score": 1.0, "codes": [["C.5", "C.5"], ["C.5"]]}
+{"read": 0, "row": 23, "uid": "natplan:meeting_planning_example_317", "trace_id": "natplan:meeting_planning_example_317#r0", "score": 0.0, "codes": [["C.5", "C.5"], ["C.5", "A.4", "C.4"]]}
+{"read": 0, "row": 24, "uid": "natplan:meeting_planning_example_853", "trace_id": "natplan:meeting_planning_example_853#r0", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 0, "row": 25, "uid": "natplan:trip_planning_example_44", "trace_id": "natplan:trip_planning_example_44#r0", "score": 1.0, "codes": [["A.9", "C.1"], ["A.9", "C.1", "C.1", "A.8"]]}
+{"read": 0, "row": 26, "uid": "natplan:trip_planning_example_534", "trace_id": "natplan:trip_planning_example_534#r0", "score": 1.0, "codes": [["C.5"], ["A.9", "C.1"]]}
+{"read": 0, "row": 27, "uid": "natplan:meeting_planning_example_687", "trace_id": "natplan:meeting_planning_example_687#r0", "score": 1.0, "codes": [["C.5", "A.7"], ["C.5"]]}
+{"read": 0, "row": 28, "uid": "natplan:meeting_planning_example_76", "trace_id": "natplan:meeting_planning_example_76#r0", "score": 1.0, "codes": [["A.3"], ["A.3"]]}
+{"read": 0, "row": 29, "uid": "natplan:meeting_planning_example_4", "trace_id": "natplan:meeting_planning_example_4#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 30, "uid": "natplan:trip_planning_example_541", "trace_id": "natplan:trip_planning_example_541#r0", "score": 1.0, "codes": [[], ["C.5", "C.1", "C.1", "A.8"]]}
+{"read": 0, "row": 31, "uid": "natplan:trip_planning_example_29", "trace_id": "natplan:trip_planning_example_29#r0", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 0, "row": 32, "uid": "natplan:trip_planning_example_810", "trace_id": "natplan:trip_planning_example_810#r0", "score": 1.0, "codes": [["A.9", "A.9"], ["A.9"]]}
+{"read": 0, "row": 33, "uid": "natplan:meeting_planning_example_905", "trace_id": "natplan:meeting_planning_example_905#r0", "score": 1.0, "codes": [["C.5", "C.6"], ["C.5", "C.5", "C.6"]]}
+{"read": 0, "row": 34, "uid": "natplan:meeting_planning_example_256", "trace_id": "natplan:meeting_planning_example_256#r0", "score": 0.0, "codes": [["C.5"], ["C.5", "A.7"]]}
+{"read": 0, "row": 35, "uid": "natplan:trip_planning_example_680", "trace_id": "natplan:trip_planning_example_680#r0", "score": 1.0, "codes": [["C.5", "A.7", "A.9"], ["A.9"]]}
+{"read": 0, "row": 36, "uid": "natplan:trip_planning_example_894", "trace_id": "natplan:trip_planning_example_894#r0", "score": 1.0, "codes": [["A.9", "A.3"], ["A.9"]]}
+{"read": 0, "row": 37, "uid": "natplan:trip_planning_example_882", "trace_id": "natplan:trip_planning_example_882#r0", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 0, "row": 38, "uid": "natplan:trip_planning_example_1021", "trace_id": "natplan:trip_planning_example_1021#r0", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 0, "row": 39, "uid": "natplan:meeting_planning_example_80", "trace_id": "natplan:meeting_planning_example_80#r0", "score": 1.0, "codes": [["A.3"], ["A.3"]]}
+{"read": 0, "row": 40, "uid": "natplan:trip_planning_example_490", "trace_id": "natplan:trip_planning_example_490#r0", "score": 1.0, "codes": [["A.9"], ["A.7"]]}
+{"read": 0, "row": 41, "uid": "natplan:trip_planning_example_878", "trace_id": "natplan:trip_planning_example_878#r0", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 0, "row": 42, "uid": "natplan:trip_planning_example_774", "trace_id": "natplan:trip_planning_example_774#r0", "score": 1.0, "codes": [["C.5"], ["A.9"]]}
+{"read": 0, "row": 43, "uid": "natplan:meeting_planning_example_647", "trace_id": "natplan:meeting_planning_example_647#r0", "score": 1.0, "codes": [["C.5"], ["C.5", "C.5"]]}
+{"read": 0, "row": 44, "uid": "natplan:meeting_planning_example_239", "trace_id": "natplan:meeting_planning_example_239#r0", "score": 0.0, "codes": [["C.5"], ["C.5", "C.5"]]}
+{"read": 0, "row": 45, "uid": "natplan:meeting_planning_example_679", "trace_id": "natplan:meeting_planning_example_679#r0", "score": 0.0, "codes": [[], ["C.5", "C.5"]]}
+{"read": 0, "row": 46, "uid": "natplan:meeting_planning_example_303", "trace_id": "natplan:meeting_planning_example_303#r0", "score": 1.0, "codes": [["C.5", "C.5"], ["C.5"]]}
+{"read": 0, "row": 47, "uid": "natplan:meeting_planning_example_34", "trace_id": "natplan:meeting_planning_example_34#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 48, "uid": "natplan:trip_planning_example_1354", "trace_id": "natplan:trip_planning_example_1354#r0", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 0, "row": 49, "uid": "natplan:trip_planning_example_650", "trace_id": "natplan:trip_planning_example_650#r0", "score": 1.0, "codes": [["A.9"], ["A.6", "C.1", "C.2"]]}
+{"read": 1, "row": 0, "uid": "natplan:trip_planning_example_857", "trace_id": "natplan:trip_planning_example_857#r1", "score": 1.0, "codes": [["A.9", "C.2", "C.2", "C.1"], ["A.9"]]}
+{"read": 1, "row": 1, "uid": "natplan:trip_planning_example_250", "trace_id": "natplan:trip_planning_example_250#r1", "score": 0.0, "codes": [[], ["A.9", "C.1"]]}
+{"read": 1, "row": 2, "uid": "natplan:trip_planning_example_1321", "trace_id": "natplan:trip_planning_example_1321#r1", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 1, "row": 3, "uid": "natplan:meeting_planning_example_94", "trace_id": "natplan:meeting_planning_example_94#r1", "score": 1.0, "codes": [[], ["A.3"]]}
+{"read": 1, "row": 4, "uid": "natplan:meeting_planning_example_557", "trace_id": "natplan:meeting_planning_example_557#r1", "score": 1.0, "codes": [["C.5", "C.4", "A.4"], ["C.5"]]}
+{"read": 1, "row": 5, "uid": "natplan:meeting_planning_example_282", "trace_id": "natplan:meeting_planning_example_282#r1", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 1, "row": 6, "uid": "natplan:trip_planning_example_172", "trace_id": "natplan:trip_planning_example_172#r1", "score": 1.0, "codes": [["A.9"], ["A.9", "A.9"]]}
+{"read": 1, "row": 7, "uid": "natplan:trip_planning_example_418", "trace_id": "natplan:trip_planning_example_418#r1", "score": 1.0, "codes": [["A.9"], ["A.9", "A.9", "A.6"]]}
+{"read": 1, "row": 8, "uid": "natplan:meeting_planning_example_526", "trace_id": "natplan:meeting_planning_example_526#r1", "score": 0.0, "codes": [["C.5", "C.5", "A.7"], ["C.5"]]}
+{"read": 1, "row": 9, "uid": "natplan:trip_planning_example_94", "trace_id": "natplan:trip_planning_example_94#r1", "score": 1.0, "codes": [["A.9", "A.9"], ["A.9"]]}
+{"read": 1, "row": 10, "uid": "natplan:trip_planning_example_1594", "trace_id": "natplan:trip_planning_example_1594#r1", "score": 1.0, "codes": [["C.5"], ["A.9"]]}
+{"read": 1, "row": 11, "uid": "natplan:meeting_planning_example_289", "trace_id": "natplan:meeting_planning_example_289#r1", "score": 1.0, "codes": [["C.5", "C.5"], ["C.5"]]}
+{"read": 1, "row": 12, "uid": "natplan:trip_planning_example_435", "trace_id": "natplan:trip_planning_example_435#r1", "score": 1.0, "codes": [["A.7", "A.5"], ["A.9"]]}
+{"read": 1, "row": 13, "uid": "natplan:meeting_planning_example_934", "trace_id": "natplan:meeting_planning_example_934#r1", "score": 1.0, "codes": [["C.5", "C.6"], ["C.5"]]}
+{"read": 1, "row": 14, "uid": "natplan:meeting_planning_example_919", "trace_id": "natplan:meeting_planning_example_919#r1", "score": 1.0, "codes": [["C.5", "C.5"], ["C.5", "C.5"]]}
+{"read": 1, "row": 15, "uid": "natplan:meeting_planning_example_162", "trace_id": "natplan:meeting_planning_example_162#r1", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 1, "row": 16, "uid": "natplan:meeting_planning_example_841", "trace_id": "natplan:meeting_planning_example_841#r1", "score": 1.0, "codes": [["C.5", "C.5"], ["C.5", "C.5"]]}
+{"read": 1, "row": 17, "uid": "natplan:meeting_planning_example_221", "trace_id": "natplan:meeting_planning_example_221#r1", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 1, "row": 18, "uid": "natplan:trip_planning_example_332", "trace_id": "natplan:trip_planning_example_332#r1", "score": 0.0, "codes": [["A.9"], ["C.5", "C.1"]]}
+{"read": 1, "row": 19, "uid": "natplan:meeting_planning_example_337", "trace_id": "natplan:meeting_planning_example_337#r1", "score": 1.0, "codes": [["C.5", "C.5"], ["C.5", "C.5", "A.5"]]}
+{"read": 1, "row": 20, "uid": "natplan:trip_planning_example_248", "trace_id": "natplan:trip_planning_example_248#r1", "score": 1.0, "codes": [["A.9"], ["A.9", "A.6", "A.6"]]}
+{"read": 1, "row": 21, "uid": "natplan:trip_planning_example_1232", "trace_id": "natplan:trip_planning_example_1232#r1", "score": 0.0, "codes": [["A.9", "A.9"], ["A.9", "A.4", "A.4", "C.1"]]}
+{"read": 1, "row": 22, "uid": "natplan:meeting_planning_example_626", "trace_id": "natplan:meeting_planning_example_626#r1", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 1, "row": 23, "uid": "natplan:meeting_planning_example_317", "trace_id": "natplan:meeting_planning_example_317#r1", "score": 1.0, "codes": [["C.5", "C.5", "C.5", "C.5", "C.5"], ["C.5"]]}
+{"read": 1, "row": 24, "uid": "natplan:meeting_planning_example_853", "trace_id": "natplan:meeting_planning_example_853#r1", "score": 1.0, "codes": [["C.5"], ["C.5", "C.5", "A.7"]]}
+{"read": 1, "row": 25, "uid": "natplan:trip_planning_example_44", "trace_id": "natplan:trip_planning_example_44#r1", "score": 1.0, "codes": [["A.9", "C.1"], ["C.5"]]}
+{"read": 1, "row": 26, "uid": "natplan:trip_planning_example_534", "trace_id": "natplan:trip_planning_example_534#r1", "score": 1.0, "codes": [["A.9", "A.8", "C.1"], ["A.7", "C.1"]]}
+{"read": 1, "row": 27, "uid": "natplan:meeting_planning_example_687", "trace_id": "natplan:meeting_planning_example_687#r1", "score": 0.0, "codes": [["C.5"], ["C.5", "C.5"]]}
+{"read": 1, "row": 28, "uid": "natplan:meeting_planning_example_76", "trace_id": "natplan:meeting_planning_example_76#r1", "score": 1.0, "codes": [["A.3"], ["A.3"]]}
+{"read": 1, "row": 29, "uid": "natplan:meeting_planning_example_4", "trace_id": "natplan:meeting_planning_example_4#r1", "score": 1.0, "codes": [["A.3"], ["A.3"]]}
+{"read": 1, "row": 30, "uid": "natplan:trip_planning_example_541", "trace_id": "natplan:trip_planning_example_541#r1", "score": 1.0, "codes": [["A.9", "A.9"], ["A.7"]]}
+{"read": 1, "row": 31, "uid": "natplan:trip_planning_example_29", "trace_id": "natplan:trip_planning_example_29#r1", "score": 0.0, "codes": [["C.5", "C.1"], ["C.5", "C.1"]]}
+{"read": 1, "row": 32, "uid": "natplan:trip_planning_example_810", "trace_id": "natplan:trip_planning_example_810#r1", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 1, "row": 33, "uid": "natplan:meeting_planning_example_905", "trace_id": "natplan:meeting_planning_example_905#r1", "score": 1.0, "codes": [["C.5", "C.5", "C.6", "C.6"], ["C.5", "C.5", "A.9"]]}
+{"read": 1, "row": 34, "uid": "natplan:meeting_planning_example_256", "trace_id": "natplan:meeting_planning_example_256#r1", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 1, "row": 35, "uid": "natplan:trip_planning_example_680", "trace_id": "natplan:trip_planning_example_680#r1", "score": 0.0, "codes": [["C.1", "C.1", "A.9"], ["C.5", "C.1"]]}
+{"read": 1, "row": 36, "uid": "natplan:trip_planning_example_894", "trace_id": "natplan:trip_planning_example_894#r1", "score": 1.0, "codes": [["C.5"], ["A.9"]]}
+{"read": 1, "row": 37, "uid": "natplan:trip_planning_example_882", "trace_id": "natplan:trip_planning_example_882#r1", "score": 1.0, "codes": [["C.5", "C.1"], ["A.9"]]}
+{"read": 1, "row": 38, "uid": "natplan:trip_planning_example_1021", "trace_id": "natplan:trip_planning_example_1021#r1", "score": 1.0, "codes": [["C.5", "C.1", "A.8"], ["A.9", "A.8"]]}
+{"read": 1, "row": 39, "uid": "natplan:meeting_planning_example_80", "trace_id": "natplan:meeting_planning_example_80#r1", "score": 1.0, "codes": [["C.3"], ["A.3"]]}
+{"read": 1, "row": 40, "uid": "natplan:trip_planning_example_490", "trace_id": "natplan:trip_planning_example_490#r1", "score": 1.0, "codes": [["C.5", "A.9", "C.5", "A.9"], ["A.9", "A.9"]]}
+{"read": 1, "row": 41, "uid": "natplan:trip_planning_example_878", "trace_id": "natplan:trip_planning_example_878#r1", "score": 1.0, "codes": [["A.9", "C.1"], ["A.9", "A.7"]]}
+{"read": 1, "row": 42, "uid": "natplan:trip_planning_example_774", "trace_id": "natplan:trip_planning_example_774#r1", "score": 1.0, "codes": [["A.9", "A.9", "A.6"], ["A.9"]]}
+{"read": 1, "row": 43, "uid": "natplan:meeting_planning_example_647", "trace_id": "natplan:meeting_planning_example_647#r1", "score": 1.0, "codes": [["C.5"], ["C.5", "C.5"]]}
+{"read": 1, "row": 44, "uid": "natplan:meeting_planning_example_239", "trace_id": "natplan:meeting_planning_example_239#r1", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 1, "row": 45, "uid": "natplan:meeting_planning_example_679", "trace_id": "natplan:meeting_planning_example_679#r1", "score": 0.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 1, "row": 46, "uid": "natplan:meeting_planning_example_303", "trace_id": "natplan:meeting_planning_example_303#r1", "score": 1.0, "codes": [["C.5", "C.5"], ["C.5", "C.5", "A.4"]]}
+{"read": 1, "row": 47, "uid": "natplan:meeting_planning_example_34", "trace_id": "natplan:meeting_planning_example_34#r1", "score": 1.0, "codes": [[], ["A.3"]]}
+{"read": 1, "row": 48, "uid": "natplan:trip_planning_example_1354", "trace_id": "natplan:trip_planning_example_1354#r1", "score": 1.0, "codes": [["C.5", "A.9"], ["A.9"]]}
+{"read": 1, "row": 49, "uid": "natplan:trip_planning_example_650", "trace_id": "natplan:trip_planning_example_650#r1", "score": 1.0, "codes": [["A.9", "C.1"], ["A.9"]]}
+{"read": 2, "row": 0, "uid": "natplan:trip_planning_example_857", "trace_id": "natplan:trip_planning_example_857#r2", "score": 1.0, "codes": [["A.9", "C.1"], ["C.5"]]}
+{"read": 2, "row": 1, "uid": "natplan:trip_planning_example_250", "trace_id": "natplan:trip_planning_example_250#r2", "score": 1.0, "codes": [["A.9"], ["A.9", "C.1"]]}
+{"read": 2, "row": 2, "uid": "natplan:trip_planning_example_1321", "trace_id": "natplan:trip_planning_example_1321#r2", "score": 1.0, "codes": [["A.9"], ["C.5", "C.5", "C.1"]]}
+{"read": 2, "row": 3, "uid": "natplan:meeting_planning_example_94", "trace_id": "natplan:meeting_planning_example_94#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 4, "uid": "natplan:meeting_planning_example_557", "trace_id": "natplan:meeting_planning_example_557#r2", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 2, "row": 5, "uid": "natplan:meeting_planning_example_282", "trace_id": "natplan:meeting_planning_example_282#r2", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 2, "row": 6, "uid": "natplan:trip_planning_example_172", "trace_id": "natplan:trip_planning_example_172#r2", "score": 1.0, "codes": [["A.9", "C.1"], ["C.5"]]}
+{"read": 2, "row": 7, "uid": "natplan:trip_planning_example_418", "trace_id": "natplan:trip_planning_example_418#r2", "score": 1.0, "codes": [["C.5", "A.9"], ["A.9"]]}
+{"read": 2, "row": 8, "uid": "natplan:meeting_planning_example_526", "trace_id": "natplan:meeting_planning_example_526#r2", "score": 1.0, "codes": [["C.5"], ["C.5", "C.5"]]}
+{"read": 2, "row": 9, "uid": "natplan:trip_planning_example_94", "trace_id": "natplan:trip_planning_example_94#r2", "score": 0.0, "codes": [["C.5", "C.1"], ["A.9", "C.1"]]}
+{"read": 2, "row": 10, "uid": "natplan:trip_planning_example_1594", "trace_id": "natplan:trip_planning_example_1594#r2", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 2, "row": 11, "uid": "natplan:meeting_planning_example_289", "trace_id": "natplan:meeting_planning_example_289#r2", "score": 1.0, "codes": [["C.5", "C.5"], ["C.5", "A.5"]]}
+{"read": 2, "row": 12, "uid": "natplan:trip_planning_example_435", "trace_id": "natplan:trip_planning_example_435#r2", "score": 1.0, "codes": [["A.9", "C.1", "C.1", "C.1", "C.1"], ["A.9", "A.9"]]}
+{"read": 2, "row": 13, "uid": "natplan:meeting_planning_example_934", "trace_id": "natplan:meeting_planning_example_934#r2", "score": 1.0, "codes": [["C.5", "A.4"], ["C.5", "A.4"]]}
+{"read": 2, "row": 14, "uid": "natplan:meeting_planning_example_919", "trace_id": "natplan:meeting_planning_example_919#r2", "score": 1.0, "codes": [["C.5", "C.5", "C.5"], []]}
+{"read": 2, "row": 15, "uid": "natplan:meeting_planning_example_162", "trace_id": "natplan:meeting_planning_example_162#r2", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 2, "row": 16, "uid": "natplan:meeting_planning_example_841", "trace_id": "natplan:meeting_planning_example_841#r2", "score": 0.0, "codes": [["C.5", "C.5"], ["C.5", "C.5", "A.7"]]}
+{"read": 2, "row": 17, "uid": "natplan:meeting_planning_example_221", "trace_id": "natplan:meeting_planning_example_221#r2", "score": 0.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 2, "row": 18, "uid": "natplan:trip_planning_example_332", "trace_id": "natplan:trip_planning_example_332#r2", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 2, "row": 19, "uid": "natplan:meeting_planning_example_337", "trace_id": "natplan:meeting_planning_example_337#r2", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 2, "row": 20, "uid": "natplan:trip_planning_example_248", "trace_id": "natplan:trip_planning_example_248#r2", "score": 1.0, "codes": [["A.9", "A.9", "A.6", "A.6"], ["C.5", "C.1", "C.1", "C.1", "A.8"]]}
+{"read": 2, "row": 21, "uid": "natplan:trip_planning_example_1232", "trace_id": "natplan:trip_planning_example_1232#r2", "score": 1.0, "codes": [["A.9", "A.9"], ["A.9"]]}
+{"read": 2, "row": 22, "uid": "natplan:meeting_planning_example_626", "trace_id": "natplan:meeting_planning_example_626#r2", "score": 0.0, "codes": [["C.5", "A.9"], ["C.5", "C.5"]]}
+{"read": 2, "row": 23, "uid": "natplan:meeting_planning_example_317", "trace_id": "natplan:meeting_planning_example_317#r2", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 2, "row": 24, "uid": "natplan:meeting_planning_example_853", "trace_id": "natplan:meeting_planning_example_853#r2", "score": 0.0, "codes": [["A.2"], ["A.2"]]}
+{"read": 2, "row": 25, "uid": "natplan:trip_planning_example_44", "trace_id": "natplan:trip_planning_example_44#r2", "score": 1.0, "codes": [null, ["A.9"]]}
+{"read": 2, "row": 26, "uid": "natplan:trip_planning_example_534", "trace_id": "natplan:trip_planning_example_534#r2", "score": 1.0, "codes": [["A.9"], ["C.5", "C.1"]]}
+{"read": 2, "row": 27, "uid": "natplan:meeting_planning_example_687", "trace_id": "natplan:meeting_planning_example_687#r2", "score": 1.0, "codes": [["C.5", "C.5"], ["C.5"]]}
+{"read": 2, "row": 28, "uid": "natplan:meeting_planning_example_76", "trace_id": "natplan:meeting_planning_example_76#r2", "score": 1.0, "codes": [["A.3", "C.6"], ["A.3"]]}
+{"read": 2, "row": 29, "uid": "natplan:meeting_planning_example_4", "trace_id": "natplan:meeting_planning_example_4#r2", "score": 1.0, "codes": [["A.9"], []]}
+{"read": 2, "row": 30, "uid": "natplan:trip_planning_example_541", "trace_id": "natplan:trip_planning_example_541#r2", "score": 1.0, "codes": [["A.9", "C.1", "C.1"], ["C.5"]]}
+{"read": 2, "row": 31, "uid": "natplan:trip_planning_example_29", "trace_id": "natplan:trip_planning_example_29#r2", "score": 1.0, "codes": [["C.5"], ["C.5", "C.5", "C.1"]]}
+{"read": 2, "row": 32, "uid": "natplan:trip_planning_example_810", "trace_id": "natplan:trip_planning_example_810#r2", "score": 1.0, "codes": [["A.9"], ["A.9", "A.6", "A.6"]]}
+{"read": 2, "row": 33, "uid": "natplan:meeting_planning_example_905", "trace_id": "natplan:meeting_planning_example_905#r2", "score": 1.0, "codes": [["C.5", "C.5", "C.5", "C.3", "C.6"], ["C.5", "C.6"]]}
+{"read": 2, "row": 34, "uid": "natplan:meeting_planning_example_256", "trace_id": "natplan:meeting_planning_example_256#r2", "score": 1.0, "codes": [["C.5"], ["C.5", "C.5", "C.3", "C.3", "C.4"]]}
+{"read": 2, "row": 35, "uid": "natplan:trip_planning_example_680", "trace_id": "natplan:trip_planning_example_680#r2", "score": 1.0, "codes": [["A.9", "C.1"], ["A.9"]]}
+{"read": 2, "row": 36, "uid": "natplan:trip_planning_example_894", "trace_id": "natplan:trip_planning_example_894#r2", "score": 1.0, "codes": [["A.9"], ["A.9", "A.8"]]}
+{"read": 2, "row": 37, "uid": "natplan:trip_planning_example_882", "trace_id": "natplan:trip_planning_example_882#r2", "score": 1.0, "codes": [["C.5"], ["A.9", "C.5"]]}
+{"read": 2, "row": 38, "uid": "natplan:trip_planning_example_1021", "trace_id": "natplan:trip_planning_example_1021#r2", "score": 1.0, "codes": [["A.9"], ["A.9"]]}
+{"read": 2, "row": 39, "uid": "natplan:meeting_planning_example_80", "trace_id": "natplan:meeting_planning_example_80#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 40, "uid": "natplan:trip_planning_example_490", "trace_id": "natplan:trip_planning_example_490#r2", "score": 1.0, "codes": [["A.9"], ["A.7", "A.9"]]}
+{"read": 2, "row": 41, "uid": "natplan:trip_planning_example_878", "trace_id": "natplan:trip_planning_example_878#r2", "score": 1.0, "codes": [["A.9", "A.9", "A.7"], ["A.9", "A.9", "A.7"]]}
+{"read": 2, "row": 42, "uid": "natplan:trip_planning_example_774", "trace_id": "natplan:trip_planning_example_774#r2", "score": 1.0, "codes": [["A.9", "C.1"], []]}
+{"read": 2, "row": 43, "uid": "natplan:meeting_planning_example_647", "trace_id": "natplan:meeting_planning_example_647#r2", "score": 1.0, "codes": [["C.5"], ["C.5", "C.5"]]}
+{"read": 2, "row": 44, "uid": "natplan:meeting_planning_example_239", "trace_id": "natplan:meeting_planning_example_239#r2", "score": 1.0, "codes": [["C.5"], ["C.5"]]}
+{"read": 2, "row": 45, "uid": "natplan:meeting_planning_example_679", "trace_id": "natplan:meeting_planning_example_679#r2", "score": 1.0, "codes": [["C.5", "C.6"], ["C.5"]]}
+{"read": 2, "row": 46, "uid": "natplan:meeting_planning_example_303", "trace_id": "natplan:meeting_planning_example_303#r2", "score": 1.0, "codes": [["C.5", "C.5"], ["C.5", "C.5"]]}
+{"read": 2, "row": 47, "uid": "natplan:meeting_planning_example_34", "trace_id": "natplan:meeting_planning_example_34#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 48, "uid": "natplan:trip_planning_example_1354", "trace_id": "natplan:trip_planning_example_1354#r2", "score": 0.0, "codes": [["A.9", "A.8", "C.1"], ["C.1", "C.1", "C.5"]]}
+{"read": 2, "row": 49, "uid": "natplan:trip_planning_example_650", "trace_id": "natplan:trip_planning_example_650#r2", "score": 1.0, "codes": [["A.9", "A.9"], ["A.9"]]}

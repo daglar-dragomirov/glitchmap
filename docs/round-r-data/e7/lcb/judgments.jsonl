@@ -1,0 +1,240 @@
+{"read": 0, "row": 0, "uid": "lcb:3658", "trace_id": "lcb:3658#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 1, "uid": "lcb:3587", "trace_id": "lcb:3587#r0", "score": 1.0, "codes": [[], ["B.5"]]}
+{"read": 0, "row": 2, "uid": "lcb:abc399_b", "trace_id": "lcb:abc399_b#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 3, "uid": "lcb:abc377_a", "trace_id": "lcb:abc377_a#r0", "score": 1.0, "codes": [["A.1"], ["B.5"]]}
+{"read": 0, "row": 4, "uid": "lcb:3715", "trace_id": "lcb:3715#r0", "score": 0.0, "codes": [["B.1", "B.5", "B.3"], ["B.5", "B.3"]]}
+{"read": 0, "row": 5, "uid": "lcb:3753", "trace_id": "lcb:3753#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 6, "uid": "lcb:3725", "trace_id": "lcb:3725#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 7, "uid": "lcb:abc377_b", "trace_id": "lcb:abc377_b#r0", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 0, "row": 8, "uid": "lcb:abc386_d", "trace_id": "lcb:abc386_d#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 9, "uid": "lcb:3659", "trace_id": "lcb:3659#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 10, "uid": "lcb:abc374_a", "trace_id": "lcb:abc374_a#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 11, "uid": "lcb:3680", "trace_id": "lcb:3680#r0", "score": 0.0, "codes": [["B.2"], ["B.2"]]}
+{"read": 0, "row": 12, "uid": "lcb:arc190_a", "trace_id": "lcb:arc190_a#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 13, "uid": "lcb:abc391_f", "trace_id": "lcb:abc391_f#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 14, "uid": "lcb:3700", "trace_id": "lcb:3700#r0", "score": 0.0, "codes": [["B.5", "C.4"], null]}
+{"read": 0, "row": 15, "uid": "lcb:3622", "trace_id": "lcb:3622#r0", "score": 1.0, "codes": [[], ["C.2", "B.1"]]}
+{"read": 0, "row": 16, "uid": "lcb:3566", "trace_id": "lcb:3566#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 17, "uid": "lcb:3763", "trace_id": "lcb:3763#r0", "score": 0.0, "codes": [[], []]}
+{"read": 0, "row": 18, "uid": "lcb:abc394_a", "trace_id": "lcb:abc394_a#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 19, "uid": "lcb:abc397_e", "trace_id": "lcb:abc397_e#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 20, "uid": "lcb:abc384_e", "trace_id": "lcb:abc384_e#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 21, "uid": "lcb:abc400_g", "trace_id": "lcb:abc400_g#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 22, "uid": "lcb:abc382_b", "trace_id": "lcb:abc382_b#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 23, "uid": "lcb:arc189_c", "trace_id": "lcb:arc189_c#r0", "score": 1.0, "codes": [["C.2", "C.1"], ["C.1"]]}
+{"read": 0, "row": 24, "uid": "lcb:3676", "trace_id": "lcb:3676#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 25, "uid": "lcb:3737", "trace_id": "lcb:3737#r0", "score": 0.0, "codes": [["C.2"], ["C.1", "C.5"]]}
+{"read": 0, "row": 26, "uid": "lcb:abc398_d", "trace_id": "lcb:abc398_d#r0", "score": 0.0, "codes": [["C.1", "B.1"], ["C.2"]]}
+{"read": 0, "row": 27, "uid": "lcb:3809", "trace_id": "lcb:3809#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 28, "uid": "lcb:3657", "trace_id": "lcb:3657#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 29, "uid": "lcb:3610", "trace_id": "lcb:3610#r0", "score": 1.0, "codes": [[], ["A.1"]]}
+{"read": 0, "row": 30, "uid": "lcb:abc376_d", "trace_id": "lcb:abc376_d#r0", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 0, "row": 31, "uid": "lcb:abc397_b", "trace_id": "lcb:abc397_b#r0", "score": 0.0, "codes": [["B.5", "B.5"], ["B.5"]]}
+{"read": 0, "row": 32, "uid": "lcb:abc394_f", "trace_id": "lcb:abc394_f#r0", "score": 0.0, "codes": [["B.5"], ["B.5"]]}
+{"read": 0, "row": 33, "uid": "lcb:abc375_c", "trace_id": "lcb:abc375_c#r0", "score": 0.0, "codes": [[], []]}
+{"read": 0, "row": 34, "uid": "lcb:3688", "trace_id": "lcb:3688#r0", "score": 0.0, "codes": [["A.1"], ["A.1", "A.1"]]}
+{"read": 0, "row": 35, "uid": "lcb:abc379_d", "trace_id": "lcb:abc379_d#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 36, "uid": "lcb:arc186_a", "trace_id": "lcb:arc186_a#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 37, "uid": "lcb:3721", "trace_id": "lcb:3721#r0", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 0, "row": 38, "uid": "lcb:abc376_a", "trace_id": "lcb:abc376_a#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 39, "uid": "lcb:abc385_d", "trace_id": "lcb:abc385_d#r0", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 0, "row": 40, "uid": "lcb:abc385_e", "trace_id": "lcb:abc385_e#r0", "score": 1.0, "codes": [["B.2", "C.8"], []]}
+{"read": 0, "row": 41, "uid": "lcb:3799", "trace_id": "lcb:3799#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 42, "uid": "lcb:3502", "trace_id": "lcb:3502#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 43, "uid": "lcb:3705", "trace_id": "lcb:3705#r0", "score": 1.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 44, "uid": "lcb:3674", "trace_id": "lcb:3674#r0", "score": 0.0, "codes": [null, ["A.1", "B.1"]]}
+{"read": 0, "row": 45, "uid": "lcb:abc395_c", "trace_id": "lcb:abc395_c#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 46, "uid": "lcb:abc384_g", "trace_id": "lcb:abc384_g#r0", "score": 0.0, "codes": [["C.2", "B.5", "B.1"], []]}
+{"read": 0, "row": 47, "uid": "lcb:3817", "trace_id": "lcb:3817#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 48, "uid": "lcb:abc384_c", "trace_id": "lcb:abc384_c#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 49, "uid": "lcb:3620", "trace_id": "lcb:3620#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 50, "uid": "lcb:arc188_b", "trace_id": "lcb:arc188_b#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 51, "uid": "lcb:abc397_f", "trace_id": "lcb:abc397_f#r0", "score": 0.0, "codes": [["B.1", "B.5", "B.1"], null]}
+{"read": 0, "row": 52, "uid": "lcb:3683", "trace_id": "lcb:3683#r0", "score": 1.0, "codes": [["B.1", "C.1"], []]}
+{"read": 0, "row": 53, "uid": "lcb:3791", "trace_id": "lcb:3791#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 54, "uid": "lcb:abc391_e", "trace_id": "lcb:abc391_e#r0", "score": 0.0, "codes": [["B.1"], ["B.1", "C.2"]]}
+{"read": 0, "row": 55, "uid": "lcb:abc387_a", "trace_id": "lcb:abc387_a#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 56, "uid": "lcb:abc380_d", "trace_id": "lcb:abc380_d#r0", "score": 0.0, "codes": [["B.5"], ["B.1"]]}
+{"read": 0, "row": 57, "uid": "lcb:abc381_b", "trace_id": "lcb:abc381_b#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 58, "uid": "lcb:abc397_d", "trace_id": "lcb:abc397_d#r0", "score": 0.0, "codes": [[], []]}
+{"read": 0, "row": 59, "uid": "lcb:arc184_c", "trace_id": "lcb:arc184_c#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 60, "uid": "lcb:arc190_c", "trace_id": "lcb:arc190_c#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 61, "uid": "lcb:abc399_e", "trace_id": "lcb:abc399_e#r0", "score": 0.0, "codes": [[], []]}
+{"read": 0, "row": 62, "uid": "lcb:arc196_b", "trace_id": "lcb:arc196_b#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 63, "uid": "lcb:abc396_c", "trace_id": "lcb:abc396_c#r0", "score": 0.0, "codes": [["A.1", "B.1"], ["B.5", "B.5"]]}
+{"read": 0, "row": 64, "uid": "lcb:3608", "trace_id": "lcb:3608#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 65, "uid": "lcb:abc386_a", "trace_id": "lcb:abc386_a#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 66, "uid": "lcb:abc399_d", "trace_id": "lcb:abc399_d#r0", "score": 0.0, "codes": [["B.1", "C.1", "C.4"], ["C.2", "B.5"]]}
+{"read": 0, "row": 67, "uid": "lcb:abc384_a", "trace_id": "lcb:abc384_a#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 68, "uid": "lcb:abc384_f", "trace_id": "lcb:abc384_f#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 69, "uid": "lcb:abc379_f", "trace_id": "lcb:abc379_f#r0", "score": 0.0, "codes": [["B.5", "B.1"], ["B.5"]]}
+{"read": 0, "row": 70, "uid": "lcb:3687", "trace_id": "lcb:3687#r0", "score": 0.0, "codes": [["B.1"], ["B.1", "B.1"]]}
+{"read": 0, "row": 71, "uid": "lcb:abc378_c", "trace_id": "lcb:abc378_c#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 72, "uid": "lcb:3754", "trace_id": "lcb:3754#r0", "score": 0.0, "codes": [["B.1", "C.5", "C.4"], ["B.1", "C.2"]]}
+{"read": 0, "row": 73, "uid": "lcb:abc388_f", "trace_id": "lcb:abc388_f#r0", "score": 0.0, "codes": [["B.1", "C.2"], ["B.1", "C.1"]]}
+{"read": 0, "row": 74, "uid": "lcb:arc185_e", "trace_id": "lcb:arc185_e#r0", "score": 0.0, "codes": [["B.1", "B.1", "C.2", "C.4"], ["C.2", "C.1", "B.1", "C.4"]]}
+{"read": 0, "row": 75, "uid": "lcb:3762", "trace_id": "lcb:3762#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 0, "row": 76, "uid": "lcb:abc389_d", "trace_id": "lcb:abc389_d#r0", "score": 1.0, "codes": [[], []]}
+{"read": 0, "row": 77, "uid": "lcb:3786", "trace_id": "lcb:3786#r0", "score": 0.0, "codes": [["C.2"], []]}
+{"read": 0, "row": 78, "uid": "lcb:abc398_g", "trace_id": "lcb:abc398_g#r0", "score": 0.0, "codes": [["C.1", "C.2"], ["A.1"]]}
+{"read": 0, "row": 79, "uid": "lcb:arc188_d", "trace_id": "lcb:arc188_d#r0", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 0, "uid": "lcb:3658", "trace_id": "lcb:3658#r1", "score": 1.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 1, "uid": "lcb:3587", "trace_id": "lcb:3587#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 2, "uid": "lcb:abc399_b", "trace_id": "lcb:abc399_b#r1", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 1, "row": 3, "uid": "lcb:abc377_a", "trace_id": "lcb:abc377_a#r1", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 1, "row": 4, "uid": "lcb:3715", "trace_id": "lcb:3715#r1", "score": 1.0, "codes": [["A.1"], ["C.1"]]}
+{"read": 1, "row": 5, "uid": "lcb:3753", "trace_id": "lcb:3753#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 6, "uid": "lcb:3725", "trace_id": "lcb:3725#r1", "score": 0.0, "codes": [[], []]}
+{"read": 1, "row": 7, "uid": "lcb:abc377_b", "trace_id": "lcb:abc377_b#r1", "score": 1.0, "codes": [[], ["B.1", "B.1", "C.1"]]}
+{"read": 1, "row": 8, "uid": "lcb:abc386_d", "trace_id": "lcb:abc386_d#r1", "score": 1.0, "codes": [null, []]}
+{"read": 1, "row": 9, "uid": "lcb:3659", "trace_id": "lcb:3659#r1", "score": 0.0, "codes": [["B.1"], ["B.1", "B.1"]]}
+{"read": 1, "row": 10, "uid": "lcb:abc374_a", "trace_id": "lcb:abc374_a#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 11, "uid": "lcb:3680", "trace_id": "lcb:3680#r1", "score": 0.0, "codes": [[], []]}
+{"read": 1, "row": 12, "uid": "lcb:arc190_a", "trace_id": "lcb:arc190_a#r1", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 13, "uid": "lcb:abc391_f", "trace_id": "lcb:abc391_f#r1", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 14, "uid": "lcb:3700", "trace_id": "lcb:3700#r1", "score": 0.0, "codes": [["C.3", "B.1"], ["B.1", "B.1", "B.1", "B.1", "B.1", "C.4"]]}
+{"read": 1, "row": 15, "uid": "lcb:3622", "trace_id": "lcb:3622#r1", "score": 0.0, "codes": [[], ["A.1"]]}
+{"read": 1, "row": 16, "uid": "lcb:3566", "trace_id": "lcb:3566#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 17, "uid": "lcb:3763", "trace_id": "lcb:3763#r1", "score": 0.0, "codes": [[], []]}
+{"read": 1, "row": 18, "uid": "lcb:abc394_a", "trace_id": "lcb:abc394_a#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 19, "uid": "lcb:abc397_e", "trace_id": "lcb:abc397_e#r1", "score": 1.0, "codes": [["B.1", "C.1"], ["B.1", "C.1"]]}
+{"read": 1, "row": 20, "uid": "lcb:abc384_e", "trace_id": "lcb:abc384_e#r1", "score": 1.0, "codes": [[], ["C.1"]]}
+{"read": 1, "row": 21, "uid": "lcb:abc400_g", "trace_id": "lcb:abc400_g#r1", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 22, "uid": "lcb:abc382_b", "trace_id": "lcb:abc382_b#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 23, "uid": "lcb:arc189_c", "trace_id": "lcb:arc189_c#r1", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 24, "uid": "lcb:3676", "trace_id": "lcb:3676#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 25, "uid": "lcb:3737", "trace_id": "lcb:3737#r1", "score": 0.0, "codes": [["B.1", "C.1"], ["B.1"]]}
+{"read": 1, "row": 26, "uid": "lcb:abc398_d", "trace_id": "lcb:abc398_d#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 27, "uid": "lcb:3809", "trace_id": "lcb:3809#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 28, "uid": "lcb:3657", "trace_id": "lcb:3657#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 29, "uid": "lcb:3610", "trace_id": "lcb:3610#r1", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 1, "row": 30, "uid": "lcb:abc376_d", "trace_id": "lcb:abc376_d#r1", "score": 1.0, "codes": [[], ["A.1"]]}
+{"read": 1, "row": 31, "uid": "lcb:abc397_b", "trace_id": "lcb:abc397_b#r1", "score": 1.0, "codes": [[], ["A.1"]]}
+{"read": 1, "row": 32, "uid": "lcb:abc394_f", "trace_id": "lcb:abc394_f#r1", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 33, "uid": "lcb:abc375_c", "trace_id": "lcb:abc375_c#r1", "score": 0.0, "codes": [["C.2", "B.1"], ["B.1"]]}
+{"read": 1, "row": 34, "uid": "lcb:3688", "trace_id": "lcb:3688#r1", "score": 0.0, "codes": [["B.1", "B.5"], ["B.1", "B.5", "C.2"]]}
+{"read": 1, "row": 35, "uid": "lcb:abc379_d", "trace_id": "lcb:abc379_d#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 36, "uid": "lcb:arc186_a", "trace_id": "lcb:arc186_a#r1", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 37, "uid": "lcb:3721", "trace_id": "lcb:3721#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 38, "uid": "lcb:abc376_a", "trace_id": "lcb:abc376_a#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 39, "uid": "lcb:abc385_d", "trace_id": "lcb:abc385_d#r1", "score": 1.0, "codes": [["B.1"], ["B.1"]]}
+{"read": 1, "row": 40, "uid": "lcb:abc385_e", "trace_id": "lcb:abc385_e#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 41, "uid": "lcb:3799", "trace_id": "lcb:3799#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 42, "uid": "lcb:3502", "trace_id": "lcb:3502#r1", "score": 1.0, "codes": [["B.1"], []]}
+{"read": 1, "row": 43, "uid": "lcb:3705", "trace_id": "lcb:3705#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 44, "uid": "lcb:3674", "trace_id": "lcb:3674#r1", "score": 0.0, "codes": [["B.1", "C.2", "C.7"], ["B.1"]]}
+{"read": 1, "row": 45, "uid": "lcb:abc395_c", "trace_id": "lcb:abc395_c#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 46, "uid": "lcb:abc384_g", "trace_id": "lcb:abc384_g#r1", "score": 0.0, "codes": [["A.1", "B.5"], ["A.1"]]}
+{"read": 1, "row": 47, "uid": "lcb:3817", "trace_id": "lcb:3817#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 48, "uid": "lcb:abc384_c", "trace_id": "lcb:abc384_c#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 49, "uid": "lcb:3620", "trace_id": "lcb:3620#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 50, "uid": "lcb:arc188_b", "trace_id": "lcb:arc188_b#r1", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 51, "uid": "lcb:abc397_f", "trace_id": "lcb:abc397_f#r1", "score": 0.0, "codes": [["A.1"], null]}
+{"read": 1, "row": 52, "uid": "lcb:3683", "trace_id": "lcb:3683#r1", "score": 1.0, "codes": [[], ["C.1", "B.1"]]}
+{"read": 1, "row": 53, "uid": "lcb:3791", "trace_id": "lcb:3791#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 54, "uid": "lcb:abc391_e", "trace_id": "lcb:abc391_e#r1", "score": 0.0, "codes": [["B.1"], ["B.1", "B.1"]]}
+{"read": 1, "row": 55, "uid": "lcb:abc387_a", "trace_id": "lcb:abc387_a#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 56, "uid": "lcb:abc380_d", "trace_id": "lcb:abc380_d#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 57, "uid": "lcb:abc381_b", "trace_id": "lcb:abc381_b#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 58, "uid": "lcb:abc397_d", "trace_id": "lcb:abc397_d#r1", "score": 0.0, "codes": [[], []]}
+{"read": 1, "row": 59, "uid": "lcb:arc184_c", "trace_id": "lcb:arc184_c#r1", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 60, "uid": "lcb:arc190_c", "trace_id": "lcb:arc190_c#r1", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 61, "uid": "lcb:abc399_e", "trace_id": "lcb:abc399_e#r1", "score": 0.0, "codes": [[], []]}
+{"read": 1, "row": 62, "uid": "lcb:arc196_b", "trace_id": "lcb:arc196_b#r1", "score": 0.0, "codes": [["A.1"], ["A.1", "A.1"]]}
+{"read": 1, "row": 63, "uid": "lcb:abc396_c", "trace_id": "lcb:abc396_c#r1", "score": 1.0, "codes": [["C.7"], ["A.1"]]}
+{"read": 1, "row": 64, "uid": "lcb:3608", "trace_id": "lcb:3608#r1", "score": 0.0, "codes": [["B.1", "C.2"], ["A.1", "B.1", "C.2"]]}
+{"read": 1, "row": 65, "uid": "lcb:abc386_a", "trace_id": "lcb:abc386_a#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 66, "uid": "lcb:abc399_d", "trace_id": "lcb:abc399_d#r1", "score": 0.0, "codes": [["C.2", "C.4", "B.1"], ["B.5", "B.1"]]}
+{"read": 1, "row": 67, "uid": "lcb:abc384_a", "trace_id": "lcb:abc384_a#r1", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 1, "row": 68, "uid": "lcb:abc384_f", "trace_id": "lcb:abc384_f#r1", "score": 0.0, "codes": [["C.3"], ["C.3", "C.3", "B.1"]]}
+{"read": 1, "row": 69, "uid": "lcb:abc379_f", "trace_id": "lcb:abc379_f#r1", "score": 0.0, "codes": [[], ["A.1"]]}
+{"read": 1, "row": 70, "uid": "lcb:3687", "trace_id": "lcb:3687#r1", "score": 0.0, "codes": [["B.1"], ["A.1"]]}
+{"read": 1, "row": 71, "uid": "lcb:abc378_c", "trace_id": "lcb:abc378_c#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 72, "uid": "lcb:3754", "trace_id": "lcb:3754#r1", "score": 1.0, "codes": [[], null]}
+{"read": 1, "row": 73, "uid": "lcb:abc388_f", "trace_id": "lcb:abc388_f#r1", "score": 0.0, "codes": [["B.2"], ["A.1"]]}
+{"read": 1, "row": 74, "uid": "lcb:arc185_e", "trace_id": "lcb:arc185_e#r1", "score": 0.0, "codes": [["C.2", "B.1"], ["B.5", "B.1", "C.4"]]}
+{"read": 1, "row": 75, "uid": "lcb:3762", "trace_id": "lcb:3762#r1", "score": 0.0, "codes": [["A.1", "A.1"], ["A.1"]]}
+{"read": 1, "row": 76, "uid": "lcb:abc389_d", "trace_id": "lcb:abc389_d#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 77, "uid": "lcb:3786", "trace_id": "lcb:3786#r1", "score": 1.0, "codes": [[], []]}
+{"read": 1, "row": 78, "uid": "lcb:abc398_g", "trace_id": "lcb:abc398_g#r1", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 1, "row": 79, "uid": "lcb:arc188_d", "trace_id": "lcb:arc188_d#r1", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 0, "uid": "lcb:3658", "trace_id": "lcb:3658#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 1, "uid": "lcb:3587", "trace_id": "lcb:3587#r2", "score": 0.0, "codes": [["B.1"], ["B.1"]]}
+{"read": 2, "row": 2, "uid": "lcb:abc399_b", "trace_id": "lcb:abc399_b#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 3, "uid": "lcb:abc377_a", "trace_id": "lcb:abc377_a#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 4, "uid": "lcb:3715", "trace_id": "lcb:3715#r2", "score": 0.0, "codes": [null, []]}
+{"read": 2, "row": 5, "uid": "lcb:3753", "trace_id": "lcb:3753#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 6, "uid": "lcb:3725", "trace_id": "lcb:3725#r2", "score": 0.0, "codes": [[], ["B.5"]]}
+{"read": 2, "row": 7, "uid": "lcb:abc377_b", "trace_id": "lcb:abc377_b#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 8, "uid": "lcb:abc386_d", "trace_id": "lcb:abc386_d#r2", "score": 0.0, "codes": [["B.5", "B.5", "B.1"], ["B.1", "B.5"]]}
+{"read": 2, "row": 9, "uid": "lcb:3659", "trace_id": "lcb:3659#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 10, "uid": "lcb:abc374_a", "trace_id": "lcb:abc374_a#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 11, "uid": "lcb:3680", "trace_id": "lcb:3680#r2", "score": 0.0, "codes": [["B.5"], ["A.1", "B.5"]]}
+{"read": 2, "row": 12, "uid": "lcb:arc190_a", "trace_id": "lcb:arc190_a#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 13, "uid": "lcb:abc391_f", "trace_id": "lcb:abc391_f#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 14, "uid": "lcb:3700", "trace_id": "lcb:3700#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 15, "uid": "lcb:3622", "trace_id": "lcb:3622#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 16, "uid": "lcb:3566", "trace_id": "lcb:3566#r2", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 2, "row": 17, "uid": "lcb:3763", "trace_id": "lcb:3763#r2", "score": 0.0, "codes": [[], []]}
+{"read": 2, "row": 18, "uid": "lcb:abc394_a", "trace_id": "lcb:abc394_a#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 19, "uid": "lcb:abc397_e", "trace_id": "lcb:abc397_e#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 20, "uid": "lcb:abc384_e", "trace_id": "lcb:abc384_e#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 21, "uid": "lcb:abc400_g", "trace_id": "lcb:abc400_g#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 22, "uid": "lcb:abc382_b", "trace_id": "lcb:abc382_b#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 23, "uid": "lcb:arc189_c", "trace_id": "lcb:arc189_c#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 24, "uid": "lcb:3676", "trace_id": "lcb:3676#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 25, "uid": "lcb:3737", "trace_id": "lcb:3737#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 26, "uid": "lcb:abc398_d", "trace_id": "lcb:abc398_d#r2", "score": 0.0, "codes": [[], []]}
+{"read": 2, "row": 27, "uid": "lcb:3809", "trace_id": "lcb:3809#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 28, "uid": "lcb:3657", "trace_id": "lcb:3657#r2", "score": 1.0, "codes": [["C.7"], []]}
+{"read": 2, "row": 29, "uid": "lcb:3610", "trace_id": "lcb:3610#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 30, "uid": "lcb:abc376_d", "trace_id": "lcb:abc376_d#r2", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 2, "row": 31, "uid": "lcb:abc397_b", "trace_id": "lcb:abc397_b#r2", "score": 0.0, "codes": [["B.5"], ["B.5", "B.5"]]}
+{"read": 2, "row": 32, "uid": "lcb:abc394_f", "trace_id": "lcb:abc394_f#r2", "score": 0.0, "codes": [["B.1", "B.1", "C.2"], ["B.1"]]}
+{"read": 2, "row": 33, "uid": "lcb:abc375_c", "trace_id": "lcb:abc375_c#r2", "score": 0.0, "codes": [["A.1", "A.1"], ["A.1"]]}
+{"read": 2, "row": 34, "uid": "lcb:3688", "trace_id": "lcb:3688#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 35, "uid": "lcb:abc379_d", "trace_id": "lcb:abc379_d#r2", "score": 0.0, "codes": [["B.1"], []]}
+{"read": 2, "row": 36, "uid": "lcb:arc186_a", "trace_id": "lcb:arc186_a#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 37, "uid": "lcb:3721", "trace_id": "lcb:3721#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 38, "uid": "lcb:abc376_a", "trace_id": "lcb:abc376_a#r2", "score": 1.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 39, "uid": "lcb:abc385_d", "trace_id": "lcb:abc385_d#r2", "score": 1.0, "codes": [["B.3", "C.6"], ["B.3", "C.6"]]}
+{"read": 2, "row": 40, "uid": "lcb:abc385_e", "trace_id": "lcb:abc385_e#r2", "score": 0.0, "codes": [["C.1"], ["C.1", "B.2"]]}
+{"read": 2, "row": 41, "uid": "lcb:3799", "trace_id": "lcb:3799#r2", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 2, "row": 42, "uid": "lcb:3502", "trace_id": "lcb:3502#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 43, "uid": "lcb:3705", "trace_id": "lcb:3705#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 44, "uid": "lcb:3674", "trace_id": "lcb:3674#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 45, "uid": "lcb:abc395_c", "trace_id": "lcb:abc395_c#r2", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 2, "row": 46, "uid": "lcb:abc384_g", "trace_id": "lcb:abc384_g#r2", "score": 0.0, "codes": [["B.5", "B.5", "B.3", "B.3"], ["C.6", "B.5", "B.1"]]}
+{"read": 2, "row": 47, "uid": "lcb:3817", "trace_id": "lcb:3817#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 48, "uid": "lcb:abc384_c", "trace_id": "lcb:abc384_c#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 49, "uid": "lcb:3620", "trace_id": "lcb:3620#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 50, "uid": "lcb:arc188_b", "trace_id": "lcb:arc188_b#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 51, "uid": "lcb:abc397_f", "trace_id": "lcb:abc397_f#r2", "score": 0.0, "codes": [["B.5"], ["B.5", "B.5"]]}
+{"read": 2, "row": 52, "uid": "lcb:3683", "trace_id": "lcb:3683#r2", "score": 1.0, "codes": [[], ["A.1"]]}
+{"read": 2, "row": 53, "uid": "lcb:3791", "trace_id": "lcb:3791#r2", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 2, "row": 54, "uid": "lcb:abc391_e", "trace_id": "lcb:abc391_e#r2", "score": 0.0, "codes": [["B.5"], ["B.1", "B.5"]]}
+{"read": 2, "row": 55, "uid": "lcb:abc387_a", "trace_id": "lcb:abc387_a#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 56, "uid": "lcb:abc380_d", "trace_id": "lcb:abc380_d#r2", "score": 0.0, "codes": [["B.1", "B.1"], ["C.5", "B.1"]]}
+{"read": 2, "row": 57, "uid": "lcb:abc381_b", "trace_id": "lcb:abc381_b#r2", "score": 1.0, "codes": [["A.1"], []]}
+{"read": 2, "row": 58, "uid": "lcb:abc397_d", "trace_id": "lcb:abc397_d#r2", "score": 0.0, "codes": [[], []]}
+{"read": 2, "row": 59, "uid": "lcb:arc184_c", "trace_id": "lcb:arc184_c#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 60, "uid": "lcb:arc190_c", "trace_id": "lcb:arc190_c#r2", "score": 0.0, "codes": [["A.1", "A.1"], ["A.1"]]}
+{"read": 2, "row": 61, "uid": "lcb:abc399_e", "trace_id": "lcb:abc399_e#r2", "score": 0.0, "codes": [[], []]}
+{"read": 2, "row": 62, "uid": "lcb:arc196_b", "trace_id": "lcb:arc196_b#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 63, "uid": "lcb:abc396_c", "trace_id": "lcb:abc396_c#r2", "score": 0.0, "codes": [["B.1", "C.1"], ["B.1", "C.1"]]}
+{"read": 2, "row": 64, "uid": "lcb:3608", "trace_id": "lcb:3608#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 65, "uid": "lcb:abc386_a", "trace_id": "lcb:abc386_a#r2", "score": 1.0, "codes": [[], ["A.1"]]}
+{"read": 2, "row": 66, "uid": "lcb:abc399_d", "trace_id": "lcb:abc399_d#r2", "score": 1.0, "codes": [["B.1", "C.3", "C.7"], null]}
+{"read": 2, "row": 67, "uid": "lcb:abc384_a", "trace_id": "lcb:abc384_a#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 68, "uid": "lcb:abc384_f", "trace_id": "lcb:abc384_f#r2", "score": 0.0, "codes": [["C.2", "B.1"], ["B.1", "C.2"]]}
+{"read": 2, "row": 69, "uid": "lcb:abc379_f", "trace_id": "lcb:abc379_f#r2", "score": 0.0, "codes": [["B.2"], []]}
+{"read": 2, "row": 70, "uid": "lcb:3687", "trace_id": "lcb:3687#r2", "score": 1.0, "codes": [[], ["A.1"]]}
+{"read": 2, "row": 71, "uid": "lcb:abc378_c", "trace_id": "lcb:abc378_c#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 72, "uid": "lcb:3754", "trace_id": "lcb:3754#r2", "score": 0.0, "codes": [["B.1"], ["B.1", "C.2"]]}
+{"read": 2, "row": 73, "uid": "lcb:abc388_f", "trace_id": "lcb:abc388_f#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 74, "uid": "lcb:arc185_e", "trace_id": "lcb:arc185_e#r2", "score": 0.0, "codes": [[], ["C.2", "B.1"]]}
+{"read": 2, "row": 75, "uid": "lcb:3762", "trace_id": "lcb:3762#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 76, "uid": "lcb:abc389_d", "trace_id": "lcb:abc389_d#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 77, "uid": "lcb:3786", "trace_id": "lcb:3786#r2", "score": 1.0, "codes": [[], []]}
+{"read": 2, "row": 78, "uid": "lcb:abc398_g", "trace_id": "lcb:abc398_g#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}
+{"read": 2, "row": 79, "uid": "lcb:arc188_d", "trace_id": "lcb:arc188_d#r2", "score": 0.0, "codes": [["A.1"], ["A.1"]]}

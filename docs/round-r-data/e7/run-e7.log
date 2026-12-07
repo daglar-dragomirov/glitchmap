@@ -1,0 +1,1067 @@
+toolhop: rows 50 rollouts judged 149 pass rate 0.5772  taxonomy None (None codes) gate None
+toolhop: AdaMAST fires on passes 0.9884 / fails 0.9683  any-code kappa 0.5613  saved runs 2 alignment corr 0.6291 (aligned True)
+toolhop: fate pairs 68  AUC class rate 0.7999  AUC AdaMAST 0.5461
+bfcl: rows 49 rollouts judged 142 pass rate 0.7817  taxonomy None (None codes) gate None
+bfcl: AdaMAST fires on passes 0.8559 / fails 0.8387  any-code kappa 0.5754  saved runs 3 alignment corr 0.7385 (aligned True)
+bfcl: fate pairs 21  AUC class rate 0.9663  AUC AdaMAST 0.3221
+14:28:34 bird: harvest 150 rollouts in 98s, pass rate 0.387
+traces validated: {'trace_count': 150, 'files': ['/root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast-traces.jsonl'], 'formats': {'adamast': 150}, 'empty_trajectories': 0}
+[14:28:35] ======================================================================
+[14:28:35] LLM_Nomos v13.0 - Architectural Risk + Behavioral Signals
+[14:28:35] ======================================================================
+[14:28:35] Model: z-ai/glm-5.3-flash
+[14:28:35] Loading traces...
+[14:28:35]   Successfully normalized 150 traces
+[14:28:35] Loaded 150 traces
+[14:28:35] 
+==================================================
+[14:28:35] Step 1: System Domain Analyzer
+[14:28:45]   Domain: Text-to-SQL / Database Query Generation
+[14:28:45]   Subdomains: ['multi-table joins and FK path traversal', 'aggregations (AVG, COUNT, SUM, GROUP BY, HAVING)', 'percentage/rounding computations', 'set exclusivity logic (NOT IN / NOT EXISTS)', 'string/date parsing and casting (SUBSTR, CAST, GLOB, strftime)', 'pivoting/unpivoting wide columns (UNION of player slots)', 'tie-breaking with ORDER BY / LIMIT', 'CTEs and correlated subqueries', 'DISTINCT semantics and deduplication']
+[14:28:45]   Error patterns: 8
+[14:28:45] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/draft/step1_domain_info.json
+[14:28:45] 
+==================================================
+[14:28:45] Step 2: Trace Structure Extractor
+[14:28:45]   Extracting agents from trajectories...
+[14:28:46]   Found 0 unique agents via pattern matching
+[14:28:46]   Classifying agent roles via LLM...
+[14:28:46]   Detecting agent capabilities...
+[14:28:46]     Interaction style: direct_reasoning
+2026/12/07 14:28:50 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:28:54 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:29:00]   Trace format: 5 key fields
+[14:29:00]   Topology: sequential
+[14:29:00]   Verification: none
+[14:29:00] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/draft/step2_structure_info.json
+[14:29:00] 
+==================================================
+[14:29:00] Step 2.5: Trace Signal Extraction
+[14:29:00]   Extracting behavioral signals from all traces...
+2026/12/07 14:29:01 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:29:01]     Truncated: 0/150
+[14:29:01]     Empty output: 0/150
+[14:29:01]     Errors detected: 6/150
+[14:29:01]     Refusal/abandonment: 0/150
+[14:29:01]     Repetition/looping: 69/150
+[14:29:01]     Abrupt endings: 76/150
+[14:29:01] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/draft/step2_5_trace_signals.json
+[14:29:01] 
+==================================================
+[14:29:01] 
+Step 3: Category A Generator
+[14:29:01]   No base codes — fully generated from analysis
+[14:29:01]   Running A-Architectural...
+[14:29:01]   Running A-Empirical...
+2026/12/07 14:29:11 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:29:15]   Architectural stage: 11 codes
+[14:29:15]   Empirical stage: 5 codes
+[14:29:28]   Merged total: 9 codes
+[14:29:28] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/draft/step3_a_codes.json
+[14:29:28] 
+==================================================
+[14:29:28] 
+Step 4: Category B Generator
+[14:29:28]   No base codes — fully generated from analysis
+[14:29:28]   Active roles with agents: []
+[14:29:28]   WARNING: No agents in structure_info — attempting trace-based fallback
+[14:29:28]   WARNING: No agents discovered for any role - B codes will be empty
+[14:29:28] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/draft/step4_b_codes.json
+[14:29:28] 
+==================================================
+[14:29:28] 
+Step 5: Category C Generator
+[14:29:28]   No base codes — fully generated from analysis
+[14:29:28]   Running C-Domain-Seeded...
+[14:29:28]   Running C-Trace-Grounded...
+2026/12/07 14:29:31 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:29:31 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:29:36 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:29:49]   Domain-Seeded stage: 16 codes
+[14:29:49]   Trace-Grounded stage: 10 codes
+[14:30:00]   Merged total: 20 codes
+[14:30:00] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/draft/step5_c_codes.json
+[14:30:00] 
+==================================================
+[14:30:00] 
+Step 6: Cross-Category Deduplicator
+[14:30:02]   Duplicates found: 6
+[14:30:02] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/draft/step6_dedup.json
+[14:30:02] 
+==================================================
+[14:30:02] 
+Step 7: Cross-Category Validator
+[14:30:04]   Violations fixed: 0
+[14:30:04] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/draft/step7_validated.json
+[14:30:04] 
+==================================================
+[14:30:04] 
+Step 8: Taxonomy Checker
+[14:30:04]   Checking A codes...
+[14:30:08]   A-code overlaps detected: 3
+[14:30:08]   Checking B codes...
+[14:30:08]   Checking C codes...
+[14:30:08]   C-code coverage gaps (missing subdomains): ['percentage/rounding computations']
+[14:30:19]   C-code overlaps detected: 1
+[14:30:19]   Found 1 codes with issues
+[14:30:19]   Fixing issues...
+[14:30:20]     Fixed 1 A codes
+[14:30:20]   Fixing A-code coverage gaps and overlaps...
+[14:30:32]     Changes: ["Merged A.4, A.6, and A.7 into A.6 'Incomplete_or_Degenerate_Generation' — all three presented as missing/incomplete output; A.7 kept as symptom of A.6 looping, A.4's refusal/off-topic cases retained as detection heuristics", 'Kept A.8 as the root-cause infrastructure code; cases where API errors cause missing responses are annotated under A.8 rather than double-coded with A.6', 'Renumbered merged code to A.6 (lowest surviving ID of the overlap cluster)', "Added A.10 'Unbounded_Input_Overflow' to fill a coverage gap for silent context-window overflow without visible truncation markers", 'Added when_to_use / when_not_to_use fields to all codes to eliminate residual boundary overlaps']
+[14:30:32]   Fixing C-code coverage gaps and overlaps...
+2026/12/07 14:30:37 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:30:41 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:30:42 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:30:59 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:31:05]   [!] C coverage/overlap fix returned no codes, falling back
+[14:31:05] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/draft/step8_final.json
+[14:31:05] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/draft/taxonomy_v13.0_20261207_143105.json
+[14:31:05] 
+======================================================================
+[14:31:05] TAXONOMY GENERATION COMPLETE
+[14:31:05] ======================================================================
+[14:31:05] 
+Category A (System):  7 codes (architectural risk + empirical)
+[14:31:05] Category B (Role):    0 codes (role guidance + capabilities)
+[14:31:05] Category C (Domain):  15 codes (domain-seeded + trace-grounded)
+[14:31:05] ────────────────────────────────────────
+[14:31:05] Total:                22 codes
+[14:31:05] 
+Discovered Roles:
+[14:31:05] Loading taxonomy from: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/taxonomy.input.json
+[14:31:05]   Loaded taxonomy with 22 codes
+[14:31:05] Loading traces from: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/inputs/traces.normalized.jsonl
+[14:31:05]   Successfully normalized 150 traces
+[14:31:05] ======================================================================
+[14:31:05] MATRS v14.1 - Multi-Agent Taxonomy Refinement System
+[14:31:05] ======================================================================
+[14:31:05] Model: z-ai/glm-5.3-flash
+[14:31:05] Annotators: Alpha, Beta, Gamma, Delta (identical at start)
+[14:31:05] Max rounds: 5
+[14:31:05] Traces per round: 5
+[14:31:05] Loaded taxonomy with 22 codes
+[14:31:05] Loaded 150 traces
+[14:31:05] 
+[14:31:05] Pipeline Phases:
+[14:31:05]   1. Error Discovery (independent)
+[14:31:05]   2. Error Reconciliation (deliberative)
+[14:31:05]   3. Failure Typing (A/B/C)
+[14:31:05]   4. Code Assignment (with validation)
+[14:31:05]   5. Code Deliberation (for disagreements)
+[14:31:05] 
+Analyzing taxonomy for overlapping codes...
+[14:31:05]   Detecting overlapping codes in taxonomy...
+2026/12/07 14:31:07 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:31:09 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:31:21]     Found 15 overlapping code pairs
+[14:31:21] 
+==================================================
+[14:31:21] Calibration Phase
+2026/12/07 14:31:24 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:31:27 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:31:52]     Discussing 2 borderline error(s)
+2026/12/07 14:32:18 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:32:50 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:32:58 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:33:08 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:33:26 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:33:31 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:33:36 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:33:51 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+14:33:52 gpqa: harvest 135 rollouts in 415s, pass rate 0.637
+traces validated: {'trace_count': 135, 'files': ['/root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast-traces.jsonl'], 'formats': {'adamast': 135}, 'empty_trajectories': 0}
+[14:33:52] ======================================================================
+[14:33:52] LLM_Nomos v13.0 - Architectural Risk + Behavioral Signals
+[14:33:52] ======================================================================
+[14:33:52] Model: z-ai/glm-5.3-flash
+[14:33:52] Loading traces...
+[14:33:52]   Successfully normalized 135 traces
+[14:33:52] Loaded 135 traces
+[14:33:52] 
+==================================================
+[14:33:52] Step 1: System Domain Analyzer
+2026/12/07 14:33:53 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:33:59]     Discussing 1 borderline error(s)
+[14:34:02]   Domain: Graduate-Level Science (GPQA-style multiple choice)
+[14:34:02]   Subdomains: ['organic chemistry (Diels-Alder, reaction mechanisms, NMR/spectroscopy)', 'physical chemistry / stoichiometry', 'astrophysics (exoplanets, binary stars, gravitational waves, luminosity/radius scaling)', 'quantum mechanics (spin systems, harmonic oscillator, Lorentz algebra)', 'special relativity (center-of-momentum frames, photon-particle collisions)', 'molecular biology / bioinformatics (ChIP-seq, enhancers, transcription factors)', 'medicine/pharmacology (anemia management in oncology)', 'semiconductor physics (drift-diffusion modeling)']
+[14:34:02]   Error patterns: 6
+[14:34:02] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/draft/step1_domain_info.json
+[14:34:02] 
+==================================================
+[14:34:02] Step 2: Trace Structure Extractor
+[14:34:02]   Extracting agents from trajectories...
+[14:34:03]   Filtered 1 rare agents (appear in <10% of traces): ['trajectory']
+[14:34:03]   Found 0 unique agents via pattern matching
+[14:34:03]   Classifying agent roles via LLM...
+[14:34:03]   Detecting agent capabilities...
+[14:34:03]     Interaction style: direct_reasoning
+[14:34:09]   Trace format: 4 key fields
+[14:34:09]   Topology: sequential (single-node)
+[14:34:09]   Verification: none
+[14:34:09] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/draft/step2_structure_info.json
+[14:34:09] 
+==================================================
+[14:34:09] Step 2.5: Trace Signal Extraction
+[14:34:09]   Extracting behavioral signals from all traces...
+[14:34:09]     Truncated: 0/135
+[14:34:09]     Empty output: 0/135
+[14:34:09]     Errors detected: 6/135
+[14:34:09]     Refusal/abandonment: 0/135
+[14:34:09]     Repetition/looping: 0/135
+[14:34:09]     Abrupt endings: 0/135
+[14:34:09] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/draft/step2_5_trace_signals.json
+[14:34:09] 
+==================================================
+[14:34:09] 
+Step 3: Category A Generator
+[14:34:09]   No base codes — fully generated from analysis
+[14:34:09]   Running A-Architectural...
+[14:34:09]   Running A-Empirical...
+[14:34:17]   Architectural stage: 9 codes
+[14:34:17]   Empirical stage: 4 codes
+2026/12/07 14:34:20 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:34:21]   Merged total: 9 codes
+[14:34:21] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/draft/step3_a_codes.json
+[14:34:21] 
+==================================================
+[14:34:21] 
+Step 4: Category B Generator
+[14:34:21]   No base codes — fully generated from analysis
+[14:34:21]   Active roles with agents: []
+[14:34:21]   WARNING: No agents in structure_info — attempting trace-based fallback
+[14:34:21]   WARNING: No agents discovered for any role - B codes will be empty
+[14:34:21] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/draft/step4_b_codes.json
+[14:34:21] 
+==================================================
+[14:34:21] 
+Step 5: Category C Generator
+[14:34:21]   No base codes — fully generated from analysis
+[14:34:21]   Running C-Domain-Seeded...
+[14:34:21]   Running C-Trace-Grounded...
+[14:34:37]   Domain-Seeded stage: 0 codes
+[14:34:37]   Trace-Grounded stage: 6 codes
+2026/12/07 14:34:38 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:34:41]     Discussing 1 borderline error(s)
+[14:34:41]   Merged total: 5 codes
+[14:34:41] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/draft/step5_c_codes.json
+[14:34:41] 
+==================================================
+[14:34:41] 
+Step 6: Cross-Category Deduplicator
+[14:34:42] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/draft/step6_dedup.json
+[14:34:42] 
+==================================================
+[14:34:42] 
+Step 7: Cross-Category Validator
+[14:34:44]   Violations fixed: 0
+[14:34:44] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/draft/step7_validated.json
+[14:34:44] 
+==================================================
+[14:34:44] 
+Step 8: Taxonomy Checker
+[14:34:44]   Checking A codes...
+[14:34:48]   A-code overlaps detected: 6
+[14:34:48]   Checking B codes...
+[14:34:48]   Checking C codes...
+[14:34:48]   C-code coverage gaps (missing subdomains): ['astrophysics (exoplanets, binary stars, gravitational waves, luminosity/radius scaling)', 'quantum mechanics (spin systems, harmonic oscillator, Lorentz algebra)', 'special relativity (center-of-momentum frames, photon-particle collisions)', 'molecular biology / bioinformatics (ChIP-seq, enhancers, transcription factors)', 'medicine/pharmacology (anemia management in oncology)', 'semiconductor physics (drift-diffusion modeling)']
+2026/12/07 14:34:50 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:34:53]   Found 0 codes with issues
+[14:34:53]   Fixing A-code coverage gaps and overlaps...
+2026/12/07 14:34:58 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+14:34:58 natplan: harvest 150 rollouts in 482s, pass rate 0.860
+traces validated: {'trace_count': 150, 'files': ['/root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast-traces.jsonl'], 'formats': {'adamast': 150}, 'empty_trajectories': 0}
+[14:34:59] ======================================================================
+[14:34:59] LLM_Nomos v13.0 - Architectural Risk + Behavioral Signals
+[14:34:59] ======================================================================
+[14:34:59] Model: z-ai/glm-5.3-flash
+[14:34:59] Loading traces...
+[14:34:59]   Successfully normalized 150 traces
+[14:34:59] Loaded 150 traces
+[14:34:59] 
+==================================================
+[14:34:59] Step 1: System Domain Analyzer
+[14:35:03]     Changes: ['Merged A.1 (Empty_Null_Response) and old A.5 (Resource_Exhaustion_Runtime_Error) into A.1 Execution_Abort_Or_Empty_Response — root-cause runtime failures and the empty-output symptom unified.', 'Merged A.2 (Malformed_Output_Parse_Failure) and old A.6 (Instruction_Format_Noncompliance) into A.2 Instruction_Format_Noncompliance — format violations and their malformed-output result unified.', "Merged A.1/A.8 overlap by keeping old A.8's refusal cause as new A.6 Task_Refusal_Or_Abandonment, with the empty-output symptom covered by A.1.", 'Merged A.3 and old A.5 overlap by folding resource-induced truncation cases into A.3 Generation_Truncation (limits, premature stopping, and resource cutoffs).', "Merged A.7 and old A.5 overlap by treating timeouts as A.1's symptom; new A.5 Repetitive_Or_Circular_Reasoning keeps loops with non-capacity causes."]
+[14:35:03]   Fixing C-code coverage gaps and overlaps...
+[14:35:04]   Calibration complete with 5 anchors
+[14:35:04] 
+==================================================
+[14:35:04] ROUND 1/5
+2026/12/07 14:35:04 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:35:17] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/draft/step8_final.json
+[14:35:17] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/draft/taxonomy_v13.0_20261207_143517.json
+[14:35:17] 
+======================================================================
+[14:35:17] TAXONOMY GENERATION COMPLETE
+[14:35:17] ======================================================================
+[14:35:17] 
+Category A (System):  6 codes (architectural risk + empirical)
+[14:35:17] Category B (Role):    0 codes (role guidance + capabilities)
+[14:35:17] Category C (Domain):  11 codes (domain-seeded + trace-grounded)
+[14:35:17] ────────────────────────────────────────
+[14:35:17] Total:                17 codes
+[14:35:17] 
+Discovered Roles:
+[14:35:17] Loading taxonomy from: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/taxonomy.input.json
+[14:35:17]   Loaded taxonomy with 17 codes
+[14:35:17] Loading traces from: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/inputs/traces.normalized.jsonl
+[14:35:17]   Successfully normalized 135 traces
+[14:35:17] ======================================================================
+[14:35:17] MATRS v14.1 - Multi-Agent Taxonomy Refinement System
+[14:35:17] ======================================================================
+[14:35:17] Model: z-ai/glm-5.3-flash
+[14:35:17] Annotators: Alpha, Beta, Gamma, Delta (identical at start)
+[14:35:17] Max rounds: 5
+[14:35:17] Traces per round: 5
+[14:35:17] Loaded taxonomy with 17 codes
+[14:35:17] Loaded 135 traces
+[14:35:17] 
+[14:35:17] Pipeline Phases:
+[14:35:17]   1. Error Discovery (independent)
+[14:35:17]   2. Error Reconciliation (deliberative)
+[14:35:17]   3. Failure Typing (A/B/C)
+[14:35:17]   4. Code Assignment (with validation)
+[14:35:17]   5. Code Deliberation (for disagreements)
+[14:35:17] 
+Analyzing taxonomy for overlapping codes...
+[14:35:17]   Detecting overlapping codes in taxonomy...
+[14:35:30]   Domain: Constraint Satisfaction Planning (Natural Language Planning Problems)
+[14:35:30]   Subdomains: ['trip/itinerary planning (European city tours)', 'meeting scheduling with travel times', 'graph path feasibility (direct-flight chains)', 'temporal window alignment / calendar arithmetic']
+[14:35:30]   Error patterns: 6
+[14:35:30] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/draft/step1_domain_info.json
+[14:35:30] 
+==================================================
+[14:35:30] Step 2: Trace Structure Extractor
+[14:35:30]   Extracting agents from trajectories...
+[14:35:30]   Filtered 1 rare agents (appear in <10% of traces): ['trajectory']
+[14:35:30]   Found 0 unique agents via pattern matching
+[14:35:30]   Classifying agent roles via LLM...
+[14:35:30]   Detecting agent capabilities...
+[14:35:30]     Interaction style: direct_reasoning
+[14:35:35]     Found 13 overlapping code pairs
+[14:35:35] 
+==================================================
+[14:35:35] Calibration Phase
+[14:35:39]   Trace format: 4 key fields
+[14:35:39]   Topology: sequential
+[14:35:39]   Verification: none
+[14:35:39] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/draft/step2_structure_info.json
+[14:35:39] 
+==================================================
+[14:35:39] Step 2.5: Trace Signal Extraction
+[14:35:39]   Extracting behavioral signals from all traces...
+[14:35:40]     Truncated: 0/150
+[14:35:40]     Empty output: 0/150
+[14:35:40]     Errors detected: 3/150
+[14:35:40]     Refusal/abandonment: 0/150
+[14:35:40]     Repetition/looping: 126/150
+[14:35:40]     Abrupt endings: 0/150
+[14:35:40] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/draft/step2_5_trace_signals.json
+[14:35:40] 
+==================================================
+[14:35:40] 
+Step 3: Category A Generator
+[14:35:40]   No base codes — fully generated from analysis
+[14:35:40]   Running A-Architectural...
+[14:35:40]   Running A-Empirical...
+[14:35:55]   Architectural stage: 9 codes
+[14:35:55]   Empirical stage: 7 codes
+[14:35:56]     Deliberating on 2 error(s) with low agreement
+[14:36:00]   Merged total: 12 codes
+[14:36:00] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/draft/step3_a_codes.json
+[14:36:00] 
+==================================================
+[14:36:00] 
+Step 4: Category B Generator
+[14:36:00]   No base codes — fully generated from analysis
+[14:36:00]   Active roles with agents: []
+[14:36:00]   WARNING: No agents in structure_info — attempting trace-based fallback
+[14:36:00]   WARNING: No agents discovered for any role - B codes will be empty
+[14:36:00] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/draft/step4_b_codes.json
+[14:36:00] 
+==================================================
+[14:36:00] 
+Step 5: Category C Generator
+[14:36:00]   No base codes — fully generated from analysis
+[14:36:00]   Running C-Domain-Seeded...
+[14:36:00]   Running C-Trace-Grounded...
+[14:36:01]     Discussing 1 borderline error(s)
+[14:36:15]   Domain-Seeded stage: 9 codes
+[14:36:15]   Trace-Grounded stage: 8 codes
+[14:36:27]   Merged total: 9 codes
+[14:36:27] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/draft/step5_c_codes.json
+[14:36:27] 
+==================================================
+[14:36:27] 
+Step 6: Cross-Category Deduplicator
+[14:36:29]     Discussing 2 borderline error(s)
+[14:36:31]   Duplicates found: 3
+[14:36:31] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/draft/step6_dedup.json
+[14:36:31] 
+==================================================
+[14:36:31] 
+Step 7: Cross-Category Validator
+[14:36:33]   Violations fixed: 0
+[14:36:33] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/draft/step7_validated.json
+[14:36:33] 
+==================================================
+[14:36:33] 
+Step 8: Taxonomy Checker
+[14:36:33]   Checking A codes...
+[14:36:38]   A-code overlaps detected: 2
+[14:36:38]   Checking B codes...
+[14:36:38]   Checking C codes...
+[14:36:44]   C-code overlaps detected: 2
+[14:36:44]   Found 1 codes with issues
+[14:36:44]   Fixing issues...
+[14:36:46]     Fixed 1 A codes
+[14:36:46]   Fixing A-code coverage gaps and overlaps...
+2026/12/07 14:36:50 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:36:52]     Discussing 1 borderline error(s)
+[14:37:09]     Changes: ["Merged A.2 and A.11 into A.2 Runtime_Resource_Exhaustion_And_Crash: A.11 (uncaught runtime exceptions, 'error::' signals, no recovery/retry) is the specific instance of A.2's runtime-crash mode; combined detection heuristics cover OOM, exception traces, error:: tokens, and truncated/missing output.", 'Merged A.6 and A.12 into A.6 Context_Overload_Information_Loss: capacity-driven attention degradation on long tasks is now an explicit causal subcase within the broader lost/ignored-constraint failure mode; heuristics combine constraint-drop checks with lost-in-the-middle and length-correlated degradation signals.', 'Added A.9 Task_Requirement_Misinterpretation to fill the coverage gap between A.6 (constraint lost despite being understood) and A.7 (exemplar-driven copying): coherent outputs that solve the wrong problem or misweight constraint priority were previously uncodable.', 'Renumbered merged-out codes removed (A.11, A.12); added when_to_use/when_not_to_use, severity, and evidence fields to all codes per output schema.', 'Naming verified: no agent role names used in any A-code name.']
+[14:37:09]   Fixing C-code coverage gaps and overlaps...
+2026/12/07 14:37:12 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:37:14] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/draft/step8_final.json
+[14:37:14] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/draft/taxonomy_v13.0_20261207_143714.json
+[14:37:14] 
+======================================================================
+[14:37:14] TAXONOMY GENERATION COMPLETE
+[14:37:14] ======================================================================
+[14:37:14] 
+Category A (System):  9 codes (architectural risk + empirical)
+[14:37:14] Category B (Role):    0 codes (role guidance + capabilities)
+[14:37:14] Category C (Domain):  6 codes (domain-seeded + trace-grounded)
+[14:37:14] ────────────────────────────────────────
+[14:37:14] Total:                15 codes
+[14:37:14] 
+Discovered Roles:
+[14:37:14] Loading taxonomy from: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/taxonomy.input.json
+[14:37:14]   Loaded taxonomy with 15 codes
+[14:37:14] Loading traces from: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/inputs/traces.normalized.jsonl
+[14:37:14]   Successfully normalized 150 traces
+[14:37:14] ======================================================================
+[14:37:14] MATRS v14.1 - Multi-Agent Taxonomy Refinement System
+[14:37:14] ======================================================================
+[14:37:14] Model: z-ai/glm-5.3-flash
+[14:37:14] Annotators: Alpha, Beta, Gamma, Delta (identical at start)
+[14:37:14] Max rounds: 5
+[14:37:14] Traces per round: 5
+[14:37:14] Loaded taxonomy with 15 codes
+[14:37:14] Loaded 150 traces
+[14:37:14] 
+[14:37:14] Pipeline Phases:
+[14:37:14]   1. Error Discovery (independent)
+[14:37:14]   2. Error Reconciliation (deliberative)
+[14:37:14]   3. Failure Typing (A/B/C)
+[14:37:14]   4. Code Assignment (with validation)
+[14:37:14]   5. Code Deliberation (for disagreements)
+[14:37:14] 
+Analyzing taxonomy for overlapping codes...
+[14:37:14]   Detecting overlapping codes in taxonomy...
+[14:37:22]     Found 12 overlapping code pairs
+[14:37:22] 
+==================================================
+[14:37:22] Calibration Phase
+[14:37:39]     Discussing 1 borderline error(s)
+[14:37:42]     Discussing 3 borderline error(s)
+2026/12/07 14:37:42 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:37:46 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:38:25]   Reconciliation Agreement: 0.950
+[14:38:25]   Phase 2 Kappa: 0.723
+[14:38:25]   Coverage: 1.000
+[14:38:25]   Errors identified: 21
+[14:38:25] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/round_1.json
+[14:38:25] Taxonomy Refinement
+[14:38:25]   Consolidated to 1 unique rules
+[14:38:25]   Applying 2 learned rules
+[14:38:25]   Clarifying 2 low-agreement codes
+[14:38:30]     Discussing 2 borderline error(s)
+[14:38:33]   Made 2 changes
+[14:38:33] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/refined_round_1.json
+[14:38:33] 
+==================================================
+[14:38:33] ROUND 2/5
+2026/12/07 14:38:33 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:38:51]   Calibration complete with 5 anchors
+[14:38:51] 
+==================================================
+[14:38:51] ROUND 1/5
+[14:39:06]     Discussing 1 borderline error(s)
+2026/12/07 14:39:06 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:39:19 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:39:28]     Discussing 1 borderline error(s)
+[14:39:55]     Deliberating on 3 error(s) with low agreement
+2026/12/07 14:40:28 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:40:35 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:40:41]     Discussing 2 borderline error(s)
+2026/12/07 14:40:42 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:40:42]     Discussing 1 borderline error(s)
+[14:40:44]     Discussing 3 borderline error(s)
+[14:41:04]   Calibration complete with 5 anchors
+[14:41:04] 
+==================================================
+[14:41:04] ROUND 1/5
+2026/12/07 14:41:11 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:41:29]     Discussing 1 borderline error(s)
+[14:41:47]   Reconciliation Agreement: 0.903
+[14:41:47]   Phase 2 Kappa: 1.000
+[14:41:47]   Coverage: 1.000
+[14:41:47]   Errors identified: 14
+[14:41:47] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/round_2.json
+[14:41:47] 
+==================================================
+[14:41:47] ROUND 3/5
+[14:42:01]     Deliberating on 2 error(s) with low agreement
+[14:42:04]     Discussing 2 borderline error(s)
+2026/12/07 14:42:04 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:42:31]     Deliberating on 1 error(s) with low agreement
+[14:42:49]   Reconciliation Agreement: 0.929
+[14:42:49]   Phase 2 Kappa: 0.883
+[14:42:49]   Coverage: 1.000
+[14:42:49]   Errors identified: 20
+[14:42:49] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/round_1.json
+[14:42:49] 
+==================================================
+[14:42:49] ROUND 2/5
+2026/12/07 14:43:07 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:43:15]     Deliberating on 2 error(s) with low agreement
+2026/12/07 14:43:31 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:43:41 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:43:44]     Discussing 2 borderline error(s)
+2026/12/07 14:43:51 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:43:52]     Discussing 1 borderline error(s)
+2026/12/07 14:43:56 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:44:02]     Discussing 2 borderline error(s)
+2026/12/07 14:44:15 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:44:35]     Discussing 2 borderline error(s)
+2026/12/07 14:44:55 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:44:55]   Reconciliation Agreement: 0.956
+[14:44:55]   Phase 2 Kappa: 0.822
+[14:44:55]   Coverage: 1.000
+[14:44:55]   Errors identified: 18
+[14:44:55] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/round_1.json
+[14:44:55] 
+==================================================
+[14:44:55] ROUND 2/5
+2026/12/07 14:45:05 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:45:17 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:45:29]   Reconciliation Agreement: 0.885
+[14:45:29]   Phase 2 Kappa: 1.000
+[14:45:29]   Coverage: 1.000
+[14:45:29]   Errors identified: 19
+[14:45:29] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/round_3.json
+[14:45:29] 
+==================================================
+[14:45:29] ROUND 4/5
+2026/12/07 14:45:38 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:45:39]     Discussing 1 borderline error(s)
+[14:46:29]     Discussing 1 borderline error(s)
+[14:46:32]     Discussing 1 borderline error(s)
+[14:46:58]     Deliberating on 1 error(s) with low agreement
+[14:47:11]   Reconciliation Agreement: 0.906
+[14:47:11]   Phase 2 Kappa: 1.000
+[14:47:11]   Coverage: 1.000
+[14:47:11]   Errors identified: 17
+[14:47:11] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/round_2.json
+[14:47:11] 
+==================================================
+[14:47:11] ROUND 3/5
+2026/12/07 14:47:16 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:47:18]     Discussing 1 borderline error(s)
+2026/12/07 14:47:25 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:47:39]     Deliberating on 1 error(s) with low agreement
+[14:47:45]     Discussing 1 borderline error(s)
+2026/12/07 14:47:52 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:48:02 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:48:10]     Discussing 1 borderline error(s)
+2026/12/07 14:48:20 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:48:33]   Reconciliation Agreement: 0.897
+[14:48:33]   Phase 2 Kappa: 0.771
+[14:48:33]   Coverage: 1.000
+[14:48:33]   Errors identified: 10
+[14:48:33] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/round_2.json
+[14:48:33] 
+==================================================
+[14:48:33] ROUND 3/5
+[14:48:53]     Discussing 1 borderline error(s)
+2026/12/07 14:49:09 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:49:20 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:49:27]   Reconciliation Agreement: 0.921
+[14:49:27]   Phase 2 Kappa: 1.000
+[14:49:27]   Coverage: 1.000
+[14:49:27]   Errors identified: 23
+[14:49:27] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/round_4.json
+[14:49:27] 
+Early stopping: Kappa stable >= 0.75
+[14:49:27] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/taxonomy_refined_20261207_144927.json
+[14:49:27] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/shared_knowledge_20261207_144927.json
+[14:49:27] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/annotator_Alpha_20261207_144927.json
+[14:49:27] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/annotator_Beta_20261207_144927.json
+[14:49:27] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/annotator_Gamma_20261207_144927.json
+[14:49:27] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/annotator_Delta_20261207_144927.json
+[14:49:27] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/bird/adamast/artifacts/agreement/summary_20261207_144927.json
+[14:49:27] 
+======================================================================
+[14:49:27] REFINEMENT COMPLETE
+[14:49:27] ======================================================================
+[14:49:27] Final Kappa: 1.000
+[14:49:27] Final Coverage: 1.000
+[14:49:27] Rounds: 4
+[14:49:27] Learned Rules: 1
+[14:49:27] Anchor Examples: 24
+{"status": "accepted", "codes": 22}
+14:49:27 bird: adamast generation exit 0 in 1253s
+2026/12/07 14:49:28 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:49:32]     Discussing 1 borderline error(s)
+[14:50:10]     Deliberating on 1 error(s) with low agreement
+2026/12/07 14:50:51 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:51:20]     Deliberating on 2 error(s) with low agreement
+2026/12/07 14:51:32 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:51:33 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+14:51:39 bird: judge read 1: {'taxonomy_fingerprint': '31983bbbf91c3253', 'taxonomy_codes': 22, 'judge_calls': 150, 'traces_judged': 150, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+[14:52:09]     Discussing 1 borderline error(s)
+2026/12/07 14:52:33 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:52:34 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+14:53:04   [failure-judge] judging failed for bird:298#r2: ValueError: no JSON object in judge response: '{"occurrences": [{"code": "A.1", "component": "predict", "evidence": "`expense_description` TEXT, -- A textual description of what the money was spend for; example: [\'Post Cards, Posters\', \'Water, Coo' -- continuing without codes (logged once)
+[14:53:19]   Reconciliation Agreement: 0.917
+[14:53:19]   Phase 2 Kappa: 1.000
+[14:53:19]   Coverage: 1.000
+[14:53:19]   Errors identified: 14
+[14:53:19] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/round_3.json
+[14:53:19] 
+==================================================
+[14:53:19] ROUND 4/5
+14:53:29 bird: judge read 2: {'taxonomy_fingerprint': '31983bbbf91c3253', 'taxonomy_codes': 22, 'judge_calls': 150, 'traces_judged': 149, 'judge_failures': 1, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+bird: rows 50 rollouts judged 149 pass rate 0.3893  taxonomy accepted (22 codes) gate {'final_kappa': 1.0, 'final_coverage': 1.0, 'final_kappa_n_subjects': 23, 'annotator_count': 4, 'annotator_model_diversity': 'single-model', 'rounds_completed': 4, 'learned_rules': 1, 'anchor_examples': 24}
+bird: AdaMAST fires on passes 0.8103 / fails 0.9011  any-code kappa 0.7477  saved runs 2 alignment corr 0.7686 (aligned True)
+bird: fate pairs 68  AUC class rate 0.8509  AUC AdaMAST 0.5682
+[14:53:45]     Discussing 1 borderline error(s)
+2026/12/07 14:53:57 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:53:57 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:54:29]     Deliberating on 6 error(s) with low agreement
+2026/12/07 14:54:44 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:54:54]     Deliberating on 1 error(s) with low agreement
+2026/12/07 14:54:59 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:54:59]   Reconciliation Agreement: 0.938
+[14:54:59]   Phase 2 Kappa: 0.654
+[14:54:59]   Coverage: 1.000
+[14:54:59]   Errors identified: 16
+[14:54:59] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/round_3.json
+[14:54:59] Taxonomy Refinement
+[14:54:59]   Consolidated to 1 unique rules
+[14:54:59]   Applying 1 learned rules
+[14:54:59]   Clarifying 1 low-agreement codes
+[14:55:08]   Made 1 changes
+[14:55:08] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/refined_round_3.json
+[14:55:08] 
+==================================================
+[14:55:08] ROUND 4/5
+[14:55:23]     Discussing 2 borderline error(s)
+2026/12/07 14:55:29 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:55:31]     Discussing 1 borderline error(s)
+[14:55:52]     Deliberating on 1 error(s) with low agreement
+[14:55:58]     Deliberating on 1 error(s) with low agreement
+2026/12/07 14:56:07 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:56:08 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:56:20]     Discussing 1 borderline error(s)
+2026/12/07 14:56:23 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:56:29]     Deliberating on 3 error(s) with low agreement
+2026/12/07 14:56:41 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:57:13 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:57:14 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 14:57:58 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:58:01]     Deliberating on 6 error(s) with low agreement
+2026/12/07 14:58:01 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:58:17]     Deliberating on 1 error(s) with low agreement
+[14:58:59]     Discussing 2 borderline error(s)
+2026/12/07 14:59:36 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[14:59:46]     Discussing 2 borderline error(s)
+2026/12/07 14:59:51 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[15:00:00]   Reconciliation Agreement: 0.913
+[15:00:00]   Phase 2 Kappa: -0.043
+[15:00:00]   Coverage: 1.000
+[15:00:00]   Errors identified: 12
+[15:00:00] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/round_4.json
+[15:00:00] Taxonomy Refinement
+[15:00:00]   Consolidated to 1 unique rules
+[15:00:00]   Applying 2 learned rules
+[15:00:00]   Clarifying 2 low-agreement codes
+[15:00:11]   Made 2 changes
+[15:00:11] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/refined_round_4.json
+[15:00:11] 
+==================================================
+[15:00:11] ROUND 5/5
+2026/12/07 15:00:24 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 15:00:43 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[15:01:27]     Discussing 1 borderline error(s)
+2026/12/07 15:02:01 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 15:02:13 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[15:02:19]     Deliberating on 1 error(s) with low agreement
+[15:02:37]     Deliberating on 2 error(s) with low agreement
+2026/12/07 15:02:47 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+[15:02:50]   Reconciliation Agreement: 0.901
+[15:02:50]   Phase 2 Kappa: 0.678
+[15:02:50]   Coverage: 0.893
+[15:02:50]   Errors identified: 28
+[15:02:50] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/round_4.json
+[15:02:50] Taxonomy Refinement
+[15:02:50]   Consolidated to 2 unique rules
+[15:02:50]   Applying 18 learned rules
+[15:02:50]   Clarifying 7 low-agreement codes
+[15:02:58]   Made 1 changes
+[15:02:58] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/refined_round_4.json
+[15:02:58] 
+==================================================
+[15:02:58] ROUND 5/5
+[15:03:38]     Discussing 2 borderline error(s)
+2026/12/07 15:05:27 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+15:05:27 lcb: harvest 240 rollouts in 2311s, pass rate 0.521
+traces validated: {'trace_count': 240, 'files': ['/root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast-traces.jsonl'], 'formats': {'adamast': 240}, 'empty_trajectories': 0}
+[15:05:29] ======================================================================
+[15:05:29] LLM_Nomos v13.0 - Architectural Risk + Behavioral Signals
+[15:05:29] ======================================================================
+[15:05:29] Model: z-ai/glm-5.3-flash
+[15:05:29] Loading traces...
+[15:05:29]   Successfully normalized 240 traces
+[15:05:29] Loaded 240 traces
+[15:05:29] 
+==================================================
+[15:05:29] Step 1: System Domain Analyzer
+[15:05:30]     Deliberating on 3 error(s) with low agreement
+[15:05:45]   Domain: Unknown
+[15:05:45]   Subdomains: []
+[15:05:45]   Error patterns: 0
+[15:05:45] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/draft/step1_domain_info.json
+[15:05:45] 
+==================================================
+[15:05:45] Step 2: Trace Structure Extractor
+[15:05:45]   Extracting agents from trajectories...
+[15:05:46]   Filtered 54 rare agents (appear in <10% of traces): ['c2', 'ch', 'city', 'cj', 'ck']
+[15:05:46]   Found 3 unique agents via pattern matching
+[15:05:46]   Classifying agent roles via LLM...
+[15:05:51]     Deliberating on 1 error(s) with low agreement
+[15:05:56]     solver: 3 agents - ['trajectory', 'int', 'idx']
+[15:05:56]   Detecting agent capabilities...
+[15:05:56]     Interaction style: code_execution
+[15:06:37]   [!] LLM error: openai returned no text
+[15:06:37]   [!] Beta vote error: openai returned no text
+[15:07:20]   Trace format: 7 key fields
+[15:07:20]   Topology: sequential
+[15:07:20]   Verification: none
+[15:07:20] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/draft/step2_structure_info.json
+[15:07:20] 
+==================================================
+[15:07:20] Step 2.5: Trace Signal Extraction
+[15:07:20]   Extracting behavioral signals from all traces...
+[15:07:21]     Truncated: 0/240
+[15:07:21]     Empty output: 0/240
+[15:07:21]     Errors detected: 42/240
+[15:07:21]     Refusal/abandonment: 0/240
+[15:07:21]     Repetition/looping: 94/240
+[15:07:21]     Abrupt endings: 3/240
+[15:07:21] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/draft/step2_5_trace_signals.json
+[15:07:21] 
+==================================================
+[15:07:21] 
+Step 3: Category A Generator
+[15:07:21]   No base codes — fully generated from analysis
+[15:07:21]   Running A-Architectural...
+[15:07:21]   Running A-Empirical...
+[15:07:36]   Architectural stage: 9 codes
+[15:07:36]   Empirical stage: 6 codes
+[15:07:54]   Merged total: 8 codes
+[15:07:54]   A-code sanitization: removed 2 role-specific codes:
+[15:07:54]     A.5 'Self_Check_Internal_Only' -> role-specific to solver
+[15:07:54]     A.6 'CoT_Solution_Loss_On_Retry' -> role-specific to solver
+[15:07:54] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/draft/step3_a_codes.json
+[15:07:54] 
+==================================================
+[15:07:54] 
+Step 4: Category B Generator
+[15:07:54]   No base codes — fully generated from analysis
+[15:07:54]   Active roles with agents: ['solver']
+[15:07:54]   Running B-Theoretical...[15:07:54]   Running B-Empirical...
+
+[15:08:41]   Theoretical stage: 7 codes
+[15:08:41]   Empirical stage: 5 codes
+[15:08:42]     Deliberating on 4 error(s) with low agreement
+[15:08:51]   Merged total: 9 codes
+[15:08:51] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/draft/step4_b_codes.json
+[15:08:51] 
+==================================================
+[15:08:51] 
+Step 5: Category C Generator
+[15:08:51]   No base codes — fully generated from analysis
+[15:08:51]   Running C-Domain-Seeded...
+[15:08:51]   Running C-Trace-Grounded...
+[15:09:27]   Domain-Seeded stage: 9 codes
+[15:09:27]   Trace-Grounded stage: 2 codes
+[15:09:49]   Merged total: 9 codes
+[15:09:49] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/draft/step5_c_codes.json
+[15:09:49] 
+==================================================
+[15:09:49] 
+Step 6: Cross-Category Deduplicator
+[15:09:59]   Duplicates found: 2
+[15:09:59] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/draft/step6_dedup.json
+[15:09:59] 
+==================================================
+[15:09:59] 
+Step 7: Cross-Category Validator
+[15:10:06]   Violations fixed: 0
+[15:10:06] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/draft/step7_validated.json
+[15:10:06] 
+==================================================
+[15:10:06] 
+Step 8: Taxonomy Checker
+[15:10:06]   Checking A codes...
+[15:10:06]   A-code coverage gaps: ['context_memory', 'instruction']
+[15:10:09]   A-code overlaps detected: 2
+[15:10:09]   Checking B codes...
+[15:10:14]   B-code overlaps detected: 4
+[15:10:14]   Checking C codes...
+[15:10:21]   Found 0 codes with issues
+[15:10:21]   Fixing A-code coverage gaps and overlaps...
+[15:10:24]   Reconciliation Agreement: 0.902
+[15:10:24]   Phase 2 Kappa: 0.733
+[15:10:24]   Coverage: 1.000
+[15:10:24]   Errors identified: 10
+[15:10:24] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/round_5.json
+[15:10:24] 
+Early stopping: Kappa not improving
+[15:10:24] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/taxonomy_refined_20261207_151024.json
+[15:10:24] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/shared_knowledge_20261207_151024.json
+[15:10:24] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/annotator_Alpha_20261207_151024.json
+[15:10:24] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/annotator_Beta_20261207_151024.json
+[15:10:24] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/annotator_Gamma_20261207_151024.json
+[15:10:24] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/annotator_Delta_20261207_151024.json
+[15:10:24] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/natplan/adamast/artifacts/agreement/summary_20261207_151024.json
+[15:10:24] 
+======================================================================
+[15:10:24] REFINEMENT COMPLETE
+[15:10:24] ======================================================================
+[15:10:24] Final Kappa: 0.733
+[15:10:24] Final Coverage: 1.000
+[15:10:24] Rounds: 5
+[15:10:24] Learned Rules: 1
+[15:10:24] Anchor Examples: 22
+{"status": "review_required", "codes": 15}
+15:10:24 natplan: adamast generation exit 0 in 2126s
+[15:10:39]     Changes: ['Merged A.3 into A.4 (API_Service_Error now covers identical system errors persisting across all resample attempts of a singleton module).', 'Merged A.8 into A.1 (abrupt/truncated output is now an explicit sub-cause and detection heuristic of Adapter_Parse_Failure).', 'Added A.5 (Context_Window_Overflow) to cover context/memory failure gap.', 'Added A.6 (Instruction_Compliance_Failure) to cover instruction compliance gap (wrong problem, format violations, ignored system prompt).', 'Renumbered: old A.3->A.4, new codes occupy A.5–A.6; no agent role names used in any code name.']
+[15:10:39]   Fixing B-code coverage gaps and overlaps...
+[15:10:50]     B-code changes: ['Merged B.8 (Solver_Implementation_Logic_Error) into B.1: logic bugs producing incorrect answers on valid inputs are subsumed under algorithmically incorrect solutions, and the B.1/B.8 boundary was not reliably decidable.', 'Merged B.6 (Solver_Constraint_Misinterpretation) into B.1: misreading a stated constraint/rule is a root cause of an algorithmically incorrect solution; detection heuristics for rule-misreading absorbed into B.1.', 'Merged B.7 (Solver_Incomplete_Construction_Task) into B.1: incomplete/invalid constructive outputs are a specific case of producing an incorrect or invalid solution on valid inputs.', "Narrowed B.2 to 'correct logic that simply doesn't guard degenerate inputs' to eliminate residual ambiguity with the absorbed B.8.", 'No role coverage gaps found: all codes apply to the active solver role; renumbered final set to B.1–B.5.']
+[15:10:50] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/draft/step8_final.json
+[15:10:50] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/draft/taxonomy_v13.0_20261207_151050.json
+[15:10:50] 
+======================================================================
+[15:10:50] TAXONOMY GENERATION COMPLETE
+[15:10:50] ======================================================================
+[15:10:50] 
+Category A (System):  5 codes (architectural risk + empirical)
+[15:10:50] Category B (Role):    5 codes (role guidance + capabilities)
+[15:10:50] Category C (Domain):  9 codes (domain-seeded + trace-grounded)
+[15:10:50] ────────────────────────────────────────
+[15:10:50] Total:                19 codes
+[15:10:50] 
+Discovered Roles:
+[15:10:50]   solver: 3 agents
+[15:10:50] Loading taxonomy from: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/taxonomy.input.json
+[15:10:50]   Loaded taxonomy with 19 codes
+[15:10:50] Loading traces from: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/inputs/traces.normalized.jsonl
+[15:10:50]   Successfully normalized 240 traces
+[15:10:50] ======================================================================
+[15:10:50] MATRS v14.1 - Multi-Agent Taxonomy Refinement System
+[15:10:50] ======================================================================
+[15:10:50] Model: z-ai/glm-5.3-flash
+[15:10:50] Annotators: Alpha, Beta, Gamma, Delta (identical at start)
+[15:10:50] Max rounds: 5
+[15:10:50] Traces per round: 5
+[15:10:50] Loaded taxonomy with 19 codes
+[15:10:50] Loaded 240 traces
+[15:10:50] 
+[15:10:50] Pipeline Phases:
+[15:10:50]   1. Error Discovery (independent)
+[15:10:50]   2. Error Reconciliation (deliberative)
+[15:10:50]   3. Failure Typing (A/B/C)
+[15:10:50]   4. Code Assignment (with validation)
+[15:10:50]   5. Code Deliberation (for disagreements)
+[15:10:50] 
+Analyzing taxonomy for overlapping codes...
+[15:10:50]   Detecting overlapping codes in taxonomy...
+[15:10:52]     Deliberating on 4 error(s) with low agreement
+[15:11:15]     Found 15 overlapping code pairs
+[15:11:15] 
+==================================================
+[15:11:15] Calibration Phase
+15:11:38   [failure-judge] judging failed for natplan:trip_planning_example_44#r2: ValueError: no JSON object in judge response: '{"occurrences": [{"code": "A.9", "component": "predict", "evidence": "answer: Here is the trip plan for visiting the 3 European cities for 17 days:\n\n**Day 1-7:** Arriving in Zurich and visit Zurich fo' -- continuing without codes (logged once)
+[15:11:48]     Discussing 1 borderline error(s)
+15:11:54 natplan: judge read 1: {'taxonomy_fingerprint': '0c7a99ece0e4afd1', 'taxonomy_codes': 15, 'judge_calls': 150, 'traces_judged': 149, 'judge_failures': 1, 'unknown_codes_dropped': 5, 'unknown_components_generalised': 0}
+[15:12:00]     Deliberating on 3 error(s) with low agreement
+[15:13:13]     Discussing 4 borderline error(s)
+15:14:00 natplan: judge read 2: {'taxonomy_fingerprint': '0c7a99ece0e4afd1', 'taxonomy_codes': 15, 'judge_calls': 150, 'traces_judged': 150, 'judge_failures': 0, 'unknown_codes_dropped': 4, 'unknown_components_generalised': 0}
+natplan: rows 50 rollouts judged 149 pass rate 0.8591  taxonomy review_required (15 codes) gate {'final_kappa': 0.7333333333333334, 'final_coverage': 1.0, 'final_kappa_n_subjects': 10, 'annotator_count': 4, 'annotator_model_diversity': 'single-model', 'rounds_completed': 5, 'learned_rules': 1, 'anchor_examples': 22}
+natplan: AdaMAST fires on passes 0.9297 / fails 0.8571  any-code kappa 0.5396  saved runs 2 alignment corr 0.2207 (aligned False)
+natplan: fate pairs 12  AUC class rate 0.8519  AUC AdaMAST 0.4259
+[15:14:34]   [!] LLM error: openai returned no text
+[15:14:34]   [!] Error processing trace: openai returned no text
+[15:14:35]   Reconciliation Agreement: 0.938
+[15:14:35]   Phase 2 Kappa: 1.000
+[15:14:35]   Coverage: 0.917
+[15:14:35]   Errors identified: 24
+[15:14:35] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/round_5.json
+[15:14:35] 
+Early stopping: Kappa not improving
+[15:14:35] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/taxonomy_refined_20261207_151435.json
+[15:14:35] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/shared_knowledge_20261207_151435.json
+[15:14:35] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/annotator_Alpha_20261207_151435.json
+[15:14:35] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/annotator_Beta_20261207_151435.json
+[15:14:35] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/annotator_Gamma_20261207_151435.json
+[15:14:35] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/annotator_Delta_20261207_151435.json
+[15:14:35] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/gpqa/adamast/artifacts/agreement/summary_20261207_151435.json
+[15:14:35] 
+======================================================================
+[15:14:35] REFINEMENT COMPLETE
+[15:14:35] ======================================================================
+[15:14:35] Final Kappa: 1.000
+[15:14:35] Final Coverage: 0.917
+[15:14:35] Rounds: 5
+[15:14:35] Learned Rules: 2
+[15:14:35] Anchor Examples: 15
+{"status": "accepted", "codes": 17}
+15:14:35 gpqa: adamast generation exit 0 in 2443s
+[15:16:54]     Discussing 4 borderline error(s)
+15:17:22   [failure-judge] judging failed for gpqa:recreOOuMnQkSzybb#r2: ValueError: no JSON object in judge response: '```json\n{"occurrences": [\n  {"code": "C.2", "component": "predict", "evidence": "22,000 = (RT/2)·ln p(O2) → p(O2) = exp(2·22000/(2·8.314·298))... correctly p(O2) = exp(ΔG°/(2·RT))"},\n  {"code": "C.2",' -- continuing without codes (logged once)
+15:17:59 gpqa: judge read 1: {'taxonomy_fingerprint': '579a82bcf65df0fc', 'taxonomy_codes': 17, 'judge_calls': 135, 'traces_judged': 134, 'judge_failures': 1, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+[15:19:24]   Calibration complete with 5 anchors
+[15:19:24] 
+==================================================
+[15:19:24] ROUND 1/5
+15:19:48 gpqa: judge read 2: {'taxonomy_fingerprint': '579a82bcf65df0fc', 'taxonomy_codes': 17, 'judge_calls': 135, 'traces_judged': 135, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+gpqa: rows 45 rollouts judged 134 pass rate 0.6418  taxonomy accepted (17 codes) gate {'final_kappa': 1.0, 'final_coverage': 0.9166666666666666, 'final_kappa_n_subjects': 24, 'annotator_count': 4, 'annotator_model_diversity': 'single-model', 'rounds_completed': 5, 'learned_rules': 2, 'anchor_examples': 15}
+gpqa: AdaMAST fires on passes 0.1744 / fails 0.6042  any-code kappa 0.6362  saved runs 2 alignment corr 0.7599 (aligned True)
+gpqa: fate pairs 33  AUC class rate 0.8309  AUC AdaMAST 0.6654
+[15:20:15]     Deliberating on 6 error(s) with low agreement
+[15:25:31]     Deliberating on 1 error(s) with low agreement
+[15:26:58]     Discussing 3 borderline error(s)
+[15:31:03]     Deliberating on 3 error(s) with low agreement
+[15:32:21]     Discussing 2 borderline error(s)
+[15:33:03]   Reconciliation Agreement: 0.895
+[15:33:03]   Phase 2 Kappa: 0.715
+[15:33:03]   Coverage: 1.000
+[15:33:03]   Errors identified: 31
+[15:33:03] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/round_1.json
+[15:33:03] Taxonomy Refinement
+[15:33:03]   Consolidated to 2 unique rules
+[15:33:03]   Applying 10 learned rules
+[15:33:03]   Clarifying 2 low-agreement codes
+[15:33:11]   Made 2 changes
+[15:33:11] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/refined_round_1.json
+[15:33:11] 
+==================================================
+[15:33:11] ROUND 2/5
+[15:34:01]     Discussing 1 borderline error(s)
+[15:35:03]     Discussing 1 borderline error(s)
+[15:37:46]     Discussing 3 borderline error(s)
+[15:39:09]     Deliberating on 3 error(s) with low agreement
+[15:42:56]     Deliberating on 1 error(s) with low agreement
+[15:43:06]   Reconciliation Agreement: 0.913
+[15:43:06]   Phase 2 Kappa: 0.285
+[15:43:06]   Coverage: 1.000
+[15:43:06]   Errors identified: 22
+[15:43:06] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/round_2.json
+[15:43:06] Taxonomy Refinement
+[15:43:06]   Consolidated to 2 unique rules
+[15:43:06]   Applying 4 learned rules
+[15:43:06]   Clarifying 2 low-agreement codes
+[15:43:15]   Made 2 changes
+[15:43:15] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/refined_round_2.json
+[15:43:15] 
+==================================================
+[15:43:15] ROUND 3/5
+[15:43:46]     Discussing 4 borderline error(s)
+[15:49:50]     Deliberating on 3 error(s) with low agreement
+[15:51:18]     Deliberating on 2 error(s) with low agreement
+[15:52:04]     Discussing 2 borderline error(s)
+[15:52:44]     Deliberating on 1 error(s) with low agreement
+[15:53:27]     Discussing 2 borderline error(s)
+[15:54:15]   Reconciliation Agreement: 0.863
+[15:54:15]   Phase 2 Kappa: -0.070
+[15:54:15]   Coverage: 1.000
+[15:54:15]   Errors identified: 23
+[15:54:15] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/round_3.json
+[15:54:15] Taxonomy Refinement
+[15:54:15]   Consolidated to 2 unique rules
+[15:54:15]   Applying 6 learned rules
+[15:54:15]   Clarifying 2 low-agreement codes
+[15:54:29]   Made 2 changes
+[15:54:29] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/refined_round_3.json
+[15:54:29] 
+==================================================
+[15:54:29] ROUND 4/5
+[15:55:05]     Discussing 1 borderline error(s)
+[15:58:48]   Reconciliation Agreement: 0.933
+[15:58:48]   Phase 2 Kappa: 1.000
+[15:58:48]   Coverage: 1.000
+[15:58:48]   Errors identified: 24
+[15:58:48] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/round_4.json
+[15:58:48] 
+==================================================
+[15:58:48] ROUND 5/5
+[16:00:21]     Deliberating on 2 error(s) with low agreement
+[16:02:11]     Deliberating on 1 error(s) with low agreement
+[16:03:13]     Deliberating on 2 error(s) with low agreement
+[16:04:19]     Deliberating on 2 error(s) with low agreement
+[16:04:36]   Reconciliation Agreement: 0.952
+[16:04:36]   Phase 2 Kappa: 0.187
+[16:04:36]   Coverage: 1.000
+[16:04:36]   Errors identified: 27
+[16:04:36] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/round_5.json
+[16:04:36] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/taxonomy_refined_20261207_160436.json
+[16:04:36] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/shared_knowledge_20261207_160436.json
+[16:04:36] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/annotator_Alpha_20261207_160436.json
+[16:04:36] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/annotator_Beta_20261207_160436.json
+[16:04:36] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/annotator_Gamma_20261207_160436.json
+[16:04:36] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/annotator_Delta_20261207_160436.json
+[16:04:36] Saved: /root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast/artifacts/agreement/summary_20261207_160436.json
+[16:04:36] 
+======================================================================
+[16:04:36] REFINEMENT COMPLETE
+[16:04:36] ======================================================================
+[16:04:36] Final Kappa: 0.187
+[16:04:36] Final Coverage: 1.000
+[16:04:36] Rounds: 5
+[16:04:36] Learned Rules: 3
+[16:04:36] Anchor Examples: 20
+{"status": "review_required", "codes": 19}
+16:04:36 lcb: adamast generation exit 0 in 3549s
+16:07:12   [failure-judge] judging failed for lcb:3674#r0: ValueError: no JSON object in judge response: '{"occurrences": [\n  {\n    "code": "B.1",\n    "component": "predict",\n    "evidence": "while stack and stack[-1][0] <= x:\\n                v, c, sm, _ = stack.pop()\\n                total -= v * c - sm' -- continuing without codes (logged once)
+16:10:41 lcb: judge read 1: {'taxonomy_fingerprint': '8cf50705291ee574', 'taxonomy_codes': 19, 'judge_calls': 240, 'traces_judged': 237, 'judge_failures': 3, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+16:11:59   [failure-judge] judging failed for lcb:abc397_f#r0: ValueError: no JSON object in judge response: '{"occurrences": [{"code": "B.1", "component": "predict", "evidence": "mid(i+1..j) increases by 1 exactly when i < p, so range add on [1, p-1]"}, {"code": "B.2", "component": "predict", "evidence": "be' -- continuing without codes (logged once)
+2026/12/07 16:12:19 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+2026/12/07 16:16:15 WARNING dspy.clients.lm: LM response was truncated due to exceeding max_tokens=16384. You can inspect the latest LM interactions with `dspy.inspect_history()`. To avoid truncation, consider passing a larger max_tokens when setting up dspy.LM. You may also consider increasing the temperature (currently 0.6)  if the reason for truncation is repetition.
+16:17:33 lcb: judge read 2: {'taxonomy_fingerprint': '8cf50705291ee574', 'taxonomy_codes': 19, 'judge_calls': 240, 'traces_judged': 235, 'judge_failures': 5, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+lcb: rows 80 rollouts judged 232 pass rate 0.5259  taxonomy review_required (19 codes) gate {'final_kappa': 0.18749999999999972, 'final_coverage': 1.0, 'final_kappa_n_subjects': 27, 'annotator_count': 4, 'annotator_model_diversity': 'single-model', 'rounds_completed': 5, 'learned_rules': 3, 'anchor_examples': 20}
+lcb: AdaMAST fires on passes 0.2295 / fails 0.8455  any-code kappa 0.6813  saved runs 3 alignment corr 0.7685 (aligned True)
+lcb: fate pairs 102  AUC class rate 0.7852  AUC AdaMAST 0.637
+=== GLITCHMAP SCREEN RESULT ===
+node E7  orx run 38656dcd-2ae4-4cdc-9a55-a48bc95a2b13  config 808beebdd102
+bird: rows 50 rollouts judged 149 pass rate 0.3893  taxonomy accepted (22 codes) gate {'final_kappa': 1.0, 'final_coverage': 1.0, 'final_kappa_n_subjects': 23, 'annotator_count': 4, 'annotator_model_diversity': 'single-model', 'rounds_completed': 4, 'learned_rules': 1, 'anchor_examples': 24}
+bird: AdaMAST fires on passes 0.8103 / fails 0.9011  any-code kappa 0.7477  saved runs 2 alignment corr 0.7686 (aligned True)
+bird: fate pairs 68  AUC class rate 0.8509  AUC AdaMAST 0.5682
+lcb: rows 80 rollouts judged 232 pass rate 0.5259  taxonomy review_required (19 codes) gate {'final_kappa': 0.18749999999999972, 'final_coverage': 1.0, 'final_kappa_n_subjects': 27, 'annotator_count': 4, 'annotator_model_diversity': 'single-model', 'rounds_completed': 5, 'learned_rules': 3, 'anchor_examples': 20}
+lcb: AdaMAST fires on passes 0.2295 / fails 0.8455  any-code kappa 0.6813  saved runs 3 alignment corr 0.7685 (aligned True)
+lcb: fate pairs 102  AUC class rate 0.7852  AUC AdaMAST 0.637
+gpqa: rows 45 rollouts judged 134 pass rate 0.6418  taxonomy accepted (17 codes) gate {'final_kappa': 1.0, 'final_coverage': 0.9166666666666666, 'final_kappa_n_subjects': 24, 'annotator_count': 4, 'annotator_model_diversity': 'single-model', 'rounds_completed': 5, 'learned_rules': 2, 'anchor_examples': 15}
+gpqa: AdaMAST fires on passes 0.1744 / fails 0.6042  any-code kappa 0.6362  saved runs 2 alignment corr 0.7599 (aligned True)
+gpqa: fate pairs 33  AUC class rate 0.8309  AUC AdaMAST 0.6654
+natplan: rows 50 rollouts judged 149 pass rate 0.8591  taxonomy review_required (15 codes) gate {'final_kappa': 0.7333333333333334, 'final_coverage': 1.0, 'final_kappa_n_subjects': 10, 'annotator_count': 4, 'annotator_model_diversity': 'single-model', 'rounds_completed': 5, 'learned_rules': 1, 'anchor_examples': 22}
+natplan: AdaMAST fires on passes 0.9297 / fails 0.8571  any-code kappa 0.5396  saved runs 2 alignment corr 0.2207 (aligned False)
+natplan: fate pairs 12  AUC class rate 0.8519  AUC AdaMAST 0.4259
+toolhop: rows 50 rollouts judged 149 pass rate 0.5772  taxonomy None (None codes) gate None
+toolhop: AdaMAST fires on passes 0.9884 / fails 0.9683  any-code kappa 0.5613  saved runs 2 alignment corr 0.6291 (aligned True)
+toolhop: fate pairs 68  AUC class rate 0.7999  AUC AdaMAST 0.5461
+bfcl: rows 49 rollouts judged 142 pass rate 0.7817  taxonomy None (None codes) gate None
+bfcl: AdaMAST fires on passes 0.8559 / fails 0.8387  any-code kappa 0.5754  saved runs 3 alignment corr 0.7385 (aligned True)
+bfcl: fate pairs 21  AUC class rate 0.9663  AUC AdaMAST 0.3221
+analysis: {"tasks": ["bird", "lcb", "gpqa", "toolhop", "bfcl"], "pairs": 225, "rows": 104, "non_dead_rows": 60, "per_task": {"bird": {"rows": 30, "pairs": 57}, "lcb": {"rows": 33, "pairs": 86}, "gpqa": {"rows": 13, "pairs": 24}, "toolhop": {"rows": 20, "pairs": 40}, "bfcl": {"rows": 8, "pairs": 18}}, "auc_history": 0.8287, "auc_history_ci": [0.7511, 0.8909], "auc_adamast": 0.4807, "auc_adamast_ci": [0.3817, 0.5953], "diff": 0.348, "diff_ci": [0.2165, 0.466], "auc_history_no_dead": 0.6933, "auc_history_no_dead_ci": [0.5827, 0.7915], "clause_diff": true, "clause_no_dead": true, "verdict": "HOLDS AT N"}
+cost $1.2167  wall 111.2 min
+=== END ===

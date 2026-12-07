@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "review_required",
+  "created_at": "2026-12-07T13:04:36.372864+00:00",
+  "request": {
+    "traces": "runs/fatetools/lcb/adamast-traces.jsonl",
+    "output": "/root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast",
+    "provider": "openai",
+    "model": "z-ai/glm-5.3-flash",
+    "options": {
+      "max_rounds": 5,
+      "kappa_target": 0.75,
+      "coverage_floor": 0.7,
+      "no_early_stop": false,
+      "max_output_tokens": 8192,
+      "aws_region": null,
+      "aws_profile": null
+    }
+  },
+  "model_provider": {
+    "provider": "openai",
+    "model": "z-ai/glm-5.3-flash",
+    "max_output_tokens": 8192
+  },
+  "acceptance": {
+    "kappa_metric": "macro Fleiss kappa over used codes",
+    "kappa_target": 0.75,
+    "coverage_floor": 0.7,
+    "final_kappa": 0.18749999999999972,
+    "final_coverage": 1.0,
+    "final_kappa_ci95": [
+      0.058823529411764955,
+      0.27999999999999947
+    ],
+    "final_kappa_n_subjects": 27,
+    "annotator_model_diversity": "single-model",
+    "passed": false
+  },
+  "trace_input": {
+    "trace_count": 240,
+    "files": [
+      "/root/.local/share/openresearch/local-runs/38656dcd-2ae4-4cdc-9a55-a48bc95a2b13/repo/runs/fatetools/lcb/adamast-traces.jsonl"
+    ],
+    "formats": {
+      "adamast": 240
+    },
+    "empty_trajectories": 0
+  },
+  "agreement": {
+    "final_kappa": 0.18749999999999972,
+    "final_coverage": 1.0,
+    "final_kappa_ci95": [
+      0.058823529411764955,
+      0.27999999999999947
+    ],
+    "final_kappa_n_subjects": 27,
+    "kappa_history": [
+      0.7146978021978021,
+      0.28455284552845594,
+      -0.06976744186046581,
+      1.0,
+      0.18749999999999972
+    ],
+    "coverage_history": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "annotator_count": 4,
+    "annotator_model_diversity": "single-model",
+    "rounds_completed": 5,
+    "learned_rules": 3,
+    "anchor_examples": 20
+  },
+  "codebook": {
+    "shipped": true,
+    "learned_rules": 3,
+    "anchor_examples": 20
+  },
+  "artifacts": {
+    "normalized_traces": "artifacts/inputs/traces.normalized.jsonl",
+    "trace_report": "artifacts/inputs/trace_report.json",
+    "draft_taxonomy": "taxonomy.draft.json",
+    "agreement_input": "artifacts/agreement/taxonomy.input.json",
+    "final_taxonomy": "taxonomy.json"
+  }
+}

@@ -1,0 +1,2173 @@
+{
+  "schema_version": 1,
+  "strategy": "baseline",
+  "status": "review_required",
+  "display_name": "Generated agent traces failure taxonomy",
+  "domain": "Generated agent traces",
+  "summary": "Failure modes generated and agreement-checked from 240 traces.",
+  "codes": [
+    {
+      "id": "A.1",
+      "name": "Adapter_Parse_Failure",
+      "description": "Apply code A.1 when the adapter's raw output (the exact string returned by the LM, inspected before any repair, re-prompting, or retry) fails structural validation. Determine applicability by checking conditions 1-4 IN ORDER; STOP at the first condition that matches. Condition 1 - EMPTY: raw string is empty after stripping whitespace, OR equals the literal string 'null'. Condition 2 - NON-PARSEABLE: json.loads(raw) raises an exception (SyntaxError/JSONDecodeError), OR parsing succeeds but the top-level element is not a JSON object (e.g., it is an array, string, or number). Condition 3 - MISSING REQUIRED FIELDS: parsing succeeds AND the top-level object is a JSON object, but it lacks key 'reasoning' or key 'answer', OR a present key fails its type check: 'reasoning' must be a non-empty string; 'answer' must be a non-empty string. Values of null, absent keys, or wrong types (objects, arrays, numbers) fail this check. Condition 4 - TRUNCATION: json.loads fails AND the raw string shows at least one of: (a) an odd count of the substring '```', (b) unbalanced braces/brackets counted over the whole string, or (c) the final non-whitespace character is not one of '.', '!', '?', '}', ']', '\"', ')'. Decision rule: code A.1 applies iff the adapter logs or throws a parse error, OR the parsed result is None, OR condition 1, 2, 3, or 4 is met. Conditions are evaluated on the raw string only; never apply A.1 based on response content quality (e.g., wrong answer, incoherent reasoning), only on structure.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Use when ANY of the following is observably true on the raw response string: (1) the string is empty after stripping whitespace or equals 'null'; (2) json.loads raises an error, or the top-level parsed value is not an object; (3) the top-level object lacks 'reasoning' or 'answer', or either key is null, an empty string, or of the wrong type; (4) the string fails to parse and shows truncation markers (odd number of ``` markers, unbalanced braces/brackets/quotes, or missing sentence-final/closing punctuation at the end). Also use when the adapter itself logs or throws a parse exception for this response.",
+      "when_not_to_use": "Do NOT use when: the response parses as valid JSON and contains both 'reasoning' and 'answer' as non-empty strings, even if the content is low-quality, contradictory, or off-topic (that is a content-quality issue, not a parse failure); the adapter returned a degraded but parseable response that a repair step later fixed (evaluate only the raw pre-repair string, and if it was structurally valid, do not apply A.1); the failure was a network error, timeout, or rate-limit (use the appropriate error/infrastructure code); the response was empty because of an upstream API error rather than LM output (check the error type first); the response contains extra fields, malformed trailing whitespace, or unusual formatting but still satisfies conditions 1-3."
+    },
+    {
+      "id": "A.2",
+      "name": "Generation_Repetition_Loop",
+      "description": "The LM enters a degenerate repeating pattern within a single response — restating the same reasoning lines, duplicating code blocks, or cycling — producing no new content until truncation or parse failure.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Output parses (or is salvaged) but is dominated by verbatim/near-verbatim repetition that prevents task progress.",
+      "when_not_to_use": "A single truncated response without repetitive cycling (use A.1 with truncation attribute)."
+    },
+    {
+      "id": "A.3",
+      "name": "API_Service_Error",
+      "description": "The LM call fails at the infrastructure level — server errors (503), rate limiting, timeout, or connection failure — including when all resample attempts (r0/r1/r2) fail with the same system error, so the predict module never receives usable output.",
+      "category": "A",
+      "severity": "critical",
+      "when_to_use": "Infrastructure-level call failure, whether on a single call or persisting identically across all resample attempts of a singleton module.",
+      "when_not_to_use": "The call succeeded but the adapter could not parse the output (use A.1), or the model generated a degenerate repetition loop (use A.2)."
+    },
+    {
+      "id": "A.4",
+      "name": "Context_Window_Overflow",
+      "description": "A.4 Context_Window_Overflow: The prompt assembly failed because it exceeded the model's context limit, evidenced by at least ONE of the following three mutually-checkable artifacts. Annotators must apply these tests in order and record which artifact was used. ARTIFACT 1 — SYSTEM ERROR (strongest): The log contains an explicit error or warning message from the API/SDK/framework. Accept ONLY if the message matches one of the patterns: 'context length', 'maximum context', 'max context', 'context_length_exceeded', 'max_tokens', 'prompt is too long', 'too many tokens', 'request too large', 'reduce the length', or the provider's documented error code (e.g., openai 'context_length_exceeded', anthropic 'prompt_too_long', HTTP 400 with token-count fields). Annotators must copy the exact message verbatim into the annotation notes. Do NOT match these keywords when they appear inside user conversation text, model output, or tool output — the message must originate from the infrastructure layer. ARTIFACT 2 — STRUCTURAL TRUNCATION: Compare the assembled prompt against the trajectory history. Check each of the following; mark the artifact that matches: (2a) A tool result present in an earlier log entry appears in the current prompt as: empty string, a truncation placeholder, or cut mid-token mid-string with no closing structure. The annotator must paste (i) the full original tool result and (ii) the truncated version from the prompt. (2b) A message that appeared in the prior call's prompt (e.g., the initial system prompt, an earlier system reminder) is absent from the current call, where the prompt-construction logic would never intentionally drop it (i.e., no visible 'drop if' condition in the assembly code or spec). The annotator must name the missing message and the call numbers where it was present vs. absent. ARTIFACT 3 — EVICTION ACKNOWLEDGMENT (weakest, use only when 1 and 2 are unavailable): The model's response in the log explicitly names specific missing content (quote it) AND the annotator confirms that exact content is absent or partial in the logged prompt (paste the check). Generic complaints ('I don't have the info') without naming specific content do NOT qualify. OVERRIDE — TOKEN COUNT: If none of the three artifacts apply, the annotator may instead compute an exact token count of the assembled prompt (state the tokenizer used, e.g., the model's documented tokenizer or tiktoken encoding) and show it exceeds the documented limit for that model (cite the source: API docs page, provider announcement, or the logged limit value returned by the API). Estimation by characters/4, word counts, or eyeballing is prohibited. PRECEDENCE AND BOUNDARIES: When multiple artifacts appear, prefer 1 > 2 > 3. Degraded output quality alone (confusion, repetition, hallucination, drift) is never sufficient without one of the above. If the overflow was handled gracefully by documented design (e.g., a stated truncation policy in the system spec that produced the truncation), code that policy's failure instead — A.4 is for the size-driven failure itself.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Apply A.4 only when exactly one of the following is verified and recorded: (1) a verbatim infrastructure-layer error/warning message matching the accepted keyword/code list, quoted in notes; (2a) a side-by-side of an earlier full tool result vs. its truncated/emptied/placeholder version in the later prompt; (2b) a named message present in call N's prompt and absent from call N+1's prompt with no intentional drop rule; (3) a model statement naming specific missing content, pasted, plus confirmation that content is absent in the prompt; OR an exact tokenizer-based count with the tokenizer and documented model limit cited, showing the total exceeds the limit.",
+      "when_not_to_use": "Do NOT use A.4 when: (1) the model produces poor output but no error, truncation, or eviction artifact exists — this is a quality failure, not overflow; (2) the annotator merely estimates that 'the prompt looks too long' without counting or observing an error/truncation; (3) the failure is caused by something else observable — e.g., a tool returned an error, malformed JSON, an invalid API key, rate limiting, or the model simply ignored available context; (4) content is missing due to a bug or intentional design in the assembly logic that is unrelated to size limits (verify by checking whether the missing content fits within the limit); (5) the model hallucinates that context was missing when the logged prompt verifiably contains the full content; (6) the API silently drops trailing messages but the failure cannot be linked to any observable truncation or error. If the annotator is uncertain whether missing content was due to overflow or a pipeline bug, do not apply A.4 — flag for review instead."
+    },
+    {
+      "id": "A.5",
+      "name": "Instruction_Compliance_Failure",
+      "description": "The LM returns parseable output but ignores explicit instructions — solving a different problem than asked, violating the required output format/schema, or disregarding system-prompt constraints — so downstream steps receive non-conforming or off-target content.",
+      "category": "A",
+      "severity": "major",
+      "when_to_use": "Response is well-formed but wrong in kind: wrong question answered, required format/fields present but wrong shape or content type, or system-prompt constraints (e.g., 'output only JSON', 'do not use tools') violated.",
+      "when_not_to_use": "Output is structurally unparseable (use A.1), or the error stems from missing prior context (use A.5), or infrastructure failure (use A.4)."
+    },
+    {
+      "id": "B.1",
+      "name": "Solver_Algorithmically_Incorrect_Solution",
+      "description": "Solver's code or reasoning produces an incorrect or invalid answer on valid inputs — due to a fundamentally wrong algorithm, flawed mathematical/logical reasoning, misread constraints or rules, or a logic bug (wrong conditions, wrong variable choices, procedure that doesn't solve the stated problem). Includes constructive-output failures (incomplete construction, missing certificate, choosing an invalid answer when multiple exist).",
+      "category": "B",
+      "severity": "critical",
+      "when_to_use": "When the solver's approach or implementation is wrong in principle or in detail, including misread problem rules, flawed logic bugs, and invalid/incomplete constructive answers.",
+      "when_not_to_use": "When the algorithm is sound but fails only on degenerate/boundary inputs (use B.2); when the issue is I/O format (B.3); when it's a complexity/time-limit violation (B.4); when it's a system failure like timeout or crash.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.2",
+      "name": "Solver_Edge_Case_Overlooked",
+      "description": "Solver's algorithm is broadly sound but the code fails to guard or correctly handle boundary/degenerate cases: empty inputs, single-element inputs, off-by-one boundaries, all-equal values, zero/negative magnitudes, or minimal-size instances.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When failures occur only on degenerate or boundary inputs while the general algorithm is correct.",
+      "when_not_to_use": "When the core algorithm or logic is wrong even on typical inputs (B.1); when the issue is I/O format or complexity.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.3",
+      "name": "Solver_Complexity_Constraint_Violation",
+      "description": "Solver produces a correct-in-principle solution whose time/space complexity exceeds the problem's stated constraints.",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the algorithm is correct but asymptotically too slow or memory-hungry for stated limits.",
+      "when_not_to_use": "For actual runtime timeouts or memory-kill system events (system failure, not quality); for wrong answers.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.4",
+      "name": "Solver_Output_Format_Mismatch",
+      "description": "Solver's code reads or writes data in a format inconsistent with the problem's specified I/O format: wrong delimiter, wrong number of lines, extra/missing output, wrong ordering of printed fields, or wrong precision.",
+      "category": "B",
+      "severity": "minor",
+      "when_to_use": "When the computed answer is plausibly correct but the emitted input/output format deviates from the specification.",
+      "when_not_to_use": "When the answer itself is wrong (B.1); when no output is produced due to a crash or timeout (system failure).",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "B.5",
+      "name": "Solver_Reasoning_Code_Mismatch",
+      "description": "Solver's emitted code does not implement the strategy described in its own reasoning — the plan and the implementation diverge (different algorithm, different data structures, skipped steps).",
+      "category": "B",
+      "severity": "major",
+      "when_to_use": "When the written reasoning describes a valid approach but the code demonstrably implements something else.",
+      "when_not_to_use": "When both reasoning and code are simply wrong (B.1); when code faithfully implements a flawed plan.",
+      "applies_to_role": "solver"
+    },
+    {
+      "id": "C.1",
+      "name": "Unjustified_Problem_Structure_Assumption",
+      "description": "The reasoning introduces a structural claim about the problem's solution space or input (e.g., 'optimal window must have a certain form', 'configuration must be a Ferrers diagram', 'unconstrained elements are irrelevant') that is asserted rather than derived, and the rest of the solution builds on it.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When a reduction or characterization of valid/optimal solutions is stated without derivation, especially claims that unconstrained items impose no constraints or that certain cases can be ignored.",
+      "when_not_to_use": "When the claim is genuinely forced by the problem statement and its derivation is sketched in the trace; when the issue is misreading the stated rules (that is a different code)."
+    },
+    {
+      "id": "C.2",
+      "name": "Invariant_Identity_Wrong",
+      "description": "The reasoning derives or asserts a closed-form identity, invariant, or combinatorial characterization that is actually false (e.g., 'smoke cells equal prefix positions', 'answer is sum over boundary elements'), and the entire solution rests on it.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When the trace states a mathematical fact about the problem (a set equals something, a sum decomposes in a certain way, a characterization holds) and a judge can see the claim is unsupported or contradicted by reasoning shown earlier in the trace.",
+      "when_not_to_use": "When the identity is correct and the failure is an off-by-one or indexing bug in code; when the error is only in counting/combining terms arithmetically in code (that is an implementation error)."
+    },
+    {
+      "id": "C.3",
+      "name": "Counting_Case_Decomposition_Error",
+      "description": "The reasoning enumerates cases or sub-structures (e.g., configurations of a combinatorial count) but misses a case, double-counts, or includes invalid cases, in the analytic derivation shown in the trace.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace visibly partitions possibilities (e.g., 'k=1, k=2, k=3, k=4') and the partition itself is incomplete or overlapping — detectable by checking the partition against the stated definitions, not by solving the problem.",
+      "when_not_to_use": "When the decomposition is complete but the per-case formulas in code are wrong; when the issue is a wrong interpretation of the problem's definition (misinterpretation, not case-splitting)."
+    },
+    {
+      "id": "C.4",
+      "name": "Premature_Convergence_From_Samples",
+      "description": "The reasoning terminates exploration because samples appear to pass, declaring correctness or abandoning a needed check on that basis (e.g., 'checked manually for samples; sample 4 fails per the greedy' while still committing to the greedy).",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace explicitly (or implicitly) uses sample validation as the justification for correctness, or notices an inconsistency with samples but dismisses it instead of revising the approach.",
+      "when_not_to_use": "When samples are used only as a sanity check after a valid argument; when the failure is failing to test edge cases in code at all (edge-case codes)."
+    },
+    {
+      "id": "C.5",
+      "name": "Simulation_Process_Mischaracterization",
+      "description": "The reasoning models a step-by-step process (simulation, game, movement, absorption) with simplified rules or state that omit interactions the problem defines, e.g., tracking only a subset of state or claiming a process has a simpler equivalent form without justification.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When the trace describes the process dynamics in a reduced form (only final positions, only one agent, only prefix states) that visibly discards state the problem statement says matters.",
+      "when_not_to_use": "When the reduction to simpler dynamics is correctly argued; when the simplification loses only a trivial detail like off-by-one indexing (implementation error)."
+    },
+    {
+      "id": "C.6",
+      "name": "Approach_Complexity_Mismatch_Unacknowledged",
+      "description": "The reasoning commits to a strategy whose cost is fundamentally incompatible with the constraints given, and either fails to notice this or hand-waves it away, rather than the code merely exceeding limits by a constant factor.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace's described algorithm is asymptotically too slow for the stated constraints (e.g., enumerating windows of size up to 10^9, simulating 10^5 operations one at a time) and the trace shows no awareness of the issue.",
+      "when_not_to_use": "When the complexity analysis exists but is arithmetically wrong by a constant; when the chosen approach is actually adequate — this requires only plausible reasoning visible in the trace, not verifying big-O precisely."
+    },
+    {
+      "id": "C.7",
+      "name": "Contradictory_Reasoning_Ignored",
+      "description": "The trace contains an internal contradiction — a conclusion, sample, or intermediate result that conflicts with an earlier stated claim — and the reasoning proceeds without resolving it.",
+      "category": "C",
+      "severity": "critical",
+      "when_to_use": "When within a single trace, two statements cannot both be true (e.g., a derived value conflicts with a walked-through example, or an assertion is later silently reversed) and no reconciliation is offered.",
+      "when_not_to_use": "When the contradiction is later explicitly caught and resolved; when the conflict is between the solution and the correct answer (which the judge cannot know without solving)."
+    },
+    {
+      "id": "C.8",
+      "name": "Boundary_And_Extremal_Case_Reasoning_Gap",
+      "description": "The analytic reasoning itself (not the code) fails to consider or mishandles degenerate/extremal conditions — empty sets, all-equal inputs, single elements, values at constraint limits — leading to an invalid derivation.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace's argument breaks at a boundary: e.g., 'gaps = merges − 1' logic mishandled, 'unconstrained rows impose nothing' at a limit, a formula derived assuming nonempty/nontrivial inputs applied to degenerate ones.",
+      "when_not_to_use": "When the general reasoning is fine but the code mishandles an edge case (implementation/edge-case codes); when the boundary issue is caught and handled within the trace."
+    },
+    {
+      "id": "C.9",
+      "name": "Inconsistent_Derivation_Application",
+      "description": "The reasoning derives a mathematical condition (often involving shifted or transformed indices/variables) but then restates or applies a different version of that condition, typically dropping or altering an index shift between the derivation and its application within the same trace.",
+      "category": "C",
+      "severity": "major",
+      "when_to_use": "When the trace text itself contains a derivation of a condition (e.g., 'A[x1+1] == A[x2+1] is needed') and subsequently applies a different, unshifted version (e.g., 'A[x1] == A[x2]') without justification — the inconsistency is visible purely by comparing the two statements in the trace.",
+      "when_not_to_use": "When the derivation and application are consistent and the failure lies elsewhere (e.g., the derivation is wrong but internally consistent); or when the mismatch is between separate artifacts (reasoning vs. code) with no internal contradiction in the reasoning text itself."
+    }
+  ],
+  "generation": {
+    "provider": "openai",
+    "model": "z-ai/glm-5.3-flash",
+    "trace_count": 240,
+    "agreement": {
+      "final_kappa": 0.18749999999999972,
+      "final_coverage": 1.0,
+      "final_kappa_ci95": [
+        0.058823529411764955,
+        0.27999999999999947
+      ],
+      "final_kappa_n_subjects": 27,
+      "kappa_history": [
+        0.7146978021978021,
+        0.28455284552845594,
+        -0.06976744186046581,
+        1.0,
+        0.18749999999999972
+      ],
+      "coverage_history": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "annotator_count": 4,
+      "annotator_model_diversity": "single-model",
+      "rounds_completed": 5,
+      "learned_rules": 3,
+      "anchor_examples": 20
+    }
+  },
+  "codebook": {
+    "learned_rules": [
+      {
+        "situation": "When a model response is present but ends abruptly mid-sentence or mid-explanation (truncated output, 'finish_reason: length' equivalent)",
+        "code": "Use A.4",
+        "reason": "Because the taxonomy says Context_Window_Overflow covers prompt+generation exceeding the usable limit, and truncation-specific symptoms belong to A.4 even when no explicit error payload is present",
+        "not_code": "Don't confuse with A.3 (infrastructure errors return no partial content) or A.1 (content was produced and parseable, just incomplete)"
+      },
+      {
+        "situation": "When the error shows the trace/response/trajectory truncated or cut off mid-content with no explicit API error message",
+        "code": "Use A.4 (Context_Window_Overflow)",
+        "reason": "Because truncation mid-generation is the observable effect of the assembled content exceeding the model's usable context/token limit, which is what A.4 defines.",
+        "not_code": "Don't confuse with A.3 (API_Service_Error) — A.3 requires observable infrastructure failure signals (503, 429, timeout, connection error) that are absent here; when truncation is the symptom, overflow-specific evidence wins over the general code."
+      },
+      {
+        "situation": "When the trace ends with verdict INCOMPLETE and an empty final answer, with no output from downstream agents (checker/refiner/arbiter) and the pipeline visibly cut off at the solver stage",
+        "code": "Use A.4 (Context_Window_Overflow)",
+        "reason": "Because the taxonomy defines A.4 as prompt assembly exceeding the context window, which manifests as truncated/absent model output that starves downstream agents — matching the empty-answer, cut-off-at-solver signature.",
+        "not_code": "Don't confuse with A.1 — A.1 only applies when the adapter actually returned a raw non-empty string that failed parsing. If the output is empty and the pipeline was truncated, it is A.4; if the output is present but malformed, it is A.1; if the call failed at the infrastructure level (503, rate limit), it is A.3."
+      }
+    ],
+    "anchor_examples": [
+      {
+        "trace_id": "lcb:3658#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final answer is empty despite solver status 'success' — final verdict INCOMPLETE indicates the solution output was not captured/propagated",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver output contains only the task/problem statement (including truncated starter code 'class So') and no actual solution, reasoning, or code — the generation appears truncated or empty of substantive content",
+            "location": "AGENT (solver) output and RAW TRAJECTORY excerpt — ends mid-token at 'class So'",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Only a single agent (solver) appears in the trace; no checker, refiner, or arbiter outputs exist, suggesting downstream pipeline stages never ran or their outputs were lost",
+            "location": "AGENT OUTPUTS section",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Trajectory is truncated: the task description itself cuts off mid-sentence ('By choosing the pair as (6, 7), nums can be changed to [1, ') and the starter code is cut off ('class So'). The RAW TRAJECTORY excerpt is also truncated.",
+            "location": "AGENT (solver) block and RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver output ends mid-sentence with no solution, code, or reasoning present — solver did not produce a complete response despite status 'success'.",
+            "location": "End of solver output",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Truncation/infrastructure issue: the solver's generation appears cut off mid-token ('class So'), and the final answer is empty, resulting in verdict INCOMPLETE.",
+            "location": "Final Verdict: INCOMPLETE, Final Answer: empty",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Pipeline inconsistency: solver reported status 'success' despite producing no solution, and no checker/refiner/arbiter outputs exist to catch or repair the empty output.",
+            "location": "AGENT OUTPUTS section — only solver listed, status success",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1",
+            "A.3"
+          ],
+          [
+            "A.3",
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "lcb:3587#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The trace appears truncated: the task/question text cuts off mid-sentence (Example 2's travelScore is incomplete: '[[0,2,1],[2,0,4],[3,2,0'), suggesting an adapter/parse or truncation issue.",
+            "location": "AGENT (solver) output and RAW TRAJECTORY excerpt — both end mid-Example-2",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final Answer is empty and Final Verdict is INCOMPLETE — no solution was produced or persisted despite solver status 'success'.",
+            "location": "Final verdict / final answer field at top of trace",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver reports status 'success' but produced no visible solution or answer content in the trace — role not fulfilled (no code/answer delivered).",
+            "location": "AGENT (solver) block",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F3",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Final answer is empty and verdict is INCOMPLETE despite solver status 'success' — the solver failed to produce any answer/output.",
+            "location": "Final Verdict / Final Answer section; solver output shows task restatement but no solution",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Possible truncation: the solver output and RAW TRAJECTORY excerpt cut off mid-problem-statement ('they will earn stayScore[i][curr] poi...' / example 2 cut off at 'travelScore = [[0,2,1],[2,0,4],[3,2,0'), suggesting the trace or context may be truncated, which could explain the missing answer.",
+            "location": "End of solver output and RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver trajectory appears truncated/incomplete - only the task prompt is shown in the excerpt, and no solution code or answer was produced, leading to an empty final answer",
+            "location": "RAW TRAJECTORY (excerpt) ends at task statement; Final Answer field is empty",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Solver output appears truncated — the task prompt and trajectory are cut off mid-text ('they will earn stayScore[i][curr] poi...', 'travelScore = [[0,2,1],[2,0,4],[3,2,0'), and no complete solution/code or final answer is visible in the trace.",
+            "location": "[AGENT (solver)] block and RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "B.4"
+          ],
+          [
+            "B.4"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "B.4"
+          ],
+          []
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "lcb:abc399_b#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Empty final answer and verdict INCOMPLETE — solver produced no output, indicating an infrastructure failure (empty output/truncation)",
+            "location": "Final Verdict/Final Answer fields and agent output section",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver did not produce any solution code or answer for the ranking problem despite status 'success' (role failure — empty deliverable)",
+            "location": "[AGENT (solver)] output section",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Solver output appears truncated/incomplete — only the task statement excerpt is shown, with no solution or answer produced; final answer is empty and verdict is INCOMPLETE",
+            "location": "AGENT (solver) section / RAW TRAJECTORY excerpt, ends mid-sample-output ('Sample Outpu')",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "No actual solution or code was produced — the solver failed to fulfill its role of generating an answer (possibly a truncation or empty generation)",
+            "location": "End of raw trajectory excerpt; no solver solution content visible",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Final answer is empty despite solver status 'success' — the solver produced no usable solution output, resulting in an INCOMPLETE verdict",
+            "location": "Final Verdict / Final Answer section",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Trajectory appears truncated mid-problem statement (task text and raw trajectory excerpt cut off at 'Sample Outpu'), suggesting content loss/truncation in the pipeline",
+            "location": "End of TASK section / RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "system",
+            "description": "Task prompt/problem statement is truncated mid-way (Sample Output section cut off after 'Sample Outpu', and solver AGENT OUTPUT section ends abruptly mid-sentence at 'let l')",
+            "location": "AGENT OUTPUTS section and RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "solver",
+            "description": "Solver produced no final answer; final verdict is INCOMPLETE with empty final answer despite solver status 'success'",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "B",
+            "type_agreement": 0.75
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "B.4"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "B.4"
+          ],
+          [
+            "B.4"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "A.3"
+          ],
+          [
+            "B.4"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "lcb:abc377_a#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Empty final answer with verdict INCOMPLETE — the trace appears truncated (task statement and prompt cut off mid-sentence, e.g., 'rearrange' and 'BAC\\n\\nSampl').",
+            "location": "AGENT OUTPUTS / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver produced an empty final answer — no code/solution is present in the output (Final Answer is blank)",
+            "location": "Final Answer field / predict step",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 0.75
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "No solution or answer was produced; the final answer is empty despite solver status 'success', so the task ended INCOMPLETE with no output generated",
+            "location": "Final Answer field / end of trajectory (only 1 step, truncated prompt)",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.3",
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "lcb:3715#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE — no solution output was produced/recorded despite solver status showing 'success'",
+            "location": "Final Verdict / Final Answer fields, and RAW TRAJECTORY excerpt showing only the task prompt",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Trajectory is truncated - the RAW TRAJECTORY excerpt cuts off mid-statement in the starter code ('List[Li') and contains no actual solver reasoning or code, suggesting context truncation or missing trajectory content",
+            "location": "RAW TRAJECTORY excerpt, end of prompt",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Trajectory excerpt only contains the task/problem statement; no visible solver reasoning, code, or verification appears — suggesting output was truncated or a parse failure dropped the actual response (Category A)",
+            "location": "RAW TRAJECTORY (excerpt)",
+            "confidence": "medium",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Solver returned no solution content — the output appears truncated/empty, with only the task prompt echoed and the starter code cut off mid-line ('List[Li'). No algorithm or answer was produced.",
+            "location": "End of agent output / RAW TRAJECTORY excerpt, cutting off at starter_code",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E8",
+            "agent": "system",
+            "description": "Trajectory appears truncated during ingestion (the problem statement itself is cut off mid-token 'List[Li'), suggesting a context-window or truncation issue in the harness — possibly Type A (A.4 Context_Window_Overflow / A.1 Adapter_Parse_Failure) preventing the solver response from being captured.",
+            "location": "RAW TRAJECTORY excerpt boundaries",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          [
+            "A.1"
+          ],
+          [
+            "A.4",
+            "A.1"
+          ],
+          [
+            "A.1"
+          ],
+          [
+            "A.4",
+            "A.1"
+          ],
+          [
+            "A.4",
+            "A.1"
+          ]
+        ],
+        "reasoning": "Calibration example",
+        "round_added": 1
+      },
+      {
+        "trace_id": "lcb:3721#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "The problem statement itself is truncated mid-sentence ('...the number of mentions the user with id i has across all' — cut off before the rest of the description), and the solver produced no visible solution code or explanation. The 'Status: success' label conflicts with the absent substantive output.",
+            "location": "AGENT (solver) output and RAW TRAJECTORY excerpt — problem statement ends abruptly",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE — the assembled prompt plus any generation appears to have exceeded the usable context limit, yielding no complete response payload.",
+            "location": "Final Verdict / Final Answer fields; absence of any generated content in the trace",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The task/problem statement is truncated mid-sentence ('There can be multi...' / 'across all ...'), cutting off before the full problem specification, examples, and constraints are presented.",
+            "location": "TASK block in agent output and RAW TRAJECTORY excerpt — both end abruptly mid-problem-description",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver reports status 'success' but produced no visible solution content or final answer; the trajectory contains no code, reasoning, or answer text after the task statement.",
+            "location": "AGENT (solver) Status: success block — no solution content follows",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The solver's output is truncated — the 'AGENT OUTPUT' contains only the echoed task prompt, cut off mid-sentence ('There can be multi'), with no solution produced. Final answer is empty and verdict is INCOMPLETE.",
+            "location": "End of AGENT (solver) output / RAW TRAJECTORY excerpt; Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "Solver output is truncated mid-sentence ('There can be multi' cuts off abruptly); although status says 'success', the response is incomplete and no actual solution was produced. The observable symptom is mid-generation cut-off consistent with context/window truncation rather than a total failure (partial parseable content exists).",
+            "location": "[AGENT (solver)] output and raw trajectory — both end abruptly after the problem statement excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.1",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (0.83)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "lcb:3700#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is truncated/cut off mid-explanation (trajectory ends abruptly in the middle of the example explanation, e.g., '[1, 2, 2, 3, 3] does not have a unique middle mode because' with no continuation), and no solution was ever produced — final answer is empty.",
+            "location": "End of RAW TRAJECTORY excerpt / Final Answer field",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The trajectory is truncated mid-content: the raw trajectory cuts off abruptly mid-explanation (Example 2's explanation ends with 'because ' with no completion), and the final answer is empty with verdict INCOMPLETE despite a 'success' status. No API error payload is present; the observable symptom is truncated generation.",
+            "location": "End of RAW TRAJECTORY excerpt; final answer field empty",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The trajectory itself is truncated mid-content (cut off in Example 2's explanation with no closing), consistent with context/token-limit exhaustion rather than a clean API failure.",
+            "location": "RAW TRAJECTORY excerpt, final line ends mid-sentence",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver output is truncated: the trace cuts off mid-sentence within the problem statement's second example ('because ' with no continuation). No solution, code, or answer was ever produced.",
+            "location": "RAW TRAJECTORY excerpt — content ends abruptly after Example 2 explanation",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "lcb:abc387_a#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Model response is truncated: status shows 'success' but trajectory cuts off mid-sentence at '[STEP 1 of' with no generated code or answer produced, and the final answer is empty.",
+            "location": "RAW TRAJECTORY, after '[STEP 1 of' — generation begins then stops abruptly mid-content",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver response is truncated mid-sentence — output ends abruptly at '[STEP 1 of' with no solution, code, or final answer produced",
+            "location": "AGENT (solver) output, immediately after starter_code",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Raw trajectory excerpt is also cut off mid-content ('Sample Outpu' instead of 'Sample Output'), showing the assembled content did not fit the usable token limit; no API error payload is present",
+            "location": "RAW TRAJECTORY excerpt, end of predict PROMPT",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output is truncated: the trajectory ends abruptly mid-sentence ('[STEP 1 of ') and the prompt excerpt itself is cut off mid-word ('Sample Outpu'), with no actual solution or code produced. Final answer is empty.",
+            "location": "AGENT (solver) output block",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "lcb:arc196_b#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output/truncated trajectory: response is cut off mid-sentence (ends at 'distinguish placements only by the pattern of li') with no solution, code, or answer produced. Final answer is empty and verdict is INCOMPLETE.",
+            "location": "End of solver raw trajectory excerpt / agent output",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-sentence (cuts off at 'if we distinguish placements only by the pattern of li') and the final answer is empty despite a 'success' status — the model response ends abruptly mid-explanation with no explicit API error.",
+            "location": "AGENT (solver) output / RAW TRAJECTORY excerpt — both end mid-sentence identically",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Trajectory/response is truncated mid-sentence: both the task excerpt in the solver output and the raw trajectory cut off abruptly mid-explanation ('distinguish placements only by the pattern of li'), with no explicit API error message.",
+            "location": "Raw trajectory excerpt, end of content",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "lcb:abc398_g#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Content is cut off mid-sentence (the problem statement excerpt and trajectory end abruptly mid-explanation: 'For every 1<= i <= k,' with no continuation), and the final verdict is INCOMPLETE with an empty final answer — observable truncation of assembled content rather than an API service failure signal.",
+            "location": "End of RAW TRAJECTORY excerpt and Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Task text is truncated mid-sentence (the problem statement cuts off at 'For every 1\\leq i \\leq k,' before the odd cycle definition completes), indicating the assembled prompt exceeded the usable context limit",
+            "location": "AGENT OUTPUTS [AGENT (solver)] TASK section / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver response is also truncated, ending abruptly mid-sentence at 'then add an edge connecting ve', so no solution was ever produced",
+            "location": "AGENT OUTPUTS [AGENT (solver)] Status: success output, end of text",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — the assembled response ends without any produced solution, consistent with generation being cut off due to prompt+generation exceeding the usable context/token limit.",
+            "location": "Trace header (Final Verdict / Final Answer fields)",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F3",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The solver's output is truncated mid-task/mid-sentence (cuts off in the middle of the problem statement echo, e.g., 'For every 1\\leq i \\leq k,'), with no actual solution generated; status says 'success' but there is no answer content.",
+            "location": "AGENT (solver) output — ends abruptly mid-statement",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "system",
+            "description": "The solver's output is truncated mid-sentence: the response contains only the beginning of the echoed task prompt and cuts off abruptly ('For every 1\\leq i \\leq k,'), with no solution content produced afterward. The final answer is empty and the verdict is INCOMPLETE, indicating generation was cut off before any solution could be emitted.",
+            "location": "AGENT (solver) output and RAW TRAJECTORY excerpt — both end mid-sentence; Final Answer field is empty",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 2
+      },
+      {
+        "trace_id": "lcb:abc399_b#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The assembled trajectory content is truncated mid-content: the problem statement is cut off at 'Sample Outpu' (mid-word), and no model response was produced despite the solver's reported 'success' status, with the final verdict being INCOMPLETE and an empty final answer.",
+            "location": "End of the raw trajectory excerpt / solver output",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Solver output ends abruptly mid-sentence ('Let x be the maximum score among the people whose ranks are currently undetermined, and l') with no solution or explanation produced; final answer is empty and verdict is INCOMPLETE.",
+            "location": "AGENT (solver) output — truncated mid-generation",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Solver output truncated mid-generation — response ends abruptly with no final answer, verdict INCOMPLETE, empty final answer.",
+            "location": "End of solver agent output / final answer",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver output appears to be just the problem statement repeated with no solution code or answer; final answer is empty, suggesting the model echoed the task rather than solving it (possible truncation/incomplete generation — only the beginning of the task text is visible and the output cuts off mid-statement)",
+            "location": "AGENT (solver) output and RAW TRAJECTORY — output ends abruptly at 'Sample Outpu' with no generated solution",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The trajectory/output is truncated mid-word ('Sample Outpu'), indicating the response was cut off before producing any solution content — consistent with context window overflow / truncation",
+            "location": "End of RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "lcb:arc190_a#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver response is truncated mid-sentence (cuts off at 'set x' while explaining the operations), with no analysis or solution produced afterward.",
+            "location": "AGENT (solver) output, near the beginning of the Operation 1 description",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Solver output and the raw trajectory are truncated mid-content: the problem statement ends abruptly at 'set x' (Operation 1 description), and the solver's own output ends at the same cut point. This is a truncation of the assembled prompt/generation, the observable symptom of the content exceeding the usable context window.",
+            "location": "End of [AGENT (solver)] output and end of RAW TRAJECTORY excerpt ('...set x')",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-content — the trajectory/output ends abruptly mid-sentence (within the problem statement echo / 'set x ...'), with no solution, code, or completion produced. Status shows 'success' but final answer is empty.",
+            "location": "AGENT (solver) output block and RAW TRAJECTORY — text cuts off at 'set x' with no further content",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-generation — it ends abruptly mid-sentence while restating the problem statement ('if L_i <= j <= R_i holds, set x'), producing no solution, code, or reasoning. Status reports 'success' but the final answer is empty and verdict is INCOMPLETE.",
+            "location": "AGENT OUTPUTS / [AGENT (solver)] — end of output, cut off mid-sentence",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "lcb:3715#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Trajectory/starter code cut off mid-content: the starter code ends abruptly at 'List[Li' mid-identifier, and the AGENT OUTPUTS section ends mid-example with no solution content produced. This is truncation of assembled content.",
+            "location": "End of AGENT OUTPUTS block and end of RAW TRAJECTORY excerpt (starter_code: ... 'List[Li')",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver response is truncated mid-line — the output ends abruptly in the middle of the starter code ('List[Li'), with no solution, explanation, or final answer produced. Status reports 'success' but the observable symptom is a cut-off generation.",
+            "location": "End of AGENT (solver) output / end of RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "lcb:3658#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-content — it cuts off abruptly in the middle of Example 1's explanation ('nums can be changed to [1, ') with no completion, no error message, and no answer produced. The generation began normally and was cut off, the classic symptom of assembled content exceeding the usable context/token limit.",
+            "location": "AGENT (solver) output and RAW TRAJECTORY excerpt, both ending mid-sentence in Example 1 explanation",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — no solution was extracted because the solver never produced one to extract. This is a downstream consequence of the truncated generation, not an independent parse failure (content was produced and parseable up to the cut point).",
+            "location": "Final Verdict / Final Answer fields at top of trace",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 2,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver response is truncated mid-sentence — output ends abruptly in the middle of the example explanation ('nums can be changed to [1,'), with no solution code or answer produced. Status shows 'success' but content is cut off mid-generation, the classic observable signature of token/context limit exhaustion.",
+            "location": "End of solver [AGENT] output / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "lcb:3657#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The task/problem text itself is truncated mid-sentence — the trace shows 'Note that the rectangles do not ove' in the AGENT OUTPUT excerpt and 'We can make horizontal cuts at' at the end of the raw trajectory, cutting off mid-explanation.",
+            "location": "AGENT (solver) TASK section and RAW TRAJECTORY excerpt, both end mid-sentence",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "The solver's output was cut off mid-content — the task text itself ends abruptly ('Note that the rectangles do not ove...') and the raw trajectory excerpt also terminates mid-sentence with no solution, no final answer, and no explicit API error message",
+            "location": "AGENT OUTPUTS / RAW TRAJECTORY — both end mid-word/mid-sentence with empty final answer",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "The solver's output is truncated mid-explanation ('We can make horizontal cuts at'), with no final answer produced — final verdict is INCOMPLETE and final answer is empty. This is a truncated-response symptom with no API error payload.",
+            "location": "Raw trajectory, end of solver output",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "The problem statement in the trajectory is truncated mid-sentence ('We can make horizontal cuts at') and no model response/code was produced; final answer is empty and verdict is INCOMPLETE.",
+            "location": "RAW TRAJECTORY excerpt, task prompt truncation; Final Verdict: INCOMPLETE with empty Final Answer",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 3
+      },
+      {
+        "trace_id": "lcb:abc398_g#r0",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Solver output is truncated mid-sentence — the agent's output ends abruptly at 'add an edge connecting ve' while restating the task, with no solution, code, or final answer produced.",
+            "location": "AGENT (solver) output block / RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final answer is empty and verdict is INCOMPLETE despite solver reporting status 'success' — no deliverable content was extracted, consistent with the generation being cut off before completion.",
+            "location": "Header: Final Verdict: INCOMPLETE, Final Answer: (empty)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "Solver response is truncated mid-sentence ('...For every 1\\leq i \\leq k,'), producing no solution and leaving the final verdict INCOMPLETE with an empty final answer.",
+            "location": "End of agent output / raw trajectory excerpt — output cuts off while restating the problem's odd-cycle definition, before any solution is attempted.",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver output is truncated/cut off mid-content — the trace ends abruptly mid-sentence ('For every 1≤i ≤ k, ...') with no solution, code, or answer produced. Final verdict is INCOMPLETE with an empty final answer.",
+            "location": "End of AGENT (solver) output / RAW TRAJECTORY excerpt; Final Answer field empty",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The pipeline delivered no usable result: status 'success' was reported but the final answer is empty and the verdict is INCOMPLETE, indicating the assembled content was cut off before any generation completed (truncation symptom with no explicit API error payload).",
+            "location": "Overall trace — Final Verdict: INCOMPLETE, Final Answer: empty despite 'Status: success'",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-sentence: the task prompt itself cuts off at 'For every 1\\leq i \\leq k,' and the response trajectory shows no completed solution — generation ended abruptly with no final answer produced.",
+            "location": "RAW TRAJECTORY excerpt — text ends abruptly mid-definition; AGENT OUTPUTS show 'Status: success' but Final Answer is empty and Final Verdict is INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E7",
+            "agent": "solver",
+            "description": "Empty final answer despite 'success' status — the model generated no parseable solution content, consistent with the response being cut off before completion.",
+            "location": "Final Verdict: INCOMPLETE, Final Answer: (empty), alongside solver Status: success",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "lcb:3676#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "The assembled prompt/trajectory is truncated mid-content: the RAW TRAJECTORY excerpt cuts off at 'starter_code: class S' and the predict prompt excerpt cuts off mid-example ('Input: n = 3' with no completion). The final answer is empty and the verdict is INCOMPLETE, consistent with generation being cut off.",
+            "location": "RAW TRAJECTORY excerpt / predict PROMPT / Final Answer",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "The solver produced no answer at all (Final Answer is empty; Final Verdict is INCOMPLETE) despite status 'success' — the response was cut off before any content was generated/returned.",
+            "location": "Final Verdict: INCOMPLETE / Final Answer: (empty)",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "solver",
+            "description": "The solver's generation is truncated: the predict step prompt/output is cut off mid-sentence ('Output: 3. Explanation... Input: n = 3, O') and no solution code was produced. The final answer is empty despite status 'success'.",
+            "location": "STEP 1 of 1, COMPONENT: predict — prompt/output ends mid-content; Final Answer field empty",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "The pipeline reports status 'success' and 'INCOMPLETE' verdict with an empty final answer — the adapter accepted an empty/truncated generation without an explicit parse or API error, indicating the response was cut off rather than an infrastructure-level failure signal (no 503/timeout/parse error shown).",
+            "location": "AGENT (solver) Status: success; Final Verdict: INCOMPLETE",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "The assembled predict prompt is truncated mid-example — it ends abruptly at 'Output: 3\r\nExplanation: ... O' before the examples, constraints, and starter code are complete. The starter code line 'class Solution: ...' is also cut down to 'class S' in the agent output.",
+            "location": "[COMPONENT: predict] --- predict PROMPT --- section of the raw trajectory",
+            "confidence": "high",
+            "proposers": [
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "lcb:3725#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Output truncation: the trajectory/prompt content is cut off mid-content (prompt excerpt ends abruptly at 'question: You are given an integer ar') and the final answer is empty with verdict INCOMPLETE; content was generated but is incomplete with no API error signal",
+            "location": "RAW TRAJECTORY excerpt (abrupt cut mid-sentence in predict PROMPT) and Final Answer (empty) / Final Verdict (INCOMPLETE)",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "solver",
+            "description": "Final answer is empty (verdict INCOMPLETE) despite 'success' status; the agent's output is cut off mid-explanation (the example text ends abruptly at 'Explanatio'), indicating the response was truncated before any solution or code was produced",
+            "location": "Final Answer field (empty) and end of AGENT OUTPUTS / RAW TRAJECTORY",
+            "confidence": "high",
+            "proposers": [
+              "Gamma",
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 2,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system/solver",
+            "description": "The RAW TRAJECTORY excerpt cuts off mid-prompt (the predict PROMPT is truncated: 'question: You are given an integer ar') — the assembled prompt itself is being shown truncated, indicating the content exceeds the usable context limit.",
+            "location": "RAW TRAJECTORY excerpt, end of predict prompt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "The solver's generation is truncated mid-content: the prompt excerpt itself is cut off ('You are given an integer ar') and no solution code or final answer was produced — the final answer is empty.",
+            "location": "RAW TRAJECTORY excerpt, STEP 1 of 1 predict component",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer — no parseable output was delivered downstream, consistent with the generation never completing.",
+            "location": "Trace header / final verdict",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "lcb:abc378_c#r1",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system",
+            "description": "Solver output is truncated mid-explanation — both the AGENT OUTPUT block and the raw trajectory cut off mid-sentence (\"If no such j exists, let B_i\" / \"so B\"), and the final answer is empty with verdict INCOMPLETE. No explicit API error payload (no 503/429/timeout) is present; the observable symptom is content cut off during generation.",
+            "location": "AGENT OUTPUT block and RAW TRAJECTORY excerpt, both ending mid-sentence in the problem statement",
+            "confidence": "high",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-explanation: the task prompt itself is cut off mid-sentence ('let B_i ' / 'so B' in the raw trajectory), and no solution code or final answer was produced. Final verdict is INCOMPLETE with empty final answer.",
+            "location": "AGENT OUTPUTS / RAW TRAJECTORY excerpt — text ends mid-definition of B_i and mid-sample explanation",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output ends abruptly mid-sentence ('...let B_i' then the trace cuts off), producing no solution code or final answer — truncated generation",
+            "location": "AGENT (solver) output / end of raw trajectory excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (1.00)",
+        "round_added": 4
+      },
+      {
+        "trace_id": "lcb:3610#r2",
+        "errors": [
+          {
+            "error_id": "E1",
+            "agent": "system/solver",
+            "description": "The task/problem text is truncated mid-sentence (cuts off at 'its x-sum is the su' and the Example 1 explanation cuts off mid-explanation 'Note that 4 is kept in t'), suggesting the assembled prompt content was cut off.",
+            "location": "[TASK] section and RAW TRAJECTORY excerpt",
+            "confidence": "medium",
+            "proposers": [
+              "Alpha"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E2",
+            "agent": "system",
+            "description": "Final verdict is INCOMPLETE with an empty final answer; the assembled trajectory/prompt content (long task statement plus examples being echoed) appears cut off mid-content with no explicit API error message, consistent with truncation rather than an infrastructure service failure.",
+            "location": "Final Verdict / Final Answer fields",
+            "confidence": "high",
+            "proposers": [
+              "Alpha",
+              "Delta",
+              "Gamma"
+            ],
+            "original_id": "F2",
+            "proposer_count": 3,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E3",
+            "agent": "system",
+            "description": "Solver output is empty despite 'success' status; final answer blank, verdict INCOMPLETE — response appears cut off/truncated with no content produced",
+            "location": "AGENT (solver) Status: success; Final Answer: (empty)",
+            "confidence": "high",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E4",
+            "agent": "system",
+            "description": "Task/problem statement itself appears truncated mid-sentence in the prompt ('its x-sum is the su...') and examples are cut off mid-explanation — input assembly may have exceeded usable context",
+            "location": "RAW TRAJECTORY excerpt, problem text ends mid-sentence",
+            "confidence": "medium",
+            "proposers": [
+              "Beta"
+            ],
+            "original_id": "F2",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E5",
+            "agent": "solver",
+            "description": "Solver output is truncated mid-sentence — the task statement itself is cut off at 'its x-sum is the su' and no solution, code, or final answer was produced. The problem text ends abruptly with no closing content.",
+            "location": "End of [AGENT (solver)] output and RAW TRAJECTORY excerpt",
+            "confidence": "high",
+            "proposers": [
+              "Gamma"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 3,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          },
+          {
+            "error_id": "E6",
+            "agent": "solver",
+            "description": "Solver output is truncated: it ends abruptly mid-sentence ('its x-sum is the su') while restating the problem statement, with no actual solution or final answer produced.",
+            "location": "AGENT (solver) output; also visible in RAW TRAJECTORY excerpt which cuts off mid-explanation of Example 1",
+            "confidence": "high",
+            "proposers": [
+              "Delta"
+            ],
+            "original_id": "F1",
+            "proposer_count": 1,
+            "accept_votes": 4,
+            "vote_count": 4,
+            "type": "A",
+            "type_agreement": 1.0
+          }
+        ],
+        "codes": [
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4",
+          "A.4"
+        ],
+        "reasoning": "High agreement (0.83)",
+        "round_added": 4
+      }
+    ],
+    "disambiguation_rules": {
+      "A.1|A.5": "A.1 is when the adapter raises a parse/serialization exception or the raw text is null/empty/malformed (unparseable). A.5 is when the output IS parseable and fields exist, but their content/format deliberately ignores the instruction (wrong problem solved, wrong format chosen). If the required fields are absent because the model returned valid JSON lacking them → A.5 (compliance); if the JSON itself is broken/unparseable → A.1.",
+      "A.2|A.5": "A.2 requires observable repetition above threshold (identical lines/n-grams/duplicated code blocks). A.5 has no repetition — the model produces a clean but non-compliant answer. If repetition metrics fire, use A.2 regardless of schema violations.",
+      "A.3|A.4": "Inspect the error payload/logs: A.4 shows an explicit 'context length / max tokens exceeded' message or prompt token count above the model limit; A.3 shows generic infrastructure failures (503, 429 rate limit, timeout, connection error) with no token-limit indication. Overflow-specific errors belong to A.4 even if delivered over HTTP.",
+      "A.1|A.3": "A.3 shows HTTP 5xx/429, timeout, or connection exceptions in the request logs (no tokens received). A.1 means the API call succeeded and tokens were returned, but the content was empty/non-serializable/missing fields. Check whether tokens were received: none → A.3; received but unusable → A.1.",
+      "B.1|B.2": "B.2 requires the failure to be localized to boundary/degenerate inputs (empty, single-element, all-equal, off-by-one at limits) while general/typical inputs pass. B.1 if the algorithm is wrong on straightforward typical inputs, or the reasoning shows a fundamental logic/tie-handling/indexing error regardless of input size.",
+      "B.1|B.5": "B.5 requires a demonstrable divergence: the reasoning text explicitly describes steps, conditions, or tie-handling that are absent or contradicted in the code (plan-vs-implementation mismatch traceable in the trace). B.1 when the reasoning itself contains the flaw (the plan is wrong), or no divergence between stated plan and code can be identified.",
+      "B.2|B.5": "B.5 is the broader mismatch — code omits any part of the stated plan, algorithmic or not. B.2 when the implementation faithfully matches the plan but the plan/code jointly just miss the boundary condition (no claimed handling was dropped). If the reasoning explicitly promised edge-case handling that the code lacks, prefer B.5.",
+      "B.1|B.3": "B.3 requires the algorithm to be verifiably correct on small inputs (logic sound) but asymptotically exceed stated constraints (e.g., O(n²) with n up to 10^5). B.1 if the logic itself is wrong or fails small correct tests. TLE/verdict info or a comment admitting brute-force supports B.3.",
+      "B.1|B.4": "B.4 requires the computed value to be correct but its serialization wrong: wrong separator/newline count/field order, extra debug prints, or wrong-case identifiers. B.1 if the numeric/logical answer itself is incorrect. Inspect expected-output construction independent of algorithm correctness.",
+      "C.2|C.9": "C.2 is a false characterization in itself (the identity is wrong as stated, provably false). C.9 requires the trace to derive a CORRECT condition and then apply a mutated version (e.g., dropped index offset). If no correct original derivation exists in-trace, it's C.2; if a correct version exists and a shifted/restated version diverges from it, it's C.9.",
+      "C.3|C.8": "C.3 is about enumerating combinatorial cases broadly (missing case, double count, invalid inclusion anywhere in the case space). C.8 is specifically about degenerate/extremal/boundary situations (empty inputs, single element, off-by-one on interval endpoints/gap counting). If the omitted case is an edge case or the error is boundary arithmetic, use C.8; if it's a regular mid-range configuration, use C.3.",
+      "C.4|C.7": "C.4 is defined by the evidence source being SAMPLES/examples and the failure mode being premature termination of verification ('passes all samples' as proof). C.7 requires an internal contradiction between two statements/results WITHIN the trace (e.g., a computed value contradicting an asserted formula). If a walked example contradicts a formula, both apply — C.7 describes the contradiction, C.4 describes ignoring it and concluding anyway. Prefer C.7 when the contradiction is explicit and unresolved; C.4 when the trace uses sample agreement as the final justification.",
+      "C.1|C.5": "C.5 is specifically about a dynamic step-by-step process (simulation, movement, absorption) whose RULES or STATE are mischaracterized relative to the problem statement — the claim misdescribes how the process evolves. C.1 is a static unjustified structural assumption about the solution space or input classes with no process dynamics involved. If the claim can be checked by quoting the problem's process rules against the trace's rules, it's C.5; if it's an unjustified 'must be' about structure/form, it's C.1.",
+      "C.7|C.9": "C.9 requires that one version is the CORRECT derived condition and the divergence is a restatement/misapplication (typically an index/variable shift). C.7 covers any internal contradiction regardless of type — a computed value vs. asserted claim, a condition claimed sufficient then treated as insufficient — without requiring a derivable 'correct' version. If the conflict is specifically an index-offset or variable-restatement of one derivation, use C.9; otherwise C.7.",
+      "C.1|C.6": "C.6's evidence is quantitative: the described approach's cost is incompatible with stated constraint bounds (enumerating something orders of magnitude beyond feasible limits), with complexity unmentioned or hand-waved. C.1's evidence is logical: a structural assertion with no derivation. If the reduction would be correct but computationally impossible, it's C.6; if the reduction itself is unjustified (wrong or asserted), it's C.1."
+    }
+  }
+}
