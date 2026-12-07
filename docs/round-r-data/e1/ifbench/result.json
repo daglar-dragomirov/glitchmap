@@ -1,0 +1,21 @@
+{
+ "ds": "ifbench",
+ "traces": 200,
+ "n_fail": 44,
+ "n_pass": 156,
+ "missing": [
+  0,
+  0
+ ],
+ "auc_read1": 0.7464306526806527,
+ "auc_read1_ci": [
+  0.6622948304954748,
+  0.8287943940117853
+ ],
+ "spearman_reads": 0.9162744817255709,
+ "auc_mean_reads": 0.7746212121212122,
+ "mean_p_pass": 0.8187179487179487,
+ "mean_p_fail": 0.47181818181818186,
+ "r1_a2_auc_any_code": 0.7683566433566433,
+ "verdict": "UNRESOLVED"
+}

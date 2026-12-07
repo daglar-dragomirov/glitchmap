@@ -1,0 +1,21 @@
+{
+ "ds": "hotpot",
+ "traces": 200,
+ "n_fail": 88,
+ "n_pass": 112,
+ "missing": [
+  0,
+  0
+ ],
+ "auc_read1": 0.7035815746753247,
+ "auc_read1_ci": [
+  0.6330197177459713,
+  0.769002557544757
+ ],
+ "spearman_reads": 0.7220023963481738,
+ "auc_mean_reads": 0.726765422077922,
+ "mean_p_pass": 0.9925892857142857,
+ "mean_p_fail": 0.8543181818181818,
+ "r1_a2_auc_any_code": 0.5840097402597403,
+ "verdict": "UNRESOLVED"
+}

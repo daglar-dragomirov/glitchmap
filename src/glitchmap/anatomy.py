@@ -6,10 +6,12 @@ cache-off reads), and reads of the optimized program(s). Items may be (task, row
   reread_share     of the seed failures the optimized program solves ("apparent fixes"), the share a re-read of the
                    seed solves too. Six-run panels: HotpotQA 0.35, HoVer 0.47, IFBench 0.58.
   gain_anatomy     the net gain mean(best) - mean(seed), split by how often the seed already solves the item: never,
-                   sometimes (flaky), always. Six-run panels: 61-71 % of the gain sits on the 27-45 % of rows the
-                   seed solves sometimes, i.e. the optimizer mostly makes the program do reliably what it could do
-                   sometimes. A pass / fail majority vote of the seed (plug-in) recovers almost none of it.
-  (docs/GLITCHMAP-NEXT-FABLE-20261205.md, section 3; scripts docs/fable-20261205-next/y6*.py)
+                   sometimes (flaky), always. By default (holdout=True) each seed read is held out in turn: the
+                   other reads bin the item and the held-out read gives the seed's mean, so the split is free of
+                   regression to the mean. With holdout=False the same reads bin and measure the item: "never" rows
+                   then gain and "always" rows lose even when nothing changed. S1 (8 RIDER tasks, six seed reads):
+                   flaky share 0.67 with holdout=False, 0.45 [0.11, 0.73] held out (docs/round-r-data/s1_split_half.py).
+  (docs/GLITCHMAP-NEXT-FABLE-20261205.md, section 3; docs/SCREENS.md, S1 and its correction)
 
 Bootstrap intervals resample items. Pure Python + the standard library.
 """
@@ -94,43 +96,67 @@ def _majority(p: float, k: int) -> float:
 
 
 def gain_anatomy(
-    seed: Reads, best: Reads, *, pass_score: float = 1.0, min_seed: int = 3, n_boot: int = 2000, rng_seed: int = 0
+    seed: Reads,
+    best: Reads,
+    *,
+    pass_score: float = 1.0,
+    min_seed: int = 3,
+    holdout: bool = True,
+    n_boot: int = 2000,
+    rng_seed: int = 0,
 ) -> dict:
-    """Net gain mean(best) - mean(seed) split by the seed's own pass rate on the item: 'never' (0), 'flaky' (strictly
+    """Net gain mean(best) - mean(seed) split by the seed's pass rate on the item: 'never' (0), 'flaky' (strictly
     between), 'always' (1). Returns each bin's rows, seed / best means and share of the net gain, the flaky share's
-    bootstrap interval, the net gain's interval, and the plug-in pass rate of a 3- and 5-read seed majority vote."""
+    bootstrap interval, the net gain's interval, and the plug-in pass rate of a 3- and 5-read seed majority vote.
 
-    def net(items):
-        return sum(sum(b) / len(b) - sum(s) / len(s) for _, s, b in items) / len(items) if items else float("nan")
+    holdout=True (default): each seed read is held out in turn; the other reads bin the item, the held-out read gives
+    the seed's mean, and the assignments are averaged (rows are then fractional). This removes the regression to the
+    mean that holdout=False has (one set of reads both bins and measures). Bins then rest on one read fewer, which moves
+    a few truly flaky items to never / always. Needs >= 2 seed reads."""
+
+    def mean(x):
+        return sum(x) / len(x)
 
     def bin_of(s):
-        p = sum(s) / len(s)
+        p = mean(s)
         return "never" if p == 0 else ("always" if p == 1 else "flaky")
 
+    def parts(s, b):  # (bin, gain, seed mean, weight)
+        if not holdout:
+            return [(bin_of(s), mean(b) - mean(s), mean(s), 1.0)]
+        n = len(s)
+        return [(bin_of(s[:j] + s[j + 1 :]), mean(b) - s[j], s[j], 1 / n) for j in range(n)]
+
+    def net(items):
+        return sum(w * g for _, s, b in items for _, g, _, w in parts(s, b)) / len(items) if items else float("nan")
+
     def flaky_share(items):
-        tot = sum(sum(b) / len(b) - sum(s) / len(s) for _, s, b in items)
-        fl = sum(sum(b) / len(b) - sum(s) / len(s) for _, s, b in items if bin_of(s) == "flaky")
+        ps = [p for _, s, b in items for p in parts(s, b)]
+        tot = sum(w * g for _, g, _, w in ps)
+        fl = sum(w * g for k, g, _, w in ps if k == "flaky")
         return fl / tot if tot > 0 else float("nan")
 
-    items = _items(seed, best, pass_score, min_seed)
+    items = _items(seed, best, pass_score, max(min_seed, 2 if holdout else 1))
     if not items:
         return {"items": 0}
-    tot = sum(sum(b) / len(b) - sum(s) / len(s) for _, s, b in items)
+    allp = [(p, b) for _, s, b in items for p in parts(s, b)]
+    tot = sum(w * g for (_, g, _, w), _ in allp)
     bins = {}
     for name in ("never", "flaky", "always"):
-        sel = [(s, b) for _, s, b in items if bin_of(s) == name]
-        g = sum(sum(b) / len(b) - sum(s) / len(s) for s, b in sel)
+        sel = [(p, b) for p, b in allp if p[0] == name]
+        rows = sum(p[3] for p, _ in sel)
         bins[name] = {
-            "rows": len(sel),
-            "row_share": len(sel) / len(items),
-            "seed": sum(sum(s) / len(s) for s, _ in sel) / len(sel) if sel else float("nan"),
-            "best": sum(sum(b) / len(b) for _, b in sel) / len(sel) if sel else float("nan"),
-            "gain_share": g / tot if tot else float("nan"),
+            "rows": rows,
+            "row_share": rows / len(items),
+            "seed": sum(p[3] * p[2] for p, _ in sel) / rows if rows else float("nan"),
+            "best": sum(p[3] * mean(b) for p, b in sel) / rows if rows else float("nan"),
+            "gain_share": sum(p[3] * p[1] for p, _ in sel) / tot if tot else float("nan"),
         }
     never_solved_by_best = sum(1 for _, s, b in items if bin_of(s) == "never" and any(b))
     ps = [sum(s) / len(s) for _, s, _ in items]
     return {
         "items": len(items),
+        "holdout": holdout,
         "seed_mean": sum(ps) / len(ps),
         "best_mean": sum(sum(b) / len(b) for _, _, b in items) / len(items),
         "net_gain": net(items),

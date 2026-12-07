@@ -1,0 +1,83 @@
+{
+ "ds": "gpqa",
+ "role": "DEV",
+ "rows": 45,
+ "contract": "fieldsuite-v2-glm-gpqa-gepa-s0-ga0-v1.json",
+ "states": [
+  "/root/.local/share/openresearch/local-runs/ed0dcb2f-6d0b-43ca-b3e6-5cf6d6d2d18a/repo/runs/fieldsuite-glm-gpqa-gepa-s0/worker/gepa/gepa_state.bin",
+  "/root/.local/share/openresearch/local-runs/b4ed4e76-084a-400d-a7dd-3209a9990fcd/repo/runs/fieldsuite-gepa-gmg/worker/gepa/gepa_state.bin"
+ ],
+ "best_index": [
+  15,
+  13
+ ],
+ "candidates": [
+  33,
+  23
+ ],
+ "anatomy": {
+  "items": 45,
+  "holdout": true,
+  "seed_mean": 0.7259259259259259,
+  "best_mean": 0.7777777777777778,
+  "net_gain": 0.05185185185185184,
+  "net_gain_ci": [
+   -0.016666666666666663,
+   0.1148148148148148
+  ],
+  "bins": {
+   "never": {
+    "rows": 4.166666666666666,
+    "row_share": 0.09259259259259257,
+    "seed": 0.04,
+    "best": 0.2,
+    "gain_share": 0.28571428571428575
+   },
+   "flaky": {
+    "rows": 18.666666666666664,
+    "row_share": 0.41481481481481475,
+    "seed": 0.6160714285714286,
+    "best": 0.6919642857142858,
+    "gain_share": 0.6071428571428572
+   },
+   "always": {
+    "rows": 22.166666666666664,
+    "row_share": 0.4925925925925925,
+    "seed": 0.9473684210526316,
+    "best": 0.9586466165413535,
+    "gain_share": 0.10714285714285715
+   }
+  },
+  "flaky_share": 0.6071428571428572,
+  "flaky_share_ci": [
+   -1.4000000000000001,
+   1.6666666666666665
+  ],
+  "never_rows_solved_by_best": 3,
+  "seed_majority_3": 0.7349794238683128,
+  "seed_majority_5": 0.7379286694101509
+ },
+ "reread": {
+  "items": 45,
+  "seed_fail_reads": 74,
+  "best_solves": 0.4831081081081081,
+  "reread_solves": 0.3783783783783781,
+  "optimizer_share_pp": 10.472972972972997,
+  "reread_share": 0.7832167832167827,
+  "reread_share_ci": [
+   0.598830409356725,
+   1.0571428571428574
+  ]
+ },
+ "mean_score": {
+  "seed": 0.725925925925926,
+  "best": 0.7777777777777778
+ },
+ "saved_best_mean": [
+  0.7111111111111111,
+  0.7333333333333333
+ ],
+ "alignment": null,
+ "drift_seed": {},
+ "drift_best": {}
+}

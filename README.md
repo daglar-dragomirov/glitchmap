@@ -31,6 +31,27 @@ to a lever, and certifies any failure taxonomy, AdaMAST's included, against outc
 
 ## Results
 
+### Agreement is not validity; most of an optimizer's apparent fixes are re-reads (round R, 2026-12-05)
+
+Three nodes, rules and simulated rule power fixed before each run, $9.05 in all ([docs/SCREENS.md](docs/SCREENS.md),
+round R; chapter draft: [docs/CHAPTER-DRAFT-20261205.md](docs/CHAPTER-DRAFT-20261205.md)).
+
+| node | question | verdict | headline |
+|---|---|---|---|
+| R2 | can the referee say yes at all? | **CALIBRATED** (3 of 3 tasks) | a score-aware judge's AdaMAST codes A.8 / A.9 and MAST's FM-1.1 / FM-3.3 are certified on IFBench |
+| R1 | is round N's null about the GLM judge? | **JUDGE-INDEPENDENT** | with GPT-6 Luna as judge and taxonomy builder, still no code certified on 5 tasks; codes fire on 44 % of passing runs (GLM: 62 %) |
+| R6 / R6b | and with a frontier-family judge? | **MIXED** (IFBench) | Sonnet 5.5 as taxonomy builder and judge: codes fire on 34 % of passing runs; one narrow code is certified (C.5, a refusal pattern: 7 failures / 1 pass, κ 1.0), with a lift lower bound of +0.05, below the 0.10 floor for "judge-dependent" |
+| S1 | is "the gain is stabilization" general? | **GENERAL** as run; **MIXED** after the correction (8 RIDER tasks) | a re-read of the seed makes 73 % [65, 82] of the apparent fixes; 45 % [11, 73] of GEPA's gain sits on rows the seed solves sometimes (67 % as first reported, inflated by regression to the mean; see the correction in docs/SCREENS.md) |
+
+- The referee certifies codes that track outcomes. It certifies none of an agreement-accepted, score-blind taxonomy,
+  whether GLM or Luna judges; on IFBench a Sonnet 5.5 judge finds one narrow code and nothing frequent. The gap is
+  mostly in what the taxonomy is accepted on, not in the judge's strength.
+- Saved in-sample bests shrink on fresh reads (AIME 0.67 / 0.82 → 0.53): the winner's curse, on our own runs.
+- MORPHEN's selection layer is the same kind of gain: 77 % [69, 85] of its +11.5 pp sits on seed-flaky rows
+  (`docs/round-r-data/d32_morphen_anatomy.py`, $0).
+- Limits: one seed; the frontier-family judge (Sonnet 5.5) was tested on one task; S1's best programs were selected on the rows re-read; PUPA dropped
+  out for an infrastructure reason.
+
 ### Fate, and a referee for failure taxonomies (round N, 2026-12-05)
 
 A failure taxonomy names what went wrong in one trace. GLITCHMAP measures two things a trace cannot show: how hard
@@ -67,8 +88,7 @@ What this does and does not show:
 - **N2.** A plain re-read of the same program flips 13–18 % of failed hard items. GEPA's proposal repairs 13–16 pp
   more of them, measured on the rows its instruction was written from.
 
-Limits: one seed; GLM as taxonomy builder and judge, not the frontier models of AdaMAST's paper (node R1 tests a
-stronger judge); the tool-using comparison rests on 46 items; "dead" is a property of item, model and serving set-up,
+Limits: one seed; GLM as taxonomy builder and judge, not the frontier models of AdaMAST's paper (round R's R1 then tested GPT-6 Luna); the tool-using comparison rests on 46 items; "dead" is a property of item, model and serving set-up,
 so `fate_of` calls a row dead in one configuration only `dead_unconfirmed`.
 
 ### The failure map: what holds after an independent audit (2026-12-04)

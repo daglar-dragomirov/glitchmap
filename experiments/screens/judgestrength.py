@@ -21,6 +21,23 @@ Decision rule (fixed before the run, docs/SCREENS.md R1), on arm A2, in this ord
   MIXED              otherwise, reported per task
 Pass-fire = share of passing traces on which any code fires (read 1), as the referee's pass_fire_any.
 
+R6 (frontier judge, docs/SCREENS.md R6) reuses this module on one task: node.json "arms": ["a2"] skips A1, and
+"rule": "r6" applies the one-task rule of verdict_one():
+  FRONTIER-DEPENDENT    a code is certified with a lift lower bound >= 0.10, or pass-fire < 15 %
+  MIXED                 a code is certified, but only with a smaller lift lower bound (what a Luna-like judge
+                        reaches by chance, docs/round-r-data/r6_rule_power.py)
+  FRONTIER-INDEPENDENT  no code is certified and pass-fire has a bootstrap lower bound >= 10 %
+  MIXED                 otherwise
+The any-code AUC is reported, not gated.
+E2 (docs/SCREENS.md E2) reuses it with a second task model: a task's "harvest": true makes fresh base-program
+rollouts on N1's rows first (`harvest`, the proxy serving TASK_MODEL), no "a0" skips the GLM arm, and "min_low_auc": 2
+adapts R1's AUC condition to three tasks.
+E5 (docs/SCREENS.md E5) reuses it with MAST's 14 modes as the taxonomy of both arms (tax_glm = tax_strong = MAST) on
+R1's traces: "a1_judge": "glm" makes A1 the GLM judge (score-blind; R2's arm c was the score-aware GLM judge), A2 is
+the Luna judge; R1's rule on A2.
+R6b (child of R6) completes R6's reads: the task's "reuse_a2" names R6's judgments.jsonl and "tax_strong" R6's
+taxonomy, and only reads missing there are judged; same rule.
+
 Called by ps.py when node.json has "mode": "judgestr"; one subprocess per dataset.
 """
 
@@ -82,7 +99,9 @@ def saved_a0(path: Path) -> tuple[list[str], list[bool], list[list]]:
     return ids, passed, reads
 
 
-def judge(cfg, tag, ds, name, tax_path, traces):
+def judge(cfg, tag, ds, name, tax_path, traces, saved=None):
+    """Two (cfg reads) judge reads per trace. `saved`: per trace a list of earlier reads (code lists, None = missing);
+    only the missing reads are judged now (R6b completes R6's read 2, cut by the proxy cap)."""
     import dspy
     import xm
     from failure_taxonomy import LLMFailureJudge, load_taxonomy
@@ -90,18 +109,26 @@ def judge(cfg, tag, ds, name, tax_path, traces):
     c = cfg["judgestr"]
     dspy.configure_cache(enable_disk_cache=False, enable_memory_cache=False)
     tax = load_taxonomy(tax_path)
-    lm = xm.make_lm(dspy, f"{tag}-{ds}-{name}-judge", model=xm.STRONG)
+    if name == "a1" and c.get("a1_judge") == "glm":  # E5: GLM judge; a tag not ending in -judge stays on pinned GLM
+        lm = xm.make_lm(dspy, f"{tag}-{ds}-{name}-glmread")
+    else:
+        lm = xm.make_lm(dspy, f"{tag}-{ds}-{name}-judge", model=xm.STRONG)
 
     def judge_text(prompt: str) -> str:
         o = lm(prompt)[0]
         return o["text"] if isinstance(o, dict) else o
 
-    reads = []
+    out = [[None] * c["reads"] if saved is None else list(saved[i]) for i in range(len(traces))]
     for k in range(c["reads"]):
+        todo = [t for i, t in enumerate(traces) if out[i][k] is None]
+        if not todo:
+            continue
         j = LLMFailureJudge(taxonomy=tax, lm=judge_text, max_workers=c["threads"], log=log)
-        reads.append(j.judge(traces))
-        log(f"{ds} {name}: read {k + 1}: {j.summary()}")
-    out = [[None if rd.get(t.trace_id) is None else [x.code for x in rd[t.trace_id]] for rd in reads] for t in traces]
+        rd = j.judge(todo)
+        log(f"{ds} {name}: read {k + 1}: {len(todo)} traces judged now; {j.summary()}")
+        for i, t in enumerate(traces):
+            if out[i][k] is None and rd.get(t.trace_id) is not None:
+                out[i][k] = [x.code for x in rd[t.trace_id]]
     return out, len(tax)
 
 
@@ -151,20 +178,63 @@ def referee_of(cfg, passed, reads):
             "judge_failures": [sum(1 for r in reads if r[j] is None) for j in range(2)]}  # fmt: skip
 
 
+def harvest(cfg: dict, tag: str, ds: str, out: Path) -> Path:
+    """E2: fresh base-program rollouts on N1's taxonomy rows (PARETO[100:300]), exactly as `xm.py harvest` made N1's
+    traces, with the task model the proxy serves (TASK_MODEL; E2: deepseek-v4-flash). Writes adamast-traces.jsonl."""
+    from concurrent.futures import ThreadPoolExecutor
+    from types import SimpleNamespace
+
+    import xm
+    from failure_taxonomy import harvest_traces, write_generation_traces
+
+    from glitchmap.integrations.gepa import segment_dspy_batch
+
+    c = cfg["judgestr"]
+    fsw, dspy, bench, roles = xm.setup(ds)
+    dspy.configure(lm=xm.make_lm(dspy, f"{tag}-{ds}-harvest-task"))
+    rows = xm.splits(roles, 0)["tax"][: c.get("limit") or None]
+    program = bench.make_program()()
+    names, fb = xm.names_map(bench), xm.feedback_fn(bench)
+
+    def one(row):
+        ex = bench.example(row)
+        pred, trace = xm.run_capture(dspy, program, ex)
+        try:
+            s = float(bench.score(ex, pred))
+        except Exception:  # noqa: BLE001 - an unscorable prediction scores 0, as in xm.py harvest
+            s = 0.0
+        return ex, pred, trace, s
+
+    t0 = time.time()
+    with ThreadPoolExecutor(c.get("harvest_threads", 8)) as pool:
+        res = list(pool.map(one, rows))
+    batch = SimpleNamespace(trajectories=[{"example": ex, "prediction": p, "trace": t} for ex, p, t, _ in res],
+                            scores=[s for *_, s in res])  # fmt: skip
+    seg = segment_dspy_batch(batch, names, feedback=fb)
+    hdir = out / "harvest"
+    hdir.mkdir()
+    write_generation_traces(harvest_traces(seg, tasks=[r["inputs"] for r in seg.trajectories]),
+                            hdir / "adamast-traces.jsonl")  # fmt: skip
+    log(f"{ds}: harvest {len(res)} traces in {time.time() - t0:.0f}s, pass rate "
+        f"{sum(s >= 1.0 for *_, s in res) / max(1, len(res)):.3f}")  # fmt: skip
+    return hdir / "adamast-traces.jsonl"
+
+
 def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
     c = cfg["judgestr"]
     spec = c["tasks"][ds]
     out = out_root / ds
     out.mkdir(parents=True, exist_ok=False)
-    tp = _path(spec["traces"])
+    tp = harvest(cfg, tag, ds, out) if spec.get("harvest") else _path(spec["traces"])
     recs = [json.loads(x) for x in tp.read_text(encoding="utf-8").splitlines() if x.strip()]
     n = c.get("limit") or len(recs)
     recs = recs[:n]
     passed = [float(_meta(r)["score"]) >= 1.0 for r in recs]
-    a0_ids, a0_passed, a0_reads = saved_a0(_path(spec["a0"]))
     traces = [_Trace(r) for r in recs]
-    assert a0_ids[:n] == [t.trace_id for t in traces], f"{ds}: A0's trace ids are not the traces' ids"
-    assert a0_passed[:n] == passed, f"{ds}: A0's outcomes are not the traces' outcomes"
+    if spec.get("a0"):
+        a0_ids, a0_passed, a0_reads = saved_a0(_path(spec["a0"]))
+        assert a0_ids[:n] == [t.trace_id for t in traces], f"{ds}: A0's trace ids are not the traces' ids"
+        assert a0_passed[:n] == passed, f"{ds}: A0's outcomes are not the traces' outcomes"
     if spec.get("tax_strong"):
         tax_strong = _path(spec["tax_strong"])
     else:
@@ -173,16 +243,29 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
         tax_strong = generate_taxonomy(cfg, tag, ds, sub, out) / "taxonomy.json"
     manifest = tax_strong.parent / "manifest.json"
     status = json.loads(manifest.read_text(encoding="utf-8")).get("status") if manifest.exists() else None
-    a1, k1 = judge(cfg, tag, ds, "a1", _path(spec["tax_glm"]), traces)
-    a2, k2 = judge(cfg, tag, ds, "a2", tax_strong, traces)
+    run_arms = c.get("arms", ["a1", "a2"])
+    a1, k1 = judge(cfg, tag, ds, "a1", _path(spec["tax_glm"]), traces) if "a1" in run_arms else (None, None)
+    saved_a2 = None
+    if spec.get("reuse_a2"):  # earlier A2 reads of these traces (judgments.jsonl of an earlier node)
+        prev = {}
+        for x in _path(spec["reuse_a2"]).read_text(encoding="utf-8").splitlines():
+            if x.strip():
+                o = json.loads(x)
+                prev[o["trace_id"]] = o
+        assert all(prev[t.trace_id]["passed"] == p for t, p in zip(traces, passed, strict=True)), f"{ds}: outcomes"
+        saved_a2 = [prev[t.trace_id]["a2"] for t in traces]
+        log(f"{ds}: reusing A2 reads, missing per read {[sum(s[k] is None for s in saved_a2) for k in range(2)]}")
+    a2, k2 = judge(cfg, tag, ds, "a2", tax_strong, traces, saved_a2)
     with open(out / "judgments.jsonl", "w", encoding="utf-8") as fh:
         for i, r in enumerate(recs):
-            fh.write(json.dumps({"i": i, "trace_id": traces[i].trace_id, "passed": passed[i], "a1": a1[i],
-                                 "a2": a2[i]}) + "\n")  # fmt: skip
-    arms = {"a0_glm_glm": referee_of(cfg, a0_passed[:n], a0_reads[:n]),
-            "a1_glm_strong": referee_of(cfg, passed, a1),
-            "a2_strong_strong": referee_of(cfg, passed, a2)}  # fmt: skip
-    res = {"ds": ds, "traces": len(recs), "taxonomy_codes": {"glm": k1, "strong": k2},
+            fh.write(json.dumps({"i": i, "trace_id": traces[i].trace_id, "passed": passed[i],
+                                 "a1": None if a1 is None else a1[i], "a2": a2[i]}) + "\n")  # fmt: skip
+    arms = {"a0_glm_glm": referee_of(cfg, a0_passed[:n], a0_reads[:n])} if spec.get("a0") else {}
+    if a1 is not None:
+        arms["a1_glm_strong"] = referee_of(cfg, passed, a1)
+    arms["a2_strong_strong"] = referee_of(cfg, passed, a2)
+    res = {"ds": ds, "traces": len(recs), "traces_path": str(tp), "pass_rate": sum(passed) / max(1, len(passed)),
+           "taxonomy_codes": {"glm": k1, "strong": k2},
            "strong_taxonomy": str(tax_strong), "strong_taxonomy_status": status, "arms": arms}  # fmt: skip
     (out / "result.json").write_text(json.dumps(res, indent=1, default=str))
     print(report(ds, res), flush=True)
@@ -222,7 +305,12 @@ def verdict(arms: dict[str, dict], c: dict, seed: int = 0) -> dict:
     low_auc = [ds for ds, a in arms.items() if a["auc_any_code"] == a["auc_any_code"] and a["auc_any_code"] < 0.70]
     if pf < c["dep_pass_fire"] or len(cert_tasks) >= 2:
         v = "JUDGE-DEPENDENT"
-    elif pf >= c["dep_pass_fire"] and lo >= c["indep_pass_fire_lb"] and len(low_auc) >= 3 and len(cert_tasks) <= 1:
+    elif (
+        pf >= c["dep_pass_fire"]
+        and lo >= c["indep_pass_fire_lb"]
+        and len(low_auc) >= c.get("min_low_auc", 3)
+        and len(cert_tasks) <= 1
+    ):  # E2 (three tasks): min_low_auc 2
         v = "JUDGE-INDEPENDENT"
     else:
         v = "MIXED"
@@ -230,16 +318,37 @@ def verdict(arms: dict[str, dict], c: dict, seed: int = 0) -> dict:
             "low_auc_tasks": low_auc, "verdict": v}  # fmt: skip
 
 
+def verdict_one(arms: dict[str, dict], c: dict, seed: int = 0) -> dict:
+    """R6's one-task rule (docs/SCREENS.md R6; simulated in docs/round-r-data/r6_rule_power.py). Same pooled pass-fire
+    and bootstrap as verdict(); the AUC is reported, not gated."""
+    v = verdict(arms, c, seed)
+    pf, lo, cert = v["pooled_pass_fire"], v["pooled_pass_fire_lb"], v["certified_tasks"]
+    strong = [f"{ds}:{k}" for ds, a in arms.items() for k, x in a["codes"].items()
+              if x["certified"] and x["lift_ci"][0] >= c["strong_lift_lb"]]  # fmt: skip
+    v["strong_certified"] = strong
+    if strong or pf < c["dep_pass_fire"]:
+        v["verdict"] = "FRONTIER-DEPENDENT"
+    elif cert:
+        v["verdict"] = "MIXED"  # certified, but with a lift no larger than a Luna-like judge reaches by chance
+    elif lo >= c["indep_pass_fire_lb"]:
+        v["verdict"] = "FRONTIER-INDEPENDENT"
+    else:
+        v["verdict"] = "MIXED"
+    return v
+
+
 def analyze(cfg: dict, results: dict) -> dict:
-    """Fixed decision rule (docs/SCREENS.md, R1): on arm A2; A0 and A1 get the same summary, reported."""
+    """Fixed decision rule (docs/SCREENS.md, R1; R6 with "rule": "r6"): on arm A2; the other arms get the same
+    summary, reported."""
     c = cfg["judgestr"]
     for ds in cfg["datasets"]:
         r = results.get(ds)
         if not r or "error" in r:
             return {"verdict": "NO ANSWER", "missing": ds}
+    rule = verdict_one if c.get("rule") == "r6" else verdict
     out = {}
-    for arm in ("a0_glm_glm", "a1_glm_strong", "a2_strong_strong"):
-        out[arm] = verdict({ds: results[ds]["arms"][arm] for ds in cfg["datasets"]}, c, cfg["seed"])
+    for arm in results[cfg["datasets"][0]]["arms"]:
+        out[arm] = rule({ds: results[ds]["arms"][arm] for ds in cfg["datasets"]}, c, cfg["seed"])
     return {"arms": out, "verdict": out["a2_strong_strong"]["verdict"]}
 
 
