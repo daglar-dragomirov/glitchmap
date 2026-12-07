@@ -1,0 +1,187 @@
+{
+ "traces": 195,
+ "matched": 177,
+ "skipped": {
+  "no_question": 18,
+  "ambiguous": 0,
+  "no_final_answer_scored_fail": 15
+ },
+ "primary": {
+  "verdict": "MAST-DIAGNOSTIC",
+  "n_pass": 50,
+  "n_fail": 127,
+  "pass_fire_any": 0.5,
+  "pass_fire_any_lb": 0.38,
+  "fail_fire_any": 0.9055,
+  "certified": [
+   "1.4"
+  ],
+  "codes": {
+   "1.1": {
+    "fires_fail": 44,
+    "fires_pass": 6,
+    "lift": 0.2265,
+    "lift_ci": [
+     0.1037,
+     0.3513
+    ],
+    "pass_fire": 0.12,
+    "certified": false
+   },
+   "1.2": {
+    "fires_fail": 3,
+    "fires_pass": 0,
+    "lift": 0.0236,
+    "lift_ci": [
+     0.0,
+     0.0547
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "1.3": {
+    "fires_fail": 80,
+    "fires_pass": 16,
+    "lift": 0.3099,
+    "lift_ci": [
+     0.1558,
+     0.4583
+    ],
+    "pass_fire": 0.32,
+    "certified": false
+   },
+   "1.4": {
+    "fires_fail": 14,
+    "fires_pass": 1,
+    "lift": 0.0902,
+    "lift_ci": [
+     0.0226,
+     0.155
+    ],
+    "pass_fire": 0.02,
+    "certified": true
+   },
+   "1.5": {
+    "fires_fail": 50,
+    "fires_pass": 3,
+    "lift": 0.3337,
+    "lift_ci": [
+     0.2316,
+     0.4419
+    ],
+    "pass_fire": 0.06,
+    "certified": false
+   },
+   "2.1": {
+    "fires_fail": 4,
+    "fires_pass": 0,
+    "lift": 0.0315,
+    "lift_ci": [
+     0.0075,
+     0.0645
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "2.2": {
+    "fires_fail": 65,
+    "fires_pass": 5,
+    "lift": 0.4118,
+    "lift_ci": [
+     0.2842,
+     0.5317
+    ],
+    "pass_fire": 0.1,
+    "certified": false
+   },
+   "2.3": {
+    "fires_fail": 49,
+    "fires_pass": 4,
+    "lift": 0.3058,
+    "lift_ci": [
+     0.1904,
+     0.4109
+    ],
+    "pass_fire": 0.08,
+    "certified": false
+   },
+   "2.4": {
+    "fires_fail": 11,
+    "fires_pass": 1,
+    "lift": 0.0666,
+    "lift_ci": [
+     -0.0017,
+     0.128
+    ],
+    "pass_fire": 0.02,
+    "certified": false
+   },
+   "2.5": {
+    "fires_fail": 33,
+    "fires_pass": 5,
+    "lift": 0.1598,
+    "lift_ci": [
+     0.0387,
+     0.2703
+    ],
+    "pass_fire": 0.1,
+    "certified": false
+   },
+   "2.6": {
+    "fires_fail": 77,
+    "fires_pass": 10,
+    "lift": 0.4063,
+    "lift_ci": [
+     0.2614,
+     0.5346
+    ],
+    "pass_fire": 0.2,
+    "certified": false
+   },
+   "3.1": {
+    "fires_fail": 64,
+    "fires_pass": 4,
+    "lift": 0.4239,
+    "lift_ci": [
+     0.3083,
+     0.5326
+    ],
+    "pass_fire": 0.08,
+    "certified": false
+   },
+   "3.2": {
+    "fires_fail": 66,
+    "fires_pass": 8,
+    "lift": 0.3597,
+    "lift_ci": [
+     0.218,
+     0.4935
+    ],
+    "pass_fire": 0.16,
+    "certified": false
+   },
+   "3.3": {
+    "fires_fail": 89,
+    "fires_pass": 11,
+    "lift": 0.4808,
+    "lift_ci": [
+     0.3287,
+     0.6263
+    ],
+    "pass_fire": 0.22,
+    "certified": false
+   }
+  },
+  "auc_n_modes": 0.8135
+ },
+ "first_per_task": {
+  "verdict": "MAST-DESCRIPTIVE",
+  "n_pass": 42,
+  "n_fail": 107,
+  "pass_fire_any": 0.5238,
+  "pass_fire_any_lb": 0.3571,
+  "fail_fire_any": 0.8972,
+  "certified": [],
+  "n": 149
+ }
+}

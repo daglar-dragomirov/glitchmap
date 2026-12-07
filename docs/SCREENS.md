@@ -2085,3 +2085,38 @@ detector among descriptive modes → DIAGNOSTIC 87–95 %; all descriptive (pass
 What it changes: MAST-DESCRIPTIVE — the MAST authors' own annotations, on their own corpus, mark failure modes on
 successful runs and no mode separates outcomes; E5's score-blind result is not a property of our judge. MAST-DIAGNOSTIC —
 at least one MAST mode, as its authors apply it, tracks GAIA failure; the paper names it and narrows its claim.
+
+## E8b — result ($0; `e8b_result.json`, aggregates only): **MAST-DIAGNOSTIC** by the rule, fragile; the modes do track failure here
+
+Recovered outcomes: 177 of 195 Magentic-One traces match one GAIA validation question (18 match none); 15 of the 177
+have no `FINAL ANSWER:` line and are scored as failures. GAIA's scorer passes **50 (28.2 %)** and fails 127.
+
+| | pass-fire any (LB) | fail-fire any | certified | AUC of the number of modes |
+|---|---|---|---|---|
+| all 177 (primary) | **50.0 % (38.0)** | 90.6 % | FM-1.4 (14 / 1, lift +0.09 [+0.02, +0.16]) → **MAST-DIAGNOSTIC** | **0.81** |
+| first trace per task (149) | 52.4 % (35.7) | 89.7 % | none → MAST-DESCRIPTIVE | |
+| post-hoc: with a final answer only (156) | 50.0 % (35.4) | 88.9 % | FM-1.4 | 0.80 (trace length alone: 0.73) |
+
+Per mode (pass-fire / lift [95 % CI]): every one of the 14 has a positive lift, 12 with a lower bound above 0. The
+largest: FM-3.3 Incorrect Verification 22 % / +0.48 [+0.33, +0.63]; FM-3.1 Premature Termination 8 % / +0.42;
+FM-2.2 Fail to Ask for Clarification 10 % / +0.41; FM-2.6 Reasoning-Action Mismatch 20 % / +0.41; FM-1.5 Unaware of
+Termination Conditions 6 % / +0.33; FM-1.3 Step Repetition 32 % / +0.31. Only FM-1.4 (Loss of Conversation History)
+reaches pass-fire ≤ 5 % with ≥ 8 fires, and it loses certification when repeated tasks are dropped. The post-hoc row
+(written after the result, `e8b_posthoc.log`) also drops 6 traces whose text matches two GAIA questions with the same
+answer.
+
+Annotator and outcome: the MAST annotator is o1, prompted with the trace, the MAST definitions and few-shot examples
+(Cemri et al., §3, read with `orx paper 2503.13657`); no outcome is given, and no trace contains the gold answer (plan).
+But on GAIA a failing Magentic-One run usually *shows* its failure: it stalls, repeats, gives up or answers without
+verifying — trace length alone separates outcomes with AUC 0.73. The paper's own Appendix J.1 reports the same pattern
+(FM-1.5 and FM-2.4 almost only in failures, FM-3.2 / FM-3.3 also in successes); E8b reproduces it independently.
+
+What it changes:
+- **The claim narrows, and becomes sharper.** MAST modes, applied by their authors to long-horizon agent traces where
+  failure is a visible process breakdown, do track failure (AUC 0.81). Applied score-blind to our five short tasks where
+  failure is a wrong answer behind an ordinary-looking process (E5), they do not (AUC < 0.70 on 4 of 5). Whether a
+  failure taxonomy is diagnostic depends on whether failure leaves a process trace, not on the taxonomy.
+- **What holds on every corpus:** a fired code is not evidence of failure. Successful runs carry at least one code on
+  46 % (E5, our tasks, score-blind Luna), 50 % (E8b, MAST's own annotator), 94 % (E8, TRAIL's human experts).
+- **Strict certification stays rare:** 1 of 14 MAST modes at 177 traces, and not robust to repeated tasks; 1 of 23
+  TRAIL categories at 17 passes. A code that is both selective and frequent enough to act on alone is the exception.

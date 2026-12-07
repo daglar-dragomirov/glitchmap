@@ -1,0 +1,2 @@
+with final answer only: {'verdict': 'MAST-DIAGNOSTIC', 'n_pass': 48, 'n_fail': 108, 'pass_fire_any': 0.5, 'pass_fire_any_lb': 0.3542, 'fail_fire_any': 0.8889, 'certified': ['1.4']}
+AUC n_modes 0.7991  AUC trace length 0.7272
