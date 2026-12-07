@@ -1,0 +1,9 @@
+pass rate 0.25 (25 pass)  diagnostic  {'HUMAN-DESCRIPTIVE': 0.03, 'HUMAN-DIAGNOSTIC': 0.97}
+pass rate 0.25 (25 pass)  descriptive {'HUMAN-DESCRIPTIVE': 0.86, 'HUMAN-DIAGNOSTIC': 0.14}
+pass rate 0.25 (25 pass)  null-clean  {'MIXED': 1.0}
+pass rate 0.40 (40 pass)  diagnostic  {'HUMAN-DIAGNOSTIC': 1.0}
+pass rate 0.40 (40 pass)  descriptive {'HUMAN-DESCRIPTIVE': 0.97, 'HUMAN-DIAGNOSTIC': 0.03}
+pass rate 0.40 (40 pass)  null-clean  {'MIXED': 1.0}
+pass rate 0.55 (54 pass)  diagnostic  {'HUMAN-DESCRIPTIVE': 0.05, 'HUMAN-DIAGNOSTIC': 0.95}
+pass rate 0.55 (54 pass)  descriptive {'HUMAN-DESCRIPTIVE': 0.99, 'HUMAN-DIAGNOSTIC': 0.01}
+pass rate 0.55 (54 pass)  null-clean  {'MIXED': 1.0}

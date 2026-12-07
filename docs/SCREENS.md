@@ -1995,3 +1995,34 @@ score-aware certification of MAST codes came from the score. E7 HOLDS AT N ($1.2
 codes at predicting which failures an optimizer fixes on 104 matched rows of five tasks, also outside the dead tier.
 E6 kit ready (`docs/e6-human-check`, 80 blinded pairs; human labels pending). E8 (TRAIL) needs Hugging Face access the
 owner has to accept. Archived to R2: `index/2026-12-07-e57.json`. Proxies 15 and 16 stopped.
+
+## E8 — the referee on human failure labels (TRAIL's GAIA split; `docs/round-r-data/e8_trail.py`; $0; plan and fixed rule, before the outcomes)
+
+Question (venue review, E8): every code the referee has judged so far came from an LLM judge. Do **human** expert failure
+labels behave differently: do they track outcomes, or do experts too mark "errors" on runs that succeed?
+
+Data (gated; not copied into this public repository, only aggregates are): TRAIL (Deshpande et al., arXiv 2505.08638;
+Hugging Face PatronusAI/TRAIL, MIT plus the card's terms: evaluation only, no redistribution), GAIA split: 117 smolagents
+traces with human-annotated errors (category, evidence, impact). TRAIL has no outcome. It is recovered by matching each
+trace to its GAIA validation question (gated gaia-benchmark/GAIA, `2023/validation/metadata.parquet`; 99 of 117 match
+one question, the rest are dropped) and scoring the final answer (output of the top-level `CodeAgent.run` span) with
+GAIA's published `question_scorer`.
+
+Codes: per trace the set of TRAIL categories annotated on it (primary); HIGH-impact categories only (reported).
+Referee: R2's settings, but TRAIL has one annotation per trace, so test–retest (iii) is not testable and is waived; a
+category is certified on (i) lift lower bound > 0, (ii) pass-fire ≤ 5 %, and ≥ 8 fires.
+
+Decision rule (fixed now, before any outcome is computed):
+- **HUMAN-DIAGNOSTIC** iff at least one category is certified;
+- **HUMAN-DESCRIPTIVE** iff none is, and the any-category pass-fire is ≥ 15 % with bootstrap lower bound ≥ 10 %;
+- **MIXED** otherwise; NO ANSWER if fewer than 15 passing or 15 failing matched traces.
+
+What it changes: HUMAN-DESCRIPTIVE — experts, too, mark errors on successful runs and no category separates outcomes:
+"failure codes describe behaviour, not failure" is not an artefact of LLM judges, and E6's human check has an external
+counterpart. HUMAN-DIAGNOSTIC — human labels can track outcomes where score-blind LLM codes do not; the paper's claim is
+about LLM-applied taxonomies and says so. MIXED — reported as is.
+
+Rule power (`e8_rule_power.log`, 100 simulations at 99 traces and pass rates 0.25 / 0.40 / 0.55, eight categories):
+one real detector among descriptive categories → HUMAN-DIAGNOSTIC 95–100 %; all categories descriptive (pass-fire
+0.20, fail-fire 0.35) → HUMAN-DESCRIPTIVE 86–99 % (falsely DIAGNOSTIC 1–14 %, highest at 25 passes); experts marking
+almost nothing → MIXED 100 %.
