@@ -2120,3 +2120,34 @@ What it changes:
   46 % (E5, our tasks, score-blind Luna), 50 % (E8b, MAST's own annotator), 94 % (E8, TRAIL's human experts).
 - **Strict certification stays rare:** 1 of 14 MAST modes at 177 traces, and not robust to repeated tasks; 1 of 23
   TRAIL categories at 17 passes. A code that is both selective and frequent enough to act on alone is the exception.
+
+## E6 — result ($0; `docs/round-r-data/e6_analyze.py`, `e6_result.log`; labels `docs/e6-human-check/labels-human.xlsx`): **BOTH**
+
+One labeller (file received from the owner as the human labels, 2026-12-07; all 80 rows labelled with evidence,
+MINUTES left empty), blind to outcomes and to which rows are controls. Planned reading from the kit's README (committed
+with the kit, before any label). Share "present" = present / all rows; "unclear" counts as not present (2 rows; the rule
+for them was written after the overall counts were seen, and dropping them changes 61.7 → 63.8 %).
+
+| rows | present | absent | unclear | present share [95 % CI] |
+|---|---|---|---|---|
+| primary: code fired on a passing run (60) | 37 | 21 | 2 | **61.7 % [50.0, 73.3]** |
+| control: code fired on a failing run (20) | 18 | 2 | 0 | 90.0 % [75.0, 100.0] |
+
+Control minus primary: +28.3 pp [+10.0, +45.0]. Planned reading: 30 % < 61.7 % < 70 % → **BOTH**.
+
+Primary rows by task: HotpotQA 10/12, ToolHop 10/12, HoVer 7/12, IFBench 7/12, **BFCL 3/12**. By code family: A 13/18,
+B 1/5, C 23/37. By the judge's own stability: codes that also fired on read 2, 27/39 (69 %); codes that did not, 10/21
+(48 %).
+
+What it says:
+- **Most codes on passing runs name behaviour that is really there** (about 6 in 10): the run made an unsupported
+  inference or skipped a check and still got full credit. That is the paper's "codes describe behaviour, not failure",
+  now confirmed by a human reading the traces, not by the judge.
+- **A sizeable minority is the judge's invention** (about 4 in 10 on passes, 1 in 10 on failures): the judge is
+  markedly more accurate on failing runs (+28 pp), so a code on a passing run is less trustworthy than the same code on
+  a failing one. BFCL's codes on passes are mostly not there (3/12), as are family B's (1/5).
+- Read with R1 A2's pooled pass-fire of 43.8 %: real coded behaviour on roughly a quarter of passing runs, judge error
+  on most of the rest. Both halves of the claim stand: codes fire on successes because successes contain the coded
+  behaviour, and because the judge over-fires.
+- Limits: one labeller, so no inter-labeller κ; 60 primary rows (interval ± 12 pp); one judge (Luna) and one taxonomy
+  family (Luna-built AdaMAST).

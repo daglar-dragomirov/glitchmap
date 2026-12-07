@@ -26,7 +26,8 @@ feedback. We ask whether the codes track task outcomes. A per-code \emph{referee
 failed than on passing runs, rarely on passing runs, and the same way on a re-read; a positive control shows that it
 certifies codes when the judge sees the outcome. Across induced and hand-made taxonomies, two task models, three LLM
 judges, the MAST authors' own annotator and TRAIL's human experts, \textbf{a third to nearly all successful runs carry
-a failure code} (34--94\% in all but one setting), and strictly certified codes are rare and fragile. How far codes
+a failure code} (34--94\% in all but one setting); a blind human reader finds the coded behaviour really present in
+62\% of them, and strictly certified codes are rare and fragile. How far codes
 track outcomes is bounded by how legible failure is from the trace: on our five tasks a judge asked directly reads the
 outcome with AUC 0.55--0.75 and the taxonomy sits at that ceiling on three; on GAIA traces where failure is a visible
 process breakdown, MAST's modes reach 0.81. Agreement measures neither. Item history, how often a program solves an
@@ -156,6 +157,15 @@ no trace-only code can track it. We asked GPT-6 Luna directly, with no taxonomy,
 vs.\ 0.75), ToolHop and HoVer, and below it on HotpotQA (0.58 vs.\ 0.70). On these tasks, then, the referee's null is
 mostly a ceiling of what a score-blind reader can see; the taxonomy loses little beyond it.
 
+\paragraph{Is the coded behaviour really there?} A code firing on a passing run means either that the run shows the
+behaviour and succeeded anyway, or that the judge invented it. A human labeller, blind to outcomes, read 60 such
+(trace, code) pairs from the Luna taxonomy and judge (12 per task) mixed with 20 pairs from failing runs, and marked
+whether the behaviour is present by the code's own definition. It is present in \textbf{61.7\%} [50.0, 73.3] of the
+pairs on passing runs and in 90.0\% [75.0, 100.0] on failing runs (difference $+28$ pp [$+10$, $+45$]). Both readings
+hold: most codes on successful runs name real behaviour, such as an unsupported inference, that did not cost the run
+its credit, and a sizeable minority are judge errors, concentrated on BFCL (3 of 12 present) and on codes the judge
+itself did not repeat on a second read (48\% vs.\ 69\%).
+
 \paragraph{Public corpora: when failure leaves a trace, codes track it.} MAST-Data \citep{cemri2025mast} carries
 MAST codes from the authors' o1, validated against experts ($\kappa=0.77$); TRAIL \citep{deshpande2025trail}
 carries expert error annotations. Neither carries outcomes; we recovered them by matching each trace to its benchmark
@@ -178,7 +188,8 @@ items the program never solves. On LiveCodeBench and GPQA the stock taxonomy was
 of failures), yet it predicted fixes at 0.64--0.67: telling a failure apart is not telling which failure gets fixed.
 
 \paragraph{Reading.} Three statements hold on every corpus we examined. A fired failure code is not evidence of
-failure: successful runs carry one a third to nearly all of the time, under human, author and LLM labelling alike.
+failure: successful runs carry one a third to nearly all of the time, under human, author and LLM labelling alike, and
+a human reader finds the coded behaviour really present in most of them.
 Codes track outcomes at most as far as failure is legible from the trace, high on long agent runs that visibly break
 down, near chance on short tasks whose failures are wrong answers; agreement between annotators measures neither.
 And strict certification is rare. A taxonomy's codes should be certified against outcomes, on the traces they will
@@ -249,8 +260,8 @@ one serving provider within a round, with drift between saved and fresh reads me
 fresh. The frontier-family judge was tested on one task; Opus- or Fable-class judges are untested. Two judge reads per
 trace bound the test--retest criterion's power, and on public corpora it is waived. Outcomes on public corpora are
 recovered by us (GAIA's scorer on the recorded final answer; 177 of 195 and 103 of 117 traces matched); TRAIL has 17
-passing runs, and GAIA is the only process-visible benchmark we tested. A human check that the coded behaviour is
-present in passing runs is in progress. The anatomy's held-out estimator bins on five of six reads, which moves a few
+passing runs, and GAIA is the only process-visible benchmark we tested. The human check of coded behaviour has one
+labeller and 60 primary pairs, so no inter-labeller agreement. The anatomy's held-out estimator bins on five of six reads, which moves a few
 truly flaky items to never/always (binning on three or four reads gives 35\%/41\%). The total model cost of the
 evidence was about \$45.
 

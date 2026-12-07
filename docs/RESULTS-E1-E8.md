@@ -16,7 +16,7 @@ last column holds the full record. Verdicts are by rules fixed and simulated bef
 | **E5** | hand-made taxonomy instead of induced | MAST's 14 modes, score-blind, 5 tasks | NOT ADAMAST-ONLY | pass-fire 46.2 % (Luna), 64.3 % (GLM); 0 certified | $2.02 | E5 — result |
 | **E8** | human expert labels | TRAIL GAIA, 103 traces | HUMAN-DIAGNOSTIC (thin) | experts mark errors on 94 % of passes; 1/23 certified at 17 passes | $0 | E8 — result |
 | **E8b** | the taxonomy's own annotator, process-visible failures | MAST-Data Magentic-One GAIA, 177 traces | MAST-DIAGNOSTIC (fragile) | AUC 0.81; pass-fire 50 %; 1/14 certified, lost on dedup | $0 | E8b — result |
-| E6 | is the coded behaviour really there on passes? | 80 blinded pairs from R1 A2 | pending human labels | — | $0 | `docs/e6-human-check/` |
+| **E6** | is the coded behaviour really there on passes? | 80 blinded pairs from R1 A2, one human labeller | BOTH | present on 61.7 % [50, 73] of passes, 90 % of failures | $0 | E6 — result |
 | N3 | history vs taxonomy for predicting fixes | ToolHop / BFCL | HOLDS | AUC 0.84 vs 0.49 | $1.09 | N3 — result |
 | **E7** | the same at adequate n | 104 rows, 5 tasks | HOLDS AT N | AUC 0.829 vs 0.481; diff +0.348 [+0.217, +0.466]; no-dead 0.693 | $1.22 | E7 — result |
 | S1 | gain anatomy, GEPA | 8 tasks, 490 rows | GENERAL | re-read share 72.9 %; flaky share 44.9 % | $4.08 | S1 — result |
@@ -49,7 +49,7 @@ last column holds the full record. Verdicts are by rules fixed and simulated bef
 
 ## 3. Open and pending
 
-- E6 (human check of 80 pass-fire pairs): kit ready, labels pending; Fable's labels are the owner's own check, not
+- E6 done with one human labeller (no inter-labeller κ); a second labeller would add κ. Fable's labels are the owner's own check, not
   paper evidence.
 - One task model per test except E2; one seed per configuration; GAIA the only public process-visible corpus.
 - Correction to the E8b plan: AG2's MMLU / GSM-Plus outcomes were already recovered in D6 by matching to their data

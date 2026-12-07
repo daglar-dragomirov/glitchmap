@@ -1,0 +1,8 @@
+== labeller human: 80 rows, 0 without a valid label
+  primary  n=60 present 61.7 % [50.0, 73.3]  | unclear dropped (n=58): 63.8 % [51.7, 75.9]  | counts {p:37, a:21, u:2}
+  control  n=20 present 90.0 % [75.0, 100.0]  | unclear dropped (n=20): 90.0 % [75.0, 100.0]  | counts {p:18, a:2, u:0}
+  verdict (planned reading, primary present share 61.7 %): BOTH
+  primary by task: bfcl 3/12; hotpot 10/12; hover 7/12; ifbench 7/12; toolhop 10/12
+  primary by code family: A 13/18; B 1/5; C 23/37
+  primary by read-2 agreement: fired in read 2 27/39; not in read 2 10/21
+control minus primary present share: 0.283 [0.100, 0.450]
