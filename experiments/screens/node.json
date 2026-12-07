@@ -1,7 +1,7 @@
 {
- "node": "R1",
+ "node": "E5",
  "mode": "judgestr",
- "question": "GLITCHMAP R1: with GPT-6 Luna as judge (and a Luna-built AdaMAST taxonomy), does any AdaMAST code pass the referee on N1's and N3's traces, or do codes still fire on passing runs (agreement without validity)? Rule: docs/SCREENS.md Round R, R1.",
+ "question": "GLITCHMAP E5: is the referee null AdaMAST-only? MAST's 14 modes (fixed, hand-made taxonomy), score-blind; A1 GLM judge (reported), A2 Luna judge (rule), two reads, R1's five tasks and traces; R1's rule on A2, docs/SCREENS.md E5.",
  "datasets": [
   "hotpot",
   "hover",
@@ -14,35 +14,35 @@
   "tasks": {
    "hotpot": {
     "traces": "results/xm-20261130/tax/hotpot/adamast-traces.jsonl",
-    "tax_glm": "results/xm-20261130/tax/hotpot/adamast/taxonomy.json",
-    "tax_strong": "results/xm-luna-20261202/tax/hotpot/adamast/taxonomy.json",
-    "a0": "docs/round-n-data/n1/hotpot.jsonl"
+    "tax_glm": "experiments/screens/data/mast_taxonomy.json",
+    "tax_strong": "experiments/screens/data/mast_taxonomy.json"
    },
    "hover": {
     "traces": "results/xm-20261130/tax/hover/adamast-traces.jsonl",
-    "tax_glm": "results/xm-20261130/tax/hover/adamast/taxonomy.json",
-    "tax_strong": "results/xm-luna-20261202/tax/hover/adamast/taxonomy.json",
-    "a0": "docs/round-n-data/n1/hover.jsonl"
+    "tax_glm": "experiments/screens/data/mast_taxonomy.json",
+    "tax_strong": "experiments/screens/data/mast_taxonomy.json"
    },
    "ifbench": {
     "traces": "results/xm-20261130/tax/ifbench/adamast-traces.jsonl",
-    "tax_glm": "results/xm-20261130/tax/ifbench/adamast/taxonomy.json",
-    "tax_strong": "results/xm-luna-20261202/tax/ifbench/adamast/taxonomy.json",
-    "a0": "docs/round-n-data/n1/ifbench.jsonl"
+    "tax_glm": "experiments/screens/data/mast_taxonomy.json",
+    "tax_strong": "experiments/screens/data/mast_taxonomy.json"
    },
    "toolhop": {
     "traces": "/root/.local/share/openresearch/local-runs/156a5909-4fb0-4108-afda-8c3fa65504e0/repo/runs/fatetools/toolhop/adamast-traces.jsonl",
-    "tax_glm": "docs/round-n-data/n3/toolhop-adamast/taxonomy.json",
-    "tax_strong": null,
-    "a0": "docs/round-n-data/n3/toolhop.jsonl"
+    "tax_glm": "experiments/screens/data/mast_taxonomy.json",
+    "tax_strong": "experiments/screens/data/mast_taxonomy.json"
    },
    "bfcl": {
     "traces": "/root/.local/share/openresearch/local-runs/156a5909-4fb0-4108-afda-8c3fa65504e0/repo/runs/fatetools/bfcl/adamast-traces.jsonl",
-    "tax_glm": "docs/round-n-data/n3/bfcl-adamast/taxonomy.json",
-    "tax_strong": null,
-    "a0": "docs/round-n-data/n3/bfcl.jsonl"
+    "tax_glm": "experiments/screens/data/mast_taxonomy.json",
+    "tax_strong": "experiments/screens/data/mast_taxonomy.json"
    }
   },
+  "arms": [
+   "a1",
+   "a2"
+  ],
+  "a1_judge": "glm",
   "reads": 2,
   "threads": 4,
   "n_boot": 2000,
@@ -51,11 +51,12 @@
   "min_fires": 8,
   "dep_pass_fire": 0.15,
   "indep_pass_fire_lb": 0.1,
+  "min_low_auc": 3,
   "adamast_python": "/root/glitchmap-xm/adamast-venv/bin/python"
  },
  "data_root": "/root/glitchmap-xm-luna",
- "proxy": "http://127.0.0.1:8800",
- "proxy_root": "/root/glitchmap8",
+ "proxy": "http://127.0.0.1:8807",
+ "proxy_root": "/root/glitchmap15",
  "diagnostic_model": "openai/gpt-6-luna",
- "task_model": "none (reads saved traces); judge and taxonomy generator openai/gpt-6-luna (proxy)"
+ "task_model": "none (reads saved traces); A1 judge z-ai/glm-5.3-flash (wafer/us), A2 judge openai/gpt-6-luna (proxy :8807)"
 }
