@@ -1,0 +1,521 @@
+{
+ "matched": 103,
+ "skipped": {
+  "no_question": 13,
+  "ambiguous": 1,
+  "no_answer_span": 0,
+  "json_repaired": 1
+ },
+ "cats": {
+  "verdict": "HUMAN-DIAGNOSTIC",
+  "n_pass": 17,
+  "n_fail": 86,
+  "pass_fire_any": 0.9412,
+  "pass_fire_any_lb": 0.8235,
+  "fail_fire_any": 0.9884,
+  "certified": [
+   "Tool Output Misinterpretation"
+  ],
+  "codes": {
+   "Authentication Errors": {
+    "fires_fail": 4,
+    "fires_pass": 0,
+    "lift": 0.0465,
+    "lift_ci": [
+     0.011,
+     0.0957
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Context Handling Failure": {
+    "fires_fail": 4,
+    "fires_pass": 0,
+    "lift": 0.0465,
+    "lift_ci": [
+     0.011,
+     0.0978
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Context Handling Failures": {
+    "fires_fail": 13,
+    "fires_pass": 1,
+    "lift": 0.0923,
+    "lift_ci": [
+     -0.0623,
+     0.2135
+    ],
+    "pass_fire": 0.0588,
+    "certified": false
+   },
+   "Environment Setup Errors": {
+    "fires_fail": 8,
+    "fires_pass": 1,
+    "lift": 0.0342,
+    "lift_ci": [
+     -0.1185,
+     0.1413
+    ],
+    "pass_fire": 0.0588,
+    "certified": false
+   },
+   "Formatting Errors": {
+    "fires_fail": 37,
+    "fires_pass": 6,
+    "lift": 0.0773,
+    "lift_ci": [
+     -0.1812,
+     0.3239
+    ],
+    "pass_fire": 0.3529,
+    "certified": false
+   },
+   "Goal Deviation": {
+    "fires_fail": 46,
+    "fires_pass": 7,
+    "lift": 0.1231,
+    "lift_ci": [
+     -0.1518,
+     0.3895
+    ],
+    "pass_fire": 0.4118,
+    "certified": false
+   },
+   "Goal deviation": {
+    "fires_fail": 1,
+    "fires_pass": 0,
+    "lift": 0.0116,
+    "lift_ci": [
+     0.0,
+     0.0366
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Incorrect Problem Identification": {
+    "fires_fail": 11,
+    "fires_pass": 2,
+    "lift": 0.0103,
+    "lift_ci": [
+     -0.1844,
+     0.1667
+    ],
+    "pass_fire": 0.1176,
+    "certified": false
+   },
+   "Instruction Non-compliance": {
+    "fires_fail": 38,
+    "fires_pass": 8,
+    "lift": -0.0287,
+    "lift_ci": [
+     -0.2987,
+     0.2376
+    ],
+    "pass_fire": 0.4706,
+    "certified": false
+   },
+   "Language-only": {
+    "fires_fail": 29,
+    "fires_pass": 7,
+    "lift": -0.0746,
+    "lift_ci": [
+     -0.3341,
+     0.175
+    ],
+    "pass_fire": 0.4118,
+    "certified": false
+   },
+   "Poor Information Retrieval": {
+    "fires_fail": 17,
+    "fires_pass": 2,
+    "lift": 0.08,
+    "lift_ci": [
+     -0.1189,
+     0.2386
+    ],
+    "pass_fire": 0.1176,
+    "certified": false
+   },
+   "Resource Abuse": {
+    "fires_fail": 26,
+    "fires_pass": 2,
+    "lift": 0.1847,
+    "lift_ci": [
+     -0.0152,
+     0.362
+    ],
+    "pass_fire": 0.1176,
+    "certified": false
+   },
+   "Resource Exhaustion": {
+    "fires_fail": 1,
+    "fires_pass": 1,
+    "lift": -0.0472,
+    "lift_ci": [
+     -0.1886,
+     0.0333
+    ],
+    "pass_fire": 0.0588,
+    "certified": false
+   },
+   "Resource Not Found": {
+    "fires_fail": 4,
+    "fires_pass": 0,
+    "lift": 0.0465,
+    "lift_ci": [
+     0.011,
+     0.0978
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Service Errors": {
+    "fires_fail": 0,
+    "fires_pass": 1,
+    "lift": -0.0588,
+    "lift_ci": [
+     -0.2,
+     0.0
+    ],
+    "pass_fire": 0.0588,
+    "certified": false
+   },
+   "Task Orchestration": {
+    "fires_fail": 25,
+    "fires_pass": 8,
+    "lift": -0.1799,
+    "lift_ci": [
+     -0.4386,
+     0.1034
+    ],
+    "pass_fire": 0.4706,
+    "certified": false
+   },
+   "Task Orchestration Errors": {
+    "fires_fail": 1,
+    "fires_pass": 0,
+    "lift": 0.0116,
+    "lift_ci": [
+     0.0,
+     0.0385
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Timeout Issues": {
+    "fires_fail": 1,
+    "fires_pass": 1,
+    "lift": -0.0472,
+    "lift_ci": [
+     -0.1886,
+     0.0333
+    ],
+    "pass_fire": 0.0588,
+    "certified": false
+   },
+   "Tool Definition Issues": {
+    "fires_fail": 3,
+    "fires_pass": 0,
+    "lift": 0.0349,
+    "lift_ci": [
+     0.0,
+     0.0795
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Tool Output Misinterpretation": {
+    "fires_fail": 12,
+    "fires_pass": 0,
+    "lift": 0.1395,
+    "lift_ci": [
+     0.0714,
+     0.2235
+    ],
+    "pass_fire": 0.0,
+    "certified": true
+   },
+   "Tool Selection": {
+    "fires_fail": 1,
+    "fires_pass": 0,
+    "lift": 0.0116,
+    "lift_ci": [
+     0.0,
+     0.0375
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Tool Selection Errors": {
+    "fires_fail": 25,
+    "fires_pass": 6,
+    "lift": -0.0622,
+    "lift_ci": [
+     -0.3208,
+     0.1878
+    ],
+    "pass_fire": 0.3529,
+    "certified": false
+   },
+   "Tool-related": {
+    "fires_fail": 29,
+    "fires_pass": 3,
+    "lift": 0.1607,
+    "lift_ci": [
+     -0.0632,
+     0.3605
+    ],
+    "pass_fire": 0.1765,
+    "certified": false
+   }
+  },
+  "auc_n_errors": 0.6289
+ },
+ "high": {
+  "verdict": "HUMAN-DESCRIPTIVE",
+  "n_pass": 17,
+  "n_fail": 86,
+  "pass_fire_any": 0.7647,
+  "pass_fire_any_lb": 0.5882,
+  "fail_fire_any": 0.8488,
+  "certified": [],
+  "codes": {
+   "Authentication Errors": {
+    "fires_fail": 1,
+    "fires_pass": 0,
+    "lift": 0.0116,
+    "lift_ci": [
+     0.0,
+     0.0375
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Context Handling Failure": {
+    "fires_fail": 1,
+    "fires_pass": 0,
+    "lift": 0.0116,
+    "lift_ci": [
+     0.0,
+     0.0366
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Context Handling Failures": {
+    "fires_fail": 9,
+    "fires_pass": 1,
+    "lift": 0.0458,
+    "lift_ci": [
+     -0.1067,
+     0.1556
+    ],
+    "pass_fire": 0.0588,
+    "certified": false
+   },
+   "Environment Setup Errors": {
+    "fires_fail": 5,
+    "fires_pass": 1,
+    "lift": -0.0007,
+    "lift_ci": [
+     -0.1432,
+     0.0964
+    ],
+    "pass_fire": 0.0588,
+    "certified": false
+   },
+   "Formatting Errors": {
+    "fires_fail": 6,
+    "fires_pass": 1,
+    "lift": 0.0109,
+    "lift_ci": [
+     -0.1356,
+     0.1149
+    ],
+    "pass_fire": 0.0588,
+    "certified": false
+   },
+   "Goal Deviation": {
+    "fires_fail": 40,
+    "fires_pass": 6,
+    "lift": 0.1122,
+    "lift_ci": [
+     -0.1557,
+     0.357
+    ],
+    "pass_fire": 0.3529,
+    "certified": false
+   },
+   "Goal deviation": {
+    "fires_fail": 1,
+    "fires_pass": 0,
+    "lift": 0.0116,
+    "lift_ci": [
+     0.0,
+     0.0366
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Incorrect Problem Identification": {
+    "fires_fail": 4,
+    "fires_pass": 0,
+    "lift": 0.0465,
+    "lift_ci": [
+     0.0109,
+     0.1
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Instruction Non-compliance": {
+    "fires_fail": 8,
+    "fires_pass": 3,
+    "lift": -0.0834,
+    "lift_ci": [
+     -0.2948,
+     0.1011
+    ],
+    "pass_fire": 0.1765,
+    "certified": false
+   },
+   "Language-only": {
+    "fires_fail": 25,
+    "fires_pass": 7,
+    "lift": -0.1211,
+    "lift_ci": [
+     -0.3816,
+     0.1347
+    ],
+    "pass_fire": 0.4118,
+    "certified": false
+   },
+   "Poor Information Retrieval": {
+    "fires_fail": 6,
+    "fires_pass": 0,
+    "lift": 0.0698,
+    "lift_ci": [
+     0.0225,
+     0.1319
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Resource Abuse": {
+    "fires_fail": 5,
+    "fires_pass": 0,
+    "lift": 0.0581,
+    "lift_ci": [
+     0.0116,
+     0.1087
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Resource Exhaustion": {
+    "fires_fail": 1,
+    "fires_pass": 1,
+    "lift": -0.0472,
+    "lift_ci": [
+     -0.1886,
+     0.0333
+    ],
+    "pass_fire": 0.0588,
+    "certified": false
+   },
+   "Resource Not Found": {
+    "fires_fail": 4,
+    "fires_pass": 0,
+    "lift": 0.0465,
+    "lift_ci": [
+     0.011,
+     0.0978
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Task Orchestration": {
+    "fires_fail": 4,
+    "fires_pass": 1,
+    "lift": -0.0123,
+    "lift_ci": [
+     -0.151,
+     0.0805
+    ],
+    "pass_fire": 0.0588,
+    "certified": false
+   },
+   "Timeout Issues": {
+    "fires_fail": 1,
+    "fires_pass": 1,
+    "lift": -0.0472,
+    "lift_ci": [
+     -0.1886,
+     0.0333
+    ],
+    "pass_fire": 0.0588,
+    "certified": false
+   },
+   "Tool Definition Issues": {
+    "fires_fail": 2,
+    "fires_pass": 0,
+    "lift": 0.0233,
+    "lift_ci": [
+     0.0,
+     0.0602
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Tool Output Misinterpretation": {
+    "fires_fail": 6,
+    "fires_pass": 0,
+    "lift": 0.0698,
+    "lift_ci": [
+     0.0227,
+     0.1325
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Tool Selection": {
+    "fires_fail": 1,
+    "fires_pass": 0,
+    "lift": 0.0116,
+    "lift_ci": [
+     0.0,
+     0.0375
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "Tool Selection Errors": {
+    "fires_fail": 22,
+    "fires_pass": 6,
+    "lift": -0.0971,
+    "lift_ci": [
+     -0.3538,
+     0.1551
+    ],
+    "pass_fire": 0.3529,
+    "certified": false
+   },
+   "Tool-related": {
+    "fires_fail": 25,
+    "fires_pass": 3,
+    "lift": 0.1142,
+    "lift_ci": [
+     -0.1144,
+     0.314
+    ],
+    "pass_fire": 0.1765,
+    "certified": false
+   }
+  },
+  "auc_n_errors": null
+ },
+ "mean_errors_pass": 4.412,
+ "mean_errors_fail": 5.337
+}

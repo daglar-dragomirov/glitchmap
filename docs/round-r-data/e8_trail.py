@@ -174,9 +174,12 @@ def run(data: Path) -> None:
         if ans is None:
             skipped["no_answer_span"] += 1
             continue
-        ann = json.loads(
-            (data / "TRAIL" / "processed_annotations_gaia" / os.path.basename(f)).read_text(encoding="utf-8")
-        )
+        txt = (data / "TRAIL" / "processed_annotations_gaia" / os.path.basename(f)).read_text(encoding="utf-8")
+        try:
+            ann = json.loads(txt)
+        except json.JSONDecodeError:  # a few TRAIL files carry trailing commas; drop them and count the repair
+            ann = json.loads(re.sub(r",\s*([\]}])", r"\1", txt))
+            skipped["json_repaired"] = skipped.get("json_repaired", 0) + 1
         errs = ann.get("errors") or []
         out.append({"passed": question_scorer(ans, hits[0][1]),
                     "cats": sorted({e["category"] for e in errs}),

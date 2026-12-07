@@ -2026,3 +2026,33 @@ Rule power (`e8_rule_power.log`, 100 simulations at 99 traces and pass rates 0.2
 one real detector among descriptive categories → HUMAN-DIAGNOSTIC 95–100 %; all categories descriptive (pass-fire
 0.20, fail-fire 0.35) → HUMAN-DESCRIPTIVE 86–99 % (falsely DIAGNOSTIC 1–14 %, highest at 25 passes); experts marking
 almost nothing → MIXED 100 %.
+
+## E8 — result ($0; `e8_result.json`, aggregates only): **HUMAN-DIAGNOSTIC** by the rule, on thin ground
+
+Recovered outcomes: 103 of 117 TRAIL GAIA traces match one GAIA validation question (13 match none, 1 is ambiguous; one
+annotation file needed its trailing commas removed). GAIA's scorer passes **17 (16.5 %)** and fails 86.
+
+| codes | pass-fire any (LB) | fail-fire any | certified | mean errors pass / fail |
+|---|---|---|---|---|
+| all categories | **94.1 % (82.4)** | 98.8 % | Tool Output Misinterpretation (12 / 0, lift +0.14 [+0.07, +0.22]) | 4.4 / 5.3 (AUC of the count 0.63) |
+| HIGH impact only | **76.5 % (58.8)** | 84.9 % | none → HUMAN-DESCRIPTIVE | |
+
+By the fixed rule the primary verdict is **HUMAN-DIAGNOSTIC**: one human category passes (i) and (ii) with 12 fires.
+
+Read with this, computed **after** the run (`e8_power_after.log`, 200 simulations at the realised 17 / 86 and 23
+categories): the pre-run power covered ≥ 25 passing traces. At 17, a category with no fire on a pass needs only 0 of 17,
+and a purely descriptive set of 23 categories is called DIAGNOSTIC 36 % of the time (a real detector: 81 %). So the one
+certification is weak evidence; with 17 passes a pass-fire of 0 has a 95 % upper bound near 18 %.
+
+What holds regardless of that:
+- **Human experts mark errors on 94 % of successful runs**, and on 76 % with an error they rated HIGH impact. Goal
+  Deviation, Instruction Non-compliance, Task Orchestration and Language-only each appear on 35–47 % of the passing runs.
+  Lifts of the frequent categories run from −0.18 to +0.18, none with a lower bound above 0.
+- So the pattern of R1, E2 and E5 is not an LLM-judge artefact: under TRAIL's taxonomy, human annotators also describe
+  behaviour that successful runs share. The number of errors only weakly tracks failure (AUC 0.63).
+- The single candidate (Tool Output Misinterpretation) is a natural one, a failure to read a tool's result, and is the
+  sort of code E6's human check and a larger corpus can confirm.
+
+Limits: GAIA only (SWE-bench traces have no recoverable outcome without running their tests); 17 passing traces; outcomes
+from GAIA's scorer on the recorded final answer; TRAIL's category names are used as given (some near-duplicates, e.g.
+"Goal Deviation" / "Goal deviation"). Data stay in `C:\projects\glitchmap-private\e8` (not in this public repository).

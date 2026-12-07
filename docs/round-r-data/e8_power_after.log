@@ -1,0 +1,2 @@
+descriptive (no real detector) {'HUMAN-DESCRIPTIVE': 0.635, 'HUMAN-DIAGNOSTIC': 0.365}
+one real detector (pf 0.02, ff 0.15) {'HUMAN-DESCRIPTIVE': 0.195, 'HUMAN-DIAGNOSTIC': 0.805}
