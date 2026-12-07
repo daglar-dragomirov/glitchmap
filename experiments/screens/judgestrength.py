@@ -32,6 +32,9 @@ The any-code AUC is reported, not gated.
 E2 (docs/SCREENS.md E2) reuses it with a second task model: a task's "harvest": true makes fresh base-program
 rollouts on N1's rows first (`harvest`, the proxy serving TASK_MODEL), no "a0" skips the GLM arm, and "min_low_auc": 2
 adapts R1's AUC condition to three tasks.
+E5 (docs/SCREENS.md E5) reuses it with MAST's 14 modes as the taxonomy of both arms (tax_glm = tax_strong = MAST) on
+R1's traces: "a1_judge": "glm" makes A1 the GLM judge (score-blind; R2's arm c was the score-aware GLM judge), A2 is
+the Luna judge; R1's rule on A2.
 R6b (child of R6) completes R6's reads: the task's "reuse_a2" names R6's judgments.jsonl and "tax_strong" R6's
 taxonomy, and only reads missing there are judged; same rule.
 
@@ -106,7 +109,10 @@ def judge(cfg, tag, ds, name, tax_path, traces, saved=None):
     c = cfg["judgestr"]
     dspy.configure_cache(enable_disk_cache=False, enable_memory_cache=False)
     tax = load_taxonomy(tax_path)
-    lm = xm.make_lm(dspy, f"{tag}-{ds}-{name}-judge", model=xm.STRONG)
+    if name == "a1" and c.get("a1_judge") == "glm":  # E5: GLM judge; a tag not ending in -judge stays on pinned GLM
+        lm = xm.make_lm(dspy, f"{tag}-{ds}-{name}-glmread")
+    else:
+        lm = xm.make_lm(dspy, f"{tag}-{ds}-{name}-judge", model=xm.STRONG)
 
     def judge_text(prompt: str) -> str:
         o = lm(prompt)[0]

@@ -1852,3 +1852,37 @@ bounded by how legible the outcome is from a score-blind trace (E1); (2) a promp
 survives out of sample, its selection-time score (+12.8 pp) does not, and about half of the real gain sits on rows the
 seed solves sometimes, with a re-read producing about three quarters of the apparent fixes, for GEPA, MIPROv2 and
 SIMBA alike.
+
+## E5 — is it AdaMAST only? MAST's 14 modes, score-blind (child of R1; `judgestrength.py` with `"a1_judge": "glm"`; plan and fixed rule, before the run)
+
+Question (venue review, E5): R1's null (no code certified, codes fire on passing runs) was measured on AdaMAST
+taxonomies, which are built from the traces and accepted on annotator agreement. Does it hold for a fixed, published,
+hand-made taxonomy? R2 judged MAST only score-aware (arm c: certified FM-1.1 and FM-3.3 on IFBench); here the judge
+does not see the score, as in N1 and R1.
+
+Setup:
+- **Traces.** R1's: N1's 200 base-program rollouts on HotpotQA, HoVer, IFBench; N3's 150 / 147 on ToolHop / BFCL. No
+  task-model call; outcomes as saved.
+- **Taxonomy.** MAST's 14 failure modes (Cemri et al., arXiv 2503.13657; `experiments/screens/data/mast_taxonomy.json`,
+  the paraphrase R2 used), for both arms.
+- **A1 (reported).** GLM 5.3 Flash judge (wafer/us), stock `LLMFailureJudge`, score-blind, two reads. With R2's arm c
+  it isolates what the score adds: same taxonomy, same judge, score-aware vs score-blind.
+- **A2 (in the rule).** GPT-6 Luna judge, effort medium, the same, two reads. The judge of R1's A2 and E2.
+- **Referee.** R2's settings (pass-fire ≤ 5 %, κ lower bound ≥ 0.6, ≥ 8 fires).
+
+Decision rule = R1's, on A2, five tasks (fixed now):
+- **MAST-VALID** (R1's JUDGE-DEPENDENT) iff pooled pass-fire < 15 %, or a code is certified on ≥ 2 of the 5 tasks;
+- **NOT ADAMAST-ONLY** (R1's JUDGE-INDEPENDENT) iff pooled pass-fire ≥ 15 % with lower bound ≥ 10 %, any-code AUC < 0.70
+  on ≥ 3 of 5 tasks, and at most one task with a certified code;
+- **MIXED** otherwise, per task.
+
+What it changes: NOT ADAMAST-ONLY — the referee null holds for a fixed expert taxonomy too; the paper's claim is about
+score-blind trace coding, not about AdaMAST's induction. MAST-VALID — a hand-made taxonomy passes where an
+agreement-induced one does not; the paper's claim narrows to induced taxonomies and says so. MIXED — per task.
+
+Rule power: the traces and passing counts are R1's, so R1's simulation applies unchanged
+(`docs/round-r-data/e5_rule_power.log`, 300 simulations): a judge whose codes track outcomes (pass-fire 8 %, real codes
+on 3 tasks) → MAST-VALID 100 %; agreement without validity (pass-fire 25 %, AUC 0.60) → NOT ADAMAST-ONLY 98 %;
+borderline (pass-fire 15 %, one real code, like R2's score-aware MAST) → split 53 / 38 / 9.
+
+Cost: 2 × 1,042 Luna calls ≈ $2–2.5; 2,084 GLM calls ≈ $0.3; proxy cap $5. Workers 5 × 4 = 20.

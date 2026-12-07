@@ -1,0 +1,5 @@
+# E5 rule power = R1's rule on the same five tasks and the same passing traces (docs/round-r-data/r1_rule_power.py, 300 simulations), run 2026-12-07
+# borderline = R2's score-aware MAST result (a real code on one task, IFBench FM-1.1 / FM-3.3)
+dependent    {'JUDGE-DEPENDENT': 1.0}
+independent  {'JUDGE-DEPENDENT': 0.02, 'JUDGE-INDEPENDENT': 0.98}
+borderline   {'JUDGE-DEPENDENT': 0.53, 'JUDGE-INDEPENDENT': 0.377, 'MIXED': 0.093}
