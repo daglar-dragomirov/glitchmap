@@ -73,7 +73,7 @@ def run_one(cfg: dict, tag: str, ds: str, out_root: Path) -> dict:
     xm.CONTRACTS[ds] = c["contracts"][ds]
     fsw, dspy, bench, roles = xm.setup(ds)
     dspy.configure(lm=xm.make_lm(dspy, f"{tag}-{ds}-task"))
-    rows = roles["PARETO"]
+    rows = roles["PARETO"][: c.get("limit") or None]  # limit: smoke only (no saved run then matches n)
     n = len(rows)
     program = bench.make_program()()
     names = xm.names_map(bench)
