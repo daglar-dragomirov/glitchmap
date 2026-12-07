@@ -1,22 +1,48 @@
 {
- "node": "N3",
+ "node": "E7",
  "mode": "fatetools",
- "question": "GLITCHMAP N3: on tool-using tasks (ToolHop, BFCL multi-turn), does the row's history predict whether the optimizer fixes a failure (AUC >= 0.75) better than a stock AdaMAST taxonomy and judge built on the same base-program traces?",
- "datasets": ["toolhop", "bfcl"],
- "python": {"bfcl": "/root/projects/rider-4d/.external/fieldsuite-venv-bfcl-v1/bin/python"},
+ "question": "GLITCHMAP E7 (R5): at adequate n, does the row's history predict which failures a GEPA run fixes better than a stock AdaMAST taxonomy and judge? BIRD, LCB, GPQA, NatPlan harvested (base x3), stock GLM AdaMAST + judge x2; ToolHop/BFCL from N3; matched rows (fresh base fails >= 2 of 3); rule docs/SCREENS.md E7.",
+ "datasets": [
+  "bird",
+  "lcb",
+  "gpqa",
+  "natplan",
+  "toolhop",
+  "bfcl"
+ ],
+ "python": {
+  "bird": "/root/projects/rider-4d/.external/fieldsuite-venv-math-v1/bin/python",
+  "gpqa": "/root/projects/rider-4d/.external/fieldsuite-venv-math-v1/bin/python",
+  "natplan": "/root/projects/rider-4d/.external/fieldsuite-venv-math-v1/bin/python",
+  "lcb": "/root/projects/rider-4d/.external/fieldsuite-venv-lcb-v1/bin/python"
+ },
  "seed": 0,
  "fatetools": {
-  "contracts": {"toolhop": "fieldsuite-v2-glm-toolhop-gepa-s0-tha0-v1.json", "bfcl": "fieldsuite-v2-glm-bfcl-gepa-s0-bb0-repair-v1.json"},
+  "contracts": {
+   "bird": "fieldsuite-v2-glm-bird-gepa-s0-bra0-v1.json",
+   "lcb": "fieldsuite-v2-glm-lcb-gepa-s0-bl0r-v1.json",
+   "gpqa": "fieldsuite-v2-glm-gpqa-gepa-s0-ga0-v1.json",
+   "natplan": "fieldsuite-v2-glm-natplan-gepa-s0-npa0-v1.json"
+  },
+  "reuse": {
+   "toolhop": "docs/round-n-data/n3/toolhop.jsonl",
+   "bfcl": "docs/round-n-data/n3/bfcl.jsonl"
+  },
   "reads": 3,
   "judge_reads": 2,
-  "threads": 8,
+  "threads": 6,
   "n_boot": 2000,
+  "matched_min_fails": 2,
   "adamast_python": "/root/glitchmap-xm/adamast-venv/bin/python",
-  "rule": {"min_alignment": 0.3, "min_auc": 0.75, "min_auc_lb": 0.65, "kill_auc": 0.70}
+  "rule": {
+   "kind": "r5",
+   "min_alignment": 0.3,
+   "dead": 0.05
+  }
  },
  "data_root": "/root/glitchmap-xm-luna",
- "proxy": "http://127.0.0.1:8799",
- "proxy_root": "/root/glitchmap7",
+ "proxy": "http://127.0.0.1:8808",
+ "proxy_root": "/root/glitchmap16",
  "diagnostic_model": "z-ai/glm-5.3-flash",
- "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy)"
+ "task_model": "z-ai/glm-5.3-flash via wafer/us (proxy :8808)"
 }
