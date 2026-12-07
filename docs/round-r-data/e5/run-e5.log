@@ -1,0 +1,124 @@
+13:41:09   [failure-judge] judging failed for toolhop:14#r1: ValueError: no JSON object in judge response: '{"occurrences":[{"code":"FM-1.1","component":"react.react","evidence":"\'name\': \'advanced_character_counter\', \'arguments\': {\'input\': [\'Ringo\'], \'characters\': [\'o\'], \'case_sensitive\': True, \'output_form' -- continuing without codes (logged once)
+13:41:42   [failure-judge] judging failed for 444ab8f3f4ba: ValueError: no JSON object in judge response: '{"occurrences": [\n  {"code": "FM-1.3", "component": "create_query_hop2.predict", "evidence": "From the summary, Janet Krupin was a swing in \\"If/Then\\", which was written by Tom Kitt and Brian Yorkey.' -- continuing without codes (logged once)
+13:41:43 hotpot a1: read 1: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:41:49 ifbench a1: read 1: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:42:23 bfcl a1: read 1: 147 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 147, 'traces_judged': 147, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:42:48 hover a1: read 1: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 199, 'judge_failures': 1, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 1}
+13:43:04 toolhop a1: read 1: 150 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 150, 'traces_judged': 149, 'judge_failures': 1, 'unknown_codes_dropped': 2, 'unknown_components_generalised': 0}
+13:43:19 ifbench a1: read 2: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:43:23   [failure-judge] judging failed for 731f6d06cd40: ValueError: no JSON object in judge response: '{"occurrences": [{"code": "FM-1.3", "component": "create_query_hop2.predict", "evidence": "I need to verify the director of the 2017 film Sidney Hall.\\nquery: Who directed the 2017 drama film Sidney H' -- continuing without codes (logged once)
+13:43:44 hotpot a1: read 2: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:44:10   [failure-judge] judging failed for toolhop:536#r1: ValueError: no JSON object in judge response: '{"occurrences":[{"code":"FM-2.6","component":"react.react","evidence":"Let me re-run with a positive value and verify." — yet the actual tool call outputs \'interval\': {\'value\': -5, \'unit\': \'months\'}, ' -- continuing without codes (logged once)
+13:44:17   [failure-judge] judging failed for bfcl:multi_turn_base_98#r2: ValueError: no JSON object in judge response: '{"occurrences": [\n  {"code": "FM-2.2", "component": "step", "evidence": "calls: [\\"displayCarStatus(option=\'doors\')\\"] ... calls: [\\"lockDoors(unlock=False, door=[\'rear_left\'])\\"]"},\n  {"code": "FM-3.' -- continuing without codes (logged once)
+13:44:22 bfcl a1: read 2: 147 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 147, 'traces_judged': 146, 'judge_failures': 1, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:45:02 toolhop a1: read 2: 150 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 150, 'traces_judged': 148, 'judge_failures': 2, 'unknown_codes_dropped': 2, 'unknown_components_generalised': 0}
+13:45:06 hover a1: read 2: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 199, 'judge_failures': 1, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:47:52 hotpot a2: read 1: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:48:20 ifbench a2: read 1: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:48:58   [failure-judge] judging failed for bfcl:multi_turn_base_165#r2: ValueError: no JSON object in judge response: '{"occurrences":[{"code":"FM-1.1","component":"step","evidence":"calls: [\\"book_flight(access_token=\'abc123xyz\', card_id=\'primary\', travel_date=\'2026-12-15\', travel_from=\'CRH\', travel_to=\'HKG\', travel_' -- continuing without codes (logged once)
+13:49:50   [failure-judge] judging failed for toolhop:582#r2: ValueError: no JSON object in judge response: '{"occurrences":[{"code":"FM-1.3","component":"react.react","evidence":"next_thought: Direct song lookups keep failing. \\"Oomana Thinkal\\" may be a film title rather than a song. I\'ll try querying the ' -- continuing without codes (logged once)
+13:50:07 bfcl a2: read 1: 147 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 147, 'traces_judged': 146, 'judge_failures': 1, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:50:25   [failure-judge] judging failed for bfcl:multi_turn_base_0#r0: ValueError: no JSON object in judge response: '{"occurrences":[{"code":"FM-1.1","component":"step","evidence":"calls: [\\"mv(source=\'previous_report.pdf\', destination=\'temp\')\\"]"},{"code":"FM-1.3","component":"step","evidence":"calls: [\'ls()\', \'pwd' -- continuing without codes (logged once)
+13:50:32 toolhop a2: read 1: 150 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 150, 'traces_judged': 149, 'judge_failures': 1, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:51:54 hotpot a2: read 2: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+hotpot: 200 traces, codes glm 14 / strong 14 (strong taxonomy None)
+  a1_glm_strong     fail 88 / pass 112  fires on passes 42%, on failures 57%  AUC any 0.57 n-codes 0.61  certified []  judge failures [0, 0]
+     FM-2.2                                   14/3 lift +0.132 [0.0538, 0.2171] pass-fire 2.7% kappa 0.3694 [0.1049, 0.592]
+     FM-3.2                                   22/14 lift +0.125 [0.0141, 0.2368] pass-fire 12.5% kappa 0.398 [0.2238, 0.5597]
+     FM-3.1                                   4/0 lift +0.045 [0.0104, 0.0947] pass-fire 0.0% kappa -0.0081 [-0.0204, 0.0]
+  a2_strong_strong  fail 88 / pass 112  fires on passes 26%, on failures 45%  AUC any 0.60 n-codes 0.61  certified []  judge failures [0, 0]
+     FM-3.3                                   16/1 lift +0.173 [0.0915, 0.2565] pass-fire 0.9% kappa 0.6367 [0.4004, 0.8145]
+     FM-3.2                                   14/8 lift +0.088 [-0.0008, 0.1787] pass-fire 7.1% kappa 0.5588 [0.3632, 0.7258]
+     FM-2.2                                   6/0 lift +0.068 [0.0227, 0.125] pass-fire 0.0% kappa 0.2846 [-0.0274, 0.6032]
+13:52:22 hover a2: read 1: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+13:53:23 ifbench a2: read 2: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 200, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+ifbench: 200 traces, codes glm 14 / strong 14 (strong taxonomy None)
+  a1_glm_strong     fail 44 / pass 156  fires on passes 37%, on failures 68%  AUC any 0.66 n-codes 0.67  certified []  judge failures [0, 0]
+     FM-1.1                                   22/31 lift +0.301 [0.1338, 0.4667] pass-fire 19.9% kappa 0.5639 [0.433, 0.6811]
+     FM-3.3                                   16/32 lift +0.159 [0.0029, 0.3154] pass-fire 20.5% kappa 0.5405 [0.3978, 0.6676]
+     FM-2.6                                   5/8 lift +0.062 [-0.0292, 0.1646] pass-fire 5.1% kappa 0.4236 [0.1018, 0.7041]
+  a2_strong_strong  fail 44 / pass 156  fires on passes 30%, on failures 73%  AUC any 0.71 n-codes 0.74  certified []  judge failures [0, 0]
+     FM-1.1                                   32/29 lift +0.541 [0.3899, 0.6809] pass-fire 18.6% kappa 0.7622 [0.6616, 0.8501]
+     FM-3.3                                   19/34 lift +0.214 [0.053, 0.3737] pass-fire 21.8% kappa 0.7971 [0.6954, 0.8878]
+     FM-3.2                                   7/4 lift +0.133 [0.0294, 0.257] pass-fire 2.6% kappa 0.519 [0.2382, 0.7673]
+13:54:56   [failure-judge] judging failed for b95fa2a87871: ValueError: no JSON object in judge response: '{"occurrences":[{"code":"FM-3.3","component":"summarize1.predict","evidence":"passages: [\'Licence to Kill | Licence to Kill (1989) is the sixteenth spy film in the \\"James Bond\\" film series by Eon Pr' -- continuing without codes (logged once)
+13:55:45 bfcl a2: read 2: 147 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 147, 'traces_judged': 145, 'judge_failures': 2, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+bfcl: 147 traces, codes glm 14 / strong 14 (strong taxonomy None)
+  a1_glm_strong     fail 32 / pass 114  fires on passes 91%, on failures 97%  AUC any 0.53 n-codes 0.60  certified []  judge failures [0, 1]
+     FM-1.3                                   17/30 lift +0.268 [0.0793, 0.456] pass-fire 26.3% kappa 0.8701 [0.7731, 0.9502]
+     FM-2.2                                   11/15 lift +0.212 [0.0363, 0.3919] pass-fire 13.2% kappa 0.3133 [0.1267, 0.4932]
+     FM-2.3                                   6/6 lift +0.135 [-0.0016, 0.296] pass-fire 5.3% kappa 0.4936 [0.214, 0.7194]
+  a2_strong_strong  fail 31 / pass 113  fires on passes 52%, on failures 74%  AUC any 0.61 n-codes 0.66  certified []  judge failures [1, 2]
+     FM-1.3                                   14/28 lift +0.204 [0.014, 0.3946] pass-fire 24.8% kappa 0.8617 [0.7622, 0.9485]
+     FM-2.2                                   6/8 lift +0.123 [-0.0167, 0.2789] pass-fire 7.1% kappa 0.662 [0.3882, 0.8594]
+     FM-3.2                                   4/4 lift +0.094 [-0.0172, 0.2289] pass-fire 3.5% kappa 0.1161 [-0.0547, 0.4019]
+13:55:55 toolhop a2: read 2: 150 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 150, 'traces_judged': 150, 'judge_failures': 0, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+toolhop: 150 traces, codes glm 14 / strong 14 (strong taxonomy None)
+  a1_glm_strong     fail 63 / pass 84  fires on passes 86%, on failures 83%  AUC any 0.48 n-codes 0.54  certified []  judge failures [1, 2]
+     FM-3.2                                   38/37 lift +0.163 [-0.0085, 0.3344] pass-fire 44.0% kappa 0.3887 [0.2389, 0.5249]
+     FM-2.6                                   20/15 lift +0.139 [-0.0032, 0.273] pass-fire 17.9% kappa 0.4089 [0.2322, 0.566]
+     FM-3.1                                   9/5 lift +0.083 [-0.0134, 0.1875] pass-fire 5.9% kappa 0.6758 [0.4432, 0.8522]
+  a2_strong_strong  fail 63 / pass 86  fires on passes 44%, on failures 70%  AUC any 0.63 n-codes 0.65  certified []  judge failures [1, 0]
+     FM-1.3                                   23/15 lift +0.191 [0.0447, 0.3393] pass-fire 17.4% kappa 0.7373 [0.6044, 0.8576]
+     FM-2.6                                   19/11 lift +0.174 [0.0418, 0.313] pass-fire 12.8% kappa 0.658 [0.503, 0.8015]
+     FM-3.2                                   15/10 lift +0.122 [-0.0041, 0.2605] pass-fire 11.6% kappa 0.6155 [0.4294, 0.7803]
+13:59:28 hover a2: read 2: 200 traces judged now; {'taxonomy_fingerprint': '0f3bd4ab69f73001', 'taxonomy_codes': 14, 'judge_calls': 200, 'traces_judged': 199, 'judge_failures': 1, 'unknown_codes_dropped': 0, 'unknown_components_generalised': 0}
+hover: 200 traces, codes glm 14 / strong 14 (strong taxonomy None)
+  a1_glm_strong     fail 104 / pass 94  fires on passes 85%, on failures 92%  AUC any 0.54 n-codes 0.56  certified []  judge failures [1, 1]
+     FM-3.2                                   27/10 lift +0.153 [0.0537, 0.2642] pass-fire 10.6% kappa 0.389 [0.2168, 0.5501]
+     FM-2.2                                   13/6 lift +0.061 [-0.0206, 0.1468] pass-fire 6.4% kappa 0.3423 [0.1058, 0.5551]
+     FM-1.3                                   54/45 lift +0.041 [-0.1017, 0.1873] pass-fire 47.9% kappa 0.5051 [0.385, 0.6168]
+  a2_strong_strong  fail 105 / pass 94  fires on passes 91%, on failures 90%  AUC any 0.49 n-codes 0.56  certified []  judge failures [0, 1]
+     FM-3.2                                   29/6 lift +0.212 [0.1141, 0.3096] pass-fire 6.4% kappa 0.5687 [0.4044, 0.7092]
+     FM-1.1                                   6/1 lift +0.046 [-0.0014, 0.1] pass-fire 1.1% kappa 0.4077 [-0.0167, 0.7113]
+     FM-2.4                                   4/0 lift +0.038 [0.0091, 0.0777] pass-fire 0.0% kappa 0.2346 [-0.0228, 0.6621]
+=== GLITCHMAP SCREEN RESULT ===
+node E5  orx run a946afaf-b246-435d-b0e4-7b4c2a163f22  config f3b5e41a2b0b
+hotpot: 200 traces, codes glm 14 / strong 14 (strong taxonomy None)
+  a1_glm_strong     fail 88 / pass 112  fires on passes 42%, on failures 57%  AUC any 0.57 n-codes 0.61  certified []  judge failures [0, 0]
+     FM-2.2                                   14/3 lift +0.132 [0.0538, 0.2171] pass-fire 2.7% kappa 0.3694 [0.1049, 0.592]
+     FM-3.2                                   22/14 lift +0.125 [0.0141, 0.2368] pass-fire 12.5% kappa 0.398 [0.2238, 0.5597]
+     FM-3.1                                   4/0 lift +0.045 [0.0104, 0.0947] pass-fire 0.0% kappa -0.0081 [-0.0204, 0.0]
+  a2_strong_strong  fail 88 / pass 112  fires on passes 26%, on failures 45%  AUC any 0.60 n-codes 0.61  certified []  judge failures [0, 0]
+     FM-3.3                                   16/1 lift +0.173 [0.0915, 0.2565] pass-fire 0.9% kappa 0.6367 [0.4004, 0.8145]
+     FM-3.2                                   14/8 lift +0.088 [-0.0008, 0.1787] pass-fire 7.1% kappa 0.5588 [0.3632, 0.7258]
+     FM-2.2                                   6/0 lift +0.068 [0.0227, 0.125] pass-fire 0.0% kappa 0.2846 [-0.0274, 0.6032]
+hover: 200 traces, codes glm 14 / strong 14 (strong taxonomy None)
+  a1_glm_strong     fail 104 / pass 94  fires on passes 85%, on failures 92%  AUC any 0.54 n-codes 0.56  certified []  judge failures [1, 1]
+     FM-3.2                                   27/10 lift +0.153 [0.0537, 0.2642] pass-fire 10.6% kappa 0.389 [0.2168, 0.5501]
+     FM-2.2                                   13/6 lift +0.061 [-0.0206, 0.1468] pass-fire 6.4% kappa 0.3423 [0.1058, 0.5551]
+     FM-1.3                                   54/45 lift +0.041 [-0.1017, 0.1873] pass-fire 47.9% kappa 0.5051 [0.385, 0.6168]
+  a2_strong_strong  fail 105 / pass 94  fires on passes 91%, on failures 90%  AUC any 0.49 n-codes 0.56  certified []  judge failures [0, 1]
+     FM-3.2                                   29/6 lift +0.212 [0.1141, 0.3096] pass-fire 6.4% kappa 0.5687 [0.4044, 0.7092]
+     FM-1.1                                   6/1 lift +0.046 [-0.0014, 0.1] pass-fire 1.1% kappa 0.4077 [-0.0167, 0.7113]
+     FM-2.4                                   4/0 lift +0.038 [0.0091, 0.0777] pass-fire 0.0% kappa 0.2346 [-0.0228, 0.6621]
+ifbench: 200 traces, codes glm 14 / strong 14 (strong taxonomy None)
+  a1_glm_strong     fail 44 / pass 156  fires on passes 37%, on failures 68%  AUC any 0.66 n-codes 0.67  certified []  judge failures [0, 0]
+     FM-1.1                                   22/31 lift +0.301 [0.1338, 0.4667] pass-fire 19.9% kappa 0.5639 [0.433, 0.6811]
+     FM-3.3                                   16/32 lift +0.159 [0.0029, 0.3154] pass-fire 20.5% kappa 0.5405 [0.3978, 0.6676]
+     FM-2.6                                   5/8 lift +0.062 [-0.0292, 0.1646] pass-fire 5.1% kappa 0.4236 [0.1018, 0.7041]
+  a2_strong_strong  fail 44 / pass 156  fires on passes 30%, on failures 73%  AUC any 0.71 n-codes 0.74  certified []  judge failures [0, 0]
+     FM-1.1                                   32/29 lift +0.541 [0.3899, 0.6809] pass-fire 18.6% kappa 0.7622 [0.6616, 0.8501]
+     FM-3.3                                   19/34 lift +0.214 [0.053, 0.3737] pass-fire 21.8% kappa 0.7971 [0.6954, 0.8878]
+     FM-3.2                                   7/4 lift +0.133 [0.0294, 0.257] pass-fire 2.6% kappa 0.519 [0.2382, 0.7673]
+toolhop: 150 traces, codes glm 14 / strong 14 (strong taxonomy None)
+  a1_glm_strong     fail 63 / pass 84  fires on passes 86%, on failures 83%  AUC any 0.48 n-codes 0.54  certified []  judge failures [1, 2]
+     FM-3.2                                   38/37 lift +0.163 [-0.0085, 0.3344] pass-fire 44.0% kappa 0.3887 [0.2389, 0.5249]
+     FM-2.6                                   20/15 lift +0.139 [-0.0032, 0.273] pass-fire 17.9% kappa 0.4089 [0.2322, 0.566]
+     FM-3.1                                   9/5 lift +0.083 [-0.0134, 0.1875] pass-fire 5.9% kappa 0.6758 [0.4432, 0.8522]
+  a2_strong_strong  fail 63 / pass 86  fires on passes 44%, on failures 70%  AUC any 0.63 n-codes 0.65  certified []  judge failures [1, 0]
+     FM-1.3                                   23/15 lift +0.191 [0.0447, 0.3393] pass-fire 17.4% kappa 0.7373 [0.6044, 0.8576]
+     FM-2.6                                   19/11 lift +0.174 [0.0418, 0.313] pass-fire 12.8% kappa 0.658 [0.503, 0.8015]
+     FM-3.2                                   15/10 lift +0.122 [-0.0041, 0.2605] pass-fire 11.6% kappa 0.6155 [0.4294, 0.7803]
+bfcl: 147 traces, codes glm 14 / strong 14 (strong taxonomy None)
+  a1_glm_strong     fail 32 / pass 114  fires on passes 91%, on failures 97%  AUC any 0.53 n-codes 0.60  certified []  judge failures [0, 1]
+     FM-1.3                                   17/30 lift +0.268 [0.0793, 0.456] pass-fire 26.3% kappa 0.8701 [0.7731, 0.9502]
+     FM-2.2                                   11/15 lift +0.212 [0.0363, 0.3919] pass-fire 13.2% kappa 0.3133 [0.1267, 0.4932]
+     FM-2.3                                   6/6 lift +0.135 [-0.0016, 0.296] pass-fire 5.3% kappa 0.4936 [0.214, 0.7194]
+  a2_strong_strong  fail 31 / pass 113  fires on passes 52%, on failures 74%  AUC any 0.61 n-codes 0.66  certified []  judge failures [1, 2]
+     FM-1.3                                   14/28 lift +0.204 [0.014, 0.3946] pass-fire 24.8% kappa 0.8617 [0.7622, 0.9485]
+     FM-2.2                                   6/8 lift +0.123 [-0.0167, 0.2789] pass-fire 7.1% kappa 0.662 [0.3882, 0.8594]
+     FM-3.2                                   4/4 lift +0.094 [-0.0172, 0.2289] pass-fire 3.5% kappa 0.1161 [-0.0547, 0.4019]
+analysis: {"arms": {"a1_glm_strong": {"pooled_pass_fire": 0.6428571428571429, "pooled_pass_fire_lb": 0.6107142857142858, "certified_tasks": [], "low_auc_tasks": ["hotpot", "hover", "ifbench", "toolhop", "bfcl"], "verdict": "JUDGE-INDEPENDENT"}, "a2_strong_strong": {"pooled_pass_fire": 0.46167557932263814, "pooled_pass_fire_lb": 0.42602495543672014, "certified_tasks": [], "low_auc_tasks": ["hotpot", "hover", "toolhop", "bfcl"], "verdict": "JUDGE-INDEPENDENT"}}, "verdict": "JUDGE-INDEPENDENT"}
+cost $2.0182  wall 20.0 min
+=== END ===

@@ -1921,3 +1921,33 @@ to the dead-vs-live split only.
 
 Cost: 675 GLM rollouts + 4 GLM AdaMAST generations + 1,350 GLM judge calls ≈ $2–3; proxy cap $5. Workers 4 × 6 = 24
 (E5 running with 20: 44 ≤ 48).
+
+## E5 — result (run a946afaf, node b116f39f, 20 min, $2.02): **NOT ADAMAST-ONLY** (R1's JUDGE-INDEPENDENT)
+
+From the run's result block. MAST's 14 modes as the taxonomy of both arms, score-blind, two reads. Pass-fire = passing
+traces with any code (read 1); AUC = any-code failure AUC. No code was certified on any task in either arm.
+
+| task (fail / pass) | A1 GLM judge: pass-fire, AUC | A2 Luna judge: pass-fire, AUC | best A2 near-miss |
+|---|---|---|---|
+| HotpotQA (88 / 112) | 42 %, 0.57 | 26 %, 0.60 | FM-3.3 16/1, lift +0.17 [0.09, …], pass-fire 0.9 %, κ LB 0.40 (fails (iii)) |
+| HoVer (105 / 94) | 85 %, 0.54 | 91 %, 0.49 | FM-3.2 29/6, lift +0.21 [0.11, …], pass-fire 6.4 %, κ LB 0.40 |
+| IFBench (44 / 156) | 37 %, 0.66 | 30 %, 0.71 | FM-1.1 32/29, lift +0.54 [0.39, …], pass-fire 18.6 %, κ LB 0.66 |
+| ToolHop (63 / 86) | 86 %, 0.48 | 44 %, 0.63 | FM-1.3 23/15, lift +0.19, pass-fire 17.4 % |
+| BFCL (31 / 113) | 91 %, 0.53 | 52 %, 0.61 | FM-1.3 14/28, lift +0.20, pass-fire 24.8 % |
+| **pooled pass-fire** | 64.3 % [LB 61.1] | **46.2 % [LB 42.6]** | |
+
+Rule on A2: pooled pass-fire 46.2 % ≥ 15 % with lower bound 42.6 % ≥ 10 %; AUC < 0.70 on 4 of 5 (all but IFBench, 0.71);
+no task with a certified code → **NOT ADAMAST-ONLY**. A1 (GLM) meets the same rule (pass-fire 64 %, AUC < 0.70 on 5 of 5).
+
+What it says:
+- The null is not a property of AdaMAST's induction. A fixed, published, hand-made taxonomy applied score-blind fires
+  on 26–91 % of passing runs (Luna) and certifies nothing, like the induced ones (R1 A2: pooled 43.8 %).
+- **What the score adds.** R2's arm c judged the same MAST list with the same GLM judge but saw the metric's verdict, and
+  certified FM-1.1 and FM-3.3 on IFBench. Score-blind (A1) the same codes fire on 20 % of IFBench's passes (FM-1.1 22/31,
+  FM-3.3 16/32): the certification came from the score in the prompt, not from the trace. This is the cleanest
+  instance of the paper's point that a trace-only code is only as good as the outcome is legible from the trace (E1).
+- Near-misses again cluster where the outcome is legible (IFBench, AUC 0.71) and on a few rare codes that fail only
+  on test–retest κ (HotpotQA FM-3.3, HoVer FM-3.2 at κ LB 0.40).
+- A Luna judge fires less than GLM on tool traces (ToolHop 86 → 44 %, BFCL 91 → 52 %), as in R1.
+
+Data: `docs/round-r-data/e5/<task>/{result.json,judgments.jsonl}`, `run-e5.log`.
