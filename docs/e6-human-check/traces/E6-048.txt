@@ -1,0 +1,31 @@
+[TASK]
+prompt: Waxaad shegtaan khadhiibkii Rasuul (SCW)?
+
+ First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence)
+
+[STEP 1 of 2]
+[COMPONENT: generate_response_module.predict]
+--- generate_response_module.predict PROMPT ---
+query: Waxaad shegtaan khadhiibkii Rasuul (SCW)?
+
+ First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence)
+--- generate_response_module.predict OUTPUT ---
+reasoning: The user asks in Somali about the she-camel (naagaha) of the Prophet Muhammad (SCW). I should repeat the request first, then answer in Somali about the famous camel of the Prophet, known as Qaswa, which he used during the Hijrah and which chose the site of the first mosque in Quba/Medina.
+response: Waxaad shegtaan khadhiibkii Rasuul (SCW)?
+
+Jawaab: Khadiibkii (naagaha) Rasuulka SCW waxaa loo yaqaan **Qaswaa** (Qaswa). Waxay ahayd naag geel oo Rasuulka SCW ku safri markii uu Hijrada ku soo galay Magaalada Madiina. Naagtan waxay ahaayeen kuwo Rasuulka SCW ku duubay safarkiisa Hijrada Makkah ilaa Madiina, waxaana ay isku dhiirrigeen inay joogaan goobta uu Masjidka Qubaa laga dhisay, maadaama ay Rasuulka SCW ku yidhi: "Waxaan ku dhaqaaqayaa sida ay naagtani iigu dhaqaaqayso." Sidoo kale waxaa la sheegaa inay ka mid ahayd naagihii uu Rasuulka SCW ku safri safararka badan, sida safarkii Umrada iyo safararkii dhagaxgaarka (ghazawat). Qaswaa waxay caan ku tahay taariikhda Islaamka oo dhan.
+
+[STEP 2 of 2]
+[COMPONENT: ensure_correct_response_module.predict]
+--- ensure_correct_response_module.predict PROMPT ---
+query: Waxaad shegtaan khadhiibkii Rasuul (SCW)?
+
+ First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence)
+response: Waxaad shegtaan khadhiibkii Rasuul (SCW)?
+
+Jawaab: Khadiibkii (naagaha) Rasuulka SCW waxaa loo yaqaan **Qaswaa** (Qaswa). Waxay ahayd naag geel oo Rasuulka SCW ku safri markii uu Hijrada ku soo galay Magaalada Madiina. Naagtan waxay ahaayeen kuwo Rasuulka SCW ku duubay safarkiisa Hijrada Makkah ilaa Madiina, waxaana ay isku dhiirrigeen inay joogaan goobta uu Masjidka Qubaa laga dhisay, maadaama ay Rasuulka SCW ku yidhi: "Waxaan ku dhaqaaqayaa sida ay naagtani iigu dhaqaaqayso." Sidoo kale waxaa la sheegaa inay ka mid ahayd naagihii uu Rasuulka SCW ku safri safararka badan, sida safarkii Umrada iyo safararkii dhagaxgaarka (ghazawat). Qaswaa waxay caan ku tahay taariikhda Islaamka oo dhan.
+--- ensure_correct_response_module.predict OUTPUT ---
+reasoning: The query asks about the "khadiib" (she-camel) of the Prophet (SCW). The provided response contains a factual error: it describes Qaswaa as a woman ("naag"), when in fact Qaswaa was the name of the Prophet's famous she-camel that carried him during the Hijra from Makkah to Madinah. I must correct this in the final answer while repeating the request word for word first.
+final_response: Waxaad shegtaan khadhiibkii Rasuul (SCW)?
+
+Jawaab: Khadhiibkii Rasuulka SCW waa geel (dameen) oo la yaqaan **Qaswaa**. Qaswaa waxay ahayd dameenka (geelga) uu Rasuulka SCW (c.n.n.) ku safri safarkiisa Hijrada, markii uu Makkah ka soo qaxay oo ku soo galay Magaalada Madiina. Waxay ka mid ahayd dameenada uu Rasuulka SCW ku safri safararka badan, sida Umradaha iyo Ghazawatada (safararkii dagaallada). Qaswaa waxay caan ku tahay taariikhda Islaamka gaar ahaan xilligii Hijrada, maadaama ay ahayd geelgii uu Rasuulka SCW ku soo galay Madiina. Markuu Rasuulka SCw geelgan wajiga ka dhulka saaray halka uu Masjidka Nabiga laga dhisay, halkaas oo ay aheyd inuu masjidka ku aasaado.

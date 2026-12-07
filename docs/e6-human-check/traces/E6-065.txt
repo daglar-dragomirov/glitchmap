@@ -1,0 +1,40 @@
+[TASK]
+question: Burning Dorothy was the debut album by the artist who was discovered by which producer?
+
+[STEP 1 of 4]
+[COMPONENT: summarize1.predict]
+--- summarize1.predict PROMPT ---
+question: Burning Dorothy was the debut album by the artist who was discovered by which producer?
+passages: ['Burning Dorothy | Burning Dorothy is the debut album by English singer-songwriter Thea Gilmore.  It was released in November 1998.  Categorized as indie folk-rock, her debut album is astonishingly mature from an 18-year-old artist who was discovered while she was still at school, doing work experience at Woodworm Studios.  A demo tape of her songs so impressed Beautiful Jo’s Tim Healey that he immediately offered her a record deal.', 'Rachael Yamagata (EP) | Rachael Yamagata EP, otherwise referred to as "Rachael Yamagata" or "EP", is an extended play by American recording artist Rachael Yamagata, released by RCA Records on October 7, 2003.  All songs and lyrics were written by Yamagata except "These Girls", which was co-written by Chris Holmes.  The album was produced by Malcolm Burn except the song "Collide", which was produced by Doug McBride.  "Collide" appears on the Bumpus album "Stereoscope", and "Worn Me Down" and "The Reason Why" were re-recorded for Yamagata\'s debut album "Happenstance".', 'Black Heat | Black Heat was a 1970s funk band founded by King Raymond Green and discovered by Phillip Guilbeau.  Their albums include "Black Heat" (with guest artist David "Fathead" Newman), "No Time To Burn" and "Keep On Runnin\'".  The group had one hit single, "No Time to Burn", which reached #46 on the U.S. Billboard Black Singles chart.  A CD re-issue of their first two albums was released by Label M in 2001 under the title, Declassified Grooves.  They had recently appeared at a memorial concert for Joel Dorn their original producer at Atlantic Records.  It was the first time they had reunited in over 34 years.', 'Hallucinations (Atrocity album) | Hallucinations is the debut album by the German death metal band Atrocity.  It was released in 1990 by Roadrunner Records and was produced by Scott Burns.  This is a concept album which follows the story of a young girl who is sexually abused as a child, and her descent into drug abuse and eventual death.', "The World Is Ours (Upon a Burning Body album) | The World Is Ours is the debut album by American deathcore band Upon a Burning Body.  The album was released on April 6, 2010 through Sumerian Records and was produced by William Putney.  All the song's titles are taken after films in which Al Pacino starred.", 'Burn (Meek Mill song) | "Burn" is a song by American hip hop recording artist Meek Mill, released on September 11, 2012 as the second single from his debut studio album "Dreams and Nightmares" (2012).  The song features fellow rapper Big Sean and is produced by Jahlil Beats.  "Burn" peaked at number 86 on the "Billboard" Hot R&B/Hip-Hop Songs chart.', 'Red. White. Green. | Red.  White.  Green.  is the second studio album by American deathcore band Upon a Burning Body.  The album was released on March 26, 2012 through Sumerian Records.  The album was produced by Will Putney, who produced their debut album, "The World Is Ours".  All of the songs on the album are titled after films that Robert Rodriguez produced or directed, continuing a trend set from their debut album.  It is the only album with Jonathan Gonzalez on drums and the last album with Chris "CJ" Johnson on guitar.']
+--- summarize1.predict OUTPUT ---
+reasoning: Burning Dorothy is the debut album by Thea Gilmore. The passage says a demo tape impressed Beautiful Jo's Tim Healey, who offered her a record deal — so he is the producer associated with discovering her.
+summary: Tim Healey
+
+[STEP 2 of 4]
+[COMPONENT: create_query_hop2.predict]
+--- create_query_hop2.predict PROMPT ---
+question: Burning Dorothy was the debut album by the artist who was discovered by which producer?
+summary_1: Tim Healey
+--- create_query_hop2.predict OUTPUT ---
+reasoning: Burning Dorothy is the debut album of Thea Gilmore. The summary indicates she was discovered by Tim Healey. I need to confirm which producer discovered her.
+query: Who discovered Thea Gilmore, the artist whose debut album was Burning Dorothy?
+
+[STEP 3 of 4]
+[COMPONENT: summarize2.predict]
+--- summarize2.predict PROMPT ---
+question: Burning Dorothy was the debut album by the artist who was discovered by which producer?
+context: Tim Healey
+passages: ['Burning Dorothy | Burning Dorothy is the debut album by English singer-songwriter Thea Gilmore.  It was released in November 1998.  Categorized as indie folk-rock, her debut album is astonishingly mature from an 18-year-old artist who was discovered while she was still at school, doing work experience at Woodworm Studios.  A demo tape of her songs so impressed Beautiful Jo’s Tim Healey that he immediately offered her a record deal.', 'Avalanche (Thea Gilmore album) | Avalanche is the fifth album by English singer-songwriter Thea Gilmore.  It was released on 9 September 2003 on the Hungry Dog record label.  The album peaked at number 62 on the UK Albums Chart. " Uncut" magazine ranked "Avalanche" at number 59 of its "Albums of the Year" for 2003 and said of Gilmore: "You can here her growing in stature with every record she makes."', 'Thea Gilmore | Thea Eve Gilmore (born 25 November 1979) is an English singer-songwriter.  She began her career working in a recording studio, where she was discovered by her now long-time collaborator, producer and sometime co-songwriter Nigel Stonier, whom she married in October 2005.', "Harpo's Ghost | Harpo's Ghost is the seventh album by English singer-songwriter Thea Gilmore.  It was released in August 2006 on Sanctuary Records.  The album peaked at number 69 on the UK Albums Chart.", "Don't Stop Singing | Don't Stop Singing is a collaboration album between folk singer-songwriters Thea Gilmore and Sandy Denny", 'Two (Soko album) | Two is the second album by Charlottesville, Virginia eclectic duo, Soko, released in 2005, almost ten years after their debut album, "In November Sunlight", released in 1996.  Soko was formerly a trio until drummer, John Gilmore, who appeared on the first album, left the band.  Gilmore appears as a guest performer on this album.  In addition to Gilmore, ten various artists are heard, including guitarist Tim Reynolds.  The album was recorded in the Dave Matthews Band\'s Haunted Hollow Studio, and features several tracks which were performed live by Soko throughout the 1990s, as well as several new studio songs, and a cover of The Beatles\' "Rain."  The songs "Plant the Sky," "Joy of Love," and "Rain" were edited and released as singles for radio play.', 'I Dreamed I Saw St. Augustine | "I Dreamed I Saw St. Augustine" is a song by Bob Dylan that was originally released on his 1967 album "John Wesley Harding".  It was recorded at the first "John Wesley Harding" session on October 17, 1967.  It has been covered by many artists, including Joan Baez on her all-Dylan album "Any Day Now", as well as by Vic Chesnutt, Eric Clapton, John Doe, Thea Gilmore, Adam Selzer and Dirty Projectors.  In addition, Jimi Hendrix at one point intended to cover this song, but felt it was too personal to Dylan and instead covered a different song from the album, "All Along the Watchtower".']
+--- summarize2.predict OUTPUT ---
+reasoning: Burning Dorothy is the debut album by Thea Gilmore. Passage 3 states she was discovered by her long-time collaborator, producer Nigel Stonier.
+summary: Nigel Stonier
+
+[STEP 4 of 4]
+[COMPONENT: final_answer.predict]
+--- final_answer.predict PROMPT ---
+question: Burning Dorothy was the debut album by the artist who was discovered by which producer?
+summary_1: Tim Healey
+summary_2: Nigel Stonier
+--- final_answer.predict OUTPUT ---
+reasoning: "Burning Dorothy" is the debut album of Thea Gilmore, who was discovered by producer Nigel Stonier.
+answer: Nigel Stonier

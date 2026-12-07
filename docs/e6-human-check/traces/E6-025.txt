@@ -1,0 +1,19 @@
+[TASK]
+prompt: What if I cannot afford a prosthetic? Your response should contain less than 16 sentences.
+
+[STEP 1 of 2]
+[COMPONENT: generate_response_module.predict]
+--- generate_response_module.predict PROMPT ---
+query: What if I cannot afford a prosthetic? Your response should contain less than 16 sentences.
+--- generate_response_module.predict OUTPUT ---
+reasoning: The user is asking about options when they can't afford a prosthetic. I should provide helpful, practical resources and alternatives in under 16 sentences.
+response: There are several options if you cannot afford a prosthetic. Many nonprofit organizations provide free or low-cost prosthetics, such as the Limbs for Life Foundation, Amputee Coalition, and Limb Kind. Organizations like Range of Motion Project (ROMP) and Prosthetika also help people in financial need. You can explore crowdfunding platforms like GoFundMe to raise money from your community. Some government programs, including Medicare, Medicaid, and VA benefits (for veterans), may cover prosthetic costs. State vocational rehabilitation services can sometimes fund prosthetics if they help you return to work. Additionally, some hospitals and prosthetic clinics offer payment plans or sliding-scale fees. It's worth contacting a social worker at your hospital, as they often know about local assistance programs. Don't give up—many people successfully obtain prosthetics through these resources.
+
+[STEP 2 of 2]
+[COMPONENT: ensure_correct_response_module.predict]
+--- ensure_correct_response_module.predict PROMPT ---
+query: What if I cannot afford a prosthetic? Your response should contain less than 16 sentences.
+response: There are several options if you cannot afford a prosthetic. Many nonprofit organizations provide free or low-cost prosthetics, such as the Limbs for Life Foundation, Amputee Coalition, and Limb Kind. Organizations like Range of Motion Project (ROMP) and Prosthetika also help people in financial need. You can explore crowdfunding platforms like GoFundMe to raise money from your community. Some government programs, including Medicare, Medicaid, and VA benefits (for veterans), may cover prosthetic costs. State vocational rehabilitation services can sometimes fund prosthetics if they help you return to work. Additionally, some hospitals and prosthetic clinics offer payment plans or sliding-scale fees. It's worth contacting a social worker at your hospital, as they often know about local assistance programs. Don't give up—many people successfully obtain prosthetics through these resources.
+--- ensure_correct_response_module.predict OUTPUT ---
+reasoning: The response addresses the query about affording a prosthetic and contains 9 sentences, which is under the 16-sentence limit. It provides concrete organizations, government programs, and practical suggestions. It meets the constraint and is correct.
+final_response: There are several options if you cannot afford a prosthetic. Many nonprofit organizations provide free or low-cost prosthetics, such as the Limbs for Life Foundation, Amputee Coalition, and Limb Kind. Organizations like Range of Motion Project (ROMP) and Prosthetika also help people in financial need. You can explore crowdfunding platforms like GoFundMe to raise money from your community. Some government programs, including Medicare, Medicaid, and VA benefits (for veterans), may cover prosthetic costs. State vocational rehabilitation services can sometimes fund prosthetics if they help you return to work. Additionally, some hospitals and prosthetic clinics offer payment plans or sliding-scale fees. It's worth contacting a social worker at your hospital, as they often know about local assistance programs. Don't give up—many people successfully obtain prosthetics through these resources.

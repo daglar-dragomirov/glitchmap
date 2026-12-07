@@ -1,0 +1,46 @@
+[TASK]
+prompt: Juliana has 12 parakeets in her aviary. She has 6 more cockatiels than parakeets. Also, she has three times as many finches as cockatiels. How many birds does Juliana have in her aviary? Your answer must contain a title, wrapped in double angular brackets, such as <<poem of joy>>. First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence)
+
+[STEP 1 of 2]
+[COMPONENT: generate_response_module.predict]
+--- generate_response_module.predict PROMPT ---
+query: Juliana has 12 parakeets in her aviary. She has 6 more cockatiels than parakeets. Also, she has three times as many finches as cockatiels. How many birds does Juliana have in her aviary? Your answer must contain a title, wrapped in double angular brackets, such as <<poem of joy>>. First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence)
+--- generate_response_module.predict OUTPUT ---
+reasoning: Repeat the request word for word, then solve: parakeets 12, cockatiels 12+6=18, finches 3×18=54, total 12+18+54=84.
+response: Juliana has 12 parakeets in her aviary. She has 6 more cockatiels than parakeets. Also, she has three times as many finches as cockatiels. How many birds does Juliana have in her aviary?
+
+<<counting the birds>>
+
+Parakeets: 12
+Cockatiels: 12 + 6 = 18
+Finches: 3 × 18 = 54
+Total: 12 + 18 + 54 = 84
+
+Juliana has **84 birds** in her aviary.
+
+[STEP 2 of 2]
+[COMPONENT: ensure_correct_response_module.predict]
+--- ensure_correct_response_module.predict PROMPT ---
+query: Juliana has 12 parakeets in her aviary. She has 6 more cockatiels than parakeets. Also, she has three times as many finches as cockatiels. How many birds does Juliana have in her aviary? Your answer must contain a title, wrapped in double angular brackets, such as <<poem of joy>>. First repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence)
+response: Juliana has 12 parakeets in her aviary. She has 6 more cockatiels than parakeets. Also, she has three times as many finches as cockatiels. How many birds does Juliana have in her aviary?
+
+<<counting the birds>>
+
+Parakeets: 12
+Cockatiels: 12 + 6 = 18
+Finches: 3 × 18 = 54
+Total: 12 + 18 + 54 = 84
+
+Juliana has **84 birds** in her aviary.
+--- ensure_correct_response_module.predict OUTPUT ---
+reasoning: The response correctly repeats the request word for word, includes a title in double angular brackets, and computes: 12 parakeets, 18 cockatiels, 54 finches, total 84. All constraints satisfied.
+final_response: Juliana has 12 parakeets in her aviary. She has 6 more cockatiels than parakeets. Also, she has three times as many finches as cockatiels. How many birds does Juliana have in her aviary?
+
+<<counting the birds>>
+
+Parakeets: 12
+Cockatiels: 12 + 6 = 18
+Finches: 3 × 18 = 54
+Total: 12 + 18 + 54 = 84
+
+Juliana has **84 birds** in her aviary.

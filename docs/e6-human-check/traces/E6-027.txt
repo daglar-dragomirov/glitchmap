@@ -1,0 +1,40 @@
+[TASK]
+question: Alfred Hitchcock film Under Capricorn, which was preceeded by Rope, was adapted to the screen by which person?
+
+[STEP 1 of 4]
+[COMPONENT: summarize1.predict]
+--- summarize1.predict PROMPT ---
+question: Alfred Hitchcock film Under Capricorn, which was preceeded by Rope, was adapted to the screen by which person?
+passages: ['Under Capricorn | Under Capricorn is a 1949 British historical thriller film directed by Alfred Hitchcock about a couple in Australia who started out as lady and stable boy in Ireland, and who are now bound together by a horrible secret.  The film was based on the novel "Under Capricorn" (1937) by Helen Simpson, with a screenplay by James Bridie.  It was adapted to the screen by Hume Cronyn.  This was Hitchcock\'s second film in Technicolor, and like the preceding color film "Rope" (1948), it also featured 10-minute takes.', 'Peggy Robertson | Margaret "Peggy" Robertson (née Singer; 13 September 1916 6 February 1998) was a British-born script supervisor and personal assistant to Alfred Hitchcock from the 1940s through the 1970s during which time she worked on the films "Under Capricorn" (1948) and "Stage Fright" (1950), "Vertigo" (1958), "Psycho" (1960), "The Birds" (1963), and all of the director\'s remaining films.', 'Rope (film) | Rope is a 1948 American psychological crime thriller film noir directed by Alfred Hitchcock, based on the 1929 play of the same name by Patrick Hamilton, adapted by Hume Cronyn and with a screenplay by Arthur Laurents.', 'Family Plot | Family Plot is a 1976 American Technicolor dark comedy/thriller film that was the final film directed by Alfred Hitchcock.  The film was based on Victor Canning\'s novel "The Rainbird Pattern", which Ernest Lehman adapted for the screen.  The film stars Karen Black, Bruce Dern, Barbara Harris and William Devane.  The film was screened at the 1976 Cannes Film Festival, but was not entered into the main competition.', 'Jamaica Inn (film) | Jamaica Inn is a 1939 British thriller film directed by Alfred Hitchcock adapted from Daphne du Maurier\'s 1936 novel of the same name, the first of three of du Maurier\'s works that Hitchcock adapted (the others were her novel "Rebecca" and short story "The Birds").  It stars Charles Laughton and features Maureen O\'Hara in her first major screen role.  It is the last film Hitchcock made in the United Kingdom before he moved to the United States.', 'Rear Window (1998 film) | Rear Window is a 1998 American made-for-television crime-drama thriller film directed by Jeff Bleckner.  The teleplay by Larry Gross and Eric Overmyer is an updated adaptation of the classic 1954 film of the same name directed by Alfred Hitchcock which was based on the short story "It Had to Be Murder" by Cornell Woolrich.  It was broadcast in the US by ABC on November 22, 1998.  This stars Christopher Reeve (in one of his final screen appearances), Daryl Hannah, and Robert Forster.', "Psycho (novel) | Psycho (1959) is a thriller novel by Robert Bloch.  The story was adapted into Alfred Hitchcock's seminal 1960 film of the same name.  Bloch later wrote two sequels, which are unrelated to any of the film-sequels."]
+--- summarize1.predict OUTPUT ---
+reasoning: Passage 1 states that Under Capricorn (1949), directed by Alfred Hitchcock, was adapted to the screen by Hume Cronyn. This matches the question's reference to the film preceded by Rope.
+summary: Hume Cronyn
+
+[STEP 2 of 4]
+[COMPONENT: create_query_hop2.predict]
+--- create_query_hop2.predict PROMPT ---
+question: Alfred Hitchcock film Under Capricorn, which was preceeded by Rope, was adapted to the screen by which person?
+summary_1: Hume Cronyn
+--- create_query_hop2.predict OUTPUT ---
+reasoning: The question asks who wrote the screenplay for Under Capricorn, Hitchcock's 1949 film. The summary suggests Hume Cronyn, who was involved in adapting both Rope and Under Capricorn. I'll form a query to verify the screenplay credit.
+query: Who wrote the screenplay for the 1949 Alfred Hitchcock film Under Capricorn?
+
+[STEP 3 of 4]
+[COMPONENT: summarize2.predict]
+--- summarize2.predict PROMPT ---
+question: Alfred Hitchcock film Under Capricorn, which was preceeded by Rope, was adapted to the screen by which person?
+context: Hume Cronyn
+passages: ['Under Capricorn | Under Capricorn is a 1949 British historical thriller film directed by Alfred Hitchcock about a couple in Australia who started out as lady and stable boy in Ireland, and who are now bound together by a horrible secret.  The film was based on the novel "Under Capricorn" (1937) by Helen Simpson, with a screenplay by James Bridie.  It was adapted to the screen by Hume Cronyn.  This was Hitchcock\'s second film in Technicolor, and like the preceding color film "Rope" (1948), it also featured 10-minute takes.', "Rebecca (1940 film) | Rebecca is a 1940 psychological drama film directed by Alfred Hitchcock.  It was Hitchcock's first American project, and his first film under contract with producer David O. Selznick.  The screenplay by Robert E. Sherwood and Joan Harrison and adaptation by Philip MacDonald and Michael Hogan were based on the 1938 novel of the same name by Daphne du Maurier.  The film stars Laurence Olivier as the brooding, aristocratic widower Maxim de Winter and Joan Fontaine as the young woman who becomes his second wife, with Judith Anderson and George Sanders in supporting roles.", 'Peggy Robertson | Margaret "Peggy" Robertson (née Singer; 13 September 1916 6 February 1998) was a British-born script supervisor and personal assistant to Alfred Hitchcock from the 1940s through the 1970s during which time she worked on the films "Under Capricorn" (1948) and "Stage Fright" (1950), "Vertigo" (1958), "Psycho" (1960), "The Birds" (1963), and all of the director\'s remaining films.', 'The Ring (1927 film) | The Ring is a 1927 British silent sports film directed and written by Alfred Hitchcock and starring Carl Brisson, Lillian Hall-Davis and Ian Hunter.  It is one of Hitchcock\'s nine surviving silent films.  "The Ring" is Hitchcock\'s only original screenplay although he worked extensively alongside other writers throughout his career.', "Cover Up (1949 film) | Cover Up is a 1949 mystery film directed by Alfred E. Green starring Dennis O'Keefe, William Bendix and Barbara Britton.  O'Keefe also co-wrote the screenplay, credited as Jonathan Rix.  The murder mystery takes place during the Christmas season.", 'Whitfield Cook | George Whitfield Cook III (April 9, 1909 – November 12, 2003) was an American writer of screenplays, stage plays, short stories and novels, best known for his contributions to two Alfred Hitchcock films, "Stage Fright" and "Strangers on a Train".  He also wrote scripts for several TV series, including "Suspense", "Climax! " and "Playhouse 90".', 'North by Northwest | North by Northwest is a 1959 American thriller directed by Alfred Hitchcock and starring Cary Grant, Eva Marie Saint and James Mason.  The screenplay was by Ernest Lehman, who wanted to write "the Hitchcock picture to end all Hitchcock pictures".']
+--- summarize2.predict OUTPUT ---
+reasoning: Passage 1 states Under Capricorn was adapted to the screen by Hume Cronyn.
+summary: Hume Cronyn
+
+[STEP 4 of 4]
+[COMPONENT: final_answer.predict]
+--- final_answer.predict PROMPT ---
+question: Alfred Hitchcock film Under Capricorn, which was preceeded by Rope, was adapted to the screen by which person?
+summary_1: Hume Cronyn
+summary_2: Hume Cronyn
+--- final_answer.predict OUTPUT ---
+reasoning: Both summaries state Hume Cronyn as the screenwriter for Under Capricorn, which followed Rope in Hitchcock's filmography. The summaries agree.
+answer: Hume Cronyn
