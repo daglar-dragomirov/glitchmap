@@ -4,15 +4,12 @@ Bars are contributions to the net gain in percentage points: row share x (best -
 segments sum to the net gain (black tick). Negative contributions (regressions) extend left of zero.
 GEPA rows: S1's saved reads with split-half bins (docs/round-r-data/s1_split_half.py): the bin comes from three seed
 reads and the seed's mean from the other three, so regression to the mean does not move gain between bins.
-MORPHEN row: D3.2 (docs/round-r-data/d32_morphen_anatomy.py), whose bins come from reads separate from the scores.
 
     uv run --no-project --with matplotlib python docs/paper/make_figures.py [path to rider-4d]
 """
 
 from __future__ import annotations
 
-import gzip
-import json
 import sys
 from pathlib import Path
 
@@ -24,7 +21,6 @@ import matplotlib.pyplot as plt
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "round-r-data"
 sys.path.insert(0, str(DATA))
-import d32_morphen_anatomy as d32  # noqa: E402
 import s1_split_half as sh  # noqa: E402
 
 TASKS = ["aime", "bfcl", "bird", "gpqa", "lcb", "livebench", "natplan", "toolhop"]
@@ -43,25 +39,6 @@ def s1_rows():
         rows.append((NAMES[t], c, sum(c.values())))
     pooled = {b: 100 * v for b, v in sh.contrib(items).items()}
     return rows, ("GEPA, pooled", pooled, sum(pooled.values()))
-
-
-def morphen_row():
-    bins = d32.seed_bins()
-    tot, c = 0, dict.fromkeys(BINS, 0.0)
-    with gzip.open(d32.ROWS, "rt", encoding="utf-8") as fh:
-        for x in fh:
-            r = json.loads(x)
-            if r["role"] != "PARETO" or r["ds"] not in TASKS or r["opt"] not in ("gepa", "mipro", "simba"):
-                continue
-            if r["uid"] not in bins:
-                continue
-            keys, scores = d32.lit(r["keys"]), d32.lit(r["scores"])
-            f = d32.pick(keys)
-            s = {k: (0.0 if scores.get(k) is None else float(scores[k])) for k in d32.FORMS}
-            c[bins[r["uid"]]] += (s[f] >= 1) - (s["rigid"] >= 1)
-            tot += 1
-    c = {b: 100 * v / tot for b, v in c.items()}
-    return ("Vote over agent forms, pooled", c, sum(c.values()))
 
 
 def codes_figure():
@@ -104,7 +81,7 @@ def main():
     codes_figure()
     rows, pooled = s1_rows()
     rows.sort(key=lambda r: r[2])
-    allrows = [*rows, pooled, morphen_row()]
+    allrows = [*rows, pooled]
     fig, ax = plt.subplots(figsize=(3.4, 3.3))
     for y, (_name, c, net) in enumerate(allrows):
         pos, neg = 0.0, 0.0
