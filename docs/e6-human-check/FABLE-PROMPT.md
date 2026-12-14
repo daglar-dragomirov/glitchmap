@@ -1,6 +1,7 @@
 # Prompt for Fable 5.2 (xhigh): independent model check of E6
 
 Copy everything below the line into a new session whose working directory is your own (not the GLITCHMAP repository).
+This is the owner's private cross-check only; its labels are not paper evidence and are not used as a second labeller.
 
 ---
 
@@ -14,7 +15,9 @@ You are doing an independent labelling task for a research project. Work alone a
   - `items.jsonl` — the same 80 rows as JSON (`item`, `task`, `code`, `code_name`, `code_description`, `when_to_use`,
     `trace_file`).
 
-**Do not open** `C:\projects\glitchmap\docs\round-r-data\e6_key.json`, anything under
+**Do not open** any other `labels-*.xlsx` in that folder (for example `labels-human.xlsx` — another labeller's
+answers; only `labels-template.xlsx` is yours to read), `C:\projects\glitchmap\docs\round-r-data\e6_key.json`,
+`e6_result.log`, anything under `C:\projects\glitchmap\docs\paper\`, `SCREENS.md`, `RESULTS-E1-E8.md`, anything under
 `C:\projects\glitchmap\docs\round-r-data\r1\`, or any other file of the repository beyond the folder above. They
 reveal which runs passed and which codes the judge gave; your labels must not depend on them. Do not try to infer
 whether a run solved its task.
