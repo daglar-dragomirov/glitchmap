@@ -2175,3 +2175,25 @@ detector among descriptive modes → DIAGNOSTIC 87 / 94 / 97 %; all modes descri
 that marks almost nothing (pass-fire 0.5 %, fail-fire 2 %) → MIXED 74 / 90 / 95 %, falsely DIAGNOSTIC 26 / 11 / 5 %.
 The last is the rule's known weakness at low pass rates: a rare mode with zero pass fires can certify on fail fires
 alone. If the verdict is DIAGNOSTIC, the certified mode's fire count is read against it.
+
+### E8c — result (2026-12-14, $0; `docs/round-r-data/e8c_result.json`, aggregates only): **MAST-DIAGNOSTIC**, 1.4 **UNTESTABLE**
+
+- Outcomes: 206 traces, 187 matched (7 unmatched, 12 ambiguous, 0 unparsable gold, 0 without a boxed answer);
+  104 pass / 83 fail. Scorer audit: 20 seeded traces read by hand, 1 disagreement (an unordered age triple scored as a
+  fail; the answer is right). Not re-scored, per plan.
+- Verdict MAST-DIAGNOSTIC: four modes certified — 1.5 Unaware of Termination Conditions (11 fail / 2 pass, lift +0.11
+  [0.04, 0.20]), 2.2 Fail to Ask for Clarification (13 / 2, +0.14 [0.06, 0.22]), 2.3 Task Derailment (23 / 3, +0.25
+  [0.15, 0.35]), 2.5 Ignored Other Agent's Input (18 / 4, +0.18 [0.08, 0.28]). The weakness flagged in the plan (a rare
+  mode certifying on fail fires alone) does not apply: each has 13–26 fires, 2–4 of them on passes.
+- Any-mode pass-fire **51.0 %** (lower bound 41.4 %), fail-fire 84.3 %; AUC of the number of modes 0.76. The four most
+  frequent modes fire on 19–29 % of passes: 2.6 (56 / 30), 3.3 (59 / 25), 1.1 (46 / 30), 3.2 (35 / 20); all have a
+  lift lower bound above 0 but fail the pass-fire bound.
+- 1.4 Loss of Conversation History: 3 fail / 0 pass fires → UNTESTABLE. E8b's one certified mode is neither replicated
+  nor contradicted.
+- Numerical answers only (160 traces, 92 / 68): same verdict, same four modes, pass-fire 47.8 %, AUC 0.75.
+- HyperAgent / SWE-bench Lite (descriptive): 28 of 30 traces carry an instance id, none is in the submission's
+  resolved list, so there are no passes and nothing to read (MAST's sample, or a different run than the submission).
+- Reading: on a second MAST system, model and benchmark, the referee certifies several modes, all rare; the frequent
+  modes describe behaviour that half the successes show. E8b's verdict is no longer the only diagnostic MAST result,
+  but its specific mode is not the one that replicates. The paper's claim narrows from "certified codes are rare" to
+  "the codes that certify are rare ones; the frequent ones fire on successes".

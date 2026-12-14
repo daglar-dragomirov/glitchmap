@@ -28,7 +28,7 @@ judges, a taxonomy's own annotator and human experts, \textbf{successful runs ca
 time} in all but one setting, and a blind human reader finds the coded behaviour really present in most of them (62\%): the codes describe
 behaviour, not failure. How far they track outcomes is bounded by how legible failure is from the trace, near chance on
 short tasks whose failures are wrong answers, AUC 0.81 on agent runs that visibly break down; annotator agreement
-measures neither, and strictly certified codes are rare. Item history, how often a program solves an item over re-reads,
+measures neither, and the codes that certify are rare ones while the frequent ones fire on successes. Item history, how often a program solves an item over re-reads,
 predicts which failures an optimizer fixes where codes do not, and decomposes the gain of three prompt optimizers: a
 re-read of the seed reproduces three quarters of their apparent fixes, and GEPA's real gain, 4--5 pp on items never
 used for selection, is a third of what its own selection score reports.
@@ -154,6 +154,7 @@ GLM, 5 tasks & MAST & GPT-6 Luna & 561 & 46.2\% & -- & .49--.71 & 0 \\
 GLM, IFBench & own (Sonnet) & Sonnet 5.5 & 156 & 33.5\% & -- & -- & 1 narrow \\
 \midrule
 AG2, MMLU & MAST & authors' o1 & 133 & 11\% & 20\% & .54 & 0 \\
+AG2, OlympiadBench & MAST & authors' o1 & 104 & 51.0\% & 84.3\% & .67 (.76) & 4 rare \\
 Magentic-One, GAIA & MAST & authors' o1 & 50 & 50.0\% & 90.6\% & .70 (.81) & 1, fragile \\
 smolagents, GAIA & TRAIL & human experts & 17 & 94.1\% & 98.8\% & .52 (.63) & 1, thin \\
 \bottomrule
@@ -210,12 +211,19 @@ MAST codes from the authors' o1 annotator, validated against experts ($\kappa=0.
 carries expert error annotations. Neither carries outcomes; we recovered them by matching each trace to its benchmark
 item and scoring the recorded final answer with the benchmark's own scorer (for GAIA \citep{mialon2023gaia}, its
 published exact-match scorer). On AG2 \citep{wu2023autogen} solving MMLU \citep{hendrycks2021mmlu}, where a failure is
-a wrong answer behind an ordinary dialogue, codes are rare on both sides and uninformative (AUC 0.54). On Magentic-One
+a wrong answer behind an ordinary dialogue, codes are rare on both sides and uninformative (AUC 0.54). On AG2 solving
+OlympiadBench \citep{he2024olympiadbench} (GPT-4o; 187 of 206 traces matched, answers scored with math-verify, which
+mis-scored 1 of 20 audited), long code-and-reasoning dialogues, four rare modes are certified (Unaware of Termination
+Conditions, Fail to Ask for Clarification, Task Derailment, Ignored Other Agent's Input: 11--23 failing runs, 2--4
+passing) and the number of modes reaches AUC 0.76; yet 51\% of the 104 successful runs carry a mode, because the four
+most frequent modes (Reasoning-Action Mismatch, Incorrect Verification, Disobey Task Specification, No or Incomplete
+Verification) fire on 19--29\% of successes. On Magentic-One
 \citep{fourney2024magentic} solving GAIA, where a failing run usually stalls, repeats or gives up, all 14 modes have a
 positive lift (12 with a lower bound above 0, the largest Incorrect Verification, $+0.48$), the number of modes
 separates outcomes with AUC 0.81, and trace length alone reaches 0.73 (Table~\ref{tab:corpora}). Yet half of the 50
 successful runs carry a mode, and only one mode (Loss of Conversation History, 14 failures, 1 pass) is certified; it
-loses certification when repeated tasks are dropped. TRAIL's experts mark at least one error on 16 of 17 successful
+loses certification when repeated tasks are dropped, and on OlympiadBench it fires three times, too rarely to test.
+The pattern is the same on both: the modes that certify are rare, and the frequent ones describe. TRAIL's experts mark at least one error on 16 of 17 successful
 runs and a HIGH-impact error on 13; one of their 23 categories (Tool Output Misinterpretation, 12/0) is certified, at a
 sample size where a purely descriptive set is certified 36\% of the time.
 
@@ -305,8 +313,9 @@ One seed per configuration and, except for one replication on DeepSeek~V4~Flash,
 one serving provider within a round, with drift between saved and fresh reads measured and both arms always read
 fresh. The frontier-family judge was tested on one task; Opus- or Fable-class judges are untested. Two judge reads per
 trace bound the test--retest criterion's power, and on public corpora it is waived. Outcomes on public corpora are
-recovered by us (GAIA's scorer on the recorded final answer; 177 of 195 and 103 of 117 traces matched); TRAIL has 17
-passing runs, and GAIA is the only process-visible benchmark we tested. The human check of coded behaviour has one
+recovered by us (GAIA's scorer on the recorded final answer, 177 of 195 and 103 of 117 traces matched; math-verify on
+OlympiadBench, 187 of 206); TRAIL has 17
+passing runs, and GAIA and OlympiadBench are the only process-visible benchmarks we tested. The human check of coded behaviour has one
 labeller and 60 primary pairs, so no inter-labeller agreement. The anatomy's held-out estimator bins on five of six reads, which moves a few
 truly flaky items to never/always (binning on three or four reads gives 35\%/41\%). The total model cost of the
 evidence was about \$45.

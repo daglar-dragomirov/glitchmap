@@ -1,0 +1,215 @@
+{
+ "traces": 206,
+ "matched": 187,
+ "skipped": {
+  "unmatched": 7,
+  "ambiguous": 12,
+  "gold_unparsed": 0,
+  "no_boxed_scored_fail": 0
+ },
+ "primary": {
+  "verdict": "MAST-DIAGNOSTIC",
+  "n_pass": 104,
+  "n_fail": 83,
+  "pass_fire_any": 0.5096,
+  "pass_fire_any_lb": 0.4135,
+  "fail_fire_any": 0.8434,
+  "certified": [
+   "1.5",
+   "2.2",
+   "2.3",
+   "2.5"
+  ],
+  "codes": {
+   "1.1": {
+    "fires_fail": 46,
+    "fires_pass": 30,
+    "lift": 0.2658,
+    "lift_ci": [
+     0.1237,
+     0.4028
+    ],
+    "pass_fire": 0.2885,
+    "certified": false
+   },
+   "1.2": {
+    "fires_fail": 6,
+    "fires_pass": 7,
+    "lift": 0.005,
+    "lift_ci": [
+     -0.0628,
+     0.0833
+    ],
+    "pass_fire": 0.0673,
+    "certified": false
+   },
+   "1.3": {
+    "fires_fail": 12,
+    "fires_pass": 6,
+    "lift": 0.0869,
+    "lift_ci": [
+     -0.0001,
+     0.1747
+    ],
+    "pass_fire": 0.0577,
+    "certified": false
+   },
+   "1.4": {
+    "fires_fail": 3,
+    "fires_pass": 0,
+    "lift": 0.0361,
+    "lift_ci": [
+     0.0,
+     0.0814
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "1.5": {
+    "fires_fail": 11,
+    "fires_pass": 2,
+    "lift": 0.1133,
+    "lift_ci": [
+     0.0404,
+     0.1955
+    ],
+    "pass_fire": 0.0192,
+    "certified": true
+   },
+   "2.1": {
+    "fires_fail": 1,
+    "fires_pass": 0,
+    "lift": 0.012,
+    "lift_ci": [
+     0.0,
+     0.0405
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "2.2": {
+    "fires_fail": 13,
+    "fires_pass": 2,
+    "lift": 0.1374,
+    "lift_ci": [
+     0.0574,
+     0.2204
+    ],
+    "pass_fire": 0.0192,
+    "certified": true
+   },
+   "2.3": {
+    "fires_fail": 23,
+    "fires_pass": 3,
+    "lift": 0.2483,
+    "lift_ci": [
+     0.1457,
+     0.3504
+    ],
+    "pass_fire": 0.0288,
+    "certified": true
+   },
+   "2.4": {
+    "fires_fail": 1,
+    "fires_pass": 0,
+    "lift": 0.012,
+    "lift_ci": [
+     0.0,
+     0.039
+    ],
+    "pass_fire": 0.0,
+    "certified": false
+   },
+   "2.5": {
+    "fires_fail": 18,
+    "fires_pass": 4,
+    "lift": 0.1784,
+    "lift_ci": [
+     0.0848,
+     0.2786
+    ],
+    "pass_fire": 0.0385,
+    "certified": true
+   },
+   "2.6": {
+    "fires_fail": 56,
+    "fires_pass": 30,
+    "lift": 0.3862,
+    "lift_ci": [
+     0.2436,
+     0.5275
+    ],
+    "pass_fire": 0.2885,
+    "certified": false
+   },
+   "3.1": {
+    "fires_fail": 18,
+    "fires_pass": 9,
+    "lift": 0.1303,
+    "lift_ci": [
+     0.032,
+     0.2399
+    ],
+    "pass_fire": 0.0865,
+    "certified": false
+   },
+   "3.2": {
+    "fires_fail": 35,
+    "fires_pass": 20,
+    "lift": 0.2294,
+    "lift_ci": [
+     0.0885,
+     0.3683
+    ],
+    "pass_fire": 0.1923,
+    "certified": false
+   },
+   "3.3": {
+    "fires_fail": 59,
+    "fires_pass": 25,
+    "lift": 0.4705,
+    "lift_ci": [
+     0.337,
+     0.5999
+    ],
+    "pass_fire": 0.2404,
+    "certified": false
+   }
+  },
+  "auc_n_modes": 0.7609
+ },
+ "replication_1_4": "UNTESTABLE",
+ "replication_1_4_fires": {
+  "fail": 3,
+  "pass": 0
+ },
+ "numerical_only": {
+  "verdict": "MAST-DIAGNOSTIC",
+  "n_pass": 92,
+  "n_fail": 68,
+  "pass_fire_any": 0.4783,
+  "pass_fire_any_lb": 0.3804,
+  "fail_fire_any": 0.8088,
+  "certified": [
+   "1.5",
+   "2.2",
+   "2.3",
+   "2.5"
+  ],
+  "auc_n_modes": 0.7455,
+  "n": 160
+ },
+ "hyperagent": {
+  "n": 28,
+  "n_pass": 0,
+  "pass_fire_any": 0.0,
+  "fail_fire_any": 0.9286,
+  "auc_n_modes": null,
+  "note": "28 of 30 traces carry an instance id; none is in the submission's resolved list, so no passes: uninformative."
+ },
+ "audit": {
+  "checked": 20,
+  "disagreements": 1,
+  "note": "scorer scored an unordered age triple (p=18,q=14,r=7 vs gold 7,14,18) as fail; correct answer. Not re-scored, per plan."
+ }
+}

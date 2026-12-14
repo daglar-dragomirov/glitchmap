@@ -16,6 +16,7 @@ last column holds the full record. Verdicts are by rules fixed and simulated bef
 | **E5** | hand-made taxonomy instead of induced | MAST's 14 modes, score-blind, 5 tasks | NOT ADAMAST-ONLY | pass-fire 46.2 % (Luna), 64.3 % (GLM); 0 certified | $2.02 | E5 — result |
 | **E8** | human expert labels | TRAIL GAIA, 103 traces | HUMAN-DIAGNOSTIC (thin) | experts mark errors on 94 % of passes; 1/23 certified at 17 passes | $0 | E8 — result |
 | **E8b** | the taxonomy's own annotator, process-visible failures | MAST-Data Magentic-One GAIA, 177 traces | MAST-DIAGNOSTIC (fragile) | AUC 0.81; pass-fire 50 %; 1/14 certified, lost on dedup | $0 | E8b — result |
+| **E8c** | E8b's rule on a second MAST system | MAST-Data AG2 OlympiadBench GPT-4o, 187 traces | MAST-DIAGNOSTIC (4 rare modes); 1.4 UNTESTABLE | AUC 0.76; pass-fire 51 %; 4/14 certified, 2–4 pass fires each | $0 | E8c — result |
 | **E6** | is the coded behaviour really there on passes? | 80 blinded pairs from R1 A2, one human labeller | BOTH | present on 61.7 % [50, 73] of passes, 90 % of failures | $0 | E6 — result |
 | N3 | history vs taxonomy for predicting fixes | ToolHop / BFCL | HOLDS | AUC 0.84 vs 0.49 | $1.09 | N3 — result |
 | **E7** | the same at adequate n | 104 rows, 5 tasks | HOLDS AT N | AUC 0.829 vs 0.481; diff +0.348 [+0.217, +0.466]; no-dead 0.693 | $1.22 | E7 — result |
@@ -35,8 +36,10 @@ last column holds the full record. Verdicts are by rules fixed and simulated bef
    visible process breakdown (Magentic-One on GAIA: trace length alone AUC 0.73), the same MAST modes give AUC 0.81
    and every mode has a positive lift (E8b). Whether a taxonomy is diagnostic is a property of the task–trace pair;
    annotator agreement measures neither.
-3. **Even where codes separate outcomes, certified codes are rare and fragile.** One of 14 MAST modes at 177 traces,
-   lost when repeated tasks are dropped (E8b); one of 23 TRAIL categories at 17 passes (E8, 36 % false-positive rate
+3. **Even where codes separate outcomes, the codes that certify are rare ones and the frequent ones describe.** One of
+   14 MAST modes at 177 traces, lost when repeated tasks are dropped (E8b); four rare MAST modes on AG2 / OlympiadBench
+   (11–23 failing fires each) while the four most frequent fire on 19–29 % of successes and 51 % of successes carry a
+   mode (E8c); one of 23 TRAIL categories at 17 passes (E8, 36 % false-positive rate
    at that size); one narrow Sonnet code (R6). Score-aware certification exists (R2), but on MAST it came from the score
    in the prompt: score-blind the same codes fire on 20 % of IFBench's passes (E5).
 4. **Telling a failure apart is not telling which failure gets fixed.** Item history predicts which failures an
@@ -55,4 +58,4 @@ last column holds the full record. Verdicts are by rules fixed and simulated bef
 - Correction to the E8b plan: AG2's MMLU / GSM-Plus outcomes were already recovered in D6 by matching to their data
   sets; E8b complements D6 rather than replacing AG2.
 
-Round E total: about $13.4 (E1–E4 $10.0, E5 / E7 with smokes $3.4, E8 / E8b $0).
+Round E total: about $13.4 (E1–E4 $10.0, E5 / E7 with smokes $3.4, E8 / E8b / E8c $0).
