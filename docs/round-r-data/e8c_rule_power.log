@@ -1,0 +1,9 @@
+pass rate 0.15 (31 pass)  diagnostic  {'MAST-DESCRIPTIVE': 0.13, 'MAST-DIAGNOSTIC': 0.87}
+pass rate 0.15 (31 pass)  descriptive {'MAST-DESCRIPTIVE': 1.0}
+pass rate 0.15 (31 pass)  null-clean  {'MAST-DIAGNOSTIC': 0.26, 'MIXED': 0.74}
+pass rate 0.30 (62 pass)  diagnostic  {'MAST-DESCRIPTIVE': 0.06, 'MAST-DIAGNOSTIC': 0.94}
+pass rate 0.30 (62 pass)  descriptive {'MAST-DESCRIPTIVE': 1.0}
+pass rate 0.30 (62 pass)  null-clean  {'MAST-DIAGNOSTIC': 0.105, 'MIXED': 0.895}
+pass rate 0.45 (93 pass)  diagnostic  {'MAST-DESCRIPTIVE': 0.035, 'MAST-DIAGNOSTIC': 0.965}
+pass rate 0.45 (93 pass)  descriptive {'MAST-DESCRIPTIVE': 1.0}
+pass rate 0.45 (93 pass)  null-clean  {'MAST-DIAGNOSTIC': 0.05, 'MIXED': 0.95}

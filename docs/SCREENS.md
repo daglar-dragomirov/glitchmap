@@ -2151,3 +2151,27 @@ What it says:
   behaviour, and because the judge over-fires.
 - Limits: one labeller, so no inter-labeller κ; 60 primary rows (interval ± 12 pp); one judge (Luna) and one taxonomy
   family (Luna-built AdaMAST).
+
+## E8c — plan (2026-12-14; rule fixed and simulated before any outcome is computed, $0, no model call)
+
+Question: E8b's MAST-DIAGNOSTIC rests on one mode, 1.4 "loss of conversation history" (14 fail / 1 pass fire), and
+is lost on the first trace per GAIA task. Does any MAST mode, 1.4 in particular, certify on another system, model and
+benchmark labelled by the same o1 annotator?
+
+Corpus: MAST-Data AG2 / Olympiad / GPT-4o, 206 traces (left out of D6 because its answers are expressions). Outcomes
+recovered against OlympiadBench (`Hothan/OlympiadBench`, OE_TO_maths_en_COMP, 675 problems with `final_answer`):
+problem matched on its first 60 alphanumeric characters; last non-empty `\boxed{}` scored with `math-verify`; no boxed
+answer = fail; unmatched, ambiguous or unparsable gold = excluded and counted. Data stays in
+`C:\projects\glitchmap-private\e8\`; only aggregates enter git. Script: `docs/round-r-data/e8c_olympiad.py`.
+
+Rule: E8b's verdict function unchanged (MAST-DIAGNOSTIC / MAST-DESCRIPTIVE / MIXED; NO ANSWER below 15 of either).
+1.4 REPLICATES if certified here; NOT REPLICATED if ≥ 8 fires and not certified; UNTESTABLE below 8 fires.
+Reported, not part of the verdict: per-mode table, AUC of the number of modes, Numerical-only verdict, a hand audit of
+20 seeded matched traces (disagreements reported, nothing re-scored), and HyperAgent / SWE-bench Lite (30 traces,
+outcomes from SWE-bench's `20240925_hyperagent_lite1` results; same-run link undocumented, so descriptive only).
+
+Operating characteristics (`e8c_rule_power.log`, 200 simulations, 206 traces, pass rates 0.15 / 0.30 / 0.45): one real
+detector among descriptive modes → DIAGNOSTIC 87 / 94 / 97 %; all modes descriptive → DESCRIPTIVE 100 %; an annotator
+that marks almost nothing (pass-fire 0.5 %, fail-fire 2 %) → MIXED 74 / 90 / 95 %, falsely DIAGNOSTIC 26 / 11 / 5 %.
+The last is the rule's known weakness at low pass rates: a rare mode with zero pass fires can certify on fail fires
+alone. If the verdict is DIAGNOSTIC, the certified mode's fire count is read against it.
