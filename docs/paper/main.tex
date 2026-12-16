@@ -25,7 +25,7 @@ Failure taxonomies for LLM agents are accepted when annotators agree on them, an
 feedback. We test, code by code, whether they track task outcomes, with a \emph{referee} whose positive control shows
 it certifies codes when the judge sees the outcome. Across induced and hand-made taxonomies, two task models, three LLM
 judges, a taxonomy's own annotator and human experts, \textbf{successful runs carry a failure code 34--94\% of the
-time} in all but one setting, and a blind human reader finds the coded behaviour really present in most of them (62\%): the codes describe
+time} in all but one setting, and two blind human readers find the coded behaviour really present in most of them (60--62\%, $\kappa=0.89$): the codes describe
 behaviour, not failure. How far they track outcomes is bounded by how legible failure is from the trace, near chance on
 short tasks whose failures are wrong answers, AUC 0.81 on agent runs that visibly break down; annotator agreement
 measures neither, and the codes that certify are rare ones while the frequent ones fire on successes. Item history, how often a program solves an item over re-reads,
@@ -45,7 +45,7 @@ AdaMAST accepts a taxonomy when independent LLM annotators agree on its codes.
 Consider one HoVer run. The claim links Dawn French, Jennifer Saunders, and a film ``in which Al Pillay starred as
 Mary''; the run retrieves its evidence over three hops and gets full credit from the task's metric. A score-blind
 judge applying the task's agreement-accepted taxonomy marks three failure codes on it: an unsupported inference,
-partial claim coverage, and an evidence-status error. A human reader, blind to the outcome, confirms the last: no
+partial claim coverage, and an evidence-status error. Two human readers, blind to the outcome, confirm the last: no
 retrieved passage mentions Al Pillay, yet the run declares the claim supported. The behaviour is real, and the run
 succeeded. Is such a code a failure detector, a description of how runs behave, or a judge's invention?
 
@@ -198,10 +198,11 @@ vs.\ 0.75), ToolHop and HoVer, and below it on HotpotQA (0.58 vs.\ 0.70). On the
 mostly a ceiling of what a score-blind reader can see; the taxonomy loses little beyond it.
 
 \paragraph{Is the coded behaviour really there?} A code firing on a passing run means either that the run shows the
-behaviour and succeeded anyway, or that the judge invented it. A human labeller, blind to outcomes, read 60 such
+behaviour and succeeded anyway, or that the judge invented it. Two human labellers, blind to outcomes and to each other, read 60 such
 (trace, code) pairs from the Luna taxonomy and judge (12 per task) mixed with 20 pairs from failing runs, and marked
-whether the behaviour is present by the code's own definition. It is present in \textbf{61.7\%} [50.0, 73.3] of the
-pairs on passing runs and in 90.0\% [75.0, 100.0] on failing runs (difference $+28$ pp [$+10$, $+45$]). Both readings
+whether the behaviour is present by the code's own definition. The first finds it present in \textbf{61.7\%} [50.0, 73.3] of the
+pairs on passing runs and in 90.0\% [75.0, 100.0] on failing runs (difference $+28$ pp [$+10$, $+45$]); the second in
+60.0\% and 90.0\%. They agree on 76 of 80 pairs (Cohen's $\kappa=0.89$ [0.77, 0.97]); both mark 35 of the 60 present. Both readings
 hold: most codes on successful runs name real behaviour, such as an unsupported inference, that did not cost the run
 its credit, and a sizeable minority are judge errors, concentrated on BFCL (3 of 12 present) and on codes the judge
 itself did not repeat on a second read (48\% vs.\ 69\%).
@@ -236,7 +237,7 @@ of failures), yet it predicted fixes at 0.64--0.67: telling a failure apart is n
 
 \paragraph{Reading.} Three statements hold on every corpus we examined. A fired failure code is not evidence of
 failure: successful runs carry one a third to nearly all of the time, under human, author and LLM labelling alike, and
-a human reader finds the coded behaviour really present in most of them.
+two human readers find the coded behaviour really present in most of them.
 Codes track outcomes at most as far as failure is legible from the trace, high on long agent runs that visibly break
 down, near chance on short tasks whose failures are wrong answers; agreement between annotators measures neither.
 And strict certification is rare. A taxonomy's codes should be certified against outcomes, on the traces they will
@@ -315,8 +316,8 @@ fresh. The frontier-family judge was tested on one task; Opus- or Fable-class ju
 trace bound the test--retest criterion's power, and on public corpora it is waived. Outcomes on public corpora are
 recovered by us (GAIA's scorer on the recorded final answer, 177 of 195 and 103 of 117 traces matched; math-verify on
 OlympiadBench, 187 of 206); TRAIL has 17
-passing runs, and GAIA and OlympiadBench are the only process-visible benchmarks we tested. The human check of coded behaviour has one
-labeller and 60 primary pairs, so no inter-labeller agreement. The anatomy's held-out estimator bins on five of six reads, which moves a few
+passing runs, and GAIA and OlympiadBench are the only process-visible benchmarks we tested. The human check of coded behaviour has two
+labellers ($\kappa=0.89$) but only 60 primary pairs (interval $\pm$12 pp). The anatomy's held-out estimator bins on five of six reads, which moves a few
 truly flaky items to never/always (binning on three or four reads gives 35\%/41\%). The total model cost of the
 evidence was about \$45.
 
@@ -400,8 +401,8 @@ human: present & 10/12 & 7/12 & 7/12 & 10/12 & 3/12 \\
 \bottomrule
 \end{tabular}
 \caption{Score-blind Luna judge on GLM traces. Legibility AUC: the judge asked directly for the probability of full
-credit, no taxonomy. Human: of the sampled codes firing on passing runs, those whose behaviour the blind labeller found
-present.}
+credit, no taxonomy. Human: of the sampled codes firing on passing runs, those whose behaviour the first blind labeller found
+present (the second differs by at most one per task).}
 \label{tab:pertask}
 \end{table}
 

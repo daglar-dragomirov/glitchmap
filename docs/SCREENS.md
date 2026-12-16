@@ -2197,3 +2197,15 @@ alone. If the verdict is DIAGNOSTIC, the certified mode's fire count is read aga
   modes describe behaviour that half the successes show. E8b's verdict is no longer the only diagnostic MAST result,
   but its specific mode is not the one that replicates. The paper's claim narrows from "certified codes are rare" to
   "the codes that certify are rare ones; the frequent ones fire on successes".
+
+### E6 — second labeller (2026-12-16, $0; `docs/round-r-data/e6_result_2labellers.log`)
+
+- Second human labeller, `docs/e6-human-check/labels-glitch.xlsx`: independent of the first and blind to outcomes, as
+  confirmed by the owner (2026-12-16). Same script, same planned reading; an earlier copy of this labeller's workbook
+  with the same 80 labels and differently worded evidence / comments is kept outside the public repository.
+- Second labeller: primary present **60.0 %** [46.7, 71.7] (36 / 23 / 1 unclear), controls 90.0 % → **BOTH**, the same
+  verdict as the first (61.7 %). By task: bfcl 3, hotpot 10, hover 6, ifbench 6, toolhop 11 of 12.
+- Agreement: 76 of 80 labels (95.0 %), Cohen's **κ 0.888** [0.770, 0.974] (4000 item resamples); primary rows only
+  0.865. Disagreements: E6-014, E6-016, E6-059, E6-080. Both present on 35 of 60 primary pairs, at least one on 38;
+  pooled present share 60.8 % [48.3, 73.3].
+- The "one labeller" limitation is replaced by "two labellers, κ 0.89, 60 primary pairs".
